@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JPS Onboarding — Panduan Staf Baru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D91E2A;
+      --red-dark: #B51621;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --green: #16A34A;
+      --green-soft: #F0FDF4;
+      --green-border: #BBF7D0;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --ease: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ===== LOADER PERSENTASE ===== */
+    #loaderOverlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.97);
+      z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ring-wrap { position: relative; width: 108px; height: 108px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 7; }
+    .ring-progress { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 295.31; stroke-dashoffset: 295.31; transition: stroke-dashoffset 0.2s ease; }
+    .ring-percent { position: absolute; font-size: 1.3rem; font-weight: 800; color: var(--text); }
+    .loader-title { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; }
+    .loader-status { font-size: 0.8rem; color: var(--muted); }
+
+    /* ===== TOPBAR + PROGRESS ===== */
+    .topbar {
+      position: sticky; top: 0; z-index: 150;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 780px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand-logo { height: 30px; width: auto; object-fit: contain; display: block; }
+    .brand-fb { width: 34px; height: 34px; border-radius: 9px; background: var(--red); color: #fff; font-weight: 800; font-size: 0.84rem; display: none; align-items: center; justify-content: center; }
+    .step-meta { display: flex; align-items: center; gap: 8px; }
+    .step-pill { padding: 5px 11px; border-radius: 99px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); font-size: 0.73rem; font-weight: 800; }
+    .pct-label { font-size: 0.82rem; font-weight: 800; color: var(--text); min-width: 36px; text-align: right; }
+    .refresh-sq {
+      width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; transition: var(--ease);
+    }
+    .refresh-sq:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .top-progress-track { height: 4px; width: 100%; background: #EEF2F6; overflow: hidden; }
+    .top-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #EF4444, #D91E2A); transition: width 0.42s ease; }
+
+    /* ===== MAIN CONTENT ===== */
+    .wrap { max-width: 780px; margin: 0 auto; padding: 24px 18px 114px; }
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 26px 25px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeUp 0.28s ease;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .kicker {
+      display: inline-block; padding: 4px 11px; border-radius: 99px;
+      background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border);
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+    .step-title { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; line-height: 1.28; }
+    .step-sub { font-size: 0.87rem; color: var(--muted); margin-bottom: 20px; }
+
+    /* ===== START SCREEN ===== */
+    .field-label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
+    .field-input {
+      width: 100%; padding: 12px 15px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--bg);
+      font-family: inherit; font-size: 0.94rem; font-weight: 600; color: var(--text);
+      outline: none; transition: var(--ease); margin-bottom: 18px;
+    }
+    .field-input:focus { border-color: var(--red); background: #fff; box-shadow: 0 0 0 4px rgba(217, 30, 42, 0.08); }
+
+    .role-pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .role-pick-btn {
+      padding: 16px 14px; border-radius: 15px; border: 1.5px solid var(--border);
+      background: var(--surface); font-family: inherit; text-align: left;
+      cursor: pointer; transition: var(--ease); box-shadow: var(--shadow-sm);
+    }
+    .role-pick-btn:hover { border-color: var(--red-border); background: #FFFDFD; transform: translateY(-1px); }
+    .role-pick-btn.selected { border-color: var(--red); background: var(--red-soft); box-shadow: 0 10px 22px -12px rgba(217, 30, 42, 0.45); }
+    .rp-icon { font-size: 1.25rem; margin-bottom: 6px; display: block; }
+    .rp-name { font-size: 0.91rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .role-pick-btn.selected .rp-name { color: var(--red-dark); }
+
+    /* ===== MATERI BLOCKS ===== */
+    .highlight-banner {
+      background: linear-gradient(135deg, #D91E2A, #B51621);
+      color: #fff; border-radius: 16px; padding: 17px 19px; margin-bottom: 16px;
+    }
+    .highlight-banner strong { display: block; font-size: 0.98rem; margin-bottom: 4px; }
+    .highlight-banner p { font-size: 0.85rem; color: rgba(255, 255, 255, 0.93); }
+
+    .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-bottom: 16px; }
+    .info-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .info-tile h4 { font-size: 0.85rem; font-weight: 800; color: var(--red); margin-bottom: 4px; }
+    .info-tile p { font-size: 0.82rem; color: var(--text); }
+
+    .principle-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .principle-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg);
+    }
+    .pr-num {
+      width: 27px; height: 27px; border-radius: 8px; background: var(--red); color: #fff;
+      font-size: 0.78rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .principle-item h4 { font-size: 0.89rem; font-weight: 800; margin-bottom: 2px; }
+    .principle-item p { font-size: 0.83rem; color: var(--muted); }
+
+    .callout-box {
+      background: var(--red-soft); border: 1px solid var(--red-border);
+      border-radius: 14px; padding: 15px 17px; margin-top: 4px;
+    }
+    .callout-box h4 { font-size: 0.86rem; font-weight: 800; color: var(--red-dark); margin-bottom: 6px; }
+    .callout-box ul { padding-left: 18px; font-size: 0.83rem; color: #7F1D1D; }
+    .callout-box li { margin-bottom: 5px; }
+
+    /* ===== SOP ACCORDION ===== */
+    .sop-acc { border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; background: var(--surface); }
+    .sop-acc.open { border-color: var(--red-border); }
+    .sop-acc-btn {
+      width: 100%; text-align: left; background: none; border: none; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-family: inherit;
+    }
+    .sop-acc-left { display: flex; align-items: center; gap: 11px; }
+    .sop-num { width: 28px; height: 28px; border-radius: 8px; background: var(--red-soft); color: var(--red); font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sop-acc.open .sop-num { background: var(--red); color: #fff; }
+    .sop-acc-title { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .sop-acc-sub { font-size: 0.78rem; color: var(--muted); }
+    .sop-acc-body { display: none; padding: 0 16px 15px 55px; border-top: 1px solid #F1F5F9; }
+    .sop-acc.open .sop-acc-body { display: block; }
+    .sop-mini-label { font-size: 0.71rem; font-weight: 800; text-transform: uppercase; color: var(--red); margin: 10px 0 5px; }
+    .sop-acc-body ul, .sop-acc-body ol { padding-left: 18px; font-size: 0.83rem; }
+    .sop-acc-body li { margin-bottom: 4px; }
+
+    /* ===== RITME HARIAN (CHECKLIST) ===== */
+    .rhythm-block {
+      border: 1px solid var(--border); border-radius: 16px; padding: 15px 17px;
+      margin-bottom: 12px; background: var(--bg);
+    }
+    .rhythm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .rhythm-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 0.84rem; font-weight: 800; color: var(--text); }
+    .rhythm-time { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--surface); color: var(--red); border: 1px solid var(--red-border); }
+    .habit-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); cursor: pointer; margin-bottom: 7px; user-select: none; transition: var(--ease);
+    }
+    .habit-row:last-child { margin-bottom: 0; }
+    .habit-row:hover { border-color: var(--red-border); }
+    .habit-row input { accent-color: var(--red); width: 18px; height: 18px; margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+    .habit-row span { font-size: 0.84rem; color: var(--text); }
+    .habit-row.checked { background: var(--green-soft); border-color: var(--green-border); }
+    .habit-row.checked span { color: #166534; font-weight: 600; }
+
+    /* ===== KUIS ===== */
+    .quiz-card { border: 1px solid var(--border); border-radius: 15px; padding: 16px 18px; margin-bottom: 13px; background: var(--bg); }
+    .quiz-q { font-size: 0.9rem; font-weight: 700; margin-bottom: 11px; }
+    .quiz-opt {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: var(--surface); margin-bottom: 7px; cursor: pointer; font-size: 0.84rem; transition: var(--ease);
+    }
+    .quiz-opt:hover { border-color: var(--red-border); }
+    .quiz-opt.picked { border-color: var(--red); background: var(--red-soft); font-weight: 600; }
+    .quiz-opt.correct { border-color: var(--green); background: var(--green-soft); color: #166534; }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); color: #991B1B; }
+    .quiz-opt input { accent-color: var(--red); margin-top: 3px; flex-shrink: 0; }
+    .quiz-exp { font-size: 0.79rem; margin-top: 8px; padding: 9px 12px; border-radius: 10px; background: var(--surface); border-left: 3px solid var(--red); color: var(--muted); }
+    .quiz-result-box { border-radius: 15px; padding: 15px 17px; margin-bottom: 16px; border: 1px solid var(--amber-border); background: var(--amber-soft); color: #92400E; }
+
+    /* ===== SERTIFIKAT ===== */
+    .cert-box { text-align: center; padding: 10px 4px; }
+    .cert-icon {
+      width: 66px; height: 66px; border-radius: 50%; background: var(--green-soft);
+      border: 2px solid var(--green-border); color: var(--green);
+      font-size: 1.9rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;
+    }
+    .cert-score {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px;
+      border-radius: 99px; background: var(--green-soft); color: #166534;
+      border: 1px solid var(--green-border); font-size: 0.92rem; font-weight: 800; margin: 12px 0 18px;
+    }
+    .cert-summary {
+      text-align: left; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px 18px; margin-bottom: 20px; font-size: 0.84rem;
+    }
+    .cert-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #EEF2F6; gap: 12px; }
+    .cert-row:last-child { border-bottom: none; }
+    .cert-row span:first-child { color: var(--muted); }
+    .cert-row strong { text-align: right; }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 140;
+      background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+    .bottom-inner { max-width: 780px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lock-hint { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .lock-hint.ready { color: var(--green); }
+    .nav-btns { display: flex; align-items: center; gap: 8px; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 20px; border-radius: 12px; border: none;
+      background: var(--red); color: #fff; font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: var(--ease);
+      box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.42); text-decoration: none;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--red-dark); transform: translateY(-1px); }
+    .btn-primary:disabled { background: #CBD5E1; color: #F8FAFC; box-shadow: none; cursor: not-allowed; }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 15px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 0.83rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 0.81rem; font-weight: 600; opacity: 0; pointer-events: none; z-index: 3000; transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 18px 13px 115px; }
+      .step-card { padding: 21px 16px; border-radius: 18px; }
+      .step-title { font-size: 1.22rem; }
+      .info-grid, .role-pick-grid { grid-template-columns: 1fr; }
+      .sop-acc-body { padding-left: 16px; }
+      .lock-hint { display: none; }
+      .bottom-inner { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER PERSENTASE -->
+  <div id="loaderOverlay" role="status" aria-live="polite">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="47"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
+      </svg>
+      <div class="ring-percent" id="ringPercent">0%</div>
+    </div>
+    <div class="loader-title" id="loaderTitle">Menyiapkan Onboarding JPS</div>
+    <div class="loader-status" id="loaderStatus">Mengambil modul & kuis terbaru...</div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" class="brand-logo" onerror="this.style.display='none';document.getElementById('brandFb').style.display='flex';" />
+        <div id="brandFb" class="brand-fb">JPS</div>
+      </div>
+      <div class="step-meta">
+        <span class="step-pill" id="stepPill">Mulai</span>
+        <span class="pct-label" id="topPct">0%</span>
+        <button type="button" class="refresh-sq" id="btnSyncNow" title="Muat Ulang Materi Terbaru dari Admin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><polyline points="21 3 21 8 16 8"></polyline></svg>
+        </button>
+      </div>
+    </div>
+    <div class="top-progress-track"><div class="top-progress-fill" id="topProgressFill"></div></div>
+  </header>
+
+  <!-- KONTEN -->
+  <main class="wrap">
+    <div id="stageContainer"></div>
+  </main>
+
+  <!-- NAVIGASI BAWAH -->
+  <footer class="bottom-bar" id="bottomBar">
+    <div class="bottom-inner">
+      <div class="lock-hint" id="lockHint">Isi nama & pilih role untuk mulai</div>
+      <div class="nav-btns">
+        <button type="button" class="btn-secondary" id="btnPrev" style="display:none;">← Kembali</button>
+        <button type="button" class="btn-primary" id="btnNext">Mulai Belajar →</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      var STATE_KEY = 'jps_onboarding_state_v24';
+      var CACHE_KEY = 'jps_onboarding_data_v24';
+
+      var appData = {
+        settings: { onboarding_pass_score: '80' },
+        roles: [], sops: [],
+        onboarding_modules: [],
+        onboarding_quizzes: []
+      };
+
+      var state = {
+        step: 0,
+        staffName: '',
+        roleId: '',
+        roleName: '',
+        unlockedIds: {},
+        checkedHabits: {},
+        quizAnswers: {},
+        quizGraded: false,
+        quizScore: 0,
+        savedToServer: false,
+        completedAt: ''
+      };
+
+      function byId(id) { return document.getElementById(id); }
+
+      /* ===== LOADER ===== */
+      var CIRC = 2 * Math.PI * 47, lTmr = null, cPct = 0;
+      function setLoader(p, st, ttl) {
+        cPct = Math.min(100, Math.max(0, Math.round(p)));
+        byId('ringProgress').style.strokeDashoffset = CIRC - (cPct / 100) * CIRC;
+        byId('ringPercent').textContent = cPct + '%';
+        if (st) byId('loaderStatus').textContent = st;
+        if (ttl) byId('loaderTitle').textContent = ttl;
+      }
+      function showLoader(ttl, st) {
+        clearInterval(lTmr);
+        byId('loaderOverlay').classList.remove('hidden');
+        setLoader(12, st || 'Menghubungkan...', ttl || 'Memproses');
+        lTmr = setInterval(function () { if (cPct < 52) setLoader(cPct + 8); else if (cPct < 88) setLoader(cPct + 4); }, 120);
+      }
+      function finishLoader(st) {
+        clearInterval(lTmr);
+        setLoader(100, st || 'Siap!');
+        setTimeout(function () { byId('loaderOverlay').classList.add('hidden'); }, 250);
+      }
+
+      /* ===== STATE & DATA ===== */
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STATE_KEY);
+          if (raw) state = Object.assign(state, JSON.parse(raw));
+        } catch (e) {}
+      }
+      function saveState() {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function fetchData(isManual) {
+        showLoader('Menyiapkan Onboarding JPS', isManual ? 'Menarik pembaruan dari Admin BD...' : 'Mengambil modul & kuis terbaru...');
+        fetch(API_URL + '?action=getAll&t=' + Date.now())
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (json) {
+            if (!json || json.status !== 'ok') throw new Error('Format data tidak valid');
+            appData = json;
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(json)); } catch (e) {}
+            finishLoader('Materi terbaru siap!');
+            renderCurrentStep();
+            if (isManual) showToast('Modul & bank soal terbaru berhasil dimuat ✓');
+          })
+          .catch(function () {
+            var cached = null;
+            try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
+            if (cached) {
+              appData = JSON.parse(cached);
+              finishLoader('Menggunakan data tersimpan');
+              renderCurrentStep();
+              showToast('Koneksi lambat — menampilkan salinan tersimpan');
+            } else {
+              finishLoader('Gagal memuat data');
+              byId('stageContainer').innerHTML =
+                '<div class="step-card" style="text-align:center;">' +
+                  '<h2 class="step-title">Belum Dapat Terhubung ke Database</h2>' +
+                  '<p class="step-sub">Pastikan koneksi internet aktif dan Apps Script v2.4 sudah di-deploy.</p>' +
+                  '<button type="button" class="btn-primary" id="btnRetryInit">Coba Muat Ulang</button>' +
+                '</div>';
+              byId('bottomBar').style.display = 'none';
+              byId('btnRetryInit').addEventListener('click', function () { fetchData(false); });
+            }
+          });
+      }
+
+      /* ===== DYNAMIC FLOW BUILDER ===== */
+      function getPassScore() {
+        return Number((appData.settings || {}).onboarding_pass_score) || 80;
+      }
+
+      function buildFlow() {
+        var steps = [{ type: 'start', id: 'start', label: 'Mulai' }];
+        var rid = state.roleId;
+        var allMods = (appData.onboarding_modules || []).slice().sort(function (a, b) {
+          return Number(a.sort_order) - Number(b.sort_order);
+        });
+
+        // 1. Modul Materi (umum + khusus role)
+        var materiMods = allMods.filter(function (m) {
+          return m.module_type !== 'ritme' && (m.role_id === 'all' || (rid && m.role_id === rid));
+        });
+        materiMods.forEach(function (m, idx) {
+          steps.push({ type: 'materi', id: m.mod_id || ('mat_' + idx), data: m, label: 'Materi' });
+        });
+
+        // 2. Ringkasan SOP Role (langsung dari sheet SOP_Steps)
+        if (rid) {
+          steps.push({ type: 'sop', id: 'sop_' + rid, label: 'SOP Role' });
+        }
+
+        // 3. Modul Ritme Harian (checklist Pagi-Siang-Sore)
+        var ritmeMods = allMods.filter(function (m) {
+          return m.module_type === 'ritme' && (m.role_id === 'all' || (rid && m.role_id === rid));
+        });
+        ritmeMods.forEach(function (m, idx) {
+          steps.push({ type: 'ritme', id: m.mod_id || ('rit_' + idx), data: m, label: 'Ritme Harian' });
+        });
+
+        // 4. Bank Soal Kuis (umum + khusus role)
+        var quizzes = (appData.onboarding_quizzes || []).filter(function (q) {
+          return q.role_id === 'all' || (rid && q.role_id === rid);
+        }).sort(function (a, b) {
+          return Number(a.sort_order) - Number(b.sort_order);
+        });
+        if (rid && quizzes.length > 0) {
+          steps.push({ type: 'quiz', id: 'quiz_' + rid, data: quizzes, label: 'Kuis' });
+        }
+
+        // 5. Sertifikat Selesai
+        steps.push({ type: 'done', id: 'done', label: 'Selesai ✓' });
+        return steps;
+      }
+
+      /* ===== SCROLL UNLOCK UNTUK BACAAN ===== */
+      var autoTimer = null;
+      function checkReadUnlock() {
+        var flow = buildFlow();
+        var cur = flow[state.step];
+        if (!cur || (cur.type !== 'materi' && cur.type !== 'sop')) return;
+        if (state.unlockedIds[cur.id]) { updateNavBar(); return; }
+        var docH = document.documentElement.scrollHeight;
+        if ((window.innerHeight + window.scrollY) >= (docH - 42)) {
+          state.unlockedIds[cur.id] = true;
+          saveState();
+          updateNavBar();
+        }
+      }
+      window.addEventListener('scroll', checkReadUnlock, { passive: true });
+      window.addEventListener('resize', checkReadUnlock);
+
+      function scheduleUnlockCheck() {
+        clearTimeout(autoTimer);
+        var flow = buildFlow();
+        var cur = flow[state.step];
+        if (!cur || (cur.type !== 'materi' && cur.type !== 'sop') || state.unlockedIds[cur.id]) return;
+        autoTimer = setTimeout(function () {
+          if (document.documentElement.scrollHeight <= window.innerHeight + 70) {
+            state.unlockedIds[cur.id] = true;
+            saveState();
+            updateNavBar();
+          } else {
+            checkReadUnlock();
+          }
+        }, 850);
+      }
+
+      /* ===== RENDER STEP AKTIF ===== */
+      function renderCurrentStep() {
+        var flow = buildFlow();
+        if (state.step >= flow.length) state.step = flow.length - 1;
+        if (state.step < 0) state.step = 0;
+
+        var cur = flow[state.step];
+        var totalContentSteps = Math.max(1, flow.length - 2);
+        var pct = flow.length > 1 ? Math.round((state.step / (flow.length - 1)) * 100) : 0;
+
+        byId('topPct').textContent = pct + '%';
+        byId('topProgressFill').style.width = pct + '%';
+
+        if (cur.type === 'start') byId('stepPill').textContent = 'Mulai';
+        else if (cur.type === 'done') byId('stepPill').textContent = 'Lulus ✓';
+        else byId('stepPill').textContent = state.step + '/' + totalContentSteps + ' • ' + cur.label;
+
+        var box = byId('stageContainer');
+        if (cur.type === 'start') renderStart(box);
+        else if (cur.type === 'materi') renderMateri(box, cur.data);
+        else if (cur.type === 'sop') renderSopRole(box);
+        else if (cur.type === 'ritme') renderRitme(box, cur.data);
+        else if (cur.type === 'quiz') renderQuiz(box, cur.data);
+        else renderDone(box);
+
+        updateNavBar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scheduleUnlockCheck();
+      }
+
+      function updateNavBar() {
+        var flow = buildFlow();
+        var cur = flow[state.step];
+        var prev = byId('btnPrev');
+        var next = byId('btnNext');
+        var hint = byId('lockHint');
+        var bar = byId('bottomBar');
+
+        if (!cur || cur.type === 'done') {
+          bar.style.display = 'none';
+          return;
+        }
+        bar.style.display = 'block';
+        prev.style.display = state.step > 0 ? 'inline-flex' : 'none';
+
+        if (cur.type === 'start') {
+          var ok0 = state.staffName.trim().length >= 2 && !!state.roleId;
+          next.disabled = !ok0;
+          next.textContent = 'Mulai Belajar →';
+          hint.className = 'lock-hint ' + (ok0 ? 'ready' : '');
+          hint.textContent = ok0 ? '✓ Siap mulai onboarding untuk ' + state.roleName : 'Isi namamu & pilih role terlebih dahulu';
+        } else if (cur.type === 'materi' || cur.type === 'sop') {
+          var unl = !!state.unlockedIds[cur.id];
+          next.disabled = !unl;
+          next.textContent = 'Berikutnya →';
+          hint.className = 'lock-hint ' + (unl ? 'ready' : '');
+          hint.textContent = unl ? '✓ Materi selesai dibaca — silakan lanjut' : '↓ Scroll ke bawah sampai selesai membaca';
+        } else if (cur.type === 'ritme') {
+          var hs = getRitmeStats(cur.data);
+          var doneAll = hs.total === 0 || hs.done === hs.total;
+          var nextStep = flow[state.step + 1];
+          next.disabled = !doneAll;
+          next.textContent = (nextStep && nextStep.type === 'quiz') ? 'Lanjut ke Kuis →' : 'Berikutnya →';
+          hint.className = 'lock-hint ' + (doneAll ? 'ready' : '');
+          hint.textContent = doneAll ? '✓ Semua kebiasaan harian dipahami' : 'Centang semua poin ritme harian (' + hs.done + '/' + hs.total + ')';
+        } else if (cur.type === 'quiz') {
+          var qs = cur.data || [];
+          var passScore = getPassScore();
+          var answered = qs.filter(function (q) { return state.quizAnswers[q.quiz_id] !== undefined; }).length;
+          if (!state.quizGraded) {
+            next.disabled = answered < qs.length;
+            next.textContent = 'Periksa Jawaban';
+            hint.className = 'lock-hint ' + (answered === qs.length ? 'ready' : '');
+            hint.textContent = answered === qs.length ? '✓ Semua soal terjawab — klik Periksa' : 'Jawab semua soal (' + answered + '/' + qs.length + ')';
+          } else if (state.quizScore >= passScore) {
+            next.disabled = false;
+            next.textContent = 'Lihat Sertifikat →';
+            hint.className = 'lock-hint ready';
+            hint.textContent = '🎉 Lulus dengan skor ' + state.quizScore + '%!';
+          } else {
+            next.disabled = false;
+            next.textContent = 'Ulangi Kuis';
+            hint.className = 'lock-hint';
+            hint.textContent = 'Skor ' + state.quizScore + '% (minimal ' + passScore + '%). Pelajari pembahasan lalu ulangi.';
+          }
+        }
+      }
+
+      /* ===== RENDER: START ===== */
+      function renderStart(box) {
+        var roles = appData.roles || [];
+        var icons = { sales_lpk: '🏫', cs: '🎧', internship: '📦', stok_titip: '📋' };
+        box.innerHTML =
+          '<div class="step-card">' +
+            '<span class="kicker">Selamat Datang di Tim JPS</span>' +
+            '<h1 class="step-title">Panduan Onboarding Staf Baru</h1>' +
+            '<p class="step-sub">Pelajari produk JPS, budaya kerja, SOP khusus posisimu, dan ritme harian sebelum mulai bertugas.</p>' +
+            '<label class="field-label" for="obName">Nama Lengkap / Panggilan *</label>' +
+            '<input type="text" id="obName" class="field-input" placeholder="Ketik namamu di sini..." value="' + escapeHtml(state.staffName) + '" />' +
+            '<label class="field-label">Pilih Posisi / Role Kamu *</label>' +
+            '<div class="role-pick-grid">' +
+              roles.map(function (r) {
+                return '<button type="button" class="role-pick-btn ' + (state.roleId === r.role_id ? 'selected' : '') + '" data-rid="' + escapeHtml(r.role_id) + '" data-rname="' + escapeHtml(r.role_name) + '">' +
+                  '<span class="rp-icon">' + (icons[r.role_id] || '📌') + '</span>' +
+                  '<div class="rp-name">' + escapeHtml(r.role_name) + '</div>' +
+                '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+
+        byId('obName').addEventListener('input', function () {
+          state.staffName = this.value;
+          saveState();
+          updateNavBar();
+        });
+        box.querySelectorAll('[data-rid]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var newRid = this.getAttribute('data-rid');
+            if (state.roleId !== newRid) {
+              state.checkedHabits = {};
+              state.quizAnswers = {};
+              state.quizGraded = false;
+              state.quizScore = 0;
+            }
+            state.roleId = newRid;
+            state.roleName = this.getAttribute('data-rname');
+            saveState();
+            box.querySelectorAll('[data-rid]').forEach(function (x) { x.classList.toggle('selected', x === btn); });
+            updateNavBar();
+          });
+        });
+      }
+
+      /* ===== RENDER: MODUL MATERI DINAMIS ===== */
+      function renderMateri(box, mod) {
+        var hlHtml = '';
+        if (mod.highlight_text && String(mod.highlight_text).trim()) {
+          var hp = splitPipe(mod.highlight_text);
+          hlHtml = '<div class="highlight-banner">' +
+            (hp.title ? '<strong>' + escapeHtml(hp.title) + '</strong>' : '') +
+            '<p>' + escapeHtml(hp.body) + '</p></div>';
+        }
+
+        var lines = splitLines(mod.items_text);
+        var itemsHtml = '';
+        if (lines.length) {
+          if (hlHtml) {
+            // Gaya grid 2 kolom untuk modul dengan kotak sorotan
+            itemsHtml = '<div class="info-grid">' + lines.map(function (ln) {
+              var p = splitPipe(ln);
+              return '<div class="info-tile">' + (p.title ? '<h4>' + escapeHtml(p.title) + '</h4>' : '') + '<p>' + escapeHtml(p.body) + '</p></div>';
+            }).join('') + '</div>';
+          } else {
+            // Gaya daftar bernomor untuk modul prinsip/budaya
+            itemsHtml = '<div class="principle-list">' + lines.map(function (ln, idx) {
+              var p = splitPipe(ln);
+              return '<div class="principle-item"><div class="pr-num">' + (idx + 1) + '</div><div>' +
+                (p.title ? '<h4>' + escapeHtml(p.title) + '</h4>' : '') +
+                '<p>' + escapeHtml(p.body) + '</p></div></div>';
+            }).join('') + '</div>';
+          }
+        }
+
+        var calloutHtml = '';
+        var cLines = splitLines(mod.callout_text);
+        if ((mod.callout_title && String(mod.callout_title).trim()) || cLines.length) {
+          calloutHtml = '<div class="callout-box">' +
+            (mod.callout_title ? '<h4>' + escapeHtml(mod.callout_title) + '</h4>' : '') +
+            (cLines.length ? '<ul>' + cLines.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul>' : '') +
+          '</div>';
+        }
+
+        box.innerHTML =
+          '<div class="step-card">' +
+            (mod.kicker ? '<span class="kicker">' + escapeHtml(mod.kicker) + '</span>' : '') +
+            '<h2 class="step-title">' + escapeHtml(mod.title) + '</h2>' +
+            (mod.subtitle ? '<p class="step-sub">' + escapeHtml(mod.subtitle) + '</p>' : '') +
+            hlHtml + itemsHtml + calloutHtml +
+          '</div>';
+      }
+
+      /* ===== RENDER: RINGKASAN SOP ROLE ===== */
+      function renderSopRole(box) {
+        var roleSops = (appData.sops || []).filter(function (x) { return x.role_id === state.roleId; });
+        box.innerHTML =
+          '<div class="step-card">' +
+            '<span class="kicker">SOP Resmi • ' + escapeHtml(state.roleName) + '</span>' +
+            '<h2 class="step-title">Alur Kerja ' + escapeHtml(state.roleName) + '</h2>' +
+            '<p class="step-sub">Tahapan SOP berikut tersinkronisasi langsung dengan Guide Book JPS. Klik judul tahap untuk melihat langkah kerja, aturan wajib, dan target KPI.</p>' +
+            (roleSops.length ? roleSops.map(function (sop, idx) {
+              var steps = splitLines(sop.steps), rules = splitLines(sop.rules), kpis = splitLines(sop.kpis);
+              return '<div class="sop-acc ' + (idx === 0 ? 'open' : '') + '">' +
+                '<button type="button" class="sop-acc-btn">' +
+                  '<div class="sop-acc-left"><span class="sop-num">' + escapeHtml(String(sop.stage_order || (idx + 1))) + '</span><div><div class="sop-acc-title">' + escapeHtml(sop.stage_title) + '</div><div class="sop-acc-sub">' + escapeHtml(sop.summary) + '</div></div></div>' +
+                  '<span style="color:var(--muted);font-weight:800;">▾</span>' +
+                '</button>' +
+                '<div class="sop-acc-body">' +
+                  '<div class="sop-mini-label">Langkah Utama</div><ol>' + steps.map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ol>' +
+                  '<div class="sop-mini-label">Aturan Wajib</div><ul>' + rules.map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ul>' +
+                  '<div class="sop-mini-label">Target / KPI</div><ul>' + kpis.map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ul>' +
+                '</div>' +
+              '</div>';
+            }).join('') : '<div class="callout-box"><h4>Info SOP</h4><p>Daftar SOP lengkap bisa langsung kamu baca di halaman <strong>Guide Book</strong>.</p></div>') +
+          '</div>';
+
+        box.querySelectorAll('.sop-acc-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            this.closest('.sop-acc').classList.toggle('open');
+            setTimeout(checkReadUnlock, 100);
+          });
+        });
+      }
+
+      /* ===== RENDER: RITME HARIAN DINAMIS ===== */
+      function parseRitmeGroups(mod) {
+        var lines = splitLines(mod.items_text);
+        var groups = [], map = {};
+        lines.forEach(function (ln, idx) {
+          var p = splitPipe(ln);
+          var gRaw = p.title || 'Checklist Harian';
+          if (!map[gRaw]) {
+            var match = gRaw.match(/^([^\(]+)\(([^\)]+)\)/);
+            var gName = match ? match[1].trim() : gRaw;
+            var gTime = match ? match[2].trim() : '';
+            var low = gName.toLowerCase();
+            var icon = low.indexOf('pagi') !== -1 ? '🌅' : (low.indexOf('siang') !== -1 ? '☀️' : (low.indexOf('sore') !== -1 || low.indexOf('malam') !== -1 ? '🌇' : '📌'));
+            map[gRaw] = { name: gName, time: gTime, icon: icon, items: [] };
+            groups.push(map[gRaw]);
+          }
+          map[gRaw].items.push({ key: mod.mod_id + '_' + idx, text: p.body });
+        });
+        return groups;
+      }
+
+      function getRitmeStats(mod) {
+        var lines = splitLines(mod.items_text), done = 0;
+        lines.forEach(function (_, idx) { if (state.checkedHabits[mod.mod_id + '_' + idx]) done++; });
+        return { total: lines.length, done: done };
+      }
+
+      function renderRitme(box, mod) {
+        var groups = parseRitmeGroups(mod);
+        box.innerHTML =
+          '<div class="step-card">' +
+            (mod.kicker ? '<span class="kicker">' + escapeHtml(mod.kicker) + '</span>' : '<span class="kicker">Ritme Harian</span>') +
+            '<h2 class="step-title">' + escapeHtml(mod.title) + '</h2>' +
+            '<p class="step-sub">' + escapeHtml(mod.subtitle || 'Centang setiap kebiasaan kerja harian di bawah sebagai tanda kamu siap menjalankannya setiap hari.') + '</p>' +
+            groups.map(function (g) {
+              return '<div class="rhythm-block">' +
+                '<div class="rhythm-head"><span class="rhythm-badge">' + g.icon + ' ' + escapeHtml(g.name) + '</span>' + (g.time ? '<span class="rhythm-time">' + escapeHtml(g.time) + '</span>' : '') + '</div>' +
+                g.items.map(function (it) {
+                  var ck = !!state.checkedHabits[it.key];
+                  return '<label class="habit-row ' + (ck ? 'checked' : '') + '"><input type="checkbox" data-hk="' + escapeHtml(it.key) + '" ' + (ck ? 'checked' : '') + ' /><span>' + escapeHtml(it.text) + '</span></label>';
+                }).join('') +
+              '</div>';
+            }).join('') +
+          '</div>';
+
+        box.querySelectorAll('[data-hk]').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            state.checkedHabits[this.getAttribute('data-hk')] = this.checked;
+            saveState();
+            this.closest('.habit-row').classList.toggle('checked', this.checked);
+            updateNavBar();
+          });
+        });
+      }
+
+      /* ===== RENDER: KUIS DINAMIS ===== */
+      function renderQuiz(box, quizzes) {
+        var passScore = getPassScore();
+        var resBanner = '';
+        if (state.quizGraded) {
+          if (state.quizScore >= passScore) {
+            resBanner = '<div class="quiz-result-box" style="background:var(--green-soft);border-color:var(--green-border);color:#166534;"><strong>🎉 Selamat! Kamu Lulus Kuis (' + state.quizScore + '%)</strong><div style="font-size:0.82rem;margin-top:2px;">Klik <strong>Lihat Sertifikat</strong> di bawah untuk menyelesaikan onboarding.</div></div>';
+          } else {
+            resBanner = '<div class="quiz-result-box"><strong>Skor kamu ' + state.quizScore + '% (Minimal lulus ' + passScore + '%)</strong><div style="font-size:0.82rem;margin-top:2px;">Baca pembahasan pada soal yang keliru lalu klik <strong>Ulangi Kuis</strong>.</div></div>';
+          }
+        }
+
+        box.innerHTML =
+          '<div class="step-card">' +
+            '<span class="kicker">Cek Pemahaman • ' + quizzes.length + ' Soal</span>' +
+            '<h2 class="step-title">Kuis Siap Kerja Tim JPS</h2>' +
+            '<p class="step-sub">Syarat lulus minimal <strong>' + passScore + '%</strong>. Hasil kelulusan akan otomatis tercatat di Dashboard Admin BD.</p>' +
+            resBanner +
+            quizzes.map(function (q, qi) {
+              var opts = [q.opt_a, q.opt_b, q.opt_c, q.opt_d];
+              var ans = Number(q.correct_index) || 0;
+              var picked = state.quizAnswers[q.quiz_id];
+              return '<div class="quiz-card">' +
+                '<div class="quiz-q">' + (qi + 1) + '. ' + escapeHtml(q.question) + '</div>' +
+                opts.map(function (opt, oi) {
+                  var cls = '';
+                  if (!state.quizGraded) {
+                    if (picked === oi) cls = 'picked';
+                  } else {
+                    if (oi === ans) cls = 'correct';
+                    else if (picked === oi && oi !== ans) cls = 'wrong';
+                  }
+                  return '<label class="quiz-opt ' + cls + '"><input type="radio" name="' + escapeHtml(q.quiz_id) + '" data-qid="' + escapeHtml(q.quiz_id) + '" value="' + oi + '" ' + (picked === oi ? 'checked' : '') + ' ' + (state.quizGraded ? 'disabled' : '') + ' /><span>' + escapeHtml(opt) + '</span></label>';
+                }).join('') +
+                (state.quizGraded && q.explanation ? '<div class="quiz-exp"><strong>Pembahasan:</strong> ' + escapeHtml(q.explanation) + '</div>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>';
+
+        if (!state.quizGraded) {
+          box.querySelectorAll('[data-qid]').forEach(function (rad) {
+            rad.addEventListener('change', function () {
+              state.quizAnswers[this.getAttribute('data-qid')] = Number(this.value);
+              saveState();
+              renderQuiz(box, quizzes);
+              updateNavBar();
+            });
+          });
+        }
+      }
+
+      function gradeQuiz(quizzes) {
+        var correct = 0, passScore = getPassScore();
+        quizzes.forEach(function (q) {
+          if (state.quizAnswers[q.quiz_id] === (Number(q.correct_index) || 0)) correct++;
+        });
+        state.quizScore = quizzes.length ? Math.round((correct / quizzes.length) * 100) : 100;
+        state.quizGraded = true;
+        saveState();
+
+        if (state.quizScore >= passScore) {
+          submitOnboardingResult(state.quizScore);
+        } else {
+          renderQuiz(byId('stageContainer'), quizzes);
+          updateNavBar();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function submitOnboardingResult(score) {
+        state.completedAt = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        showLoader('Mencatat Kelulusan', 'Mengirim skor onboarding ke Dashboard BD...');
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submitOnboarding',
+            data: {
+              staff_name: state.staffName.trim(),
+              role_id: state.roleId,
+              role_name: state.roleName,
+              score: score,
+              passed: true
+            }
+          })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            state.savedToServer = !!(json && json.status === 'ok');
+            state.step = buildFlow().length - 1;
+            saveState();
+            finishLoader('Kelulusan tercatat!');
+            renderCurrentStep();
+          })
+          .catch(function () {
+            state.savedToServer = false;
+            state.step = buildFlow().length - 1;
+            saveState();
+            finishLoader('Selesai');
+            renderCurrentStep();
+          });
+      }
+
+      /* ===== RENDER: SERTIFIKAT ===== */
+      function renderDone(box) {
+        box.innerHTML =
+          '<div class="step-card cert-box">' +
+            '<div class="cert-icon">✓</div>' +
+            '<span class="kicker">Onboarding Selesai</span>' +
+            '<h2 class="step-title">Selamat Bergabung, ' + escapeHtml(state.staffName) + '!</h2>' +
+            '<p class="step-sub" style="margin-bottom:8px;">Kamu telah menuntaskan seluruh materi, SOP, ritme harian, dan cek pemahaman tim JPS.</p>' +
+            '<div class="cert-score">Skor Pemahaman: ' + state.quizScore + '% • LULUS</div>' +
+            '<div class="cert-summary">' +
+              '<div class="cert-row"><span>Nama Staf</span><strong>' + escapeHtml(state.staffName) + '</strong></div>' +
+              '<div class="cert-row"><span>Posisi / Role</span><strong>' + escapeHtml(state.roleName) + '</strong></div>' +
+              '<div class="cert-row"><span>Waktu Selesai</span><strong>' + escapeHtml(state.completedAt || '-') + '</strong></div>' +
+              '<div class="cert-row"><span>Laporan ke BD</span><strong style="color:' + (state.savedToServer ? 'var(--green)' : 'var(--amber)') + ';">' + (state.savedToServer ? '✓ Otomatis tercatat di Dashboard Admin BD' : 'Tersimpan di perangkat (tunjukkan layar ini ke BD)') + '</strong></div>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">' +
+              '<a href="guidebook.html" class="btn-primary">Buka Portal Kerja (Guide Book) →</a>' +
+              '<button type="button" class="btn-secondary" id="btnResetOb">Ulangi untuk Staf Lain</button>' +
+            '</div>' +
+          '</div>';
+
+        byId('btnResetOb').addEventListener('click', function () {
+          try { localStorage.removeItem(STATE_KEY); } catch (e) {}
+          state = { step: 0, staffName: '', roleId: '', roleName: '', unlockedIds: {}, checkedHabits: {}, quizAnswers: {}, quizGraded: false, quizScore: 0, savedToServer: false, completedAt: '' };
+          renderCurrentStep();
+        });
+      }
+
+      /* ===== NAV EVENTS ===== */
+      byId('btnSyncNow').addEventListener('click', function () { fetchData(true); });
+
+      byId('btnPrev').addEventListener('click', function () {
+        if (state.step > 0) {
+          state.step--;
+          saveState();
+          renderCurrentStep();
+        }
+      });
+
+      byId('btnNext').addEventListener('click', function () {
+        var flow = buildFlow();
+        var cur = flow[state.step];
+        if (!cur) return;
+
+        if (cur.type === 'quiz') {
+          var passScore = getPassScore();
+          if (!state.quizGraded) {
+            gradeQuiz(cur.data);
+          } else if (state.quizScore >= passScore) {
+            state.step = flow.length - 1;
+            saveState();
+            renderCurrentStep();
+          } else {
+            state.quizAnswers = {};
+            state.quizGraded = false;
+            state.quizScore = 0;
+            saveState();
+            renderQuiz(byId('stageContainer'), cur.data);
+            updateNavBar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
+
+        // Jika langkah selanjutnya langsung "done" (misal tidak ada soal kuis aktif)
+        var nextStep = flow[state.step + 1];
+        if (nextStep && nextStep.type === 'done') {
+          state.quizScore = 100;
+          submitOnboardingResult(100);
+          return;
+        }
+
+        if (state.step < flow.length - 1) {
+          state.step++;
+          saveState();
+          renderCurrentStep();
+        }
+      });
+
+      /* ===== UTILS ===== */
+      function splitLines(t) { return String(t || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+      function splitPipe(str) {
+        var s = String(str || ''), idx = s.indexOf('|');
+        if (idx === -1) return { title: '', body: s.trim() };
+        return { title: s.slice(0, idx).trim(), body: s.slice(idx + 1).trim() };
+      }
+      function escapeHtml(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+      var tmr = null;
+      function showToast(m) { var e = byId('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(function () { e.classList.remove('show'); }, 2600); }
+
+      loadState();
+      fetchData(false);
+    })();
+  </script>
+</body>
+</html>
