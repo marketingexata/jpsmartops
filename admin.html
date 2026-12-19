@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JPS Admin — Dashboard BD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D91E2A;
+      --red-dark: #B51621;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --green: #16A34A;
+      --green-soft: #F0FDF4;
+      --green-border: #BBF7D0;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --topbar-h: 60px;
+      --sidebar-w: 258px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --ease: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.56;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+
+    /* ===== LOADER PERSENTASE ===== */
+    #loaderOverlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.96); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ring-wrap { position: relative; width: 108px; height: 108px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 7; }
+    .ring-progress { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 295.31; stroke-dashoffset: 295.31; transition: stroke-dashoffset 0.2s ease; }
+    .ring-percent { position: absolute; font-size: 1.28rem; font-weight: 800; color: var(--text); }
+    .loader-title { font-size: 0.93rem; font-weight: 700; margin-bottom: 2px; }
+    .loader-status { font-size: 0.79rem; color: var(--muted); }
+
+    /* ===== PIN GATE ===== */
+    #pinGate {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+      background: radial-gradient(circle at top right, #FEF2F2 0%, #F8FAFC 52%, #FFFFFF 100%);
+    }
+    #pinGate.hidden { display: none; }
+    .pin-card {
+      width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 32px 26px 26px; box-shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.14); text-align: center;
+    }
+    .pin-logo { height: 38px; width: auto; object-fit: contain; margin: 0 auto 14px; display: block; }
+    .pin-logo-fb { width: 46px; height: 46px; border-radius: 13px; background: var(--red); color: #fff; font-weight: 800; display: none; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .pin-badge { display: inline-block; padding: 4px 11px; border-radius: 99px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+    .pin-card h1 { font-size: 1.32rem; font-weight: 800; margin-bottom: 6px; }
+    .pin-card p { font-size: 0.83rem; color: var(--muted); margin-bottom: 20px; }
+    .pin-input {
+      width: 100%; padding: 13px 16px; border-radius: 13px; border: 1.5px solid var(--border);
+      background: var(--bg); font-family: inherit; font-size: 1.05rem; font-weight: 700;
+      text-align: center; letter-spacing: 0.18em; outline: none; margin-bottom: 10px;
+    }
+    .pin-input:focus { border-color: var(--red); background: #fff; box-shadow: 0 0 0 4px rgba(217, 30, 42, 0.1); }
+    .pin-err { font-size: 0.79rem; color: var(--red); font-weight: 600; min-height: 20px; margin-bottom: 8px; }
+
+    /* ===== ADMIN SHELL ===== */
+    #adminShell { display: none; min-height: 100vh; }
+    #adminShell.active { display: block; }
+
+    .topbar { position: sticky; top: 0; z-index: 200; height: var(--topbar-h); background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--border); }
+    .topbar-inner { height: 100%; max-width: 1360px; margin: 0 auto; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .hamburger-btn { display: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); align-items: center; justify-content: center; cursor: pointer; }
+    .brand-logo { height: 30px; width: auto; object-fit: contain; display: block; }
+    .brand-fb { width: 34px; height: 34px; border-radius: 9px; background: var(--red); color: #fff; font-weight: 800; font-size: 0.82rem; display: none; align-items: center; justify-content: center; }
+    .admin-tag { padding: 3px 9px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border); font-size: 0.72rem; font-weight: 800; color: var(--text); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .ver-pill { padding: 5px 10px; border-radius: 99px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); font-size: 0.73rem; font-weight: 800; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: var(--ease);
+    }
+    .icon-btn:hover { border-color: var(--red-border); color: var(--red); background: var(--red-soft); }
+    .icon-btn svg { width: 15px; height: 15px; }
+
+    /* Layout Sidebar + Main */
+    .admin-layout { max-width: 1360px; margin: 0 auto; display: flex; align-items: flex-start; min-height: calc(100vh - var(--topbar-h)); }
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h)); background: var(--surface); border-right: 1px solid var(--border);
+      padding: 16px 13px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; z-index: 150;
+    }
+    .sb-backdrop { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.45); z-index: 240; }
+    .sb-backdrop.open { display: block; }
+    .sb-mobile-head { display: none; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .sb-section-label { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 10px 10px 6px; }
+    .sb-section-label:first-child { padding-top: 2px; }
+    .sb-nav { display: flex; flex-direction: column; gap: 4px; }
+    .sb-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 11px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 0.83rem; font-weight: 700; cursor: pointer; text-align: left; transition: var(--ease);
+    }
+    .sb-item-left { display: flex; align-items: center; gap: 10px; }
+    .sb-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .sb-item:hover { background: var(--bg); color: var(--text); }
+    .sb-item.active { background: var(--red); color: #fff; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45); }
+    .sb-badge { font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--red-soft); color: var(--red); }
+    .sb-badge.neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .sb-item.active .sb-badge { background: rgba(255, 255, 255, 0.22); color: #fff; border-color: transparent; }
+
+    .sb-footer { padding-top: 12px; margin-top: 14px; border-top: 1px solid var(--border); }
+    .logout-btn { width: 100%; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: inherit; font-size: 0.79rem; font-weight: 700; cursor: pointer; }
+    .logout-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+    /* Main Content */
+    .main-area { flex: 1; min-width: 0; padding: 22px 26px 76px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .page-head h2 { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em; }
+    .page-head p { font-size: 0.82rem; color: var(--muted); }
+
+    /* Cards, Achievement Bars, Grids & Tables */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 19px 21px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .card-head h3 { font-size: 0.96rem; font-weight: 800; }
+    .card-head p { font-size: 0.78rem; color: var(--muted); }
+
+    .ach-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .ach-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px 18px; box-shadow: var(--shadow-sm); }
+    .ach-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .ach-title { font-size: 0.8rem; font-weight: 800; }
+    .ach-nums { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-left: 6px; }
+    .ach-pct { font-size: 0.98rem; font-weight: 800; color: var(--red); }
+    .ach-pct.full { color: var(--green); }
+    .ach-track { height: 9px; width: 100%; background: #EEF2F6; border-radius: 99px; overflow: hidden; }
+    .ach-fill { height: 100%; background: linear-gradient(90deg, #EF4444, #D91E2A); border-radius: 99px; transition: width 0.55s ease; }
+    .ach-fill.full { background: linear-gradient(90deg, #22C55E, #16A34A); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 11px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 14px 16px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 0.73rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .kpi-val { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-val span { font-size: 0.75rem; font-weight: 700; color: var(--red); margin-left: 5px; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* Bar Chart */
+    .chart-stage { background: #FCFDFE; border: 1px solid #F1F5F9; border-radius: 14px; padding: 14px 14px 10px; }
+    .bar-chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(66px, 1fr); gap: 12px; align-items: end; height: 154px; overflow-x: auto; padding-top: 18px; border-bottom: 1px solid var(--border); }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 5px; }
+    .bar-pct { font-size: 0.73rem; font-weight: 800; }
+    .bar-pct.zero { color: var(--muted); font-weight: 600; }
+    .bar-track { width: 100%; max-width: 40px; height: 94px; background: #F1F5F9; border-radius: 9px 9px 4px 4px; display: flex; align-items: flex-end; overflow: hidden; }
+    .bar-fill { width: 100%; height: 0%; background: linear-gradient(180deg, #EF4444, #D91E2A); border-radius: 8px 8px 4px 4px; transition: height 0.6s ease; }
+    .bar-fill.full { background: linear-gradient(180deg, #22C55E, #16A34A); }
+    .bar-label { font-size: 0.71rem; font-weight: 700; color: var(--muted); text-align: center; padding-top: 6px; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Buttons & Fields */
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 11px; border: none; background: var(--red); color: #fff; font-family: inherit; font-size: 0.83rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.42); }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 11px; border-radius: 9px; border: 1px solid var(--red-border); background: var(--red-soft); color: var(--red); font-family: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; border-radius: 8px; }
+
+    .field-label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 5px; }
+    .field-hint { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    .field-input, .field-select, .field-textarea { width: 100%; padding: 10px 13px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 0.84rem; color: var(--text); outline: none; }
+    .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.09); }
+    .field-textarea { min-height: 88px; resize: vertical; line-height: 1.55; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .field-group { margin-bottom: 12px; }
+
+    .role-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+    .role-pill { padding: 8px 15px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 0.81rem; font-weight: 700; cursor: pointer; }
+    .role-pill.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .sub-tabs { display: inline-flex; flex-wrap: wrap; background: #EFEFEF; padding: 4px; border-radius: 12px; gap: 4px; margin-bottom: 16px; }
+    .sub-tab { border: none; background: transparent; padding: 8px 15px; border-radius: 9px; font-family: inherit; font-size: 0.81rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: var(--ease); }
+    .sub-tab.active { background: var(--surface); color: var(--red); box-shadow: var(--shadow-sm); }
+
+    .mini-switch { display: inline-flex; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: 10px; gap: 3px; }
+    .mini-switch button { border: none; background: transparent; padding: 5px 11px; border-radius: 7px; font-family: inherit; font-size: 0.73rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .mini-switch button.active { background: var(--surface); color: var(--red); box-shadow: var(--shadow-sm); }
+
+    .pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 0.71rem; font-weight: 700; }
+    .pill.red { background: var(--red-soft); color: var(--red); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.gray { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th { text-align: left; font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 9px 11px; border-bottom: 1.5px solid var(--border); background: #FCFDFE; white-space: nowrap; }
+    td { padding: 10px 11px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    tr:hover td { background: #FAFCFF; }
+
+    /* Banner Preview */
+    .banner-prev { border-radius: 15px; padding: 14px 18px; border: 1px solid var(--border); background: var(--surface); position: relative; overflow: hidden; }
+    .banner-prev::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--red); }
+    .banner-prev.urgency-urgent { background: linear-gradient(135deg, #D91E2A, #B51621); border-color: #B51621; color: #fff; }
+    .banner-prev.urgency-urgent::before { background: rgba(255, 255, 255, 0.45); }
+    .banner-prev.urgency-warning { background: var(--amber-soft); border-color: var(--amber-border); color: #78350F; }
+    .banner-prev.urgency-warning::before { background: var(--amber); }
+
+    /* Daily Tasks Manager */
+    .task-stage-box { border: 1px solid var(--border); border-radius: 15px; background: var(--surface); padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+    .task-stage-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #F1F5F9; }
+    .task-item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 7px; }
+    .task-item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .task-num { width: 22px; height: 22px; border-radius: 6px; background: var(--red-soft); color: var(--red); font-size: 0.72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .task-text { font-size: 0.84rem; font-weight: 600; word-break: break-word; }
+    .task-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .mini-icon-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.76rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .mini-icon-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+    .item-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 15px 18px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+    .item-card-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .item-card h4 { font-size: 0.93rem; font-weight: 800; margin-bottom: 3px; }
+    .item-card .sub { font-size: 0.79rem; color: var(--muted); }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Quiz option preview in Admin */
+    .qz-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+    .qz-opt-box { font-size: 0.78rem; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
+    .qz-opt-box.correct { border-color: var(--green-border); background: var(--green-soft); color: #166534; font-weight: 700; }
+
+    .check-inline-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .check-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .check-chip input { accent-color: var(--red); }
+
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.48); z-index: 600; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border-radius: 20px; width: 100%; max-width: 680px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 52px rgba(15, 23, 42, 0.25); }
+    .modal-head { padding: 16px 21px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h3 { font-size: 0.98rem; font-weight: 800; }
+    .modal-close { border: none; background: var(--bg); width: 32px; height: 32px; border-radius: 10px; cursor: pointer; color: var(--muted); }
+    .modal-body { padding: 17px 21px; overflow-y: auto; }
+    .modal-foot { padding: 13px 21px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #FCFDFE; }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.81rem; font-weight: 600; opacity: 0; pointer-events: none; z-index: 3000; transition: all 0.28s ease; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty-state { text-align: center; padding: 32px 16px; background: var(--surface); border: 1px dashed var(--border); border-radius: 15px; color: var(--muted); font-size: 0.84rem; }
+
+    @media (max-width: 920px) {
+      .hamburger-btn { display: inline-flex; }
+      .sidebar { position: fixed; top: 0; left: 0; height: 100vh; width: 274px; max-width: 84vw; z-index: 260; transform: translateX(-105%); transition: transform 0.28s ease; box-shadow: 16px 0 40px rgba(15, 23, 42, 0.2); }
+      .sidebar.drawer-open { transform: translateX(0); }
+      .sb-mobile-head { display: flex; }
+      .main-area { padding: 16px 14px 68px; }
+      .ach-grid, .qz-opt-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .icon-btn span.lbl, .admin-tag { display: none; }
+      .task-item-row { flex-direction: column; align-items: stretch; }
+      .task-actions { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER PERSENTASE -->
+  <div id="loaderOverlay" class="hidden" role="status" aria-live="polite">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="47"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
+      </svg>
+      <div class="ring-percent" id="ringPercent">0%</div>
+    </div>
+    <div class="loader-title" id="loaderTitle">Memproses Data Admin</div>
+    <div class="loader-status" id="loaderStatus">Menghubungkan ke Spreadsheet JPS...</div>
+  </div>
+
+  <!-- PIN GATE -->
+  <section id="pinGate">
+    <div class="pin-card">
+      <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" class="pin-logo" onerror="this.style.display='none';document.getElementById('pinLogoFb').style.display='flex';" />
+      <div id="pinLogoFb" class="pin-logo-fb">JPS</div>
+      <span class="pin-badge">Business Development Console</span>
+      <h1>Masuk Admin JPS</h1>
+      <p>Masukkan PIN Admin untuk mengelola SOP, pekerjaan harian, script, onboarding staf baru, dan evaluasi tim.</p>
+      <form id="pinForm">
+        <input type="password" id="pinInput" class="pin-input" placeholder="•••••••" autocomplete="current-password" required />
+        <div class="pin-err" id="pinErr"></div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:12px;">Buka Dashboard Admin</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ADMIN SHELL -->
+  <div id="adminShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button type="button" class="hamburger-btn" id="btnHamburger" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" class="brand-logo" onerror="this.style.display='none';document.getElementById('brandFb').style.display='flex';" />
+          <div id="brandFb" class="brand-fb">JPS</div>
+          <span class="admin-tag">Admin BD</span>
+        </div>
+
+        <div class="top-actions">
+          <span class="ver-pill" id="verPill">v2.4.0</span>
+          <button type="button" class="icon-btn" id="btnRefresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><polyline points="21 3 21 8 16 8"></polyline></svg>
+            <span class="lbl">Refresh</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="sb-backdrop" id="sbBackdrop"></div>
+    <div class="admin-layout">
+      <aside class="sidebar" id="sidebar">
+        <div>
+          <div class="sb-mobile-head">
+            <strong style="font-size:0.9rem;">Menu Admin BD</strong>
+            <button type="button" class="mini-icon-btn" id="btnCloseDrawer">✕</button>
+          </div>
+
+          <div class="sb-section-label">Pemantauan & Evaluasi</div>
+          <nav class="sb-nav">
+            <button type="button" class="sb-item active" data-sec="overview">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg><span>Overview & Evaluasi</span></span>
+            </button>
+            <button type="button" class="sb-item" data-sec="problems">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>Problem Harian</span></span>
+              <span class="sb-badge" id="navOpenProb">0</span>
+            </button>
+            <button type="button" class="sb-item" data-sec="onboarding">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span>Onboarding Staf</span></span>
+              <span class="sb-badge neutral" id="navOnbCount">0</span>
+            </button>
+          </nav>
+
+          <div class="sb-section-label">Editor Panduan Tim</div>
+          <nav class="sb-nav">
+            <button type="button" class="sb-item" data-sec="banner">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span>Banner & Target</span></span>
+            </button>
+            <button type="button" class="sb-item" data-sec="tasks">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span>Pekerjaan Harian</span></span>
+              <span class="sb-badge neutral" id="navTaskCount">0</span>
+            </button>
+            <button type="button" class="sb-item" data-sec="sops">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg><span>Kelola SOP & Role</span></span>
+              <span class="sb-badge neutral" id="navSopCount">0</span>
+            </button>
+            <button type="button" class="sb-item" data-sec="scripts">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Kelola Script</span></span>
+              <span class="sb-badge neutral" id="navScriptCount">0</span>
+            </button>
+          </nav>
+
+          <div class="sb-section-label">Sistem</div>
+          <nav class="sb-nav">
+            <button type="button" class="sb-item" data-sec="team">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Tim, Versi & PIN</span></span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sb-footer">
+          <button type="button" class="logout-btn" id="btnLogout">Kunci / Keluar Admin</button>
+        </div>
+      </aside>
+
+      <main class="main-area" id="mainArea"></main>
+    </div>
+  </div>
+
+  <!-- MODAL UNIVERSAL -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="modalTitle">Editor</h3><button type="button" class="modal-close" id="btnModalClose">✕</button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      var PIN_KEY = 'jps_admin_pin_session_v1';
+
+      var adminPin = '';
+      try { adminPin = sessionStorage.getItem(PIN_KEY) || ''; } catch (e) {}
+
+      var appData = {
+        today_iso: new Date().toISOString().slice(0, 10),
+        settings: {}, roles: [], sops: [], scripts: [], history: [],
+        team: [], reports: [], problems: [],
+        onboarding_modules: [], onboarding_quizzes: [], onboarding_results: []
+      };
+
+      var activeSection = 'overview';
+      var selectedRoleFilter = '';
+      var chartMode = 'role';
+      var evalRangeDays = 30;
+      var probFilter = 'Semua';
+
+      // State sub-tab Onboarding Admin
+      var onbSubTab = 'results'; // 'results' | 'modules' | 'quizzes'
+      var onbRoleFilter = 'SEMUA'; // 'SEMUA' | 'all' | role_id
+
+      function byId(id) { return document.getElementById(id); }
+      function onId(id, ev, fn) { var el = byId(id); if (el) el.addEventListener(ev, fn); }
+
+      /* ===== LOADER ===== */
+      var CIRC = 2 * Math.PI * 47, lTimer = null, curPct = 0;
+      function setLoader(p, st, ttl) {
+        curPct = Math.min(100, Math.max(0, Math.round(p)));
+        byId('ringProgress').style.strokeDashoffset = CIRC - (curPct / 100) * CIRC;
+        byId('ringPercent').textContent = curPct + '%';
+        if (st) byId('loaderStatus').textContent = st;
+        if (ttl) byId('loaderTitle').textContent = ttl;
+      }
+      function showLoader(ttl, st) {
+        clearInterval(lTimer);
+        byId('loaderOverlay').classList.remove('hidden');
+        setLoader(12, st || 'Menghubungkan...', ttl || 'Memproses Data');
+        lTimer = setInterval(function () {
+          if (curPct < 50) setLoader(curPct + 8);
+          else if (curPct < 88) setLoader(curPct + 4);
+        }, 120);
+      }
+      function finishLoader(st, cb) {
+        clearInterval(lTimer);
+        setLoader(100, st || 'Selesai!');
+        setTimeout(function () {
+          byId('loaderOverlay').classList.add('hidden');
+          if (typeof cb === 'function') cb();
+        }, 250);
+      }
+
+      /* ===== API ===== */
+      function fetchAll(showMsg) {
+        showLoader('Memuat Dashboard Admin', 'Menarik data terbaru dari Spreadsheet...');
+        fetch(API_URL + '?action=getAll&t=' + Date.now())
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (!json || json.status !== 'ok') throw new Error((json && json.message) || 'Gagal baca data');
+            appData = json;
+            if (!selectedRoleFilter && (appData.roles || []).length) selectedRoleFilter = appData.roles[0].role_id;
+            updateNavMeta();
+            renderSection();
+            finishLoader('Siap digunakan!');
+            if (showMsg) showToast('Seluruh data berhasil disegarkan ✓');
+          })
+          .catch(function (err) {
+            finishLoader('Gagal memuat');
+            showToast('Error: ' + err.message);
+          });
+      }
+
+      function postAdmin(payload, ttl) {
+        showLoader(ttl || 'Menyimpan Perubahan', 'Sinkronisasi ke Spreadsheet & Halaman Tim...');
+        var body = Object.assign({ pin: adminPin, author: 'Business Development' }, payload);
+        return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (json && json.status === 'unauthorized') {
+              finishLoader('PIN tidak valid');
+              logoutAdmin();
+              throw new Error('PIN tidak valid atau sudah diganti.');
+            }
+            if (!json || json.status !== 'ok') throw new Error((json && json.message) || 'Gagal simpan');
+            if (json.data) appData = json.data;
+            updateNavMeta();
+            finishLoader('Tersimpan & langsung aktif!');
+            return json;
+          })
+          .catch(function (err) {
+            finishLoader('Gagal memproses');
+            showToast(err.message);
+            throw err;
+          });
+      }
+
+      /* ===== LOGIN & SHELL ===== */
+      onId('pinForm', 'submit', function (e) {
+        e.preventDefault();
+        var pin = byId('pinInput').value.trim();
+        byId('pinErr').textContent = '';
+        if (!pin) return;
+        showLoader('Verifikasi PIN', 'Mengecek akses Admin di server...');
+        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'verifyPin', pin: pin }) })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (!json || json.status !== 'ok') {
+              finishLoader('PIN salah');
+              byId('pinErr').textContent = (json && json.message) || 'PIN salah, silakan coba lagi.';
+              return;
+            }
+            adminPin = pin;
+            try { sessionStorage.setItem(PIN_KEY, pin); } catch (er) {}
+            enterShell();
+          })
+          .catch(function () {
+            finishLoader('Koneksi gagal');
+            byId('pinErr').textContent = 'Gagal terhubung ke Apps Script. Cek internet.';
+          });
+      });
+
+      function enterShell() {
+        byId('pinGate').classList.add('hidden');
+        byId('adminShell').classList.add('active');
+        fetchAll(false);
+      }
+      function logoutAdmin() {
+        adminPin = '';
+        try { sessionStorage.removeItem(PIN_KEY); } catch (e) {}
+        byId('adminShell').classList.remove('active');
+        byId('pinGate').classList.remove('hidden');
+        byId('pinInput').value = '';
+        closeDrawer();
+      }
+
+      function updateNavMeta() {
+        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.4.0';
+        byId('navOpenProb').textContent = (appData.problems || []).filter(function (p) { return p.status !== 'Selesai'; }).length;
+        byId('navOnbCount').textContent = (appData.onboarding_results || []).length;
+        byId('navSopCount').textContent = (appData.sops || []).length;
+        byId('navScriptCount').textContent = (appData.scripts || []).length;
+        var tCnt = 0;
+        (appData.sops || []).forEach(function (s) { tCnt += splitLines(s.checklist).length; });
+        byId('navTaskCount').textContent = tCnt;
+      }
+
+      function switchSec(sec) {
+        activeSection = sec;
+        closeDrawer();
+        document.querySelectorAll('.sb-item').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-sec') === sec); });
+        renderSection();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderSection() {
+        if (activeSection === 'overview') renderOverview();
+        else if (activeSection === 'problems') renderProblems();
+        else if (activeSection === 'onboarding') renderOnboardingAdmin();
+        else if (activeSection === 'banner') renderBanner();
+        else if (activeSection === 'tasks') renderDailyTasks();
+        else if (activeSection === 'sops') renderSops();
+        else if (activeSection === 'scripts') renderScripts();
+        else if (activeSection === 'team') renderTeamSettings();
+      }
+
+      function roleLabelOf(roleId) {
+        if (roleId === 'all') return 'Umum (Semua Staf Baru)';
+        var r = (appData.roles || []).filter(function (x) { return x.role_id === roleId; })[0];
+        return r ? r.role_name : roleId;
+      }
+
+      /* =====================================================================
+         1. OVERVIEW & EVALUASI
+         ===================================================================== */
+      function renderOverview() {
+        var today = getTodayIso(), mp = today.slice(0, 7);
+        var reports = appData.reports || [];
+        var todayReps = reports.filter(function (r) { return normDate(r.date_iso) === today; });
+        var monthReps = reports.filter(function (r) { return normDate(r.date_iso).indexOf(mp) === 0; });
+        var s = appData.settings || {};
+
+        var salesTgt = Number(s.monthly_closing_target) || 700;
+        var renewTgt = Number(s.monthly_renewal_target) || 700;
+        var salesMonth = monthReps.reduce(function (a, r) { return a + (Number(r.closing_count) || 0); }, 0);
+        var renewMonth = monthReps.reduce(function (a, r) { return a + (Number(r.renewal_count) || 0); }, 0);
+        var salesPct = Math.min(100, Math.round((salesMonth / salesTgt) * 100));
+        var renewPct = Math.min(100, Math.round((renewMonth / renewTgt) * 100));
+        var avgToday = todayReps.length ? Math.round(todayReps.reduce(function (a, r) { return a + Number(r.completion_pct || 0); }, 0) / todayReps.length) : 0;
+        var openProbs = (appData.problems || []).filter(function (p) { return p.status !== 'Selesai'; }).length;
+
+        var presOnline = 0, presOffline = 0, presListMonth = [];
+        monthReps.forEach(function (r) {
+          safeJson(r.presentations_json, []).forEach(function (p) {
+            if (p.mode === 'Offline') presOffline++; else presOnline++;
+            presListMonth.push({ date: normDate(r.date_iso), sales: r.member_name, lpk: p.lpk, mode: p.mode });
+          });
+        });
+
+        var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - evalRangeDays);
+        var rangeReps = evalRangeDays === 0 ? reports : reports.filter(function (r) { return new Date(normDate(r.date_iso) + 'T00:00:00') >= cutoff; });
+        var spMap = {};
+        rangeReps.forEach(function (r) {
+          var fus = safeJson(r.fu_scripts_json, []), dayCl = Number(r.closing_count) || 0;
+          fus.forEach(function (f) {
+            var k = f.id || f.title;
+            if (!spMap[k]) spMap[k] = { title: f.title || k, cat: f.category || '-', uses: 0, contacts: 0, clSum: 0 };
+            spMap[k].uses++; spMap[k].contacts += Number(f.count) || 0; spMap[k].clSum += dayCl;
+          });
+        });
+        var spRows = Object.keys(spMap).map(function (k) { return spMap[k]; }).sort(function (a, b) { return b.uses - a.uses; });
+
+        var area = byId('mainArea');
+        area.innerHTML =
+          '<div class="page-head"><div><h2>Overview & Evaluasi Tim</h2><p>Ringkasan target penjualan Sales, perpanjangan kontrak CS, presentasi LPK, dan kepatuhan SOP.</p></div>' +
+          '<button type="button" class="btn-secondary" id="btnExportCsv">⬇ Export Rekap CSV</button></div>' +
+
+          '<div class="ach-grid">' +
+            '<div class="ach-card"><div class="ach-top"><div><span class="ach-title">Penjualan Sales Bulan Ini (' + mp + ')</span><span class="ach-nums">' + salesMonth + ' / ' + salesTgt + ' pcs</span></div><span class="ach-pct ' + (salesPct >= 100 ? 'full' : '') + '">' + salesPct + '%</span></div><div class="ach-track"><div class="ach-fill ' + (salesPct >= 100 ? 'full' : '') + '" style="width:' + salesPct + '%"></div></div></div>' +
+            '<div class="ach-card"><div class="ach-top"><div><span class="ach-title">Perpanjangan Kontrak CS Bulan Ini (' + mp + ')</span><span class="ach-nums">' + renewMonth + ' / ' + renewTgt + ' nama</span></div><span class="ach-pct ' + (renewPct >= 100 ? 'full' : '') + '">' + renewPct + '%</span></div><div class="ach-track"><div class="ach-fill ' + (renewPct >= 100 ? 'full' : '') + '" style="width:' + renewPct + '%"></div></div></div>' +
+          '</div>' +
+
+          '<div class="kpi-grid">' +
+            '<div class="kpi-card"><div class="kpi-label">Kepatuhan SOP Hari Ini</div><div class="kpi-val">' + avgToday + '%<span>' + todayReps.length + ' submit</span></div><div class="kpi-sub">' + today + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Presentasi LPK Bulan Ini</div><div class="kpi-val">' + (presOnline + presOffline) + ' LPK</div><div class="kpi-sub">Online: ' + presOnline + ' • Offline: ' + presOffline + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Staf Baru Lulus Onboarding</div><div class="kpi-val">' + (appData.onboarding_results || []).filter(function (x) { return x.passed === 'LULUS'; }).length + '<span>orang</span></div><div class="kpi-sub"><a href="#" id="lnkOnb" style="color:var(--red);font-weight:700;text-decoration:none;">Kelola Onboarding →</a></div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Problem Belum Selesai</div><div class="kpi-val">' + openProbs + '<span>kasus</span></div><div class="kpi-sub"><a href="#" id="lnkProb" style="color:var(--red);font-weight:700;text-decoration:none;">Buka Problem →</a></div></div>' +
+          '</div>' +
+
+          '<div class="card"><div class="card-head"><div><h3>Grafik Penyelesaian SOP Hari Ini (' + today + ')</h3><p>Persentase checklist SOP & tugas tambahan yang disubmit hari ini.</p></div>' +
+          '<div class="mini-switch"><button type="button" class="' + (chartMode === 'role' ? 'active' : '') + '" data-cm="role">Per Role</button><button type="button" class="' + (chartMode === 'member' ? 'active' : '') + '" data-cm="member">Per Anggota</button></div></div>' +
+          '<div class="chart-stage"><div class="bar-chart" id="admBarChart"></div></div></div>' +
+
+          '<div class="card"><div class="card-head"><div><h3>Rekap Presentasi LPK / SO Bulan Ini (' + presListMonth.length + ')</h3><p>Daftar LPK/SO yang dipresentasikan tim Sales beserta metode Online/Offline.</p></div></div>' +
+          (presListMonth.length ? '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Sales</th><th>Nama LPK / SO</th><th>Metode</th></tr></thead><tbody>' +
+            presListMonth.slice(0, 25).map(function (p) {
+              return '<tr><td>' + escapeHtml(p.date) + '</td><td><strong>' + escapeHtml(p.sales) + '</strong></td><td>' + escapeHtml(p.lpk) + '</td><td><span class="pill ' + (p.mode === 'Offline' ? 'red' : 'amber') + '">' + escapeHtml(p.mode) + '</span></td></tr>';
+            }).join('') + '</tbody></table></div>' : '<div class="empty-state">Belum ada catatan presentasi LPK/SO bulan ini.</div>') + '</div>' +
+
+          '<div class="card"><div class="card-head"><div><h3>Evaluasi Performa Script Follow Up</h3><p>Frekuensi pemakaian script & akumulasi closing di hari pemakaiannya.</p></div>' +
+          '<div class="mini-switch"><button type="button" class="' + (evalRangeDays === 7 ? 'active' : '') + '" data-rng="7">7 Hari</button><button type="button" class="' + (evalRangeDays === 30 ? 'active' : '') + '" data-rng="30">30 Hari</button><button type="button" class="' + (evalRangeDays === 0 ? 'active' : '') + '" data-rng="0">Semua</button></div></div>' +
+          (spRows.length ? '<div class="table-wrap"><table><thead><tr><th>Script</th><th>Kategori</th><th>Dipakai</th><th>Kontak</th><th>Akumulasi Closing</th></tr></thead><tbody>' +
+            spRows.map(function (x) {
+              return '<tr><td><strong>' + escapeHtml(x.title) + '</strong></td><td><span class="pill gray">' + escapeHtml(x.cat) + '</span></td><td><strong>' + x.uses + 'x</strong></td><td>' + (x.contacts ? x.contacts + ' kontak' : '-') + '</td><td><span class="pill green">' + x.clSum + ' pcs</span></td></tr>';
+            }).join('') + '</tbody></table></div>' : '<div class="empty-state">Belum ada data penggunaan script Follow Up.</div>') + '</div>' +
+
+          '<div class="card"><div class="card-head"><div><h3>Rekap Laporan Harian Terbaru</h3><p>Klik <strong>Detail</strong> untuk cek alasan checklist tidak dicentang, daftar LPK presentasi, & nama perpanjangan CS.</p></div></div>' +
+          (reports.length ? '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Role</th><th>SOP</th><th>Capaian</th><th>Alasan</th><th>Aksi</th></tr></thead><tbody>' +
+            reports.slice(0, 25).map(function (r) {
+              var pct = Number(r.completion_pct || 0);
+              var unchCnt = Object.keys(safeJson(r.unchecked_reasons_json, {})).length;
+              var presCnt = safeJson(r.presentations_json, []).length;
+              var capHtml = '-';
+              if (r.closing_count !== '' && r.closing_count !== undefined) capHtml = '<span class="pill ' + (Number(r.closing_count) >= Number(r.daily_target || 10) ? 'green' : 'amber') + '">' + r.closing_count + ' pcs</span>' + (presCnt ? ' <span class="pill red">' + presCnt + ' LPK</span>' : '');
+              else if (r.renewal_count !== '' && r.renewal_count !== undefined) capHtml = '<span class="pill green">' + r.renewal_count + ' perpanjang</span>';
+              return '<tr><td><strong>' + escapeHtml(normDate(r.date_iso)) + '</strong><div style="font-size:0.7rem;color:var(--muted);">' + escapeHtml(r.submitted_at) + '</div></td>' +
+                '<td><strong>' + escapeHtml(r.member_name) + '</strong></td><td>' + escapeHtml(r.role_name) + '</td>' +
+                '<td><span class="pill ' + (pct >= 100 ? 'green' : (pct >= 70 ? 'amber' : 'red')) + '">' + pct + '% (' + r.sop_done + '/' + r.sop_total + ')</span></td>' +
+                '<td>' + capHtml + '</td>' +
+                '<td>' + (unchCnt ? '<span class="pill amber">' + unchCnt + ' catatan</span>' : '-') + '</td>' +
+                '<td><button type="button" class="btn-secondary btn-sm" data-rdet="' + escapeHtml(r.report_id) + '">Detail</button></td></tr>';
+            }).join('') + '</tbody></table></div>' : '<div class="empty-state">Belum ada laporan harian yang disubmit tim.</div>') + '</div>';
+
+        var bars = chartMode === 'role'
+          ? (appData.roles || []).map(function (role) {
+              var reps = todayReps.filter(function (r) { return r.role_id === role.role_id; });
+              var pct = reps.length ? Math.round(reps.reduce(function (a, b) { return a + Number(b.completion_pct || 0); }, 0) / reps.length) : 0;
+              return { lbl: String(role.role_name).replace(' (LPK/SO & Individu)', '').replace(' (Logistik)', ''), full: role.role_name, pct: pct };
+            })
+          : (appData.team || []).map(function (m) {
+              var reps = todayReps.filter(function (r) { return r.member_name === m.name; });
+              var pct = reps.length ? Math.round(reps.reduce(function (a, b) { return a + Number(b.completion_pct || 0); }, 0) / reps.length) : 0;
+              return { lbl: m.name.split(' ')[0], full: m.name, pct: pct };
+            });
+
+        var ch = byId('admBarChart');
+        ch.innerHTML = bars.map(function (b) {
+          return '<div class="bar-col" title="' + escapeHtml(b.full) + ': ' + b.pct + '%"><div class="bar-pct ' + (b.pct === 0 ? 'zero' : '') + '">' + b.pct + '%</div><div class="bar-track"><div class="bar-fill ' + (b.pct >= 100 ? 'full' : '') + '" data-h="' + Math.max(b.pct, b.pct > 0 ? 6 : 0) + '"></div></div><div class="bar-label">' + escapeHtml(b.lbl) + '</div></div>';
+        }).join('');
+        requestAnimationFrame(function () { ch.querySelectorAll('.bar-fill').forEach(function (e) { e.style.height = e.getAttribute('data-h') + '%'; }); });
+
+        onId('lnkProb', 'click', function (e) { e.preventDefault(); switchSec('problems'); });
+        onId('lnkOnb', 'click', function (e) { e.preventDefault(); switchSec('onboarding'); });
+        onId('btnExportCsv', 'click', exportReportsCsv);
+        area.querySelectorAll('[data-cm]').forEach(function (b) { b.addEventListener('click', function () { chartMode = this.getAttribute('data-cm'); renderOverview(); }); });
+        area.querySelectorAll('[data-rng]').forEach(function (b) { b.addEventListener('click', function () { evalRangeDays = Number(this.getAttribute('data-rng')); renderOverview(); }); });
+        area.querySelectorAll('[data-rdet]').forEach(function (b) { b.addEventListener('click', function () { openReportModal(this.getAttribute('data-rdet')); }); });
+      }
+
+      function openReportModal(id) {
+        var r = (appData.reports || []).filter(function (x) { return String(x.report_id) === String(id); })[0];
+        if (!r) return;
+        var pres = safeJson(r.presentations_json, []), fus = safeJson(r.fu_scripts_json, []), ex = safeJson(r.extra_tasks_json, []);
+        var uMap = safeJson(r.unchecked_reasons_json, {}), uList = Object.keys(uMap).map(function (k) { return uMap[k]; });
+        openModal(
+          'Laporan ' + r.member_name + ' — ' + normDate(r.date_iso),
+          '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px;">' +
+            '<span class="pill red">' + escapeHtml(r.role_name) + '</span>' +
+            '<span class="pill green">SOP ' + r.completion_pct + '% (' + r.sop_done + '/' + r.sop_total + ')</span>' +
+            ((r.closing_count !== '' && r.closing_count !== undefined) ? '<span class="pill amber">Closing: ' + r.closing_count + '/' + r.daily_target + ' pcs</span>' : '') +
+            ((r.renewal_count !== '' && r.renewal_count !== undefined) ? '<span class="pill green">Perpanjang: ' + r.renewal_count + ' nama</span>' : '') +
+          '</div>' +
+          (pres.length ? '<div class="field-group"><label class="field-label">Presentasi LPK / SO (' + pres.length + '):</label><ul style="padding-left:18px;font-size:0.82rem;">' + pres.map(function (p) { return '<li><strong>' + escapeHtml(p.lpk) + '</strong> (' + escapeHtml(p.mode) + ')</li>'; }).join('') + '</ul></div>' : '') +
+          (r.renewal_names ? '<div class="field-group"><label class="field-label">Nama Perpanjang Kontrak:</label><p style="font-size:0.83rem;color:var(--muted);">' + escapeHtml(r.renewal_names) + '</p></div>' : '') +
+          (r.closing_note ? '<div style="background:var(--amber-soft);border:1px solid var(--amber-border);padding:10px 13px;border-radius:11px;margin-bottom:12px;font-size:0.82rem;"><strong>Alasan Belum Target Closing:</strong><br/>' + escapeHtml(r.closing_note) + '</div>' : '') +
+          (uList.length ? '<div style="background:var(--amber-soft);border:1px solid var(--amber-border);padding:10px 13px;border-radius:11px;margin-bottom:12px;font-size:0.82rem;"><strong>Alasan Checklist Tidak Dicentang (' + uList.length + '):</strong><ul style="padding-left:18px;margin-top:4px;">' + uList.map(function (u) { return '<li>' + (u && u.item ? '<strong>' + escapeHtml(u.item) + ':</strong> ' : '') + escapeHtml(typeof u === 'string' ? u : (u && u.reason ? u.reason : '')) + '</li>'; }).join('') + '</ul></div>' : '') +
+          (fus.length ? '<div class="field-group"><label class="field-label">Script FU Dipakai:</label><ul style="padding-left:18px;font-size:0.82rem;">' + fus.map(function (f) { return '<li><strong>' + escapeHtml(f.title) + '</strong>' + (f.count ? ' — ' + f.count + ' kontak' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+          (ex.length ? '<div class="field-group"><label class="field-label">Pekerjaan Tambahan:</label><ul style="padding-left:18px;font-size:0.82rem;">' + ex.map(function (t) { return '<li>' + (t.done ? '✓ ' : '☐ ') + escapeHtml(t.text) + '</li>'; }).join('') + '</ul></div>' : '') +
+          (r.general_note ? '<div class="field-group"><label class="field-label">Catatan Harian:</label><p style="font-size:0.83rem;color:var(--muted);">' + escapeHtml(r.general_note) + '</p></div>' : ''),
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Tutup</button>'
+        );
+      }
+
+      function exportReportsCsv() {
+        var reps = appData.reports || [];
+        if (!reps.length) { showToast('Belum ada data laporan.'); return; }
+        var headers = ['Tanggal', 'Submit', 'Nama', 'Role', 'SOP Selesai', 'Total SOP', 'Persentase', 'Closing (pcs)', 'Target Harian', 'Alasan Closing', 'Presentasi LPK', 'Perpanjang Kontrak (CS)', 'Nama Perpanjang', 'Script FU', 'Alasan Tidak Ceklis', 'Catatan'];
+        var rows = reps.map(function (r) {
+          var pres = safeJson(r.presentations_json, []).map(function (p) { return p.lpk + ' (' + p.mode + ')'; }).join('; ');
+          var fus = safeJson(r.fu_scripts_json, []).map(function (f) { return f.title + (f.count ? ' [' + f.count + ']' : ''); }).join('; ');
+          var uMap = safeJson(r.unchecked_reasons_json, {});
+          var unch = Object.keys(uMap).map(function (k) { var u = uMap[k]; return (u && u.item ? u.item + ': ' : '') + (typeof u === 'string' ? u : (u && u.reason ? u.reason : '')); }).join('; ');
+          return [normDate(r.date_iso), r.submitted_at, r.member_name, r.role_name, r.sop_done, r.sop_total, r.completion_pct + '%', r.closing_count, r.daily_target, r.closing_note, pres, r.renewal_count, r.renewal_names, fus, unch, r.general_note];
+        });
+        downloadCsv('Rekap_Kerja_JPS_' + getTodayIso() + '.csv', headers, rows);
+      }
+
+      /* =====================================================================
+         2. ONBOARDING STAF BARU (HASIL KELULUSAN + MODUL + BANK SOAL KUIS)
+         ===================================================================== */
+      function renderOnboardingAdmin() {
+        var results = appData.onboarding_results || [];
+        var modules = appData.onboarding_modules || [];
+        var quizzes = appData.onboarding_quizzes || [];
+        var passScore = Number((appData.settings || {}).onboarding_pass_score) || 80;
+
+        var area = byId('mainArea');
+        area.innerHTML =
+          '<div class="page-head"><div><h2>Kelola Onboarding Staf Baru</h2><p>Pantau hasil kelulusan staf baru, atur isi modul materi & ritme harian, serta kelola bank soal kuis.</p></div></div>' +
+          '<div class="sub-tabs">' +
+            '<button type="button" class="sub-tab ' + (onbSubTab === 'results' ? 'active' : '') + '" data-ost="results">Hasil Kelulusan (' + results.length + ')</button>' +
+            '<button type="button" class="sub-tab ' + (onbSubTab === 'modules' ? 'active' : '') + '" data-ost="modules">Modul & Ritme Harian (' + modules.length + ')</button>' +
+            '<button type="button" class="sub-tab ' + (onbSubTab === 'quizzes' ? 'active' : '') + '" data-ost="quizzes">Bank Soal Kuis (' + quizzes.length + ')</button>' +
+          '</div>' +
+          '<div id="onbSubContent"></div>';
+
+        area.querySelectorAll('[data-ost]').forEach(function (b) {
+          b.addEventListener('click', function () { onbSubTab = this.getAttribute('data-ost'); renderOnboardingAdmin(); });
+        });
+
+        if (onbSubTab === 'results') renderOnbResults(results, passScore);
+        else if (onbSubTab === 'modules') renderOnbModules(modules);
+        else renderOnbQuizzes(quizzes, passScore);
+      }
+
+      function renderOnbResults(results, passScore) {
+        var lulus = results.filter(function (r) { return r.passed === 'LULUS'; }).length;
+        var avg = results.length ? Math.round(results.reduce(function (a, r) { return a + (Number(r.score) || 0); }, 0) / results.length) : 0;
+
+        byId('onbSubContent').innerHTML =
+          '<div class="kpi-grid">' +
+            '<div class="kpi-card"><div class="kpi-label">Total Peserta Onboarding</div><div class="kpi-val">' + results.length + '<span>orang</span></div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Dinyatakan Lulus</div><div class="kpi-val">' + lulus + '<span>orang</span></div><div class="kpi-sub">Batas minimal lulus: ' + passScore + '%</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Rata-rata Skor Kuis</div><div class="kpi-val">' + avg + '%</div></div>' +
+          '</div>' +
+
+          '<div class="card"><div class="card-head"><div><h3>Aturan Nilai Minimal Lulus Kuis</h3><p>Staf baru harus mencapai skor minimal ini untuk membuka sertifikat & dianggap siap kerja.</p></div></div>' +
+          '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:420px;">' +
+            '<input type="number" min="50" max="100" id="passScoreInp" class="field-input" style="max-width:130px;" value="' + passScore + '" />' +
+            '<span style="font-size:0.84rem;font-weight:700;">%</span>' +
+            '<button type="button" class="btn-primary" id="btnSavePass">Simpan Batas Lulus</button>' +
+          '</div></div>' +
+
+          '<div class="card"><div class="card-head"><div><h3>Riwayat Hasil Onboarding Staf Baru</h3><p>Otomatis terisi setiap kali staf baru menyelesaikan kuis di <code>onboarding.html</code>.</p></div>' +
+          '<button type="button" class="btn-secondary btn-sm" id="btnExpOnbCsv">⬇ Export CSV</button></div>' +
+          (results.length ? '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Staf</th><th>Role</th><th>Skor</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+            results.map(function (r) {
+              var ok = r.passed === 'LULUS';
+              return '<tr><td><strong>' + escapeHtml(normDate(r.date_iso)) + '</strong><div style="font-size:0.7rem;color:var(--muted);">' + escapeHtml(r.completed_at) + '</div></td>' +
+                '<td><strong>' + escapeHtml(r.staff_name) + '</strong></td><td>' + escapeHtml(r.role_name) + '</td>' +
+                '<td><strong>' + escapeHtml(String(r.score)) + '%</strong></td>' +
+                '<td><span class="pill ' + (ok ? 'green' : 'red') + '">' + escapeHtml(r.passed) + '</span></td>' +
+                '<td><button type="button" class="btn-danger btn-sm" data-donb="' + escapeHtml(r.onb_id) + '">Hapus</button></td></tr>';
+            }).join('') + '</tbody></table></div>' : '<div class="empty-state">Belum ada staf baru yang menyelesaikan onboarding.</div>') + '</div>';
+
+        onId('btnSavePass', 'click', function () {
+          var v = Number(byId('passScoreInp').value);
+          if (v < 50 || v > 100) { showToast('Isi nilai lulus antara 50% sampai 100%.'); return; }
+          postAdmin({ action: 'updateOnboardingSettings', data: { onboarding_pass_score: v } }, 'Menyimpan Batas Nilai')
+            .then(function () { showToast('Batas nilai lulus diperbarui menjadi ' + v + '% ✓'); renderOnboardingAdmin(); }).catch(function () {});
+        });
+        onId('btnExpOnbCsv', 'click', function () {
+          if (!results.length) { showToast('Belum ada data hasil onboarding.'); return; }
+          downloadCsv('Hasil_Onboarding_JPS_' + getTodayIso() + '.csv',
+            ['Tanggal', 'Waktu Selesai', 'Nama Staf', 'Role', 'Skor (%)', 'Status'],
+            results.map(function (r) { return [normDate(r.date_iso), r.completed_at, r.staff_name, r.role_name, r.score, r.passed]; }));
+        });
+        byId('onbSubContent').querySelectorAll('[data-donb]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-donb');
+            if (!confirm('Hapus catatan hasil onboarding ini?')) return;
+            postAdmin({ action: 'deleteOnboardingResult', id: id }, 'Menghapus Catatan')
+              .then(function () { showToast('Catatan hasil dihapus ✓'); renderOnboardingAdmin(); }).catch(function () {});
+          });
+        });
+      }
+
+      function renderOnbModules(modules) {
+        var roles = appData.roles || [];
+        var filtered = onbRoleFilter === 'SEMUA' ? modules : modules.filter(function (m) { return m.role_id === onbRoleFilter; });
+
+        var box = byId('onbSubContent');
+        box.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
+            '<div class="role-pills" style="margin-bottom:0;">' +
+              '<button type="button" class="role-pill ' + (onbRoleFilter === 'SEMUA' ? 'active' : '') + '" data-orf="SEMUA">Semua</button>' +
+              '<button type="button" class="role-pill ' + (onbRoleFilter === 'all' ? 'active' : '') + '" data-orf="all">Umum (Semua Role)</button>' +
+              roles.map(function (r) { return '<button type="button" class="role-pill ' + (onbRoleFilter === r.role_id ? 'active' : '') + '" data-orf="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name.replace(' (LPK/SO & Individu)', '')) + '</button>'; }).join('') +
+            '</div>' +
+            '<button type="button" class="btn-primary" id="btnNewMod">+ Tambah Modul / Ritme</button>' +
+          '</div>' +
+          (filtered.length ? filtered.map(function (m) {
+            var isRitme = m.module_type === 'ritme';
+            var pts = splitLines(m.items_text).length;
+            return '<div class="item-card"><div class="item-card-top"><div style="max-width:740px;">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
+                '<span class="pill ' + (isRitme ? 'amber' : 'red') + '">' + (isRitme ? 'Ritme Harian (Checklist)' : 'Modul Materi') + '</span>' +
+                '<span class="pill gray">' + escapeHtml(roleLabelOf(m.role_id)) + '</span>' +
+                '<span class="pill gray">Urutan #' + m.sort_order + '</span>' +
+                '<span class="pill green">' + pts + ' Poin</span>' +
+              '</div>' +
+              '<h4>' + escapeHtml(m.title) + '</h4>' +
+              '<p class="sub">' + escapeHtml(m.kicker || '') + (m.subtitle ? ' — ' + escapeHtml(m.subtitle) : '') + '</p>' +
+            '</div><div class="item-actions">' +
+              '<button type="button" class="btn-secondary btn-sm" data-emod="' + escapeHtml(m.mod_id) + '">Edit</button>' +
+              '<button type="button" class="btn-danger btn-sm" data-dmod="' + escapeHtml(m.mod_id) + '">Hapus</button>' +
+            '</div></div></div>';
+          }).join('') : '<div class="empty-state">Belum ada modul onboarding untuk filter ini. Klik <strong>+ Tambah Modul / Ritme</strong>.</div>');
+
+        box.querySelectorAll('[data-orf]').forEach(function (b) { b.addEventListener('click', function () { onbRoleFilter = this.getAttribute('data-orf'); renderOnboardingAdmin(); }); });
+        onId('btnNewMod', 'click', function () { openOnbModuleModal(null); });
+        box.querySelectorAll('[data-emod]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-emod'), m = modules.filter(function (x) { return x.mod_id === id; })[0];
+            if (m) openOnbModuleModal(m);
+          });
+        });
+        box.querySelectorAll('[data-dmod]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-dmod'), m = modules.filter(function (x) { return x.mod_id === id; })[0];
+            if (!m || !confirm('Hapus modul "' + m.title + '"?')) return;
+            postAdmin({ action: 'deleteOnboardingModule', id: m.mod_id, changeNote: 'Hapus modul onboarding: ' + m.title }, 'Menghapus Modul')
+              .then(function () { showToast('Modul onboarding dihapus ✓'); renderOnboardingAdmin(); }).catch(function () {});
+          });
+        });
+      }
+
+      function openOnbModuleModal(mod) {
+        var ed = !!mod, roles = appData.roles || [];
+        var defRole = ed ? mod.role_id : (onbRoleFilter === 'SEMUA' ? 'all' : onbRoleFilter);
+        openModal(
+          ed ? 'Edit Modul — ' + mod.title : 'Tambah Modul / Ritme Onboarding',
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Tipe Modul</label><select id="omType" class="field-select"><option value="materi" ' + (!ed || mod.module_type !== 'ritme' ? 'selected' : '') + '>Modul Materi Bacaan</option><option value="ritme" ' + (ed && mod.module_type === 'ritme' ? 'selected' : '') + '>Ritme Harian (Checklist Pagi–Siang–Sore)</option></select></div>' +
+            '<div><label class="field-label">Target Role</label><select id="omRole" class="field-select"><option value="all" ' + (defRole === 'all' ? 'selected' : '') + '>Umum (Semua Staf Baru)</option>' + roles.map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + (defRole === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') + '</select></div>' +
+            '<div><label class="field-label">Urutan Tampil</label><input type="number" min="1" id="omOrd" class="field-input" value="' + (ed ? mod.sort_order : (appData.onboarding_modules.length + 1)) + '" /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Label Kecil (Kicker)</label><input id="omKick" class="field-input" value="' + escapeHtml(ed ? mod.kicker : '') + '" placeholder="Contoh: Modul 1 • Kenal Produk" /></div>' +
+            '<div><label class="field-label">Judul Modul *</label><input id="omTtl" class="field-input" value="' + escapeHtml(ed ? mod.title : '') + '" placeholder="Judul utama layar modul" /></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Subjudul / Pengantar Singkat</label><input id="omSub" class="field-input" value="' + escapeHtml(ed ? mod.subtitle : '') + '" placeholder="Kalimat pembuka di bawah judul..." /></div>' +
+          '<div class="field-group"><label class="field-label">Kotak Sorotan Merah (Opsional — format: Judul | Isi)</label><input id="omHl" class="field-input" value="' + escapeHtml(ed ? mod.highlight_text : '') + '" placeholder="Contoh: Keunggulan JPS | Aktif sejak di Indonesia..." /></div>' +
+          '<div class="field-group"><label class="field-label">Daftar Poin / Kebiasaan Harian (1 baris = 1 poin, pakai pemisah | )</label><textarea id="omItems" class="field-textarea" style="min-height:130px;" placeholder="Format Materi: Judul Poin | Penjelasan&#10;Format Ritme: Pagi (08.30–11.00) | Buka Guide Book & cek pesan BD">' + escapeHtml(ed ? mod.items_text : '') + '</textarea><div class="field-hint">Untuk tipe <strong>Ritme Harian</strong>, awali tiap baris dengan waktu yang sama agar otomatis dikelompokkan (misal: <code>Pagi (08.30–11.00) | ...</code>, <code>Siang (11.00–15.30) | ...</code>, <code>Sore (15.30–Pulang) | ...</code>).</div></div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Judul Kotak Catatan Penting (Opsional)</label><input id="omCTtl" class="field-input" value="' + escapeHtml(ed ? mod.callout_title : '') + '" placeholder="Contoh: Aturan Program ¥3.300" /></div>' +
+            '<div><label class="field-label">Catatan Perubahan (Versi)</label><input id="omNote" class="field-input" value="' + (ed ? 'Update modul ' + escapeHtml(mod.title) : 'Tambah modul onboarding baru') + '" /></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Isi Kotak Catatan Penting (1 poin per baris, opsional)</label><textarea id="omCTxt" class="field-textarea">' + escapeHtml(ed ? mod.callout_text : '') + '</textarea></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="svOnbMod">Simpan Modul</button>'
+        );
+
+        onId('svOnbMod', 'click', function () {
+          var ttl = byId('omTtl').value.trim();
+          if (!ttl) { showToast('Judul modul wajib diisi.'); return; }
+          closeModal();
+          postAdmin({
+            action: 'saveOnboardingModule',
+            changeNote: byId('omNote').value.trim() || 'Update modul onboarding',
+            data: {
+              mod_id: ed ? mod.mod_id : '',
+              role_id: byId('omRole').value,
+              module_type: byId('omType').value,
+              sort_order: Number(byId('omOrd').value) || 1,
+              kicker: byId('omKick').value.trim(),
+              title: ttl,
+              subtitle: byId('omSub').value.trim(),
+              highlight_text: byId('omHl').value.trim(),
+              items_text: byId('omItems').value.trim(),
+              callout_title: byId('omCTtl').value.trim(),
+              callout_text: byId('omCTxt').value.trim(),
+              status: 'active'
+            }
+          }, 'Menyimpan Modul Onboarding').then(function () {
+            showToast('Modul onboarding tersimpan & langsung aktif ✓');
+            renderOnboardingAdmin();
+          }).catch(function () {});
+        });
+      }
+
+      function renderOnbQuizzes(quizzes, passScore) {
+        var roles = appData.roles || [];
+        var filtered = onbRoleFilter === 'SEMUA' ? quizzes : quizzes.filter(function (q) { return q.role_id === onbRoleFilter; });
+        var labels = ['A', 'B', 'C', 'D'];
+
+        var box = byId('onbSubContent');
+        box.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
+            '<div class="role-pills" style="margin-bottom:0;">' +
+              '<button type="button" class="role-pill ' + (onbRoleFilter === 'SEMUA' ? 'active' : '') + '" data-orf="SEMUA">Semua (' + quizzes.length + ')</button>' +
+              '<button type="button" class="role-pill ' + (onbRoleFilter === 'all' ? 'active' : '') + '" data-orf="all">Soal Inti (Semua Role)</button>' +
+              roles.map(function (r) { return '<button type="button" class="role-pill ' + (onbRoleFilter === r.role_id ? 'active' : '') + '" data-orf="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name.replace(' (LPK/SO & Individu)', '')) + '</button>'; }).join('') +
+            '</div>' +
+            '<button type="button" class="btn-primary" id="btnNewQz">+ Buat Soal Kuis</button>' +
+          '</div>' +
+          '<p style="font-size:0.79rem;color:var(--muted);margin-bottom:12px;">Saat staf baru mengerjakan kuis, sistem otomatis menggabungkan <strong>Soal Inti (Umum) + Soal Khusus Role-nya</strong>. Batas lulus saat ini: <strong>' + passScore + '%</strong>.</p>' +
+          (filtered.length ? filtered.map(function (q) {
+            var opts = [q.opt_a, q.opt_b, q.opt_c, q.opt_d];
+            var ans = Number(q.correct_index) || 0;
+            return '<div class="item-card"><div class="item-card-top"><div style="flex:1;min-width:260px;">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
+                '<span class="pill ' + (q.role_id === 'all' ? 'red' : 'amber') + '">' + escapeHtml(roleLabelOf(q.role_id)) + '</span>' +
+                '<span class="pill gray">Urutan #' + q.sort_order + '</span>' +
+                '<span class="pill green">Kunci: ' + labels[ans] + '</span>' +
+              '</div>' +
+              '<h4>' + escapeHtml(q.question) + '</h4>' +
+              '<div class="qz-opt-grid">' + opts.map(function (o, oi) {
+                return '<div class="qz-opt-box ' + (oi === ans ? 'correct' : '') + '"><strong>' + labels[oi] + '.</strong> ' + escapeHtml(o) + (oi === ans ? ' ✓' : '') + '</div>';
+              }).join('') + '</div>' +
+              (q.explanation ? '<p class="sub" style="margin-top:8px;"><strong>Pembahasan:</strong> ' + escapeHtml(q.explanation) + '</p>' : '') +
+            '</div><div class="item-actions">' +
+              '<button type="button" class="btn-secondary btn-sm" data-eqz="' + escapeHtml(q.quiz_id) + '">Edit</button>' +
+              '<button type="button" class="btn-danger btn-sm" data-dqz="' + escapeHtml(q.quiz_id) + '">Hapus</button>' +
+            '</div></div></div>';
+          }).join('') : '<div class="empty-state">Belum ada soal kuis untuk filter ini. Klik <strong>+ Buat Soal Kuis</strong>.</div>');
+
+        box.querySelectorAll('[data-orf]').forEach(function (b) { b.addEventListener('click', function () { onbRoleFilter = this.getAttribute('data-orf'); renderOnboardingAdmin(); }); });
+        onId('btnNewQz', 'click', function () { openQuizModal(null); });
+        box.querySelectorAll('[data-eqz]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-eqz'), q = quizzes.filter(function (x) { return x.quiz_id === id; })[0];
+            if (q) openQuizModal(q);
+          });
+        });
+        box.querySelectorAll('[data-dqz]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-dqz'), q = quizzes.filter(function (x) { return x.quiz_id === id; })[0];
+            if (!q || !confirm('Hapus soal kuis ini?\n\n"' + q.question + '"')) return;
+            postAdmin({ action: 'deleteOnboardingQuiz', id: q.quiz_id }, 'Menghapus Soal Kuis')
+              .then(function () { showToast('Soal kuis dihapus ✓'); renderOnboardingAdmin(); }).catch(function () {});
+          });
+        });
+      }
+
+      function openQuizModal(qz) {
+        var ed = !!qz, roles = appData.roles || [];
+        var defRole = ed ? qz.role_id : (onbRoleFilter === 'SEMUA' ? 'all' : onbRoleFilter);
+        var curAns = ed ? Number(qz.correct_index) : 0;
+
+        openModal(
+          ed ? 'Edit Soal Kuis' : 'Buat Soal Kuis Baru',
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Target Role</label><select id="qzRole" class="field-select"><option value="all" ' + (defRole === 'all' ? 'selected' : '') + '>Umum (Semua Staf Baru)</option>' + roles.map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + (defRole === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') + '</select></div>' +
+            '<div><label class="field-label">Urutan Soal</label><input type="number" min="1" id="qzOrd" class="field-input" value="' + (ed ? qz.sort_order : (appData.onboarding_quizzes.length + 1)) + '" /></div>' +
+            '<div><label class="field-label">Kunci Jawaban Benar *</label><select id="qzAns" class="field-select"><option value="0" ' + (curAns === 0 ? 'selected' : '') + '>Pilihan A</option><option value="1" ' + (curAns === 1 ? 'selected' : '') + '>Pilihan B</option><option value="2" ' + (curAns === 2 ? 'selected' : '') + '>Pilihan C</option><option value="3" ' + (curAns === 3 ? 'selected' : '') + '>Pilihan D</option></select></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Pertanyaan Kuis *</label><textarea id="qzQ" class="field-textarea" style="min-height:74px;" placeholder="Tulis pertanyaan situasi lapangan atau pemahaman produk...">' + escapeHtml(ed ? qz.question : '') + '</textarea></div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Pilihan A *</label><input id="qzA" class="field-input" value="' + escapeHtml(ed ? qz.opt_a : '') + '" /></div>' +
+            '<div><label class="field-label">Pilihan B *</label><input id="qzB" class="field-input" value="' + escapeHtml(ed ? qz.opt_b : '') + '" /></div>' +
+            '<div><label class="field-label">Pilihan C *</label><input id="qzC" class="field-input" value="' + escapeHtml(ed ? qz.opt_c : '') + '" /></div>' +
+            '<div><label class="field-label">Pilihan D *</label><input id="qzD" class="field-input" value="' + escapeHtml(ed ? qz.opt_d : '') + '" /></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Pembahasan Singkat (Muncul setelah staf memeriksa jawaban)</label><textarea id="qzExp" class="field-textarea" style="min-height:68px;" placeholder="Jelaskan singkat mengapa jawaban tersebut benar...">' + escapeHtml(ed ? qz.explanation : '') + '</textarea></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="svQz">Simpan Soal</button>'
+        );
+
+        onId('svQz', 'click', function () {
+          var q = byId('qzQ').value.trim(), a = byId('qzA').value.trim(), b = byId('qzB').value.trim(), c = byId('qzC').value.trim(), d = byId('qzD').value.trim();
+          if (!q || !a || !b || !c || !d) { showToast('Pertanyaan dan semua pilihan A–D wajib diisi.'); return; }
+          closeModal();
+          postAdmin({
+            action: 'saveOnboardingQuiz',
+            data: {
+              quiz_id: ed ? qz.quiz_id : '',
+              role_id: byId('qzRole').value,
+              sort_order: Number(byId('qzOrd').value) || 1,
+              question: q, opt_a: a, opt_b: b, opt_c: c, opt_d: d,
+              correct_index: Number(byId('qzAns').value) || 0,
+              explanation: byId('qzExp').value.trim(),
+              status: 'active'
+            }
+          }, 'Menyimpan Soal Kuis').then(function () {
+            showToast('Soal kuis berhasil disimpan ✓');
+            renderOnboardingAdmin();
+          }).catch(function () {});
+        });
+      }
+
+      /* =====================================================================
+         3. KELOLA PEKERJAAN HARIAN PER ROLE
+         ===================================================================== */
+      function renderDailyTasks() {
+        var roles = appData.roles || [];
+        if (!selectedRoleFilter || !roles.some(function (r) { return r.role_id === selectedRoleFilter; })) {
+          selectedRoleFilter = roles[0] ? roles[0].role_id : '';
+        }
+        var role = roles.filter(function (r) { return r.role_id === selectedRoleFilter; })[0];
+        var roleSops = (appData.sops || []).filter(function (s) { return s.role_id === selectedRoleFilter; });
+        var tot = 0; roleSops.forEach(function (s) { tot += splitLines(s.checklist).length; });
+
+        var area = byId('mainArea');
+        area.innerHTML =
+          '<div class="page-head"><div><h2>Kelola Pekerjaan Harian per Role</h2><p>Tambah, ubah, atur urutan, atau hapus checklist wajib harian tim.</p></div></div>' +
+          '<div class="role-pills">' + roles.map(function (r) { return '<button type="button" class="role-pill ' + (r.role_id === selectedRoleFilter ? 'active' : '') + '" data-pr="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name) + '</button>'; }).join('') + '</div>' +
+          (roleSops.length ? (
+            '<div class="card"><div class="card-head"><div><h3>+ Tambah Pekerjaan Harian (' + escapeHtml(role ? role.role_name : '') + ')</h3><p>Total: <strong>' + tot + ' item</strong> di ' + roleSops.length + ' tahap SOP.</p></div></div>' +
+            '<div class="field-grid"><div><label class="field-label" for="qtStage">Tahap SOP</label><select id="qtStage" class="field-select">' + roleSops.map(function (s) { return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.stage_title) + '</option>'; }).join('') + '</select></div>' +
+            '<div><label class="field-label" for="qtText">Nama Pekerjaan Harian Baru *</label><input type="text" id="qtText" class="field-input" placeholder="Tulis pekerjaan harian..." /></div></div>' +
+            '<button type="button" class="btn-primary" id="btnAddTask">+ Simpan Pekerjaan Harian</button></div>' +
+            roleSops.map(function (sop) {
+              var items = splitLines(sop.checklist);
+              return '<div class="task-stage-box"><div class="task-stage-head"><div><strong style="font-size:0.9rem;">' + escapeHtml(sop.stage_title) + '</strong><div style="font-size:0.75rem;color:var(--muted);">' + items.length + ' pekerjaan harian</div></div><span class="pill red">Tahap ' + sop.stage_order + '</span></div>' +
+                (items.length ? items.map(function (txt, idx) {
+                  return '<div class="task-item-row"><div class="task-item-left"><span class="task-num">' + (idx + 1) + '</span><span class="task-text">' + escapeHtml(txt) + '</span></div>' +
+                    '<div class="task-actions">' +
+                      '<button type="button" class="mini-icon-btn" ' + (idx === 0 ? 'disabled style="opacity:0.35;"' : '') + ' data-mt="' + escapeHtml(sop.id) + '|' + idx + '|-1">↑</button>' +
+                      '<button type="button" class="mini-icon-btn" ' + (idx === items.length - 1 ? 'disabled style="opacity:0.35;"' : '') + ' data-mt="' + escapeHtml(sop.id) + '|' + idx + '|1">↓</button>' +
+                      '<button type="button" class="btn-secondary btn-sm" data-et="' + escapeHtml(sop.id) + '|' + idx + '">Ubah</button>' +
+                      '<button type="button" class="btn-danger btn-sm" data-dt="' + escapeHtml(sop.id) + '|' + idx + '">Hapus</button>' +
+                    '</div></div>';
+                }).join('') : '<p style="font-size:0.8rem;color:var(--muted);">Belum ada item di tahap ini.</p>') + '</div>';
+            }).join('')
+          ) : '<div class="empty-state">Role ini belum punya tahap SOP.</div>');
+
+        area.querySelectorAll('[data-pr]').forEach(function (b) { b.addEventListener('click', function () { selectedRoleFilter = this.getAttribute('data-pr'); renderDailyTasks(); }); });
+        onId('btnAddTask', 'click', function () {
+          var sop = findSop(byId('qtStage').value), txt = byId('qtText').value.trim();
+          if (!txt || !sop) { showToast('Isi nama pekerjaan harian dulu.'); return; }
+          var items = splitLines(sop.checklist); items.push(txt);
+          saveChecklist(sop, items, 'Menambah pekerjaan harian "' + txt + '"');
+        });
+        area.querySelectorAll('[data-mt]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var p = this.getAttribute('data-mt').split('|'), sop = findSop(p[0]), i = Number(p[1]), d = Number(p[2]);
+            if (!sop) return;
+            var it = splitLines(sop.checklist), t = i + d; if (t < 0 || t >= it.length) return;
+            var tmp = it[i]; it[i] = it[t]; it[t] = tmp;
+            saveChecklist(sop, it, 'Mengatur urutan pekerjaan harian');
+          });
+        });
+        area.querySelectorAll('[data-et]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var p = this.getAttribute('data-et').split('|'), sop = findSop(p[0]), i = Number(p[1]);
+            if (!sop) return;
+            var it = splitLines(sop.checklist);
+            openModal('Ubah Pekerjaan Harian', '<div class="field-group"><label class="field-label">Teks Pekerjaan *</label><textarea id="edT" class="field-textarea">' + escapeHtml(it[i]) + '</textarea></div>', '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="okET">Simpan</button>');
+            onId('okET', 'click', function () {
+              var nv = byId('edT').value.trim(); if (!nv) return;
+              it[i] = nv; closeModal(); saveChecklist(sop, it, 'Mengubah pekerjaan harian');
+            });
+          });
+        });
+        area.querySelectorAll('[data-dt]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var p = this.getAttribute('data-dt').split('|'), sop = findSop(p[0]), i = Number(p[1]);
+            if (!sop) return;
+            var it = splitLines(sop.checklist), rm = it[i];
+            if (!confirm('Hapus pekerjaan harian "' + rm + '"?')) return;
+            it.splice(i, 1); saveChecklist(sop, it, 'Menghapus pekerjaan harian "' + rm + '"');
+          });
+        });
+      }
+      function saveChecklist(sop, items, note) {
+        postAdmin({ action: 'saveSop', changeNote: note, data: Object.assign({}, sop, { checklist: items.join('\n') }) }, 'Menyimpan Pekerjaan Harian')
+          .then(function () { showToast('Pekerjaan harian diperbarui ✓'); renderDailyTasks(); }).catch(function () {});
+      }
+
+      /* =====================================================================
+         4. BANNER & TARGET
+         ===================================================================== */
+      function renderBanner() {
+        var s = appData.settings || {}, active = String(s.banner_active).toLowerCase() !== 'false', urg = s.banner_urgency || 'info';
+        byId('mainArea').innerHTML =
+          '<div class="page-head"><div><h2>Banner Pesan Harian & Target Tim</h2><p>Atur pesan harian di halaman tim serta target bulanan Sales & Perpanjangan Kontrak CS.</p></div></div>' +
+          '<div class="card"><div class="card-head"><h3>Preview Banner</h3></div><div id="bnPrev"></div></div>' +
+          '<div class="card">' +
+            '<div class="field-grid">' +
+              '<div><label class="field-label" for="bnAct">Status Banner</label><select id="bnAct" class="field-select"><option value="true" ' + (active ? 'selected' : '') + '>Aktif</option><option value="false" ' + (!active ? 'selected' : '') + '>Nonaktif</option></select></div>' +
+              '<div><label class="field-label" for="bnUrg">Urgensi</label><select id="bnUrg" class="field-select"><option value="info" ' + (urg === 'info' ? 'selected' : '') + '>Info Harian (Putih-Merah)</option><option value="warning" ' + (urg === 'warning' ? 'selected' : '') + '>Pengingat (Kuning)</option><option value="urgent" ' + (urg === 'urgent' ? 'selected' : '') + '>URGENT (Merah Penuh)</option></select></div>' +
+            '</div>' +
+            '<div class="field-group"><label class="field-label">Judul Pesan</label><input id="bnTtl" class="field-input" value="' + escapeHtml(s.banner_title || '') + '" /></div>' +
+            '<div class="field-group"><label class="field-label">Isi Pesan</label><textarea id="bnMsg" class="field-textarea">' + escapeHtml(s.banner_message || '') + '</textarea></div>' +
+            '<div class="field-grid" style="padding-top:12px;border-top:1px solid #F1F5F9;">' +
+              '<div><label class="field-label">Target Closing Harian / Sales (pcs)</label><input type="number" min="1" id="bnDay" class="field-input" value="' + escapeHtml(s.daily_closing_target || '10') + '" /></div>' +
+              '<div><label class="field-label">Target Penjualan Sales / Bulan (pcs)</label><input type="number" min="1" id="bnMon" class="field-input" value="' + escapeHtml(s.monthly_closing_target || '700') + '" /></div>' +
+              '<div><label class="field-label">Target Perpanjangan Kontrak CS / Bulan</label><input type="number" min="1" id="bnRen" class="field-input" value="' + escapeHtml(s.monthly_renewal_target || '700') + '" /></div>' +
+            '</div><button type="button" class="btn-primary" id="btnSaveBn">Simpan Banner & Target</button>' +
+          '</div>';
+
+        var upd = function () {
+          var act = byId('bnAct').value === 'true', u = byId('bnUrg').value, t = byId('bnTtl').value || 'Judul', m = byId('bnMsg').value || 'Isi pesan...';
+          if (!act) { byId('bnPrev').innerHTML = '<div class="empty-state" style="padding:14px;">Banner disembunyikan.</div>'; return; }
+          var km = { urgent: 'URGENT • PESAN PENTING HARI INI', warning: 'PENGINGAT HARI INI', info: 'PESAN & ARAHAN HARIAN' };
+          byId('bnPrev').innerHTML = '<div class="banner-prev urgency-' + escapeHtml(u) + '"><div style="font-size:0.67rem;font-weight:800;letter-spacing:0.08em;opacity:0.85;">' + km[u] + '</div><div style="font-size:0.95rem;font-weight:800;margin:2px 0;">' + escapeHtml(t) + '</div><div style="font-size:0.83rem;white-space:pre-line;opacity:0.92;">' + escapeHtml(m) + '</div></div>';
+        };
+        upd();
+        ['bnAct', 'bnUrg', 'bnTtl', 'bnMsg'].forEach(function (id) { onId(id, 'input', upd); onId(id, 'change', upd); });
+        onId('btnSaveBn', 'click', function () {
+          postAdmin({
+            action: 'updateBanner',
+            data: {
+              banner_active: byId('bnAct').value === 'true', banner_urgency: byId('bnUrg').value,
+              banner_title: byId('bnTtl').value.trim(), banner_message: byId('bnMsg').value.trim(),
+              daily_closing_target: Number(byId('bnDay').value) || 10,
+              monthly_closing_target: Number(byId('bnMon').value) || 700,
+              monthly_renewal_target: Number(byId('bnRen').value) || 700
+            }
+          }, 'Menyimpan Banner & Target').then(function () { showToast('Banner & target diperbarui ✓'); renderBanner(); }).catch(function () {});
+        });
+      }
+
+      /* =====================================================================
+         5. KELOLA SOP & ROLE
+         ===================================================================== */
+      function renderSops() {
+        var roles = appData.roles || [];
+        if (!selectedRoleFilter || !roles.some(function (r) { return r.role_id === selectedRoleFilter; })) selectedRoleFilter = roles[0] ? roles[0].role_id : '';
+        var role = roles.filter(function (r) { return r.role_id === selectedRoleFilter; })[0];
+        var sops = (appData.sops || []).filter(function (s) { return s.role_id === selectedRoleFilter; });
+
+        var area = byId('mainArea');
+        area.innerHTML =
+          '<div class="page-head"><div><h2>Kelola SOP & Profil Role</h2><p>Setiap perubahan otomatis mencatat nomor versi baru.</p></div><button type="button" class="btn-primary" id="btnNewSop">+ Tambah Tahap SOP</button></div>' +
+          '<div class="role-pills">' + roles.map(function (r) { return '<button type="button" class="role-pill ' + (r.role_id === selectedRoleFilter ? 'active' : '') + '" data-pr="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name) + '</button>'; }).join('') + '</div>' +
+          (role ? '<div class="card" style="background:linear-gradient(180deg,#FFF,#FFFBFB);border-color:var(--red-border);"><div class="item-card-top"><div><span class="pill red" style="margin-bottom:5px;">Profil Role</span><h4>' + escapeHtml(role.role_name) + '</h4><p class="sub">' + escapeHtml(role.short_desc) + '</p><div style="font-size:0.77rem;margin-top:5px;"><strong>PIC:</strong> ' + escapeHtml(role.pic_label) + ' • <strong>Fokus:</strong> ' + escapeHtml(role.target_focus) + '</div></div><button type="button" class="btn-secondary btn-sm" id="btnEdRole">Edit Role</button></div></div>' : '') +
+          (sops.length ? sops.map(function (sop) {
+            return '<div class="item-card"><div class="item-card-top"><div style="max-width:740px;"><span class="pill gray" style="margin-bottom:5px;">Urutan #' + sop.stage_order + ' • ' + escapeHtml(sop.id) + '</span><h4>' + escapeHtml(sop.stage_title) + '</h4><p class="sub">' + escapeHtml(sop.summary) + '</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;"><span class="pill gray">' + splitLines(sop.steps).length + ' Langkah</span><span class="pill red">' + splitLines(sop.rules).length + ' Aturan</span><span class="pill gray">' + splitLines(sop.kpis).length + ' KPI</span><span class="pill green">' + splitLines(sop.checklist).length + ' Tugas Harian</span></div></div>' +
+              '<div class="item-actions"><button type="button" class="btn-secondary btn-sm" data-esop="' + escapeHtml(sop.id) + '">Edit</button><button type="button" class="btn-danger btn-sm" data-dsop="' + escapeHtml(sop.id) + '">Hapus</button></div></div></div>';
+          }).join('') : '<div class="empty-state">Belum ada tahap SOP di role ini.</div>');
+
+        area.querySelectorAll('[data-pr]').forEach(function (b) { b.addEventListener('click', function () { selectedRoleFilter = this.getAttribute('data-pr'); renderSops(); }); });
+        onId('btnNewSop', 'click', function () { openSopModal(null); });
+        onId('btnEdRole', 'click', function () { if (role) openRoleModal(role); });
+        area.querySelectorAll('[data-esop]').forEach(function (b) { b.addEventListener('click', function () { var t = findSop(this.getAttribute('data-esop')); if (t) openSopModal(t); }); });
+        area.querySelectorAll('[data-dsop]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var t = findSop(this.getAttribute('data-dsop'));
+            if (!t || !confirm('Hapus SOP "' + t.stage_title + '"?')) return;
+            postAdmin({ action: 'deleteSop', id: t.id, changeNote: 'Hapus SOP: ' + t.stage_title }, 'Menghapus SOP')
+              .then(function () { showToast('SOP dihapus ✓'); renderSops(); }).catch(function () {});
+          });
+        });
+      }
+
+      function openRoleModal(role) {
+        openModal('Edit Profil Role',
+          '<div class="field-group"><label class="field-label">Nama Role</label><input id="rmN" class="field-input" value="' + escapeHtml(role.role_name) + '" /></div>' +
+          '<div class="field-group"><label class="field-label">Deskripsi</label><textarea id="rmD" class="field-textarea">' + escapeHtml(role.short_desc) + '</textarea></div>' +
+          '<div class="field-grid"><div><label class="field-label">PIC</label><input id="rmP" class="field-input" value="' + escapeHtml(role.pic_label) + '" /></div><div><label class="field-label">Target Fokus</label><input id="rmT" class="field-input" value="' + escapeHtml(role.target_focus) + '" /></div></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="svRole">Simpan</button>');
+        onId('svRole', 'click', function () {
+          closeModal();
+          postAdmin({ action: 'updateRole', changeNote: 'Update profil role ' + role.role_name, data: { role_id: role.role_id, role_name: byId('rmN').value.trim(), short_desc: byId('rmD').value.trim(), pic_label: byId('rmP').value.trim(), target_focus: byId('rmT').value.trim() } }, 'Menyimpan Role')
+            .then(function () { showToast('Profil role diperbarui ✓'); renderSops(); }).catch(function () {});
+        });
+      }
+
+      function openSopModal(sop) {
+        var ed = !!sop, cnt = (appData.sops || []).filter(function (s) { return s.role_id === selectedRoleFilter; }).length;
+        openModal(ed ? 'Edit SOP — ' + sop.stage_title : 'Tambah Tahap SOP Baru',
+          '<div class="field-grid"><div><label class="field-label">Role</label><select id="msRole" class="field-select">' + (appData.roles || []).map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + ((ed ? sop.role_id : selectedRoleFilter) === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') + '</select></div><div><label class="field-label">Urutan</label><input type="number" min="1" id="msOrd" class="field-input" value="' + (ed ? sop.stage_order : cnt + 1) + '" /></div></div>' +
+          '<div class="field-group"><label class="field-label">Judul Tahap *</label><input id="msTtl" class="field-input" value="' + escapeHtml(ed ? sop.stage_title : '') + '" /></div>' +
+          '<div class="field-group"><label class="field-label">Ringkasan</label><input id="msSum" class="field-input" value="' + escapeHtml(ed ? sop.summary : '') + '" /></div>' +
+          '<div class="field-group"><label class="field-label">Langkah Kerja (1 poin per baris)</label><textarea id="msStp" class="field-textarea">' + escapeHtml(ed ? sop.steps : '') + '</textarea></div>' +
+          '<div class="field-group"><label class="field-label">Aturan Wajib (1 poin per baris)</label><textarea id="msRul" class="field-textarea">' + escapeHtml(ed ? sop.rules : '') + '</textarea></div>' +
+          '<div class="field-group"><label class="field-label">KPI (1 poin per baris)</label><textarea id="msKpi" class="field-textarea">' + escapeHtml(ed ? sop.kpis : '') + '</textarea></div>' +
+          '<div class="field-group"><label class="field-label">Checklist Pekerjaan Harian (1 poin per baris)</label><textarea id="msChk" class="field-textarea">' + escapeHtml(ed ? sop.checklist : '') + '</textarea></div>' +
+          '<div class="field-group"><label class="field-label">Catatan Perubahan</label><input id="msNote" class="field-input" value="' + (ed ? 'Update ' + escapeHtml(sop.stage_title) : 'Tambah SOP baru') + '" /></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="svSop">Simpan SOP</button>');
+        onId('svSop', 'click', function () {
+          var ttl = byId('msTtl').value.trim(); if (!ttl) { showToast('Judul tahap wajib diisi.'); return; }
+          closeModal();
+          postAdmin({ action: 'saveSop', changeNote: byId('msNote').value.trim() || 'Update SOP', data: { id: ed ? sop.id : '', role_id: byId('msRole').value, stage_order: Number(byId('msOrd').value) || 1, stage_title: ttl, summary: byId('msSum').value.trim(), steps: byId('msStp').value.trim(), rules: byId('msRul').value.trim(), kpis: byId('msKpi').value.trim(), checklist: byId('msChk').value.trim(), status: 'active' } }, 'Menyimpan SOP')
+            .then(function () { showToast('SOP berhasil disimpan ✓'); renderSops(); }).catch(function () {});
+        });
+      }
+
+      /* =====================================================================
+         6. KELOLA SCRIPT
+         ===================================================================== */
+      function renderScripts() {
+        var roles = appData.roles || [];
+        if (!selectedRoleFilter || !roles.some(function (r) { return r.role_id === selectedRoleFilter; })) selectedRoleFilter = roles[0] ? roles[0].role_id : '';
+        var scripts = (appData.scripts || []).filter(function (s) { return s.role_id === selectedRoleFilter; });
+        var area = byId('mainArea');
+        area.innerHTML =
+          '<div class="page-head"><div><h2>Kelola Kumpulan Script</h2><p>Gunakan tanda <code>[kurung siku]</code> untuk bagian yang wajib diganti tim.</p></div><button type="button" class="btn-primary" id="btnNewSc">+ Tambah Script</button></div>' +
+          '<div class="role-pills">' + roles.map(function (r) { return '<button type="button" class="role-pill ' + (r.role_id === selectedRoleFilter ? 'active' : '') + '" data-pr="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name) + '</button>'; }).join('') + '</div>' +
+          (scripts.length ? scripts.map(function (sc) {
+            return '<div class="item-card"><div class="item-card-top"><div style="max-width:740px;"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px;"><span class="pill red">' + escapeHtml(sc.category) + '</span><span class="pill gray">' + escapeHtml(sc.timing || '-') + '</span><span class="pill gray">#' + sc.sort_order + '</span></div><h4>' + escapeHtml(sc.title) + '</h4><p class="sub" style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">' + escapeHtml(sc.content) + '</p></div><div class="item-actions"><button type="button" class="btn-secondary btn-sm" data-esc="' + escapeHtml(sc.id) + '">Edit</button><button type="button" class="btn-danger btn-sm" data-dsc="' + escapeHtml(sc.id) + '">Hapus</button></div></div></div>';
+          }).join('') : '<div class="empty-state">Belum ada script di role ini.</div>');
+
+        area.querySelectorAll('[data-pr]').forEach(function (b) { b.addEventListener('click', function () { selectedRoleFilter = this.getAttribute('data-pr'); renderScripts(); }); });
+        onId('btnNewSc', 'click', function () { openScriptModal(null); });
+        area.querySelectorAll('[data-esc]').forEach(function (b) { b.addEventListener('click', function () { var t = findScript(this.getAttribute('data-esc')); if (t) openScriptModal(t); }); });
+        area.querySelectorAll('[data-dsc]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var t = findScript(this.getAttribute('data-dsc'));
+            if (!t || !confirm('Hapus script "' + t.title + '"?')) return;
+            postAdmin({ action: 'deleteScript', id: t.id, changeNote: 'Hapus script: ' + t.title }, 'Menghapus Script')
+              .then(function () { showToast('Script dihapus ✓'); renderScripts(); }).catch(function () {});
+          });
+        });
+      }
+
+      function openScriptModal(sc) {
+        var ed = !!sc, cnt = (appData.scripts || []).filter(function (s) { return s.role_id === selectedRoleFilter; }).length;
+        openModal(ed ? 'Edit Script — ' + sc.title : 'Tambah Script Baru',
+          '<div class="field-grid"><div><label class="field-label">Role</label><select id="mcRole" class="field-select">' + (appData.roles || []).map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + ((ed ? sc.role_id : selectedRoleFilter) === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') + '</select></div><div><label class="field-label">Kategori</label><input id="mcCat" class="field-input" value="' + escapeHtml(ed ? sc.category : '') + '" /></div></div>' +
+          '<div class="field-group"><label class="field-label">Judul Script *</label><input id="mcTtl" class="field-input" value="' + escapeHtml(ed ? sc.title : '') + '" /></div>' +
+          '<div class="field-grid"><div><label class="field-label">Timing</label><input id="mcTim" class="field-input" value="' + escapeHtml(ed ? sc.timing : '') + '" /></div><div><label class="field-label">Gaya Bahasa</label><input id="mcTon" class="field-input" value="' + escapeHtml(ed ? sc.tone : 'Santai & Akrab (Kak)') + '" /></div><div><label class="field-label">Urutan</label><input type="number" min="1" id="mcOrd" class="field-input" value="' + (ed ? sc.sort_order : cnt + 1) + '" /></div></div>' +
+          '<div class="field-group"><label class="field-label">Isi Pesan Script *</label><textarea id="mcCnt" class="field-textarea" style="min-height:135px;">' + escapeHtml(ed ? sc.content : '') + '</textarea></div>' +
+          '<div class="field-group"><label class="field-label">Catatan Pemakaian</label><input id="mcNot" class="field-input" value="' + escapeHtml(ed ? sc.note : '') + '" /></div>' +
+          '<div class="field-group"><label class="field-label">Catatan Perubahan</label><input id="mcChg" class="field-input" value="' + (ed ? 'Update script ' + escapeHtml(sc.title) : 'Tambah script baru') + '" /></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="svSc">Simpan Script</button>');
+        onId('svSc', 'click', function () {
+          var ttl = byId('mcTtl').value.trim(), cntTxt = byId('mcCnt').value.trim();
+          if (!ttl || !cntTxt) { showToast('Judul dan isi script wajib diisi.'); return; }
+          closeModal();
+          postAdmin({ action: 'saveScript', changeNote: byId('mcChg').value.trim() || 'Update script', data: { id: ed ? sc.id : '', role_id: byId('mcRole').value, category: byId('mcCat').value.trim() || 'Umum', title: ttl, timing: byId('mcTim').value.trim(), tone: byId('mcTon').value.trim(), content: cntTxt, note: byId('mcNot').value.trim(), sort_order: Number(byId('mcOrd').value) || 1, status: 'active' } }, 'Menyimpan Script')
+            .then(function () { showToast('Script berhasil disimpan ✓'); renderScripts(); }).catch(function () {});
+        });
+      }
+
+      /* =====================================================================
+         7. PROBLEM HARIAN
+         ===================================================================== */
+      function renderProblems() {
+        var all = appData.problems || [];
+        var list = probFilter === 'Semua' ? all : all.filter(function (p) { return (p.status || 'Terbuka') === probFilter; });
+        var area = byId('mainArea');
+        area.innerHTML =
+          '<div class="page-head"><div><h2>Evaluasi Problem & Keluhan Harian</h2><p>Tanggapanmu langsung muncul di menu Input Problem tim.</p></div>' +
+          '<div class="mini-switch">' + ['Semua', 'Terbuka', 'Diproses', 'Selesai'].map(function (st) { return '<button type="button" class="' + (probFilter === st ? 'active' : '') + '" data-pf="' + st + '">' + st + '</button>'; }).join('') + '</div></div>' +
+          (list.length ? list.map(function (p) {
+            var uC = p.urgency === 'Tinggi' ? 'red' : (p.urgency === 'Sedang' ? 'amber' : 'gray');
+            var sC = p.status === 'Selesai' ? 'green' : (p.status === 'Diproses' ? 'amber' : 'red');
+            return '<div class="item-card"><div class="item-card-top"><div style="max-width:740px;"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;"><span class="pill red">' + escapeHtml(p.role_name) + '</span><span class="pill ' + uC + '">Urgensi: ' + escapeHtml(p.urgency) + '</span><span class="pill ' + sC + '">' + escapeHtml(p.status || 'Terbuka') + '</span></div><h4>' + escapeHtml(p.category) + ' — ' + escapeHtml(p.member_name) + '</h4><p class="sub" style="margin-bottom:6px;">' + escapeHtml(p.submitted_at) + '</p><p style="font-size:0.85rem;">' + escapeHtml(p.description) + '</p>' + (p.suggested_fix ? '<p style="font-size:0.79rem;color:var(--muted);margin-top:5px;"><strong>Usulan:</strong> ' + escapeHtml(p.suggested_fix) + '</p>' : '') + (p.bd_response ? '<div style="margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--green-soft);border:1px solid var(--green-border);font-size:0.81rem;color:#166534;"><strong>Tanggapan BD:</strong> ' + escapeHtml(p.bd_response) + '</div>' : '') + '</div><button type="button" class="btn-secondary btn-sm" data-rpr="' + escapeHtml(p.problem_id) + '">Tanggapi</button></div></div>';
+          }).join('') : '<div class="empty-state">Tidak ada laporan problem pada filter <strong>' + probFilter + '</strong>.</div>');
+
+        area.querySelectorAll('[data-pf]').forEach(function (b) { b.addEventListener('click', function () { probFilter = this.getAttribute('data-pf'); renderProblems(); }); });
+        area.querySelectorAll('[data-rpr]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-rpr'), prob = all.filter(function (x) { return x.problem_id === id; })[0];
+            if (!prob) return;
+            openModal('Tanggapi Problem — ' + prob.member_name,
+              '<div style="background:var(--bg);padding:11px 13px;border-radius:11px;border:1px solid var(--border);margin-bottom:13px;font-size:0.83rem;"><strong>' + escapeHtml(prob.category) + '</strong><br/>' + escapeHtml(prob.description) + '</div>' +
+              '<div class="field-group"><label class="field-label">Status</label><select id="prSt" class="field-select"><option value="Terbuka" ' + ((prob.status || 'Terbuka') === 'Terbuka' ? 'selected' : '') + '>Terbuka</option><option value="Diproses" ' + (prob.status === 'Diproses' ? 'selected' : '') + '>Diproses</option><option value="Selesai" ' + (prob.status === 'Selesai' ? 'selected' : '') + '>Selesai</option></select></div>' +
+              '<div class="field-group"><label class="field-label">Tanggapan / Solusi BD</label><textarea id="prRp" class="field-textarea">' + escapeHtml(prob.bd_response || '') + '</textarea></div>',
+              '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="svPr">Simpan</button>');
+            onId('svPr', 'click', function () {
+              closeModal();
+              postAdmin({ action: 'updateProblemStatus', data: { problem_id: prob.problem_id, status: byId('prSt').value, bd_response: byId('prRp').value.trim() } }, 'Menyimpan Tanggapan')
+                .then(function () { showToast('Tanggapan problem disimpan ✓'); renderProblems(); }).catch(function () {});
+            });
+          });
+        });
+      }
+
+      /* =====================================================================
+         8. TIM, VERSI & PIN
+         ===================================================================== */
+      function renderTeamSettings() {
+        var team = appData.team || [], roles = appData.roles || [], hist = appData.history || [];
+        var area = byId('mainArea');
+        area.innerHTML =
+          '<div class="page-head"><div><h2>Anggota Tim, Versi & PIN</h2><p>Atur nama di layar awal tim (grid 2x3), hak akses role, riwayat versi, dan keamanan PIN.</p></div><button type="button" class="btn-primary" id="btnAddMem">+ Tambah Anggota</button></div>' +
+          '<div class="card"><div class="card-head"><h3>Daftar Nama Tim (' + team.length + ' Orang)</h3></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Role Utama</th><th>Akses</th><th>Aksi</th></tr></thead><tbody>' +
+          team.map(function (m) {
+            var pr = roles.filter(function (r) { return r.role_id === m.primary_role; })[0];
+            var al = String(m.allowed_roles || m.primary_role || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+            return '<tr><td><strong>' + escapeHtml(m.name) + '</strong></td><td><span class="pill red">' + escapeHtml(pr ? pr.role_name : m.primary_role) + '</span></td>' +
+              '<td>' + al.map(function (id) { var ro = roles.filter(function (x) { return x.role_id === id; })[0]; return '<span class="pill gray" style="margin:2px;">' + escapeHtml(ro ? ro.role_name.replace(' (LPK/SO & Individu)', '') : id) + '</span>'; }).join('') + '</td>' +
+              '<td><div style="display:flex;gap:6px;"><button type="button" class="btn-secondary btn-sm" data-emem="' + escapeHtml(m.member_id) + '">Ubah</button><button type="button" class="btn-danger btn-sm" data-dmem="' + escapeHtml(m.member_id) + '">Hapus</button></div></td></tr>';
+          }).join('') + '</tbody></table></div></div>' +
+          '<div class="card"><div class="card-head"><div><h3>Ganti PIN Admin</h3><p>Minimal 4 karakter.</p></div></div>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;max-width:440px;"><input type="password" id="newPinInp" class="field-input" style="flex:1;" placeholder="PIN baru..." /><button type="button" class="btn-primary" id="btnChPin">Simpan PIN</button></div></div>' +
+          '<div class="card"><div class="card-head"><h3>Riwayat Versi SOP (' + hist.length + ')</h3></div><div class="table-wrap"><table><thead><tr><th>Versi</th><th>Waktu</th><th>Modul</th><th>Ringkasan</th></tr></thead><tbody>' +
+          hist.slice(0, 30).map(function (h) { return '<tr><td><span class="pill red">' + escapeHtml(h.version) + '</span></td><td style="white-space:nowrap;">' + escapeHtml(h.date) + '</td><td><strong>' + escapeHtml(h.target_module) + '</strong></td><td>' + escapeHtml(h.summary) + '</td></tr>'; }).join('') +
+          '</tbody></table></div></div>';
+
+        onId('btnAddMem', 'click', function () { openMemberModal(null); });
+        area.querySelectorAll('[data-emem]').forEach(function (b) { b.addEventListener('click', function () { var m = team.filter(function (x) { return x.member_id === b.getAttribute('data-emem'); })[0]; if (m) openMemberModal(m); }); });
+        area.querySelectorAll('[data-dmem]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var m = team.filter(function (x) { return x.member_id === b.getAttribute('data-dmem'); })[0];
+            if (!m || !confirm('Hapus "' + m.name + '" dari daftar tim?')) return;
+            postAdmin({ action: 'deleteTeamMember', id: m.member_id }, 'Menghapus Anggota')
+              .then(function () { showToast('Anggota tim dihapus ✓'); renderTeamSettings(); }).catch(function () {});
+          });
+        });
+        onId('btnChPin', 'click', function () {
+          var np = byId('newPinInp').value.trim();
+          if (np.length < 4) { showToast('PIN baru minimal 4 karakter.'); return; }
+          postAdmin({ action: 'changePin', newPin: np }, 'Mengganti PIN Admin').then(function () {
+            adminPin = np; try { sessionStorage.setItem(PIN_KEY, np); } catch (e) {}
+            byId('newPinInp').value = ''; showToast('PIN Admin berhasil diganti ✓');
+          }).catch(function () {});
+        });
+      }
+
+      function openMemberModal(mem) {
+        var ed = !!mem, roles = appData.roles || [];
+        var curAl = ed ? String(mem.allowed_roles || mem.primary_role || '').split(',').map(function (x) { return x.trim(); }) : [roles[0] ? roles[0].role_id : ''];
+        openModal(ed ? 'Edit Anggota — ' + mem.name : 'Tambah Anggota Tim',
+          '<div class="field-group"><label class="field-label">Nama Tampil *</label><input id="mmName" class="field-input" value="' + escapeHtml(ed ? mem.name : '') + '" /></div>' +
+          '<div class="field-group"><label class="field-label">Role Utama (Otomatis dibuka saat nama diklik)</label><select id="mmPrim" class="field-select">' + roles.map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + ((ed ? mem.primary_role : roles[0].role_id) === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field-group"><label class="field-label">Akses Role Tambahan (Opsional)</label><div class="check-inline-list">' +
+          roles.map(function (r) { return '<label class="check-chip"><input type="checkbox" class="mm-al" value="' + escapeHtml(r.role_id) + '" ' + (curAl.indexOf(r.role_id) !== -1 ? 'checked' : '') + ' /><span>' + escapeHtml(r.role_name) + '</span></label>'; }).join('') + '</div></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="svMem">Simpan</button>');
+        onId('svMem', 'click', function () {
+          var name = byId('mmName').value.trim(), prim = byId('mmPrim').value;
+          if (!name) { showToast('Nama wajib diisi.'); return; }
+          var als = [prim];
+          document.querySelectorAll('.mm-al:checked').forEach(function (c) { if (als.indexOf(c.value) === -1) als.push(c.value); });
+          closeModal();
+          postAdmin({ action: 'saveTeamMember', data: { member_id: ed ? mem.member_id : '', name: name, primary_role: prim, allowed_roles: als.join(','), status: 'active' } }, 'Menyimpan Anggota')
+            .then(function () { showToast('Daftar tim diperbarui ✓'); renderTeamSettings(); }).catch(function () {});
+        });
+      }
+
+      /* ===== HELPERS & CSV ===== */
+      function downloadCsv(filename, headers, rows) {
+        var csv = [headers].concat(rows).map(function (row) {
+          return row.map(function (v) { return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File CSV berhasil diunduh ✓');
+      }
+      function findSop(id) { return (appData.sops || []).filter(function (s) { return s.id === id; })[0] || null; }
+      function findScript(id) { return (appData.scripts || []).filter(function (s) { return s.id === id; })[0] || null; }
+      function openModal(ttl, body, foot) { byId('modalTitle').textContent = ttl; byId('modalBody').innerHTML = body; byId('modalFoot').innerHTML = foot || ''; byId('editorModal').classList.add('open'); }
+      function closeModal() { byId('editorModal').classList.remove('open'); }
+      window.jpsCloseModal = closeModal;
+      function openDrawer() { byId('sidebar').classList.add('drawer-open'); byId('sbBackdrop').classList.add('open'); }
+      function closeDrawer() { byId('sidebar').classList.remove('drawer-open'); byId('sbBackdrop').classList.remove('open'); }
+      function getTodayIso() { return appData.today_iso || new Date().toISOString().slice(0, 10); }
+      function normDate(v) { return String(v || '').replace(/^'/, '').slice(0, 10); }
+      function splitLines(t) { return String(t || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); }
+      function safeJson(s, fb) { try { return JSON.parse(s); } catch (e) { return fb; } }
+      function escapeHtml(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+      var tmr = null;
+      function showToast(m) { var e = byId('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(function () { e.classList.remove('show'); }, 2800); }
+
+      /* ===== INIT EVENTS ===== */
+      document.querySelectorAll('.sb-item').forEach(function (b) { b.addEventListener('click', function () { switchSec(this.getAttribute('data-sec')); }); });
+      onId('btnRefresh', 'click', function () { fetchAll(true); });
+      onId('btnLogout', 'click', logoutAdmin);
+      onId('btnHamburger', 'click', openDrawer);
+      onId('btnCloseDrawer', 'click', closeDrawer);
+      onId('sbBackdrop', 'click', closeDrawer);
+      onId('btnModalClose', 'click', closeModal);
+      onId('editorModal', 'click', function (e) { if (e.target.id === 'editorModal') closeModal(); });
+
+      if (adminPin) enterShell();
+    })();
+  </script>
+</body>
+</html>
