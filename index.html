@@ -181,12 +181,21 @@
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 11px 12px; border-radius: 12px; border: 1px solid transparent;
       background: transparent; color: var(--muted); font-family: inherit;
-      font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: left; transition: var(--ease);
+      font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: left; text-decoration: none; transition: var(--ease);
     }
     .sb-item-left { display: flex; align-items: center; gap: 10px; }
     .sb-item svg { width: 17px; height: 17px; flex-shrink: 0; }
     .sb-item:hover { background: var(--bg); color: var(--text); }
     .sb-item.active { background: var(--red); color: #fff; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45); }
+    .sb-item.qr-nav-item {
+      margin-top: 6px;
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-dark);
+    }
+    .sb-item.qr-nav-item:hover { background: var(--red); border-color: var(--red); color: #fff; }
+    .sb-item.qr-nav-item .sb-badge { background: #FFFFFF; color: var(--red); border-color: var(--red-border); }
+    .sb-item.qr-nav-item:hover .sb-badge { background: rgba(255, 255, 255, 0.22); color: #fff; border-color: transparent; }
     .sb-badge { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
     .sb-item.active .sb-badge { background: rgba(255, 255, 255, 0.22); color: #fff; border-color: transparent; }
 
@@ -235,17 +244,29 @@
     .ach-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #EF4444, #D91E2A); border-radius: 99px; transition: width 0.55s ease; }
     .ach-fill.full { background: linear-gradient(90deg, #22C55E, #16A34A); }
 
-    /* Page Head & Search */
+    /* Shared Script Info Banner (khusus Internship) */
+    .shared-banner {
+      background: var(--green-soft); border: 1px solid var(--green-border); color: #166534;
+      border-radius: 14px; padding: 11px 15px; font-size: 0.81rem; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+
+    /* Page Head, Search & Category Chips */
     .ws-page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     .ws-page-head h2 { font-size: 1.15rem; font-weight: 800; }
     .ws-page-head p { font-size: 0.81rem; color: var(--muted); }
-    .search-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .search-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
     .search-wrap { position: relative; flex: 1; min-width: 210px; }
     .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
     .search-input { width: 100%; padding: 10px 14px 10px 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 0.85rem; outline: none; }
     .search-input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.08); }
     .text-link-btn { background: none; border: none; font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--muted); cursor: pointer; }
     .text-link-btn:hover { color: var(--red); }
+
+    .cat-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .cat-chip { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: var(--ease); }
+    .cat-chip:hover { border-color: var(--red-border); color: var(--red); }
+    .cat-chip.active { background: var(--red); border-color: var(--red); color: #fff; }
 
     /* Accordion Cards */
     .card-list { display: flex; flex-direction: column; gap: 11px; }
@@ -338,7 +359,7 @@
 
     .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 12px; border: none; background: var(--red); color: #fff; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45); }
     .btn-primary:hover { background: var(--red-dark); }
-    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.81rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.81rem; font-weight: 700; cursor: pointer; white-space: nowrap; text-decoration: none; }
     .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
 
     .sales-alert-box { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
@@ -361,6 +382,7 @@
     .script-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
     .s-badge { font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
     .s-badge.timing { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+    .s-badge.shared { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
     .script-preview { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 0.86rem; white-space: pre-wrap; margin: 12px 0; line-height: 1.68; }
     .var-hl { background: var(--red-soft); color: var(--red-dark); font-weight: 700; padding: 1px 5px; border-radius: 5px; border: 1px dashed var(--red-border); }
     .script-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
@@ -522,7 +544,7 @@
             <span class="user-dot" id="topUserInitial">?</span>
             <span class="u-name-txt" id="topUserName">Tim</span>
           </button>
-          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.3.1</span></button>
+          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.6.2</span></button>
           <button type="button" class="icon-btn sq" id="btnStartTour" title="Putar Ulang Tutorial">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           </button>
@@ -575,6 +597,10 @@
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>Input Problem</span></span>
               <span class="sb-badge" id="badgeProblem">0</span>
             </button>
+            <a class="sb-item qr-nav-item" id="sbBtnQr" href="kartuqr.html" target="_blank" rel="noopener" style="display:none;" title="Buka Dashboard Cetak Kartu Utama 2 QR, Android &amp; iPhone">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Cetak Kartu QR</span></span>
+              <span class="sb-badge">3 Set</span>
+            </a>
           </nav>
         </div>
 
@@ -637,7 +663,7 @@
   <!-- MODALS -->
   <div class="modal-backdrop" id="historyModal">
     <div class="modal-card">
-      <div class="modal-head"><h3>Riwayat Versi & Pembaruan SOP</h3><button class="modal-close" data-close="historyModal">✕</button></div>
+      <div class="modal-head"><h3>Riwayat Versi &amp; Pembaruan SOP</h3><button class="modal-close" data-close="historyModal">✕</button></div>
       <div class="modal-body"><div class="timeline" id="versionTimeline"></div></div>
     </div>
   </div>
@@ -666,10 +692,17 @@
       'use strict';
 
       var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
-      var CACHE_KEY = 'jps_ws_cache_v231';
+      var CACHE_KEY = 'jps_ws_cache_v264';
       var MEMBER_KEY = 'jps_selected_member_v21';
       var DRAFT_PREFIX = 'jps_daily_draft_v23_';
       var TOUR_KEY = 'jps_tour_done_v23';
+
+      // Bersihkan sisa cache versi lama agar SOP & 20 script terbaru langsung tampil
+      try {
+        localStorage.removeItem('jps_ws_cache_v231');
+        localStorage.removeItem('jps_ws_cache_v263');
+        localStorage.removeItem('jps_guidebook_cache_v262');
+      } catch (e) {}
 
       var appData = { today_iso: new Date().toISOString().slice(0, 10), settings: {}, roles: [], sops: [], scripts: [], history: [], team: [], reports: [], problems: [] };
       var currentView = 'login';
@@ -679,6 +712,7 @@
       try { selectedMember = localStorage.getItem(MEMBER_KEY) || ''; } catch (e) {}
 
       var searchQuery = '';
+      var scriptCatFilter = 'Semua';
       var allExpanded = false;
       var historyFilterMine = false;
       var sopChecklistMinimized = false;
@@ -695,6 +729,25 @@
 
       function byId(id) { return document.getElementById(id); }
       function onId(id, ev, fn) { var el = byId(id); if (el) el.addEventListener(ev, fn); }
+
+      /* ===== HELPER SCRIPT BERSAMA: CS OTOMATIS MASUK KE INTERNSHIP ===== */
+      function getRoleScripts(roleId) {
+        var all = appData.scripts || [];
+        if (roleId === 'internship') {
+          var seen = {}, list = [];
+          all.forEach(function (sc) {
+            if (sc.role_id === 'internship' || sc.role_id === 'cs') {
+              if (!seen[sc.id]) {
+                seen[sc.id] = true;
+                list.push(sc);
+              }
+            }
+          });
+          return list.sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
+        }
+        return all.filter(function (sc) { return sc.role_id === roleId; })
+          .sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
+      }
 
       /* ===== LOADER ===== */
       var CIRC = 2 * Math.PI * 47;
@@ -727,7 +780,7 @@
 
       /* ===== API ===== */
       function fetchAllData(isManual) {
-        showLoader('Menyiapkan Portal JPS', isManual ? 'Menarik data terbaru...' : 'Menghubungkan ke database...');
+        showLoader('Menyiapkan Portal JPS', isManual ? 'Menarik SOP & script terbaru...' : 'Menghubungkan ke database...');
         fetch(API_URL + '?action=getAll&t=' + Date.now())
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function (json) {
@@ -739,7 +792,7 @@
               var td = ''; try { td = localStorage.getItem(TOUR_KEY) || ''; } catch (e) {}
               if (!isManual && currentView === 'workspace' && td !== '1') startTour();
             });
-            if (isManual) showToast('Data SOP & Pencapaian sudah terbaru ✓');
+            if (isManual) showToast('Data SOP, Script & Pencapaian sudah terbaru ✓');
           })
           .catch(function (err) {
             var cached = null; try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
@@ -802,7 +855,7 @@
       /* ===== ROUTING ===== */
       function syncAfterData(isManual) {
         var s = appData.settings || {};
-        byId('versionLabel').textContent = s.current_version || 'v2.3.1';
+        byId('versionLabel').textContent = s.current_version || 'v2.6.2';
         renderVersionTimeline();
         if (!isManual) {
           if (!selectedMember || !getMemberObj(selectedMember)) {
@@ -850,6 +903,7 @@
         activeRoleId = roleId;
         activeTab = tab || 'sop';
         searchQuery = '';
+        scriptCatFilter = 'Semua';
         allExpanded = false;
         openReasonKeys = {};
         currentView = 'workspace';
@@ -945,25 +999,31 @@
         activeRoleId = role.role_id;
 
         var roleSops = (appData.sops || []).filter(function (s) { return s.role_id === activeRoleId; });
-        var roleScripts = (appData.scripts || []).filter(function (sc) { return sc.role_id === activeRoleId; });
+        var roleScripts = getRoleScripts(activeRoleId);
         var roleReports = (appData.reports || []).filter(function (r) { return r.role_id === activeRoleId; });
         var roleProblems = (appData.problems || []).filter(function (p) { return p.role_id === activeRoleId; });
 
         byId('sbRoleName').textContent = role.role_name;
         byId('sbRolePic').textContent = role.pic_label || 'Tim JPS';
 
+        // Tampilkan menu Cetak Kartu QR (3 Set) di sidebar khusus CS & Internship
+        var qrBtn = byId('sbBtnQr');
+        if (qrBtn) {
+          qrBtn.style.display = (activeRoleId === 'cs' || activeRoleId === 'internship') ? 'flex' : 'none';
+        }
+
         var allowed = getAllowedRoles(selectedMember);
         var sw = byId('sbRoleSwitchWrap');
         if (allowed.length > 1) {
           sw.style.display = 'flex';
           sw.innerHTML = allowed.map(function (r) {
-            var lbl = String(r.role_name || '').replace(' (LPK/SO & Individu)', '').replace(' (Logistik)', '');
+            var lbl = String(r.role_name || '').replace(' (LPK/SO & Individu)', '').replace(' (Registrasi & Logistik)', '').replace(' (Logistik)', '');
             return '<button type="button" class="sb-role-pill ' + (r.role_id === activeRoleId ? 'active' : '') + '" data-sw="' + escapeHtml(r.role_id) + '">' + escapeHtml(lbl) + '</button>';
           }).join('');
           sw.querySelectorAll('[data-sw]').forEach(function (b) {
             b.addEventListener('click', function () {
               var rid = this.getAttribute('data-sw');
-              if (rid !== activeRoleId) { closeDrawer(); openWorkspace(rid, 'sop'); }
+              if (rid !== activeRoleId) { closeDrawer(); openWorkspace(rid, activeTab); }
             });
           });
         } else { sw.style.display = 'none'; }
@@ -978,7 +1038,7 @@
         byId('badgeHistory').textContent = roleReports.length;
         byId('badgeProblem').textContent = roleProblems.length;
 
-        document.querySelectorAll('#sbNav .sb-item').forEach(function (b) {
+        document.querySelectorAll('#sbNav .sb-item[data-tab]').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
         });
 
@@ -1000,14 +1060,19 @@
       }
 
       function switchTab(t) {
-        activeTab = t; searchQuery = ''; allExpanded = false; closeDrawer(); renderWorkspace();
+        activeTab = t;
+        searchQuery = '';
+        scriptCatFilter = 'Semua';
+        allExpanded = false;
+        closeDrawer();
+        renderWorkspace();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       window.jpsSwitchTab = switchTab;
 
-      /* ===== TAB 1: SOP ===== */
+      /* ===== TAB 1: PANDUAN SOP (INLINE) ===== */
       function renderTabSop(role, sops) {
-        var q = searchQuery.toLowerCase();
+        var q = searchQuery.trim().toLowerCase();
         var filtered = sops.filter(function (x) {
           if (!q) return true;
           return [x.stage_title, x.summary, x.steps, x.rules, x.kpis, x.checklist].join(' ').toLowerCase().indexOf(q) !== -1;
@@ -1030,7 +1095,7 @@
                 '<div class="inner-panel active" data-panel-name="steps"><ol class="step-ol">' + steps.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol></div>' +
                 '<div class="inner-panel" data-panel-name="rules"><div class="rule-box"><ul class="rule-list">' + rules.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') + '</ul></div></div>' +
                 '<div class="inner-panel" data-panel-name="kpis"><div class="kpi-list">' + kpis.map(function (k) { return '<div class="kpi-item"><span class="kpi-dot"></span><span>' + escapeHtml(k) + '</span></div>'; }).join('') + '</div></div>' +
-                '<div class="inner-panel" data-panel-name="checks"><ul class="step-ol">' + checks.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul><div style="margin-top:12px;"><button class="btn-secondary" type="button" onclick="window.jpsSwitchTab(\'today\')">Kerjakan & Submit Hari Ini →</button></div></div>' +
+                '<div class="inner-panel" data-panel-name="checks"><ul class="step-ol">' + checks.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul><div style="margin-top:12px;"><button class="btn-secondary" type="button" onclick="window.jpsSwitchTab(\'today\')">Kerjakan &amp; Submit Hari Ini →</button></div></div>' +
               '</div></div></article>';
           }).join('') : '<div class="empty-state">SOP tidak ditemukan untuk pencarian "' + escapeHtml(searchQuery) + '".</div>') + '</div>';
         bindAcc(el, function () { renderTabSop(role, sops); });
@@ -1044,7 +1109,7 @@
         var dTgt = Number((appData.settings || {}).daily_closing_target) || 10;
         var st = calcProgress(sops);
         var ex = findTodayReport();
-        var sScripts = (appData.scripts || []).filter(function (sc) { return sc.role_id === activeRoleId; });
+        var sScripts = getRoleScripts(activeRoleId);
         var clNum = dailyDraft.closingCount === '' ? null : Number(dailyDraft.closingCount);
         var below = clNum !== null && clNum < dTgt;
 
@@ -1071,14 +1136,14 @@
 
         var salesHtml = isSales ? (
           '<div class="panel-box">' +
-            '<div class="panel-box-head with-body"><div><h3>3. Presentasi LPK / SO Hari Ini</h3><p>Catat jumlah & nama LPK/SO yang dipresentasikan hari ini (Online / Offline).</p></div><span class="pill red">' + dailyDraft.presentations.length + ' LPK Hari Ini</span></div>' +
+            '<div class="panel-box-head with-body"><div><h3>3. Presentasi LPK / SO Hari Ini</h3><p>Catat jumlah &amp; nama LPK/SO yang dipresentasikan hari ini (Online / Offline).</p></div><span class="pill red">' + dailyDraft.presentations.length + ' LPK Hari Ini</span></div>' +
             '<div class="pres-add-grid"><input type="text" id="presLpkInput" class="field-input" placeholder="Nama LPK / SO..." /><select id="presModeInput" class="field-select"><option value="Online">Online (Zoom)</option><option value="Offline">Offline (Langsung)</option></select><button type="button" class="btn-secondary" id="btnAddPres">+ Tambah LPK</button></div>' +
             (dailyDraft.presentations.length ? dailyDraft.presentations.map(function (pr, i) {
               return '<div class="pres-item"><div class="pres-left"><span class="pill ' + (pr.mode === 'Offline' ? 'red' : 'amber') + '">' + escapeHtml(pr.mode) + '</span><strong>' + escapeHtml(pr.lpk) + '</strong></div><button type="button" class="del-btn-x" data-del-pres="' + i + '">✕</button></div>';
             }).join('') : '<p style="font-size:0.8rem;color:var(--muted);">Belum ada presentasi LPK/SO hari ini.</p>') +
           '</div>' +
           '<div class="panel-box">' +
-            '<div class="panel-box-head with-body"><div><h3>4. Closing Harian & Evaluasi Script Follow Up (Wajib Sales)</h3><p>Target harian: <strong>' + dTgt + ' pcs/sales</strong>. Total closing otomatis masuk ke bar Penjualan Bulan Ini.</p></div><span class="pill red">Wajib Diisi</span></div>' +
+            '<div class="panel-box-head with-body"><div><h3>4. Closing Harian &amp; Evaluasi Script Follow Up (Wajib Sales)</h3><p>Target harian: <strong>' + dTgt + ' pcs/sales</strong>. Total closing otomatis masuk ke bar Penjualan Bulan Ini.</p></div><span class="pill red">Wajib Diisi</span></div>' +
             '<div class="field-grid">' +
               '<div><label class="field-label" for="closingCountInput">Jumlah Closing Hari Ini (pcs) *</label><input type="number" min="0" id="closingCountInput" class="field-input" placeholder="0, 5, 10..." value="' + escapeHtml(dailyDraft.closingCount) + '" /></div>' +
               '<div><label class="field-label">Status Target (' + dTgt + ' pcs)</label><div style="padding:10px 13px;border-radius:11px;border:1px solid var(--border);background:var(--bg);font-size:0.84rem;font-weight:700;" id="targetStatusBox">' + (clNum === null ? 'Belum diisi' : (clNum >= dTgt ? '🎉 Target Harian Tercapai!' : 'Kurang ' + (dTgt - clNum) + ' pcs dari target')) + '</div></div>' +
@@ -1108,8 +1173,8 @@
         ) : '';
 
         el.innerHTML =
-          '<div class="ws-page-head"><div><h2>Pekerjaan Hari Ini</h2><p>Wajib diceklis & disubmit tiap hari. Klik <strong>+ Alasan</strong> di kanan bila ada checklist yang tidak dikerjakan.</p></div></div>' +
-          (ex ? '<div class="status-banner-ok"><span>✓ Sudah disubmit hari ini (' + escapeHtml(ex.submitted_at) + ').</span><span>Bisa diperbarui & submit ulang.</span></div>' : '') +
+          '<div class="ws-page-head"><div><h2>Pekerjaan Hari Ini</h2><p>Wajib diceklis &amp; disubmit tiap hari. Klik <strong>+ Alasan</strong> di kanan bila ada checklist yang tidak dikerjakan.</p></div></div>' +
+          (ex ? '<div class="status-banner-ok"><span>✓ Sudah disubmit hari ini (' + escapeHtml(ex.submitted_at) + ').</span><span>Bisa diperbarui &amp; submit ulang.</span></div>' : '') +
           '<div class="panel-box" id="tourSopChecklistBox">' +
             '<div class="panel-box-head ' + (sopChecklistMinimized ? '' : 'with-body') + '">' +
               '<div><h3>1. Checklist SOP Default Harian</h3><p>' + st.sopDone + '/' + st.sopTotal + ' selesai • Klik <strong>+ Alasan</strong> di kanan jika belum dikerjakan.</p></div>' +
@@ -1260,31 +1325,58 @@
         });
       }
 
-      /* ===== TAB 3: SCRIPT ===== */
+      /* ===== TAB 3: KUMPULAN SCRIPT (INLINE + AKSES BERSAMA CS -> INTERNSHIP) ===== */
       function renderTabScripts(role, scripts) {
-        var q = searchQuery.toLowerCase();
-        var filtered = scripts.filter(function (sc) { return !q || [sc.category, sc.title, sc.timing, sc.content, sc.note].join(' ').toLowerCase().indexOf(q) !== -1; });
+        var cats = ['Semua'];
+        scripts.forEach(function (sc) { var c = sc.category || 'Umum'; if (cats.indexOf(c) === -1) cats.push(c); });
+        if (cats.indexOf(scriptCatFilter) === -1) scriptCatFilter = 'Semua';
+
+        var q = searchQuery.trim().toLowerCase();
+        var filtered = scripts.filter(function (sc) {
+          if (scriptCatFilter !== 'Semua' && (sc.category || 'Umum') !== scriptCatFilter) return false;
+          return !q || [sc.category, sc.title, sc.timing, sc.content, sc.note].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
         var groups = {};
         filtered.forEach(function (sc) { var c = sc.category || 'Umum'; if (!groups[c]) groups[c] = []; groups[c].push(sc); });
+
         var html = '';
         Object.keys(groups).forEach(function (c) {
           html += '<div class="script-group-title">' + escapeHtml(c) + '</div>';
           groups[c].forEach(function (sc, idx) {
             html += '<article class="accordion-card ' + ((allExpanded || q.length > 0) ? 'open' : '') + '">' +
-              '<button class="acc-header" type="button"><div class="acc-left"><div class="step-badge">' + (idx + 1) + '</div><div class="acc-title-wrap"><h3>' + escapeHtml(sc.title) + '</h3><div class="script-badges">' + (sc.timing ? '<span class="s-badge timing">' + escapeHtml(sc.timing) + '</span>' : '') + (sc.tone ? '<span class="s-badge">' + escapeHtml(sc.tone) + '</span>' : '') + '</div></div></div><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg></button>' +
+              '<button class="acc-header" type="button"><div class="acc-left"><div class="step-badge">' + (idx + 1) + '</div><div class="acc-title-wrap"><h3>' + escapeHtml(sc.title) + '</h3><div class="script-badges">' +
+                (sc.timing ? '<span class="s-badge timing">' + escapeHtml(sc.timing) + '</span>' : '') +
+                (sc.tone ? '<span class="s-badge">' + escapeHtml(sc.tone) + '</span>' : '') +
+                (activeRoleId === 'internship' && sc.role_id === 'cs' ? '<span class="s-badge shared">Bersama CS &amp; Intern</span>' : '') +
+              '</div></div></div><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg></button>' +
               '<div class="acc-body-wrap"><div class="acc-content"><div class="script-preview">' + highlightVars(sc.content) + '</div><div class="script-footer"><div class="script-note">' + (sc.note ? '<strong>Catatan:</strong> ' + escapeHtml(sc.note) : 'Ganti teks merah di [kurung] sebelum kirim.') + '</div><button class="copy-btn" type="button" data-copy="' + escapeHtml(sc.id) + '">Salin Script</button></div></div></div></article>';
           });
         });
+
         var el = byId('wsContent');
         el.innerHTML =
-          '<div class="ws-page-head"><div><h2>Kumpulan Script — ' + escapeHtml(role.role_name) + '</h2><p>Klik judul untuk membaca & menyalin pesan siap kirim.</p></div></div>' +
-          '<div class="search-row"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" id="wsSearchInput" class="search-input" value="' + escapeHtml(searchQuery) + '" placeholder="Cari script (MOU, H-7, paspor, 3300)..." /></div><button class="text-link-btn" id="btnToggleAcc" type="button">' + (allExpanded ? 'Tutup Semua' : 'Buka Semua') + '</button></div>' +
-          '<div class="card-list">' + (filtered.length ? html : '<div class="empty-state">Script tidak ditemukan.</div>') + '</div>';
+          '<div class="ws-page-head"><div><h2>Kumpulan Script — ' + escapeHtml(role.role_name) + '</h2><p>Klik judul untuk membaca &amp; menyalin pesan siap kirim.</p></div></div>' +
+          (activeRoleId === 'internship' ? (
+            '<div class="shared-banner"><span><strong>✓ Akses Bersama Aktif:</strong> Seluruh <strong>Script CS &amp; Template Jepang (Nguyen)</strong> tampil di sini untuk membantu balas chat customer.</span><a href="kartuqr.html" target="_blank" rel="noopener" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;">🖨️ Cetak Kartu QR (3 Set)</a></div>'
+          ) : '') +
+          '<div class="search-row"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" id="wsSearchInput" class="search-input" value="' + escapeHtml(searchQuery) + '" placeholder="Cari script (APN, PDP, VoLTE, Konbini, Mandiri, berhenti, Nguyen)..." /></div><button class="text-link-btn" id="btnToggleAcc" type="button">' + (allExpanded ? 'Tutup Semua' : 'Buka Semua') + '</button></div>' +
+          (cats.length > 2 ? '<div class="cat-strip">' + cats.map(function (c) { return '<button type="button" class="cat-chip ' + (scriptCatFilter === c ? 'active' : '') + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'; }).join('') + '</div>' : '') +
+          '<div class="card-list">' + (filtered.length ? html : '<div class="empty-state">Script tidak ditemukan. Pastikan <code>migrateCsInternScriptsV262</code> sudah di-Run di Apps Script lalu klik <strong>Refresh</strong>.</div>') + '</div>';
+
         bindAcc(el, function () { renderTabScripts(role, scripts); });
+        el.querySelectorAll('[data-cat]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            scriptCatFilter = this.getAttribute('data-cat');
+            renderTabScripts(role, scripts);
+          });
+        });
         el.querySelectorAll('[data-copy]').forEach(function (b) {
           b.addEventListener('click', function () {
-            var id = this.getAttribute('data-copy'), all = appData.scripts || [];
-            for (var i = 0; i < all.length; i++) if (String(all[i].id) === String(id)) { copyText(all[i].content, this); break; }
+            var id = this.getAttribute('data-copy');
+            for (var i = 0; i < scripts.length; i++) {
+              if (String(scripts[i].id) === String(id)) { copyText(scripts[i].content, this); break; }
+            }
           });
         });
       }
@@ -1340,9 +1432,9 @@
       function renderTabProblem(role, problems) {
         var el = byId('wsContent');
         el.innerHTML =
-          '<div class="ws-page-head"><div><h2>Input Problem & Keluhan Harian</h2><p>Laporkan kendala lapangan agar segera dievaluasi.</p></div></div>' +
+          '<div class="ws-page-head"><div><h2>Input Problem &amp; Keluhan Harian</h2><p>Laporkan kendala lapangan agar segera dievaluasi.</p></div></div>' +
           '<div class="panel-box"><div class="field-grid">' +
-            '<div><label class="field-label" for="probCat">Kategori</label><select id="probCat" class="field-select"><option>Leads & LPK</option><option>Script & Konversi</option><option>Registrasi & Teknis Kartu</option><option>Pengiriman & Stok Titip</option><option>Sistem & Operasional</option><option>Lainnya</option></select></div>' +
+            '<div><label class="field-label" for="probCat">Kategori</label><select id="probCat" class="field-select"><option>Leads &amp; LPK</option><option>Script &amp; Konversi</option><option>Registrasi &amp; Teknis Kartu</option><option>Pengiriman &amp; Stok Titip</option><option>Sistem &amp; Operasional</option><option>Lainnya</option></select></div>' +
             '<div><label class="field-label" for="probUrg">Urgensi</label><select id="probUrg" class="field-select"><option value="Sedang">Sedang</option><option value="Tinggi">Tinggi (Segera)</option><option value="Rendah">Rendah</option></select></div>' +
           '</div>' +
           '<div style="margin-bottom:11px;"><label class="field-label" for="probDesc">Deskripsi Problem *</label><textarea id="probDesc" class="field-textarea" placeholder="Ceritakan singkat kendala yang dihadapi..."></textarea></div>' +
@@ -1366,7 +1458,12 @@
       /* ===== ACCORDION BINDING ===== */
       function bindAcc(el, rerender) {
         var inp = byId('wsSearchInput');
-        if (inp) inp.addEventListener('input', function () { searchQuery = this.value.trim(); rerender(); var n = byId('wsSearchInput'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+        if (inp) inp.addEventListener('input', function () {
+          searchQuery = this.value;
+          rerender();
+          var n = byId('wsSearchInput');
+          if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+        });
         onId('btnToggleAcc', 'click', function () {
           allExpanded = !allExpanded; this.textContent = allExpanded ? 'Tutup Semua' : 'Buka Semua';
           el.querySelectorAll('.accordion-card').forEach(function (c) { c.classList.toggle('open', allExpanded); });
@@ -1452,10 +1549,10 @@
       function executePrint(scope) {
         closeModal('printModal');
         var roles = scope === 'all' ? (appData.roles || []) : (appData.roles || []).filter(function (r) { return r.role_id === activeRoleId; });
-        var html = '<div class="p-header"><div><h1>JPS — Dokumen Resmi SOP</h1></div><div style="font-size:8.8pt;text-align:right;">Versi: ' + escapeHtml((appData.settings || {}).current_version || 'v2.3.1') + '</div></div>';
+        var html = '<div class="p-header"><div><h1>JPS — Dokumen Resmi SOP</h1></div><div style="font-size:8.8pt;text-align:right;">Versi: ' + escapeHtml((appData.settings || {}).current_version || 'v2.6.2') + '</div></div>';
         roles.forEach(function (role) {
           var sops = (appData.sops || []).filter(function (x) { return x.role_id === role.role_id; });
-          var scs = (appData.scripts || []).filter(function (x) { return x.role_id === role.role_id; });
+          var scs = getRoleScripts(role.role_id);
           html += '<div class="p-role"><div class="p-role-title"><h2>' + escapeHtml(role.role_name) + '</h2><p>' + escapeHtml(role.short_desc) + '</p></div>';
           sops.forEach(function (sop) {
             html += '<div class="p-stage"><h3>' + escapeHtml(sop.stage_title) + '</h3><div class="p-sub">Langkah Kerja:</div><ol>' + splitLines(sop.steps).map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ol><div class="p-sub">Aturan Wajib:</div><ul>' + splitLines(sop.rules).map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul><div class="p-sub">KPI:</div><ul>' + splitLines(sop.kpis).map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul><div class="p-sub">Checklist:</div><ul>' + splitLines(sop.checklist).map(function (i) { return '<li>☐ ' + escapeHtml(i) + '</li>'; }).join('') + '</ul></div>';
@@ -1480,7 +1577,13 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(function () { fbCopy(txt); ok(); });
         else { fbCopy(txt); ok(); }
       }
-      function fbCopy(t) { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+      function fbCopy(t) {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
       var tmr = null;
       function showToast(m) { var e = byId('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(function () { e.classList.remove('show'); }, 2800); }
       function openModal(id) { if (byId(id)) byId(id).classList.add('open'); }
@@ -1492,7 +1595,9 @@
       onId('btnHamburger', 'click', openDrawer);
       onId('btnCloseDrawer', 'click', closeDrawer);
       onId('sbBackdrop', 'click', closeDrawer);
-      document.querySelectorAll('#sbNav .sb-item').forEach(function (b) { b.addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); }); });
+      document.querySelectorAll('#sbNav button.sb-item[data-tab]').forEach(function (b) {
+        b.addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
+      });
       onId('btnRefresh', 'click', function () { fetchAllData(true); });
       onId('btnVersion', 'click', function () { openModal('historyModal'); });
       onId('btnStartTour', 'click', startTour);
