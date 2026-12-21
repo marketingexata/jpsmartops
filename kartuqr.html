@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JPS — Cetak Kartu Panduan QR APN & WA CS (A4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --red: #D91E2A;
+      --red-dark: #991B1B;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --green: #15803D;
+      --green-soft: #F0FDF4;
+      --green-border: #BBF7D0;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ================= SCREEN UI (TIDAK IKUT TERCETAK) ================= */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { height: 30px; width: auto; object-fit: contain; }
+    .brand-tag {
+      padding: 4px 10px; border-radius: 8px;
+      background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border);
+      font-size: 0.74rem; font-weight: 800;
+    }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border-radius: 11px; border: none;
+      background: var(--red); color: #fff; font-family: inherit;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45);
+    }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+    .workspace {
+      max-width: 1200px; margin: 0 auto; padding: 22px 20px 60px;
+      display: grid; grid-template-columns: 356px 1fr; gap: 22px; align-items: start;
+    }
+
+    .editor-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; position: sticky; top: 76px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .editor-panel h2 { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+    .editor-panel .sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 16px; }
+
+    .fg { margin-bottom: 12px; }
+    .fl { display: block; font-size: 0.77rem; font-weight: 700; margin-bottom: 5px; }
+    .fh { font-size: 0.71rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .fi, .fs {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #F8FAFC;
+      font-family: inherit; font-size: 0.83rem; color: var(--text); outline: none;
+    }
+    .fi:focus, .fs:focus { border-color: var(--red); background: #fff; box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.08); }
+
+    .check-toggle {
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+      border-radius: 10px; border: 1px solid var(--border); background: #F8FAFC;
+      font-size: 0.79rem; font-weight: 700; cursor: pointer; margin-bottom: 10px;
+    }
+    .check-toggle input { accent-color: var(--red); width: 16px; height: 16px; flex-shrink: 0; }
+
+    .print-tip {
+      background: var(--red-soft); border: 1px solid var(--red-border);
+      border-radius: 12px; padding: 11px 13px; font-size: 0.74rem; color: #7F1D1D;
+      line-height: 1.5; margin-top: 12px;
+    }
+    .print-tip strong { display: block; margin-bottom: 3px; }
+
+    .preview-col { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
+    .preview-label {
+      width: 100%; max-width: 210mm;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.8rem; font-weight: 700; color: var(--muted);
+    }
+
+    /* ================= LEMBAR A4 (DUA OPSI UKURAN KARTU) ================= */
+    .a4-sheet {
+      width: 210mm;
+      height: 295mm;
+      background: #FFFFFF;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Preset 1 (Direkomendasikan): 96 x 68 mm — 8 Kartu per A4 (2x4) */
+    .cards-grid.size-md {
+      display: grid;
+      grid-template-columns: repeat(2, 96mm);
+      grid-template-rows: repeat(4, 68mm);
+      width: 192mm;
+      height: 272mm;
+    }
+    .size-md .insert-card, .size-md .back-card {
+      width: 96mm; height: 68mm;
+      padding: 3.4mm 3.8mm 2.8mm 4.4mm;
+    }
+    .size-md .c-body { grid-template-columns: 1fr 24.5mm; gap: 2.8mm; }
+    .size-md .c-steps-title { font-size: 7.4pt; margin-bottom: 1.8mm; }
+    .size-md .c-steps { gap: 1.5mm; }
+    .size-md .c-steps li { font-size: 6.35pt; line-height: 1.32; }
+    .size-md .c-num { width: 3.6mm; height: 3.6mm; font-size: 5.6pt; }
+    .size-md .qr-canvas-wrap { width: 19mm; height: 19mm; }
+    .size-md .qr-lbl { font-size: 5.5pt; }
+
+    /* Preset 2 (Kartu Nama): 90 x 55 mm — 10 Kartu per A4 (2x5) */
+    .cards-grid.size-sm {
+      display: grid;
+      grid-template-columns: repeat(2, 90mm);
+      grid-template-rows: repeat(5, 55mm);
+      width: 180mm;
+      height: 275mm;
+    }
+    .size-sm .insert-card, .size-sm .back-card {
+      width: 90mm; height: 55mm;
+      padding: 2.4mm 3mm 2mm 3.6mm;
+    }
+    .size-sm .c-head { padding-bottom: 1.2mm; margin-bottom: 1.2mm; }
+    .size-sm .c-logo { height: 4.2mm; }
+    .size-sm .c-body { grid-template-columns: 1fr 21.5mm; gap: 2.2mm; }
+    .size-sm .c-steps-title { font-size: 6.4pt; margin-bottom: 1mm; }
+    .size-sm .c-steps { gap: 0.9mm; }
+    .size-sm .c-steps li { font-size: 5.25pt; line-height: 1.24; }
+    .size-sm .c-num { width: 3.1mm; height: 3.1mm; font-size: 4.9pt; }
+    .size-sm .qr-box { padding: 1mm 0.8mm 0.9mm; }
+    .size-sm .qr-canvas-wrap { width: 15.2mm; height: 15.2mm; margin-bottom: 0.6mm; }
+    .size-sm .qr-lbl { font-size: 4.9pt; }
+    .size-sm .c-foot { padding-top: 1mm; margin-top: 1mm; font-size: 5pt; }
+
+    /* ================= GAYA DASAR KARTU DEPAN ================= */
+    .insert-card {
+      background: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cards-grid.show-cuts .insert-card,
+    .cards-grid.show-cuts .back-card {
+      border: 0.25mm dashed #CBD5E1;
+    }
+    .insert-card::before {
+      content: "";
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1.7mm;
+      background: var(--red);
+    }
+
+    .c-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 0.25mm solid #F1F5F9;
+      padding-bottom: 1.6mm;
+      margin-bottom: 1.6mm;
+    }
+    .c-logo { height: 4.8mm; width: auto; object-fit: contain; display: block; }
+    .c-logo-txt { font-size: 8.2pt; font-weight: 800; color: var(--red); display: none; }
+    .c-badge {
+      font-size: 5.6pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      background: var(--red); color: #FFFFFF;
+      padding: 0.7mm 2.1mm; border-radius: 99px;
+    }
+
+    .c-body {
+      display: grid;
+      align-items: center;
+      flex: 1;
+    }
+    .c-steps-title { font-weight: 800; color: var(--text); line-height: 1.2; }
+    .c-steps { list-style: none; display: flex; flex-direction: column; }
+    .c-steps li {
+      display: flex; align-items: flex-start; gap: 1.4mm;
+      color: #1E293B; font-weight: 500;
+    }
+    .c-steps li strong { color: #0F172A; font-weight: 700; }
+    .c-steps li .hl-red { color: var(--red-dark); font-weight: 800; }
+    .c-num {
+      border-radius: 50%;
+      background: var(--red-soft); color: var(--red); border: 0.25mm solid var(--red-border);
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 0.2mm;
+    }
+
+    /* 2 QR Vertikal di Kanan (Biar Teks 4 Langkah Lega + QR Gampang Scan) */
+    .c-qr-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6mm;
+      align-items: stretch;
+    }
+    .qr-box {
+      border: 0.45mm solid var(--red);
+      background: #FFFBFB;
+      border-radius: 2mm;
+      padding: 1.2mm 1mm 1mm;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .qr-box.cs {
+      border-color: var(--green);
+      background: #F7FEF9;
+    }
+    .qr-canvas-wrap {
+      background: #FFFFFF;
+      padding: 0.9mm;
+      border-radius: 1.2mm;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.8mm;
+    }
+    .qr-canvas-wrap img, .qr-canvas-wrap canvas {
+      width: 100% !important; height: 100% !important; display: block;
+      image-rendering: pixelated;
+    }
+    .qr-lbl { font-weight: 800; color: var(--red-dark); line-height: 1.1; letter-spacing: 0.02em; }
+    .qr-box.cs .qr-lbl { color: #15803D; }
+
+    .c-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 0.25mm solid #F1F5F9;
+      padding-top: 1.3mm; margin-top: 1.3mm;
+      font-size: 5.4pt; color: var(--muted); font-weight: 600;
+    }
+    .c-foot strong { color: var(--text); }
+
+    /* ================= SISI BELAKANG (OPSIONAL) ================= */
+    .back-card {
+      background: #FFFFFF; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .back-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.7mm; background: #0F172A; }
+    .b-title {
+      font-size: 7.4pt; font-weight: 800; color: var(--red);
+      border-bottom: 0.25mm solid #F1F5F9; padding-bottom: 1.4mm; margin-bottom: 1.6mm;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .b-title span { font-size: 5.6pt; color: var(--muted); font-weight: 700; }
+    .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2mm; margin-bottom: 1.8mm; }
+    .b-box { background: #F8FAFC; border: 0.25mm solid var(--border); border-radius: 1.8mm; padding: 1.8mm 2.2mm; }
+    .b-box h5 { font-size: 6.2pt; font-weight: 800; color: var(--text); margin-bottom: 0.8mm; }
+    .b-box p { font-size: 5.5pt; line-height: 1.35; color: #334155; }
+    .b-note {
+      background: var(--red-soft); border: 0.25mm solid var(--red-border);
+      border-radius: 1.8mm; padding: 1.6mm 2.2mm;
+      font-size: 5.5pt; line-height: 1.35; color: #7F1D1D;
+    }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(18px);
+      background: #0F172A; color: #fff; padding: 9px 18px; border-radius: 99px;
+      font-size: 0.81rem; font-weight: 600; opacity: 0; pointer-events: none; z-index: 999;
+      transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1140px) {
+      .workspace { grid-template-columns: 1fr; }
+      .editor-panel { position: static; }
+      .preview-col { overflow-x: auto; align-items: flex-start; padding-bottom: 10px; }
+    }
+
+    /* ================= PRINT A4 PRESISI ================= */
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+      .topbar, .editor-panel, .preview-label, .toast { display: none !important; }
+      .workspace { display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
+      .preview-col { display: block !important; padding: 0 !important; overflow: visible !important; }
+      .a4-sheet { box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; page-break-after: always; }
+      .a4-sheet:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" onerror="this.style.display='none';" />
+        <span class="brand-tag">Cetak Kartu Panduan QR (A4)</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-secondary" id="btnReset">Reset Default</button>
+        <button type="button" class="btn-primary" id="btnPrint">🖨️ Cetak / Simpan PDF (A4)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="editor-panel">
+      <h2>Pengaturan Kartu QR</h2>
+      <p class="sub">QR dibuat dengan kepadatan rendah &amp; link pendek agar langsung terbaca kamera HP.</p>
+
+      <div class="fg">
+        <label class="fl" for="inpVideo">Link Video Tutorial Setting APN (QR Merah) *</label>
+        <input type="url" id="inpVideo" class="fi" placeholder="https://youtu.be/..." />
+        <div class="fh">Pakai link pendek (misal <code>youtu.be/...</code> atau <code>bit.ly/...</code>) biar QR merah makin simpel.</div>
+      </div>
+
+      <div class="fg">
+        <label class="fl" for="inpWa">Nomor WA Resmi CS JPS (QR Hijau) *</label>
+        <input type="text" id="inpWa" class="fi" placeholder="6281385294467" />
+        <div class="fh">Menghasilkan link super pendek: <code id="waLinkPreview">https://wa.me/6281385294467</code></div>
+      </div>
+
+      <div class="fg">
+        <label class="fl" for="inpWaDisplay">Teks Nomor CS di Kaki Kartu</label>
+        <input type="text" id="inpWaDisplay" class="fi" placeholder="+62 813-8529-4467" />
+      </div>
+
+      <div class="fg">
+        <label class="fl" for="selSize">Ukuran Kartu di Lembar A4</label>
+        <select id="selSize" class="fs">
+          <option value="md">Medium 96 × 68 mm — 8 Kartu / A4 (Direkomendasikan: Teks &amp; QR Besar)</option>
+          <option value="sm">Kartu Nama 90 × 55 mm — 10 Kartu / A4 (Lebih Rapat)</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label class="fl" for="selMode">Mode Cetak</label>
+        <select id="selMode" class="fs">
+          <option value="single">1 Sisi Saja (Paling Praktis)</option>
+          <option value="duplex">2 Sisi Bolak-Balik (Hal 2: Tips iPhone/Android &amp; Kontrak)</option>
+        </select>
+      </div>
+
+      <label class="check-toggle">
+        <input type="checkbox" id="chkCuts" checked />
+        <span>Tampilkan garis potong putus-putus</span>
+      </label>
+
+      <button type="button" class="btn-primary" id="btnApply" style="width:100%;">Terapkan &amp; Update QR</button>
+
+      <div class="print-tip">
+        <strong>Tips Cetak Presisi (A4):</strong>
+        1. Gunakan kertas <strong>Art Carton 260gsm / Brief Card</strong>.<br/>
+        2. Di dialog Print browser: <strong>Paper: A4</strong>, <strong>Margins: None</strong>, centang <strong>Background graphics</strong>.<br/>
+        3. Coba langsung scan QR di layar pakai kamera HP sebelum cetak banyak.
+      </div>
+    </aside>
+
+    <section class="preview-col" id="previewArea"></section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'jps_qr_card_cfg_v2';
+      var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
+      var DEFAULTS = {
+        videoUrl: 'https://jpsmart.net/apn',
+        waNumber: '6281385294467',
+        waDisplay: '+62 813-8529-4467',
+        cardSize: 'md', // 'md' (96x68mm, 8/A4) | 'sm' (90x55mm, 10/A4)
+        printMode: 'single',
+        showCuts: true
+      };
+
+      var cfg = loadConfig();
+      function byId(id) { return document.getElementById(id); }
+
+      function loadConfig() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+        } catch (e) {}
+        return Object.assign({}, DEFAULTS);
+      }
+      function saveConfig() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+      }
+
+      function normalizeWa(num) {
+        var d = String(num || '').replace(/\D/g, '');
+        if (d.indexOf('0') === 0) d = '62' + d.slice(1);
+        return d || '6281385294467';
+      }
+      function buildSimpleWaLink() {
+        // Link super pendek tanpa parameter ?text= agar QR sangat renggang & instan di-scan
+        return 'https://wa.me/' + normalizeWa(cfg.waNumber);
+      }
+
+      function syncInputs() {
+        byId('inpVideo').value = cfg.videoUrl;
+        byId('inpWa').value = cfg.waNumber;
+        byId('inpWaDisplay').value = cfg.waDisplay;
+        byId('selSize').value = cfg.cardSize;
+        byId('selMode').value = cfg.printMode;
+        byId('chkCuts').checked = !!cfg.showCuts;
+        byId('waLinkPreview').textContent = buildSimpleWaLink();
+      }
+
+      function readInputs() {
+        cfg.videoUrl = byId('inpVideo').value.trim() || DEFAULTS.videoUrl;
+        cfg.waNumber = byId('inpWa').value.trim() || DEFAULTS.waNumber;
+        cfg.waDisplay = byId('inpWaDisplay').value.trim() || ('+' + normalizeWa(cfg.waNumber));
+        cfg.cardSize = byId('selSize').value;
+        cfg.printMode = byId('selMode').value;
+        cfg.showCuts = byId('chkCuts').checked;
+        byId('waLinkPreview').textContent = buildSimpleWaLink();
+        saveConfig();
+      }
+
+      function generateSimpleQr(text, darkHex, cb) {
+        if (typeof QRCode !== 'undefined') {
+          var tmp = document.createElement('div');
+          tmp.style.position = 'fixed';
+          tmp.style.left = '-9999px';
+          document.body.appendChild(tmp);
+          try {
+            // CorrectLevel.L menghasilkan kotak QR paling simpel & besar sehingga sangat mudah di-scan
+            new QRCode(tmp, {
+              text: text,
+              width: 220,
+              height: 220,
+              colorDark: darkHex || '#000000',
+              colorLight: '#FFFFFF',
+              correctLevel: QRCode.CorrectLevel.L
+            });
+            setTimeout(function () {
+              var cv = tmp.querySelector('canvas');
+              var im = tmp.querySelector('img');
+              var src = (cv && cv.toDataURL) ? cv.toDataURL('image/png') : (im && im.src ? im.src : '');
+              document.body.removeChild(tmp);
+              cb(src || fallbackQr(text, darkHex));
+            }, 60);
+            return;
+          } catch (e) {
+            document.body.removeChild(tmp);
+          }
+        }
+        cb(fallbackQr(text, darkHex));
+      }
+
+      function fallbackQr(text, darkHex) {
+        var hex = String(darkHex || '000000').replace('#', '');
+        return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&margin=2&color=' + hex + '&data=' + encodeURIComponent(text);
+      }
+
+      function buildFrontCard(qrVideoSrc, qrCsSrc) {
+        return '<article class="insert-card">' +
+          '<div class="c-head">' +
+            '<img src="' + LOGO_URL + '" alt="JPS" class="c-logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
+            '<span class="c-logo-txt">JP SMART SIM</span>' +
+            '<span class="c-badge">Panduan Setting APN</span>' +
+          '</div>' +
+          '<div class="c-body">' +
+            '<div>' +
+              '<div class="c-steps-title">Langkah Aktivasi &amp; Setting Kartu SIM JPS:</div>' +
+              '<ol class="c-steps">' +
+                '<li><span class="c-num">1</span><span><strong>Pasang kartu SIM JPS</strong> dan lepas kartu lama di ponsel kamu.</span></li>' +
+                '<li><span class="c-num">2</span><span><strong>Nyalakan Wi-Fi</strong> lain, lalu scan <span class="hl-red">QR Video Setting APN (QR merah)</span> di samping untuk langkah iPhone / Android.</span></li>' +
+                '<li><span class="c-num">3</span><span><strong>Tanpa Wi-Fi &amp; masih di Indonesia?</strong> Pakai internet kartu lama untuk scan <span class="hl-red">QR merah</span>, <strong>simpan videonya</strong> ke HP, lalu lepas kartu lama, pasang <strong>SIM JPS</strong> &amp; setting APN sesuai video.</span></li>' +
+                '<li><span class="c-num">4</span><span>Setelah APN selesai disetting, <strong>nyalakan paket datamu</strong> dan coba tes internet di browser HP kamu.</span></li>' +
+              '</ol>' +
+            '</div>' +
+            '<div class="c-qr-stack">' +
+              '<div class="qr-box">' +
+                '<div class="qr-canvas-wrap"><img src="' + qrVideoSrc + '" alt="QR Video APN" /></div>' +
+                '<div class="qr-lbl">VIDEO APN</div>' +
+              '</div>' +
+              '<div class="qr-box cs">' +
+                '<div class="qr-canvas-wrap"><img src="' + qrCsSrc + '" alt="QR WA CS" /></div>' +
+                '<div class="qr-lbl">WA RESMI CS</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="c-foot">' +
+            '<span>Simpan kartu ini selama di Jepang</span>' +
+            '<span>CS Resmi: <strong>' + escapeHtml(cfg.waDisplay) + '</strong></span>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function buildBackCard() {
+        return '<article class="back-card">' +
+          '<div>' +
+            '<div class="b-title">Ringkasan Setting &amp; Info Kontrak <span>JP Smart SIM</span></div>' +
+            '<div class="b-grid">' +
+              '<div class="b-box">' +
+                '<h5>📱 Pengguna iPhone</h5>' +
+                '<p>Sambungkan Wi-Fi → buka link profil APN di video → <strong>Pengaturan &gt; Umum &gt; VPN &amp; Manajemen Perangkat</strong> → Instal Profil → Nyalakan Data.</p>' +
+              '</div>' +
+              '<div class="b-box">' +
+                '<h5>🤖 Pengguna Android</h5>' +
+                '<p>Buka <strong>Pengaturan &gt; Jaringan Seluler &gt; Nama Titik Akses (APN)</strong> → tambah APN sesuai video → Simpan &amp; pilih → Nyalakan Data.</p>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="b-note">' +
+            '<strong>Info Program ¥3.300:</strong> Gratis 2 bulan pertama sesuai kuota pilihan. Tagihan baru terbit di <strong>bulan ke-3</strong> jika lanjut kontrak, atau bebas <strong>stop kontrak GRATIS</strong> via WA Resmi CS (' + escapeHtml(cfg.waDisplay) + ') saat reminder bulan ke-3 diterima.' +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderSheets() {
+        var waLink = buildSimpleWaLink();
+        // QR Video pakai merah gelap (#991B1B) & QR WA pakai hitam pekat (#000000) di bingkai hijau agar super cepat di-scan
+        generateSimpleQr(cfg.videoUrl, '#991B1B', function (qrVideoSrc) {
+          generateSimpleQr(waLink, '#000000', function (qrCsSrc) {
+            var count = cfg.cardSize === 'sm' ? 10 : 8;
+            var sizeCls = cfg.cardSize === 'sm' ? 'size-sm' : 'size-md';
+            var sizeLabel = cfg.cardSize === 'sm' ? '10 Kartu • 90 × 55 mm' : '8 Kartu • 96 × 68 mm';
+            var cutsCls = cfg.showCuts ? 'show-cuts' : '';
+
+            var fronts = '';
+            for (var i = 0; i < count; i++) fronts += buildFrontCard(qrVideoSrc, qrCsSrc);
+
+            var html =
+              '<div class="preview-label"><span>Halaman 1 — Sisi Depan (' + sizeLabel + ')</span><span>Kertas A4 Portrait</span></div>' +
+              '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + fronts + '</div></div>';
+
+            if (cfg.printMode === 'duplex') {
+              var backs = '';
+              for (var j = 0; j < count; j++) backs += buildBackCard();
+              html +=
+                '<div class="preview-label"><span>Halaman 2 — Sisi Belakang (Cetak Bolak-Balik / Flip Long Edge)</span><span>Kertas A4 Portrait</span></div>' +
+                '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + backs + '</div></div>';
+            }
+
+            byId('previewArea').innerHTML = html;
+          });
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      var tmr = null;
+      function showToast(m) {
+        var e = byId('toast'); e.textContent = m; e.classList.add('show');
+        clearTimeout(tmr); tmr = setTimeout(function () { e.classList.remove('show'); }, 2400);
+      }
+
+      byId('btnApply').addEventListener('click', function () { readInputs(); renderSheets(); showToast('QR & kartu berhasil diperbarui ✓'); });
+      byId('selSize').addEventListener('change', function () { readInputs(); renderSheets(); });
+      byId('selMode').addEventListener('change', function () { readInputs(); renderSheets(); });
+      byId('chkCuts').addEventListener('change', function () { readInputs(); renderSheets(); });
+      byId('btnPrint').addEventListener('click', function () { readInputs(); renderSheets(); setTimeout(function () { window.print(); }, 250); });
+      byId('btnReset').addEventListener('click', function () {
+        cfg = Object.assign({}, DEFAULTS); saveConfig(); syncInputs(); renderSheets();
+        showToast('Pengaturan dikembalikan ke bawaan');
+      });
+
+      syncInputs();
+      renderSheets();
+    })();
+  </script>
+</body>
+</html>
