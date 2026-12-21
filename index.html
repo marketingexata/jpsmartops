@@ -852,13 +852,27 @@
         return out.length ? out : roles.slice(0, 1);
       }
 
+      var EXTRA_HIDDEN_NAMES = []; // contoh: ['julian', 'admin']
+
+      function isBdAccount(m) {
+        if (!m) return false;
+        var nm = String(m.name || '').trim().toLowerCase();
+        var pr = String(m.primary_role || '').trim().toLowerCase();
+        var al = String(m.allowed_roles || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (EXTRA_HIDDEN_NAMES.indexOf(nm) !== -1) return true;
+        return pr === 'bd' || pr === 'business_development' || pr === 'admin' ||
+               nm === 'bd' || /\bbd\b/.test(nm) || nm.indexOf('business development') !== -1 ||
+               (al.length >= 3 && (appData.roles || []).length >= 3);
+      }
+
       /* ===== ROUTING ===== */
       function syncAfterData(isManual) {
         var s = appData.settings || {};
-        byId('versionLabel').textContent = s.current_version || 'v2.6.2';
+        byId('versionLabel').textContent = s.current_version || 'v2.6.5';
         renderVersionTimeline();
+        var curMem = getMemberObj(selectedMember);
         if (!isManual) {
-          if (!selectedMember || !getMemberObj(selectedMember)) {
+          if (!selectedMember || !curMem || isBdAccount(curMem)) {
             selectedMember = '';
             try { localStorage.removeItem(MEMBER_KEY); } catch (e) {}
             showLoginView();
@@ -880,7 +894,8 @@
       }
 
       function renderLoginList() {
-        var list = byId('memberPickList'), members = appData.team || [];
+        var list = byId('memberPickList');
+        var members = (appData.team || []).filter(function (m) { return !isBdAccount(m); });
         if (!members.length) {
           list.innerHTML = '<div class="empty-state" style="grid-column:1 / -1;">Belum ada daftar tim.</div>';
           return;
