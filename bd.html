@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JPS BD Workspace — Khusus Business Development</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D91E2A; --red-dark: #B51621; --red-soft: #FEF2F2; --red-border: #FECACA;
+      --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+      --green: #16A34A; --green-soft: #F0FDF4; --green-border: #BBF7D0;
+      --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
+      --topbar-h: 60px; --sidebar-w: 266px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 26px -8px rgba(15, 23, 42, 0.1);
+      --radius: 16px;
+      --ease: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.58;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+
+    /* ===== LOADER ===== */
+    #loaderOverlay {
+      position: fixed; inset: 0; background: rgba(255, 255, 255, 0.97); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ring-wrap { position: relative; width: 108px; height: 108px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 7; }
+    .ring-progress { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 295.31; stroke-dashoffset: 295.31; transition: stroke-dashoffset 0.2s ease; }
+    .ring-percent { position: absolute; font-size: 1.3rem; font-weight: 800; color: var(--text); }
+    .loader-title { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; }
+    .loader-status { font-size: 0.8rem; color: var(--muted); }
+
+    /* ===== PIN GATE KHUSUS BD ===== */
+    #pinGate {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+      background: radial-gradient(circle at top right, #FEF2F2 0%, #F8FAFC 52%, #FFFFFF 100%);
+    }
+    #pinGate.hidden { display: none; }
+    .pin-card {
+      width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 30px 25px 25px; box-shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.14); text-align: center;
+    }
+    .pin-logo { height: 38px; width: auto; object-fit: contain; margin: 0 auto 14px; display: block; }
+    .pin-logo-fb { width: 46px; height: 46px; border-radius: 13px; background: var(--red); color: #fff; font-weight: 800; display: none; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .pin-badge { display: inline-block; padding: 4px 11px; border-radius: 99px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+    .pin-card h1 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+    .pin-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 18px; }
+    .pin-input {
+      width: 100%; padding: 13px 16px; border-radius: 13px; border: 1.5px solid var(--border);
+      background: var(--bg); font-family: inherit; font-size: 1.05rem; font-weight: 700;
+      text-align: center; letter-spacing: 0.18em; outline: none; margin-bottom: 10px;
+    }
+    .pin-input:focus { border-color: var(--red); background: #fff; box-shadow: 0 0 0 4px rgba(217, 30, 42, 0.1); }
+    .pin-err { font-size: 0.78rem; color: var(--red); font-weight: 600; min-height: 20px; margin-bottom: 8px; }
+
+    /* ===== APP SHELL & TOPBAR ===== */
+    #appShell { display: none; min-height: 100vh; }
+    #appShell.active { display: block; }
+    .topbar { position: sticky; top: 0; z-index: 200; height: var(--topbar-h); background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--border); }
+    .topbar-inner { height: 100%; max-width: 1280px; margin: 0 auto; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .hamburger-btn { display: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); align-items: center; justify-content: center; cursor: pointer; }
+    .brand-logo { height: 31px; width: auto; object-fit: contain; display: block; }
+    .brand-fb { width: 34px; height: 34px; border-radius: 9px; background: var(--red); color: #fff; font-weight: 800; font-size: 0.84rem; display: none; align-items: center; justify-content: center; }
+    .bd-tag { padding: 3px 9px; border-radius: 7px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); font-size: 0.72rem; font-weight: 800; }
+
+    .top-actions { display: flex; align-items: center; gap: 7px; }
+    .version-pill { padding: 6px 10px; border-radius: 99px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .version-pill:hover { background: var(--red); color: #fff; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: var(--ease); text-decoration: none;
+    }
+    .icon-btn:hover { border-color: var(--red-border); color: var(--red); background: var(--red-soft); }
+    .icon-btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+    .icon-btn.primary:hover { background: var(--red-dark); color: #fff; }
+    .icon-btn svg { width: 15px; height: 15px; }
+
+    /* ===== LAYOUT & SIDEBAR ===== */
+    .ws-layout { max-width: 1280px; margin: 0 auto; display: flex; align-items: flex-start; min-height: calc(100vh - var(--topbar-h)); }
+    .ws-sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h));
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 18px 14px; overflow-y: auto; z-index: 150;
+    }
+    .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 240; }
+    .sb-backdrop.open { display: block; }
+    .sb-mobile-head { display: none; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .sb-close { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; }
+
+    .sb-role-box { padding: 13px 14px; border-radius: 14px; background: var(--red-soft); border: 1px solid var(--red-border); margin-bottom: 15px; }
+    .sb-role-kicker { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--red); }
+    .sb-role-name { font-size: 0.94rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+    .sb-role-pic { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .sb-role-switch { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--red-border); }
+    .sb-role-pill { padding: 4px 8px; border-radius: 7px; border: 1px solid var(--red-border); background: #fff; color: var(--muted); font-family: inherit; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+    .sb-role-pill.active, .sb-role-pill:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .sb-nav-label { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 10px 8px 6px; }
+    .sb-nav-label:first-of-type { padding-top: 0; }
+    .sb-nav { display: flex; flex-direction: column; gap: 4px; }
+    .sb-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 0.83rem; font-weight: 700; cursor: pointer; text-align: left; text-decoration: none; transition: var(--ease);
+    }
+    .sb-item-left { display: flex; align-items: center; gap: 9px; }
+    .sb-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .sb-item:hover { background: var(--bg); color: var(--text); }
+    .sb-item.active { background: var(--red); color: #fff; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45); }
+    .sb-item.bd-tool { background: var(--bg); border-color: var(--border); color: var(--text); }
+    .sb-item.bd-tool:hover { background: var(--red-soft); border-color: var(--red-border); color: var(--red-dark); }
+    .sb-badge { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .sb-item.active .sb-badge { background: rgba(255, 255, 255, 0.22); color: #fff; border-color: transparent; }
+
+    .sb-footer { padding-top: 12px; margin-top: 14px; border-top: 1px solid var(--border); }
+    .sb-user-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 11px; background: var(--bg); }
+    .sb-user-row strong { display: block; font-size: 0.8rem; }
+    .sb-user-row span { font-size: 0.7rem; color: var(--muted); }
+    .sb-switch-btn { border: 1px solid var(--border); background: #fff; padding: 5px 9px; border-radius: 8px; font-family: inherit; font-size: 0.7rem; font-weight: 700; color: var(--red); cursor: pointer; }
+    .sb-switch-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* ===== MAIN CONTENT ===== */
+    .ws-main { flex: 1; min-width: 0; padding: 20px 26px 76px; }
+    .info-banner { border-radius: 15px; padding: 13px 17px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+    .info-banner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--red); }
+    .info-banner.urgency-urgent { background: linear-gradient(135deg, #D91E2A, #B51621); border-color: #B51621; color: #fff; }
+    .info-banner.urgency-urgent::before { background: rgba(255, 255, 255, 0.45); }
+    .info-banner.urgency-warning { background: var(--amber-soft); border-color: var(--amber-border); }
+    .info-banner.urgency-warning::before { background: var(--amber); }
+    .banner-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--red-soft); color: var(--red); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .info-banner.urgency-urgent .banner-icon { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .info-banner.urgency-warning .banner-icon { background: #FEF3C7; color: var(--amber); }
+    .banner-kicker { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--red); }
+    .info-banner.urgency-urgent .banner-kicker { color: #FFE4E6; }
+    .info-banner.urgency-warning .banner-kicker { color: var(--amber); }
+    .banner-title { font-size: 0.92rem; font-weight: 800; }
+    .banner-msg { font-size: 0.82rem; color: var(--muted); white-space: pre-line; }
+    .info-banner.urgency-urgent .banner-msg { color: rgba(255, 255, 255, 0.92); }
+    .info-banner.urgency-warning .banner-msg { color: #78350F; }
+
+    .achievement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .ach-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px; box-shadow: var(--shadow-sm); }
+    .ach-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .ach-title { font-size: 0.78rem; font-weight: 700; }
+    .ach-nums { font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-left: 6px; }
+    .ach-pct { font-size: 0.9rem; font-weight: 800; color: var(--red); }
+    .ach-pct.full { color: var(--green); }
+    .ach-track { height: 8px; width: 100%; background: #EEF2F6; border-radius: 99px; overflow: hidden; }
+    .ach-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #EF4444, #D91E2A); border-radius: 99px; transition: width 0.55s ease; }
+    .ach-fill.full { background: linear-gradient(90deg, #22C55E, #16A34A); }
+
+    .ws-page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .ws-page-head h2 { font-size: 1.15rem; font-weight: 800; }
+    .ws-page-head p { font-size: 0.81rem; color: var(--muted); }
+    .search-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .search-wrap { position: relative; flex: 1; min-width: 210px; }
+    .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+    .search-input { width: 100%; padding: 10px 14px 10px 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 0.85rem; outline: none; }
+    .search-input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.08); }
+    .text-link-btn { background: none; border: none; font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .text-link-btn:hover { color: var(--red); }
+
+    .cat-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .cat-chip { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .cat-chip.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .shared-banner {
+      background: var(--green-soft); border: 1px solid var(--green-border); color: #166534;
+      border-radius: 14px; padding: 11px 15px; font-size: 0.81rem; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+
+    /* Accordions, Panels & Forms */
+    .card-list { display: flex; flex-direction: column; gap: 11px; }
+    .accordion-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .accordion-card.open { border-color: var(--red-border); box-shadow: var(--shadow-md); }
+    .acc-header { width: 100%; text-align: left; background: none; border: none; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-family: inherit; }
+    .acc-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .step-badge { width: 32px; height: 32px; border-radius: 9px; background: var(--red-soft); color: var(--red); font-weight: 800; font-size: 0.83rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .accordion-card.open .step-badge { background: var(--red); color: #fff; }
+    .acc-title-wrap h3 { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; }
+    .acc-title-wrap p { font-size: 0.8rem; color: var(--muted); }
+    .chevron { width: 18px; height: 18px; color: var(--muted); transition: transform 0.25s; flex-shrink: 0; }
+    .accordion-card.open .chevron { transform: rotate(180deg); color: var(--red); }
+    .acc-body-wrap { display: none; }
+    .accordion-card.open .acc-body-wrap { display: block; }
+    .acc-content { padding: 4px 18px 18px 62px; border-top: 1px solid #F1F5F9; }
+
+    .inner-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 13px 0; }
+    .inner-tab { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .inner-tab.active { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .inner-panel { display: none; }
+    .inner-panel.active { display: block; }
+
+    .step-ol { list-style: none; counter-reset: st; display: flex; flex-direction: column; gap: 9px; }
+    .step-ol li { counter-increment: st; position: relative; padding-left: 28px; font-size: 0.86rem; }
+    .step-ol li::before { content: counter(st); position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 6px; background: #F1F5F9; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .rule-box { background: var(--red-soft); border: 1px solid var(--red-border); border-radius: 12px; padding: 13px 15px; }
+    .rule-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .rule-list li { font-size: 0.84rem; color: #7F1D1D; padding-left: 20px; position: relative; }
+    .rule-list li::before { content: "!"; position: absolute; left: 0; top: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--red); color: #fff; font-size: 0.66rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .kpi-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 9px; }
+    .kpi-item { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 10px 13px; font-size: 0.82rem; font-weight: 600; display: flex; gap: 8px; }
+    .kpi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-top: 7px; flex-shrink: 0; }
+
+    .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
+    .panel-box-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .panel-box-head.with-body { margin-bottom: 14px; }
+    .panel-box-head h3 { font-size: 0.95rem; font-weight: 800; }
+    .panel-box-head p { font-size: 0.79rem; color: var(--muted); }
+    .min-btn { padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .collapsible-body.minimized { display: none; }
+    .status-banner-ok { background: var(--green-soft); border: 1px solid var(--green-border); color: #166534; border-radius: 12px; padding: 10px 14px; font-size: 0.82rem; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .sop-check-group { margin-bottom: 14px; }
+    .sop-group-label { font-size: 0.74rem; font-weight: 800; color: var(--red); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .check-item-wrap { border-radius: 11px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 7px; overflow: hidden; }
+    .check-item-wrap.checked { background: var(--green-soft); border-color: var(--green-border); }
+    .check-item-wrap.has-reason { border-color: var(--amber-border); background: #FFFDF7; }
+    .check-main-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; }
+    .check-label-area { display: flex; align-items: flex-start; gap: 10px; flex: 1; cursor: pointer; user-select: none; min-width: 0; }
+    .check-label-area input[type="checkbox"] { accent-color: var(--red); width: 17px; height: 17px; margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+    .check-label-area span { font-size: 0.85rem; }
+    .check-item-wrap.checked .check-label-area span { text-decoration: line-through; color: var(--muted); }
+    .reason-toggle-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap; }
+    .reason-toggle-btn.filled { border-color: var(--amber-border); background: var(--amber-soft); color: #92400E; }
+    .reason-drawer { padding: 0 12px 10px 39px; }
+    .reason-input { width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--amber-border); background: #fff; font-family: inherit; font-size: 0.81rem; outline: none; }
+    .reason-preview { padding: 0 12px 9px 39px; font-size: 0.77rem; color: #92400E; }
+
+    .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; margin-bottom: 6px; user-select: none; }
+    .check-row input[type="checkbox"] { accent-color: var(--red); width: 17px; height: 17px; margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+    .check-row span { font-size: 0.85rem; flex: 1; }
+    .check-row.checked { background: var(--green-soft); border-color: var(--green-border); }
+    .check-row.checked span { text-decoration: line-through; color: var(--muted); }
+    .del-btn-x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.88rem; padding: 2px 7px; border-radius: 6px; }
+    .del-btn-x:hover { background: var(--red-soft); color: var(--red); }
+
+    .add-extra-row { display: flex; gap: 8px; margin-bottom: 11px; }
+    .field-input, .field-textarea, .field-select { width: 100%; padding: 10px 13px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 0.85rem; color: var(--text); outline: none; }
+    .field-input:focus, .field-textarea:focus, .field-select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.08); }
+    .field-textarea { min-height: 76px; resize: vertical; }
+    .field-label { display: block; font-size: 0.79rem; font-weight: 700; margin-bottom: 5px; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 12px; border: none; background: var(--red); color: #fff; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45); }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.81rem; font-weight: 700; cursor: pointer; white-space: nowrap; text-decoration: none; }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+    .script-group-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--red); margin: 14px 0 7px; display: flex; align-items: center; gap: 8px; }
+    .script-group-title:first-child { margin-top: 0; }
+    .script-group-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .script-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .s-badge { font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .s-badge.timing { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+    .s-badge.shared { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+    .script-preview { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 0.86rem; white-space: pre-wrap; margin: 12px 0; line-height: 1.68; }
+    .var-hl { background: var(--red-soft); color: var(--red-dark); font-weight: 700; padding: 1px 5px; border-radius: 5px; border: 1px dashed var(--red-border); }
+    .script-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .script-note { font-size: 0.77rem; color: var(--muted); max-width: 540px; }
+    .copy-btn { padding: 8px 14px; border-radius: 10px; border: none; background: var(--red); color: #fff; font-family: inherit; font-size: 0.79rem; font-weight: 700; cursor: pointer; }
+    .copy-btn.copied { background: var(--green); }
+
+    .mini-switch { display: inline-flex; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: 10px; gap: 3px; }
+    .mini-switch button { border: none; background: transparent; padding: 5px 11px; border-radius: 7px; font-family: inherit; font-size: 0.74rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .mini-switch button.active { background: var(--surface); color: var(--red); box-shadow: var(--shadow-sm); }
+
+    .log-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 15px 17px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+    .log-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 7px; }
+    .log-title { font-size: 0.9rem; font-weight: 800; }
+    .log-meta { font-size: 0.75rem; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 0.71rem; font-weight: 700; }
+    .pill.red { background: var(--red-soft); color: var(--red); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.gray { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .log-stats { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .bd-reply-box { margin-top: 9px; padding: 9px 12px; border-radius: 10px; background: var(--green-soft); border: 1px solid var(--green-border); font-size: 0.8rem; color: #166534; }
+
+    /* Modals & Print */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 500; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border-radius: 20px; width: 100%; max-width: 540px; max-height: 84vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22); }
+    .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h3 { font-size: 0.98rem; font-weight: 800; }
+    .modal-close { border: none; background: var(--bg); width: 32px; height: 32px; border-radius: 10px; cursor: pointer; color: var(--muted); }
+    .modal-body { padding: 16px 20px; overflow-y: auto; }
+    .timeline { display: flex; flex-direction: column; gap: 11px; position: relative; padding-left: 18px; }
+    .timeline::before { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
+    .tl-item { position: relative; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; }
+    .tl-item::before { content: ""; position: absolute; left: -18px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
+    .tl-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .tl-ver { font-size: 0.72rem; font-weight: 800; color: var(--red); background: var(--red-soft); padding: 2px 7px; border-radius: 6px; }
+    .tl-date { font-size: 0.71rem; color: var(--muted); }
+    .choice-btn { width: 100%; text-align: left; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-family: inherit; margin-bottom: 9px; }
+    .choice-btn:hover { border-color: var(--red); background: var(--red-soft); }
+    .choice-btn strong { display: block; font-size: 0.89rem; margin-bottom: 2px; }
+    .choice-btn span { font-size: 0.78rem; color: var(--muted); }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; opacity: 0; pointer-events: none; z-index: 3000; transition: all 0.28s ease; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty-state { text-align: center; padding: 34px 18px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); font-size: 0.85rem; }
+    #printSheet { display: none; }
+
+    @media (max-width: 900px) {
+      .hamburger-btn { display: inline-flex; }
+      .ws-sidebar { position: fixed; top: 0; left: 0; height: 100vh; width: 280px; max-width: 84vw; z-index: 260; transform: translateX(-105%); transition: transform 0.28s ease; box-shadow: 16px 0 40px rgba(15, 23, 42, 0.2); }
+      .ws-sidebar.drawer-open { transform: translateX(0); }
+      .sb-mobile-head { display: flex; }
+      .ws-main { padding: 16px 14px 68px; }
+      .achievement-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .icon-btn span.btn-label, .bd-tag { display: none; }
+      .acc-content { padding: 4px 14px 16px 14px; }
+      .reason-drawer, .reason-preview { padding-left: 12px; }
+    }
+    @media print {
+      body { background: #fff; color: #000; font-size: 10.5pt; }
+      #loaderOverlay, #pinGate, #appShell, .modal-backdrop, .toast { display: none !important; }
+      #printSheet { display: block !important; }
+      .p-header { border-bottom: 2px solid #D91E2A; padding-bottom: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
+      .p-header h1 { font-size: 17pt; color: #D91E2A; }
+      .p-role { page-break-before: always; margin-bottom: 22px; }
+      .p-role:first-of-type { page-break-before: auto; }
+      .p-role-title { background: #FEF2F2; border-left: 4px solid #D91E2A; padding: 10px 14px; margin-bottom: 12px; }
+      .p-stage, .p-script { border: 1px solid #CBD5E1; border-radius: 8px; padding: 11px 14px; margin-bottom: 10px; page-break-inside: avoid; }
+      .p-stage h3 { color: #D91E2A; font-size: 11pt; margin-bottom: 4px; }
+      .p-sub { font-size: 9.2pt; font-weight: 700; margin-top: 7px; margin-bottom: 3px; }
+      .p-stage ul, .p-stage ol { padding-left: 18px; font-size: 9.5pt; }
+      .p-script pre { font-family: inherit; white-space: pre-wrap; font-size: 9.2pt; background: #F8FAFC; padding: 8px 10px; border-radius: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loaderOverlay" class="hidden" role="status" aria-live="polite">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="47"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
+      </svg>
+      <div class="ring-percent" id="ringPercent">0%</div>
+    </div>
+    <div class="loader-title" id="loaderTitle">Memproses Data BD</div>
+    <div class="loader-status" id="loaderStatus">Menghubungkan ke database JPS...</div>
+  </div>
+
+  <!-- PIN GATE KHUSUS BD -->
+  <section id="pinGate">
+    <div class="pin-card">
+      <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" class="pin-logo" onerror="this.style.display='none';document.getElementById('pinLogoFb').style.display='flex';" />
+      <div id="pinLogoFb" class="pin-logo-fb">JPS</div>
+      <span class="pin-badge">Khusus Business Development</span>
+      <h1>Masuk BD Workspace</h1>
+      <p>Masukkan PIN Admin untuk mengakses seluruh SOP, Script semua role, riwayat tim, &amp; alat kerja BD.</p>
+      <form id="pinForm">
+        <input type="password" id="pinInput" class="pin-input" placeholder="•••••••" autocomplete="current-password" required />
+        <div class="pin-err" id="pinErr"></div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:12px;">Buka Workspace BD</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- BD WORKSPACE SHELL -->
+  <div id="appShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button type="button" class="hamburger-btn" id="btnHamburger" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" class="brand-logo" onerror="this.style.display='none';document.getElementById('brandFb').style.display='flex';" />
+          <div id="brandFb" class="brand-fb">JPS</div>
+          <span class="bd-tag">BD Workspace</span>
+        </div>
+
+        <div class="top-actions">
+          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.6.5</span></button>
+          <button type="button" class="icon-btn" id="btnRefresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><polyline points="21 3 21 8 16 8"></polyline></svg>
+            <span class="btn-label">Refresh</span>
+          </button>
+          <button type="button" class="icon-btn primary" id="btnPrintOpen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            <span class="btn-label">PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="sb-backdrop" id="sbBackdrop"></div>
+    <div class="ws-layout">
+      <aside class="ws-sidebar" id="wsSidebar">
+        <div>
+          <div class="sb-mobile-head">
+            <strong style="font-size:0.9rem;">Menu BD Workspace</strong>
+            <button type="button" class="sb-close" id="btnCloseDrawer">✕</button>
+          </div>
+          <div class="sb-role-box">
+            <div class="sb-role-kicker">Mode Tinjau Role (Akses Penuh BD)</div>
+            <div class="sb-role-name" id="sbRoleName">-</div>
+            <div class="sb-role-pic" id="sbRolePic">Tim JPS</div>
+            <div class="sb-role-switch" id="sbRoleSwitchWrap"></div>
+          </div>
+
+          <div class="sb-nav-label">Menu Kerja Role</div>
+          <nav class="sb-nav" id="sbNav">
+            <button type="button" class="sb-item active" data-tab="sop">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg><span>Panduan SOP</span></span>
+              <span class="sb-badge" id="badgeSop">0</span>
+            </button>
+            <button type="button" class="sb-item" data-tab="today">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span>Pekerjaan Hari Ini</span></span>
+              <span class="sb-badge" id="badgeToday">0%</span>
+            </button>
+            <button type="button" class="sb-item" data-tab="scripts">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Kumpulan Script</span></span>
+              <span class="sb-badge" id="badgeScript">0</span>
+            </button>
+            <button type="button" class="sb-item" data-tab="history">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Riwayat Pekerjaan</span></span>
+              <span class="sb-badge" id="badgeHistory">0</span>
+            </button>
+            <button type="button" class="sb-item" data-tab="problem">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>Input Problem</span></span>
+              <span class="sb-badge" id="badgeProblem">0</span>
+            </button>
+          </nav>
+
+          <div class="sb-nav-label">Pintasan Khusus BD</div>
+          <nav class="sb-nav">
+            <a class="sb-item bd-tool" href="admin.html" target="_blank" rel="noopener">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg><span>Admin Console BD</span></span>
+              <span class="sb-badge">↗</span>
+            </a>
+            <a class="sb-item bd-tool" href="kartu_qr.html" target="_blank" rel="noopener">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Cetak Kartu QR</span></span>
+              <span class="sb-badge">3 Set</span>
+            </a>
+            <a class="sb-item bd-tool" href="guidebook.html" target="_blank" rel="noopener">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg><span>Guide Book Staf Baru</span></span>
+              <span class="sb-badge">↗</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sb-footer">
+          <div class="sb-user-row">
+            <div><strong id="sbUserName">Business Development</strong><span>Akses Terkunci PIN</span></div>
+            <button type="button" class="sb-switch-btn" id="btnLockBd">Kunci</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="ws-main">
+        <div id="wsBannerWrap"></div>
+
+        <div class="achievement-grid">
+          <div class="ach-card">
+            <div class="ach-top">
+              <div><span class="ach-title">Penjualan Sales Bulan Ini</span><span class="ach-nums" id="achSalesNums">0 / 700 pcs</span></div>
+              <span class="ach-pct" id="achSalesPct">0%</span>
+            </div>
+            <div class="ach-track"><div class="ach-fill" id="achSalesBar"></div></div>
+          </div>
+          <div class="ach-card">
+            <div class="ach-top">
+              <div><span class="ach-title">Perpanjangan Kontrak Bulan Ini</span><span class="ach-nums" id="achRenewNums">0 / 700 nama</span></div>
+              <span class="ach-pct" id="achRenewPct">0%</span>
+            </div>
+            <div class="ach-track"><div class="ach-fill" id="achRenewBar"></div></div>
+          </div>
+        </div>
+
+        <div id="wsContent"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="printSheet"></div>
+
+  <!-- MODALS -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Riwayat Versi &amp; Pembaruan SOP</h3><button class="modal-close" data-close="historyModal">✕</button></div>
+      <div class="modal-body"><div class="timeline" id="versionTimeline"></div></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="reportDetailModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="rdModalTitle">Detail Laporan Harian</h3><button class="modal-close" data-close="reportDetailModal">✕</button></div>
+      <div class="modal-body" id="rdModalBody"></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="printModal">
+    <div class="modal-card" style="max-width:430px;">
+      <div class="modal-head"><h3>Cetak Dokumen SOP (PDF)</h3><button class="modal-close" data-close="printModal">✕</button></div>
+      <div class="modal-body">
+        <button class="choice-btn" id="printCurrentRole"><strong id="printRoleLabel">Cetak Role Aktif</strong><span>Mencetak tahap SOP dan script khusus untuk bagian ini.</span></button>
+        <button class="choice-btn" id="printAllRoles"><strong>Cetak Seluruh Kitab SOP JPS</strong><span>Mencetak seluruh bagian SOP, aturan, KPI, checklist, dan script.</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      var PIN_KEY = 'jps_admin_pin_session_v1';
+      var DRAFT_PREFIX = 'jps_bd_draft_v265_';
+
+      var bdPin = '';
+      try { bdPin = sessionStorage.getItem(PIN_KEY) || ''; } catch (e) {}
+
+      var appData = { today_iso: new Date().toISOString().slice(0, 10), settings: {}, roles: [], sops: [], scripts: [], history: [], team: [], reports: [], problems: [] };
+      var bdDisplayName = 'Business Development';
+      var activeRoleId = '';
+      var activeTab = 'sop';
+      var searchQuery = '';
+      var scriptCatFilter = 'Semua';
+      var allExpanded = false;
+      var historyFilterMine = false;
+      var sopChecklistMinimized = false;
+      var openReasonKeys = {};
+      var dailyDraft = createEmptyDraft();
+
+      function createEmptyDraft() {
+        return { checkedSop: [], uncheckedReasons: {}, extraTasks: [], generalNote: '' };
+      }
+      function byId(id) { return document.getElementById(id); }
+      function onId(id, ev, fn) { var el = byId(id); if (el) el.addEventListener(ev, fn); }
+
+      function getRoleScripts(roleId) {
+        var all = appData.scripts || [];
+        if (roleId === 'internship') {
+          var seen = {}, list = [];
+          all.forEach(function (sc) {
+            if (sc.role_id === 'internship' || sc.role_id === 'cs') {
+              if (!seen[sc.id]) { seen[sc.id] = true; list.push(sc); }
+            }
+          });
+          return list.sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
+        }
+        return all.filter(function (sc) { return sc.role_id === roleId; })
+          .sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
+      }
+
+      /* ===== LOADER ===== */
+      var CIRC = 2 * Math.PI * 47, lTmr = null, cPct = 0;
+      function setLoader(p, st, ttl) {
+        cPct = Math.min(100, Math.max(0, Math.round(p)));
+        byId('ringProgress').style.strokeDashoffset = CIRC - (cPct / 100) * CIRC;
+        byId('ringPercent').textContent = cPct + '%';
+        if (st) byId('loaderStatus').textContent = st;
+        if (ttl) byId('loaderTitle').textContent = ttl;
+      }
+      function showLoader(ttl, st) {
+        clearInterval(lTmr);
+        byId('loaderOverlay').classList.remove('hidden');
+        setLoader(12, st || 'Menghubungkan...', ttl || 'Memproses Data BD');
+        lTmr = setInterval(function () { if (cPct < 52) setLoader(cPct + 8); else if (cPct < 88) setLoader(cPct + 4); }, 120);
+      }
+      function finishLoader(st) {
+        clearInterval(lTmr);
+        setLoader(100, st || 'Selesai!');
+        setTimeout(function () { byId('loaderOverlay').classList.add('hidden'); }, 230);
+      }
+
+      /* ===== VERIFIKASI PIN & SESI BD ===== */
+      onId('pinForm', 'submit', function (e) {
+        e.preventDefault();
+        var pin = byId('pinInput').value.trim();
+        byId('pinErr').textContent = '';
+        if (!pin) return;
+        showLoader('Verifikasi PIN BD', 'Mengecek akses ke server JPS...');
+        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'verifyPin', pin: pin }) })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (!json || json.status !== 'ok') {
+              finishLoader('PIN salah');
+              byId('pinErr').textContent = (json && json.message) || 'PIN salah, silakan coba lagi.';
+              return;
+            }
+            bdPin = pin;
+            try { sessionStorage.setItem(PIN_KEY, pin); } catch (er) {}
+            enterBdShell();
+          })
+          .catch(function () {
+            finishLoader('Gagal terhubung');
+            byId('pinErr').textContent = 'Gagal terhubung ke server Apps Script.';
+          });
+      });
+
+      function enterBdShell() {
+        byId('pinGate').classList.add('hidden');
+        byId('appShell').classList.add('active');
+        fetchAllData(false);
+      }
+      function lockBd() {
+        bdPin = '';
+        try { sessionStorage.removeItem(PIN_KEY); } catch (e) {}
+        closeDrawer();
+        byId('appShell').classList.remove('active');
+        byId('pinGate').classList.remove('hidden');
+        byId('pinInput').value = '';
+      }
+
+      /* ===== API ===== */
+      function fetchAllData(isManual) {
+        showLoader('Memuat BD Workspace', isManual ? 'Menyegarkan data terbaru...' : 'Menarik data dari Spreadsheet JPS...');
+        fetch(API_URL + '?action=getAll&t=' + Date.now())
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (json) {
+            if (!json || json.status !== 'ok') throw new Error('Gagal baca data');
+            appData = json;
+            detectBdName();
+            byId('versionLabel').textContent = (appData.settings || {}).current_version || 'v2.6.5';
+            renderVersionTimeline();
+            if (!activeRoleId && (appData.roles || []).length) activeRoleId = appData.roles[0].role_id;
+            loadDraft();
+            renderWorkspace();
+            finishLoader('Siap digunakan!');
+            if (isManual) showToast('Seluruh data BD Workspace disegarkan ✓');
+          })
+          .catch(function (err) {
+            finishLoader('Gagal memuat');
+            showToast('Error: ' + err.message);
+          });
+      }
+
+      function detectBdName() {
+        var team = appData.team || [];
+        for (var i = 0; i < team.length; i++) {
+          var nm = String(team[i].name || '').toLowerCase();
+          var pr = String(team[i].primary_role || '').toLowerCase();
+          if (pr === 'bd' || pr === 'business_development' || nm === 'bd' || /\bbd\b/.test(nm) || nm.indexOf('business development') !== -1) {
+            bdDisplayName = team[i].name;
+            byId('sbUserName').textContent = bdDisplayName;
+            return;
+          }
+        }
+        byId('sbUserName').textContent = bdDisplayName;
+      }
+
+      function postApi(payload, ttl) {
+        showLoader(ttl || 'Menyimpan Data', 'Mengirim ke Spreadsheet JPS...');
+        return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (!json || json.status !== 'ok') throw new Error((json && json.message) || 'Gagal simpan');
+            if (json.data) appData = json.data;
+            finishLoader('Berhasil disimpan!');
+            return json;
+          })
+          .catch(function (err) { finishLoader('Gagal kirim'); showToast('Error: ' + err.message); throw err; });
+      }
+
+      /* ===== DRAFT ===== */
+      function draftKey() { return DRAFT_PREFIX + getTodayIso() + '_' + activeRoleId; }
+      function saveDraft() { try { localStorage.setItem(draftKey(), JSON.stringify(dailyDraft)); } catch (e) {} }
+      function findTodayReport() {
+        var t = getTodayIso(), arr = appData.reports || [];
+        for (var i = 0; i < arr.length; i++) {
+          if (normDate(arr[i].date_iso) === t && arr[i].role_id === activeRoleId && arr[i].member_name === bdDisplayName) return arr[i];
+        }
+        return null;
+      }
+      function loadDraft() {
+        try {
+          var sv = localStorage.getItem(draftKey());
+          if (sv) { dailyDraft = Object.assign(createEmptyDraft(), JSON.parse(sv)); return; }
+        } catch (e) {}
+        var ex = findTodayReport();
+        if (ex) {
+          dailyDraft = {
+            checkedSop: safeJson(ex.checked_sop_json, []),
+            uncheckedReasons: safeJson(ex.unchecked_reasons_json, {}),
+            extraTasks: safeJson(ex.extra_tasks_json, []),
+            generalNote: ex.general_note || ''
+          };
+          return;
+        }
+        dailyDraft = createEmptyDraft();
+      }
+
+      /* ===== RENDER WORKSPACE ===== */
+      function renderWorkspace() {
+        var roles = appData.roles || [];
+        if (!roles.length) return;
+        var role = roles.filter(function (r) { return r.role_id === activeRoleId; })[0] || roles[0];
+        activeRoleId = role.role_id;
+
+        var roleSops = (appData.sops || []).filter(function (s) { return s.role_id === activeRoleId; });
+        var roleScripts = getRoleScripts(activeRoleId);
+        var roleReports = (appData.reports || []).filter(function (r) { return r.role_id === activeRoleId; });
+        var roleProblems = (appData.problems || []).filter(function (p) { return p.role_id === activeRoleId; });
+
+        byId('sbRoleName').textContent = role.role_name;
+        byId('sbRolePic').textContent = role.pic_label || 'Tim JPS';
+
+        // Switcher SEMUA role untuk BD
+        var sw = byId('sbRoleSwitchWrap');
+        sw.innerHTML = roles.map(function (r) {
+          var lbl = String(r.role_name || '').replace(' (LPK/SO & Individu)', '').replace(' (Registrasi & Logistik)', '').replace(' (Logistik)', '');
+          return '<button type="button" class="sb-role-pill ' + (r.role_id === activeRoleId ? 'active' : '') + '" data-sw="' + escapeHtml(r.role_id) + '">' + escapeHtml(lbl) + '</button>';
+        }).join('');
+        sw.querySelectorAll('[data-sw]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var rid = this.getAttribute('data-sw');
+            if (rid !== activeRoleId) {
+              activeRoleId = rid; searchQuery = ''; scriptCatFilter = 'Semua'; allExpanded = false; openReasonKeys = {};
+              loadDraft(); closeDrawer(); renderWorkspace();
+            }
+          });
+        });
+
+        byId('wsBannerWrap').innerHTML = buildBannerHtml();
+        updateAchievements();
+
+        var st = calcProgress(roleSops);
+        byId('badgeSop').textContent = roleSops.length;
+        byId('badgeToday').textContent = st.pct + '%';
+        byId('badgeScript').textContent = roleScripts.length;
+        byId('badgeHistory').textContent = roleReports.length;
+        byId('badgeProblem').textContent = roleProblems.length;
+
+        document.querySelectorAll('#sbNav .sb-item[data-tab]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
+        });
+
+        if (activeTab === 'sop') renderTabSop(role, roleSops);
+        else if (activeTab === 'today') renderTabToday(role, roleSops);
+        else if (activeTab === 'scripts') renderTabScripts(role, roleScripts);
+        else if (activeTab === 'history') renderTabHistory(role, roleReports);
+        else renderTabProblem(role, roleProblems);
+      }
+
+      function buildBannerHtml() {
+        var s = appData.settings || {};
+        if (String(s.banner_active).toLowerCase() === 'false' || (!s.banner_title && !s.banner_message)) return '';
+        var urg = String(s.banner_urgency || 'info').toLowerCase();
+        var kMap = { urgent: 'URGENT • PESAN PENTING HARI INI', warning: 'PENGINGAT HARI INI', info: 'PESAN & ARAHAN HARIAN' };
+        return '<div class="info-banner urgency-' + escapeHtml(urg) + '"><div class="banner-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></div><div><div class="banner-kicker">' + (kMap[urg] || kMap.info) + '</div><div class="banner-title">' + escapeHtml(s.banner_title || 'Pesan Tim JPS') + '</div><div class="banner-msg">' + escapeHtml(s.banner_message || '') + '</div></div></div>';
+      }
+
+      function updateAchievements() {
+        var mp = getTodayIso().slice(0, 7);
+        var mReps = (appData.reports || []).filter(function (r) { return normDate(r.date_iso).indexOf(mp) === 0; });
+        var s = appData.settings || {};
+        var sTgt = Number(s.monthly_closing_target) || 700, sTot = mReps.reduce(function (a, r) { return a + (Number(r.closing_count) || 0); }, 0);
+        var sPct = Math.min(100, Math.round((sTot / sTgt) * 100));
+        byId('achSalesNums').textContent = sTot + ' / ' + sTgt + ' pcs';
+        byId('achSalesPct').textContent = sPct + '%'; byId('achSalesPct').classList.toggle('full', sPct >= 100);
+        byId('achSalesBar').style.width = sPct + '%'; byId('achSalesBar').classList.toggle('full', sPct >= 100);
+
+        var rTgt = Number(s.monthly_renewal_target) || 700, rTot = mReps.reduce(function (a, r) { return a + (Number(r.renewal_count) || 0); }, 0);
+        var rPct = Math.min(100, Math.round((rTot / rTgt) * 100));
+        byId('achRenewNums').textContent = rTot + ' / ' + rTgt + ' nama';
+        byId('achRenewPct').textContent = rPct + '%'; byId('achRenewPct').classList.toggle('full', rPct >= 100);
+        byId('achRenewBar').style.width = rPct + '%'; byId('achRenewBar').classList.toggle('full', rPct >= 100);
+      }
+
+      function calcProgress(sops) {
+        var sopTotal = 0, valid = {};
+        sops.forEach(function (sop) { splitLines(sop.checklist).forEach(function (_, idx) { sopTotal++; valid[sop.id + '::' + idx] = true; }); });
+        var sopDone = (dailyDraft.checkedSop || []).filter(function (k) { return !!valid[k]; }).length;
+        var exTot = (dailyDraft.extraTasks || []).length;
+        var exDone = (dailyDraft.extraTasks || []).filter(function (t) { return !!t.done; }).length;
+        var tot = sopTotal + exTot, dn = sopDone + exDone;
+        return { sopDone: sopDone, sopTotal: sopTotal, extraDone: exDone, extraTotal: exTot, done: dn, total: tot, pct: tot ? Math.round((dn / tot) * 100) : 0 };
+      }
+
+      function switchTab(t) {
+        activeTab = t; searchQuery = ''; scriptCatFilter = 'Semua'; allExpanded = false; closeDrawer(); renderWorkspace();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window.jpsSwitchTab = switchTab;
+
+      /* ===== TAB 1: SOP ===== */
+      function renderTabSop(role, sops) {
+        var q = searchQuery.trim().toLowerCase();
+        var filtered = sops.filter(function (x) { return !q || [x.stage_title, x.summary, x.steps, x.rules, x.kpis, x.checklist].join(' ').toLowerCase().indexOf(q) !== -1; });
+        var el = byId('wsContent');
+        el.innerHTML =
+          '<div class="ws-page-head"><div><h2>Panduan SOP — ' + escapeHtml(role.role_name) + '</h2><p>' + escapeHtml(role.target_focus || role.short_desc) + '</p></div></div>' +
+          '<div class="search-row"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" id="wsSearchInput" class="search-input" value="' + escapeHtml(searchQuery) + '" placeholder="Cari langkah SOP, aturan, atau KPI..." /></div><button class="text-link-btn" id="btnToggleAcc" type="button">' + (allExpanded ? 'Tutup Semua' : 'Buka Semua') + '</button></div>' +
+          '<div class="card-list">' + (filtered.length ? filtered.map(function (sop, idx) {
+            var steps = splitLines(sop.steps), rules = splitLines(sop.rules), kpis = splitLines(sop.kpis), checks = splitLines(sop.checklist);
+            return '<article class="accordion-card ' + ((allExpanded || q.length > 0) ? 'open' : '') + '">' +
+              '<button class="acc-header" type="button"><div class="acc-left"><div class="step-badge">' + escapeHtml(String(sop.stage_order || (idx + 1))) + '</div><div class="acc-title-wrap"><h3>' + escapeHtml(sop.stage_title) + '</h3><p>' + escapeHtml(sop.summary) + '</p></div></div><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg></button>' +
+              '<div class="acc-body-wrap"><div class="acc-content">' +
+                '<div class="inner-tabs"><button class="inner-tab active" data-panel="steps">Langkah Kerja (' + steps.length + ')</button><button class="inner-tab" data-panel="rules">Aturan Wajib (' + rules.length + ')</button><button class="inner-tab" data-panel="kpis">KPI (' + kpis.length + ')</button><button class="inner-tab" data-panel="checks">Checklist (' + checks.length + ')</button></div>' +
+                '<div class="inner-panel active" data-panel-name="steps"><ol class="step-ol">' + steps.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol></div>' +
+                '<div class="inner-panel" data-panel-name="rules"><div class="rule-box"><ul class="rule-list">' + rules.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') + '</ul></div></div>' +
+                '<div class="inner-panel" data-panel-name="kpis"><div class="kpi-list">' + kpis.map(function (k) { return '<div class="kpi-item"><span class="kpi-dot"></span><span>' + escapeHtml(k) + '</span></div>'; }).join('') + '</div></div>' +
+                '<div class="inner-panel" data-panel-name="checks"><ul class="step-ol">' + checks.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul></div>' +
+              '</div></div></article>';
+          }).join('') : '<div class="empty-state">SOP tidak ditemukan.</div>') + '</div>';
+        bindAcc(el, function () { renderTabSop(role, sops); });
+      }
+
+      /* ===== TAB 2: PEKERJAAN HARI INI ===== */
+      function renderTabToday(role, sops) {
+        var el = byId('wsContent'), st = calcProgress(sops), ex = findTodayReport();
+        var checkHtml = sops.map(function (sop) {
+          var items = splitLines(sop.checklist);
+          if (!items.length) return '';
+          return '<div class="sop-check-group"><div class="sop-group-label">' + escapeHtml(sop.stage_title) + '</div>' +
+            items.map(function (item, idx) {
+              var key = sop.id + '::' + idx, ck = dailyDraft.checkedSop.indexOf(key) !== -1;
+              var rObj = dailyDraft.uncheckedReasons ? dailyDraft.uncheckedReasons[key] : null;
+              var rTxt = typeof rObj === 'string' ? rObj : (rObj && rObj.reason ? rObj.reason : '');
+              var openDr = !!openReasonKeys[key];
+              return '<div class="check-item-wrap ' + (ck ? 'checked' : (rTxt ? 'has-reason' : '')) + '">' +
+                '<div class="check-main-row"><label class="check-label-area"><input type="checkbox" class="sop-cb" data-key="' + escapeHtml(key) + '" ' + (ck ? 'checked' : '') + ' /><span>' + escapeHtml(item) + '</span></label>' +
+                (!ck ? '<button type="button" class="reason-toggle-btn ' + (rTxt ? 'filled' : '') + '" data-rtog="' + escapeHtml(key) + '">' + (rTxt ? '✎ Edit Alasan' : '+ Alasan') + '</button>' : '') + '</div>' +
+                (!ck && openDr ? '<div class="reason-drawer"><input type="text" class="reason-input" data-rinp="' + escapeHtml(key) + '" data-stage="' + escapeHtml(sop.stage_title) + '" data-itxt="' + escapeHtml(item) + '" value="' + escapeHtml(rTxt) + '" placeholder="Tulis alasan singkat..." /></div>' : '') +
+                (!ck && !openDr && rTxt ? '<div class="reason-preview"><strong>Alasan:</strong> ' + escapeHtml(rTxt) + '</div>' : '') +
+              '</div>';
+            }).join('') + '</div>';
+        }).join('');
+
+        el.innerHTML =
+          '<div class="ws-page-head"><div><h2>Pekerjaan Hari Ini — ' + escapeHtml(role.role_name) + '</h2><p>Checklist harian untuk role yang sedang aktif.</p></div></div>' +
+          (ex ? '<div class="status-banner-ok"><span>✓ Sudah disubmit hari ini (' + escapeHtml(ex.submitted_at) + ').</span><span>Bisa diperbarui &amp; submit ulang.</span></div>' : '') +
+          '<div class="panel-box"><div class="panel-box-head ' + (sopChecklistMinimized ? '' : 'with-body') + '"><div><h3>1. Checklist SOP Harian</h3><p>' + st.sopDone + '/' + st.sopTotal + ' selesai.</p></div><div style="display:flex;gap:8px;align-items:center;"><span class="pill red">' + st.sopDone + '/' + st.sopTotal + '</span><button type="button" class="min-btn" id="btnMinChecklist">' + (sopChecklistMinimized ? 'Tampilkan ▼' : 'Minimize ▲') + '</button></div></div><div class="collapsible-body ' + (sopChecklistMinimized ? 'minimized' : '') + '">' + checkHtml + '</div></div>' +
+          '<div class="panel-box"><div class="panel-box-head with-body"><div><h3>2. Pekerjaan Tambahan</h3><p>Catat tugas tambahan BD hari ini.</p></div><span class="pill gray">' + st.extraDone + '/' + st.extraTotal + '</span></div>' +
+            '<div class="add-extra-row"><input type="text" id="extraTaskInput" class="field-input" placeholder="Tulis pekerjaan tambahan..." /><button type="button" class="btn-secondary" id="btnAddExtra">+ Tambah</button></div>' +
+            (dailyDraft.extraTasks.length ? dailyDraft.extraTasks.map(function (t, i) { return '<div class="check-row ' + (t.done ? 'checked' : '') + '"><input type="checkbox" class="extra-cb" data-eidx="' + i + '" ' + (t.done ? 'checked' : '') + ' /><span>' + escapeHtml(t.text) + '</span><button type="button" class="del-btn-x" data-del-extra="' + i + '">✕</button></div>'; }).join('') : '<p style="font-size:0.8rem;color:var(--muted);">Belum ada tugas tambahan.</p>') +
+          '</div>' +
+          '<div class="panel-box"><label class="field-label" for="generalNoteInput">Catatan Singkat Hari Ini</label><textarea id="generalNoteInput" class="field-textarea" placeholder="Ringkasan progres hari ini...">' + escapeHtml(dailyDraft.generalNote) + '</textarea>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;"><span style="font-size:0.79rem;color:var(--muted);">Submit sebagai: <strong>' + escapeHtml(bdDisplayName) + '</strong></span><button type="button" class="btn-primary" id="btnSubmitDaily">' + (ex ? 'Perbarui Laporan' : 'Submit Pekerjaan Hari Ini') + '</button></div>' +
+          '</div>';
+
+        onId('btnMinChecklist', 'click', function () { sopChecklistMinimized = !sopChecklistMinimized; renderTabToday(role, sops); });
+        el.querySelectorAll('.sop-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var k = this.getAttribute('data-key');
+            if (this.checked) { if (dailyDraft.checkedSop.indexOf(k) === -1) dailyDraft.checkedSop.push(k); delete dailyDraft.uncheckedReasons[k]; delete openReasonKeys[k]; }
+            else dailyDraft.checkedSop = dailyDraft.checkedSop.filter(function (x) { return x !== k; });
+            saveDraft(); byId('badgeToday').textContent = calcProgress(sops).pct + '%'; renderTabToday(role, sops);
+          });
+        });
+        el.querySelectorAll('[data-rtog]').forEach(function (btn) {
+          btn.addEventListener('click', function () { var k = this.getAttribute('data-rtog'); openReasonKeys[k] = !openReasonKeys[k]; renderTabToday(role, sops); });
+        });
+        el.querySelectorAll('[data-rinp]').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var k = this.getAttribute('data-rinp'), v = this.value;
+            if (v.trim()) dailyDraft.uncheckedReasons[k] = { stage: this.getAttribute('data-stage'), item: this.getAttribute('data-itxt'), reason: v };
+            else delete dailyDraft.uncheckedReasons[k];
+            saveDraft();
+          });
+        });
+        var exInp = byId('extraTaskInput');
+        onId('btnAddExtra', 'click', function () { var v = exInp.value.trim(); if (!v) return; dailyDraft.extraTasks.push({ text: v, done: true }); saveDraft(); renderWorkspace(); });
+        el.querySelectorAll('.extra-cb').forEach(function (cb) { cb.addEventListener('change', function () { dailyDraft.extraTasks[Number(this.getAttribute('data-eidx'))].done = this.checked; saveDraft(); byId('badgeToday').textContent = calcProgress(sops).pct + '%'; this.closest('.check-row').classList.toggle('checked', this.checked); }); });
+        el.querySelectorAll('[data-del-extra]').forEach(function (b) { b.addEventListener('click', function () { dailyDraft.extraTasks.splice(Number(this.getAttribute('data-del-extra')), 1); saveDraft(); renderWorkspace(); }); });
+        onId('generalNoteInput', 'input', function () { dailyDraft.generalNote = this.value; saveDraft(); });
+        onId('btnSubmitDaily', 'click', function () {
+          var lt = calcProgress(sops);
+          postApi({
+            action: 'submitDailyReport',
+            data: {
+              date_iso: getTodayIso(), member_name: bdDisplayName, role_id: role.role_id, role_name: role.role_name,
+              sop_done: lt.sopDone, sop_total: lt.sopTotal, extra_done: lt.extraDone, extra_total: lt.extraTotal,
+              checked_sop: dailyDraft.checkedSop, unchecked_reasons: dailyDraft.uncheckedReasons, extra_tasks: dailyDraft.extraTasks,
+              general_note: dailyDraft.generalNote.trim()
+            }
+          }, 'Menyimpan Laporan BD').then(function () { showToast('Laporan BD berhasil disubmit ✓'); renderWorkspace(); }).catch(function () {});
+        });
+      }
+
+      /* ===== TAB 3: KUMPULAN SCRIPT ===== */
+      function renderTabScripts(role, scripts) {
+        var cats = ['Semua'];
+        scripts.forEach(function (sc) { var c = sc.category || 'Umum'; if (cats.indexOf(c) === -1) cats.push(c); });
+        if (cats.indexOf(scriptCatFilter) === -1) scriptCatFilter = 'Semua';
+
+        var q = searchQuery.trim().toLowerCase();
+        var filtered = scripts.filter(function (sc) {
+          if (scriptCatFilter !== 'Semua' && (sc.category || 'Umum') !== scriptCatFilter) return false;
+          return !q || [sc.category, sc.title, sc.timing, sc.content, sc.note].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        var groups = {};
+        filtered.forEach(function (sc) { var c = sc.category || 'Umum'; if (!groups[c]) groups[c] = []; groups[c].push(sc); });
+        var html = '';
+        Object.keys(groups).forEach(function (c) {
+          html += '<div class="script-group-title">' + escapeHtml(c) + '</div>';
+          groups[c].forEach(function (sc, idx) {
+            html += '<article class="accordion-card ' + ((allExpanded || q.length > 0) ? 'open' : '') + '">' +
+              '<button class="acc-header" type="button"><div class="acc-left"><div class="step-badge">' + (idx + 1) + '</div><div class="acc-title-wrap"><h3>' + escapeHtml(sc.title) + '</h3><div class="script-badges">' +
+                (sc.timing ? '<span class="s-badge timing">' + escapeHtml(sc.timing) + '</span>' : '') +
+                (sc.tone ? '<span class="s-badge">' + escapeHtml(sc.tone) + '</span>' : '') +
+                (activeRoleId === 'internship' && sc.role_id === 'cs' ? '<span class="s-badge shared">Bersama CS &amp; Intern</span>' : '') +
+              '</div></div></div><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg></button>' +
+              '<div class="acc-body-wrap"><div class="acc-content"><div class="script-preview">' + highlightVars(sc.content) + '</div><div class="script-footer"><div class="script-note">' + (sc.note ? '<strong>Catatan:</strong> ' + escapeHtml(sc.note) : 'Ganti teks merah di [kurung] sebelum kirim.') + '</div><button class="copy-btn" type="button" data-copy="' + escapeHtml(sc.id) + '">Salin Script</button></div></div></div></article>';
+          });
+        });
+
+        var el = byId('wsContent');
+        el.innerHTML =
+          '<div class="ws-page-head"><div><h2>Kumpulan Script — ' + escapeHtml(role.role_name) + '</h2><p>Tinjau dan salin seluruh template resmi tim.</p></div></div>' +
+          (activeRoleId === 'internship' ? '<div class="shared-banner"><span><strong>✓ Akses Bersama Aktif:</strong> Seluruh Script CS otomatis tampil pada tampilan Internship.</span></div>' : '') +
+          '<div class="search-row"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" id="wsSearchInput" class="search-input" value="' + escapeHtml(searchQuery) + '" placeholder="Cari script..." /></div><button class="text-link-btn" id="btnToggleAcc" type="button">' + (allExpanded ? 'Tutup Semua' : 'Buka Semua') + '</button></div>' +
+          (cats.length > 2 ? '<div class="cat-strip">' + cats.map(function (c) { return '<button type="button" class="cat-chip ' + (scriptCatFilter === c ? 'active' : '') + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'; }).join('') + '</div>' : '') +
+          '<div class="card-list">' + (filtered.length ? html : '<div class="empty-state">Script tidak ditemukan.</div>') + '</div>';
+
+        bindAcc(el, function () { renderTabScripts(role, scripts); });
+        el.querySelectorAll('[data-cat]').forEach(function (b) { b.addEventListener('click', function () { scriptCatFilter = this.getAttribute('data-cat'); renderTabScripts(role, scripts); }); });
+        el.querySelectorAll('[data-copy]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-copy');
+            for (var i = 0; i < scripts.length; i++) if (String(scripts[i].id) === String(id)) { copyText(scripts[i].content, this); break; }
+          });
+        });
+      }
+
+      /* ===== TAB 4: RIWAYAT ===== */
+      function renderTabHistory(role, reports) {
+        var list = historyFilterMine ? reports.filter(function (r) { return r.member_name === bdDisplayName; }) : reports;
+        var el = byId('wsContent');
+        el.innerHTML =
+          '<div class="ws-page-head"><div><h2>Riwayat Pekerjaan — ' + escapeHtml(role.role_name) + '</h2><p>Menampilkan ' + list.length + ' laporan tersimpan.</p></div><div class="mini-switch"><button type="button" class="' + (!historyFilterMine ? 'active' : '') + '" id="histAll">Semua Tim</button><button type="button" class="' + (historyFilterMine ? 'active' : '') + '" id="histMine">Milik BD</button></div></div>' +
+          (list.length ? list.map(function (r) {
+            var pct = Number(r.completion_pct || 0);
+            var pres = safeJson(r.presentations_json, []), fus = safeJson(r.fu_scripts_json, []);
+            var unch = Object.keys(safeJson(r.unchecked_reasons_json, {})).length;
+            return '<div class="log-card"><div class="log-head"><div><div class="log-title">' + escapeHtml(r.member_name) + ' • ' + escapeHtml(normDate(r.date_iso)) + '</div><div class="log-meta">Disubmit: ' + escapeHtml(r.submitted_at) + '</div></div><div style="display:flex;gap:7px;align-items:center;"><span class="pill ' + (pct >= 100 ? 'green' : (pct >= 70 ? 'amber' : 'red')) + '">' + pct + '%</span><button class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;" data-vrep="' + escapeHtml(r.report_id) + '">Detail</button></div></div>' +
+              '<div class="log-stats"><span class="pill gray">SOP: ' + r.sop_done + '/' + r.sop_total + '</span>' +
+                (pres.length ? '<span class="pill red">Presentasi: ' + pres.length + ' LPK</span>' : '') +
+                ((r.closing_count !== '' && r.closing_count !== undefined) ? '<span class="pill ' + (Number(r.closing_count) >= Number(r.daily_target || 10) ? 'green' : 'amber') + '">Closing: ' + r.closing_count + '/' + (r.daily_target || 10) + ' pcs</span>' : '') +
+                ((r.renewal_count !== '' && r.renewal_count !== undefined) ? '<span class="pill green">Perpanjang: ' + r.renewal_count + ' nama</span>' : '') +
+                (fus.length ? '<span class="pill red">FU ' + fus.length + ' script</span>' : '') +
+                (unch ? '<span class="pill amber">' + unch + ' alasan SOP</span>' : '') +
+              '</div></div>';
+          }).join('') : '<div class="empty-state">Belum ada riwayat submit pekerjaan.</div>');
+
+        onId('histAll', 'click', function () { historyFilterMine = false; renderTabHistory(role, reports); });
+        onId('histMine', 'click', function () { historyFilterMine = true; renderTabHistory(role, reports); });
+        el.querySelectorAll('[data-vrep]').forEach(function (b) { b.addEventListener('click', function () { openReportDetail(this.getAttribute('data-vrep')); }); });
+      }
+
+      function openReportDetail(id) {
+        var r = (appData.reports || []).filter(function (x) { return String(x.report_id) === String(id); })[0];
+        if (!r) return;
+        var pres = safeJson(r.presentations_json, []), fus = safeJson(r.fu_scripts_json, []), ex = safeJson(r.extra_tasks_json, []);
+        var uMap = safeJson(r.unchecked_reasons_json, {}), uList = Object.keys(uMap).map(function (k) { return uMap[k]; });
+        byId('rdModalTitle').textContent = 'Laporan ' + r.member_name + ' (' + normDate(r.date_iso) + ')';
+        byId('rdModalBody').innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px;"><span class="pill red">' + escapeHtml(r.role_name) + '</span><span class="pill green">SOP ' + r.completion_pct + '%</span>' +
+          ((r.closing_count !== '' && r.closing_count !== undefined) ? '<span class="pill amber">Closing: ' + r.closing_count + '/' + r.daily_target + ' pcs</span>' : '') +
+          ((r.renewal_count !== '' && r.renewal_count !== undefined) ? '<span class="pill green">Perpanjang: ' + r.renewal_count + ' nama</span>' : '') + '</div>' +
+          (pres.length ? '<div style="margin-bottom:12px;"><strong style="font-size:0.82rem;">Presentasi LPK/SO:</strong><ul style="padding-left:18px;font-size:0.82rem;margin-top:4px;">' + pres.map(function (p) { return '<li><strong>' + escapeHtml(p.lpk) + '</strong> (' + escapeHtml(p.mode) + ')</li>'; }).join('') + '</ul></div>' : '') +
+          (r.renewal_names ? '<div style="margin-bottom:12px;"><strong style="font-size:0.82rem;">Nama Perpanjang:</strong><p style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(r.renewal_names) + '</p></div>' : '') +
+          (r.closing_note ? '<div class="rule-box" style="margin-bottom:12px;"><strong style="font-size:0.79rem;color:#7F1D1D;">Catatan Closing:</strong><p style="font-size:0.82rem;color:#7F1D1D;">' + escapeHtml(r.closing_note) + '</p></div>' : '') +
+          (uList.length ? '<div style="background:var(--amber-soft);border:1px solid var(--amber-border);border-radius:11px;padding:10px 13px;margin-bottom:12px;"><strong style="font-size:0.8rem;color:#92400E;">Alasan Checklist Tidak Diceklis:</strong><ul style="padding-left:18px;font-size:0.81rem;color:#78350F;margin-top:4px;">' + uList.map(function (u) { return '<li>' + (u && u.item ? '<strong>' + escapeHtml(u.item) + ':</strong> ' : '') + escapeHtml(typeof u === 'string' ? u : (u && u.reason ? u.reason : '')) + '</li>'; }).join('') + '</ul></div>' : '') +
+          (fus.length ? '<div style="margin-bottom:11px;"><strong style="font-size:0.82rem;">Script FU Dipakai:</strong><ul style="padding-left:18px;font-size:0.82rem;margin-top:4px;">' + fus.map(function (f) { return '<li>' + escapeHtml(f.title) + (f.count ? ' (' + f.count + ' kontak)' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+          (ex.length ? '<div style="margin-bottom:11px;"><strong style="font-size:0.82rem;">Tugas Tambahan:</strong><ul style="padding-left:18px;font-size:0.82rem;margin-top:4px;">' + ex.map(function (t) { return '<li>' + (t.done ? '✓ ' : '☐ ') + escapeHtml(t.text) + '</li>'; }).join('') + '</ul></div>' : '') +
+          (r.general_note ? '<div><strong style="font-size:0.82rem;">Catatan:</strong><p style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(r.general_note) + '</p></div>' : '');
+        openModal('reportDetailModal');
+      }
+
+      /* ===== TAB 5: PROBLEM ===== */
+      function renderTabProblem(role, problems) {
+        var el = byId('wsContent');
+        el.innerHTML =
+          '<div class="ws-page-head"><div><h2>Problem Harian — ' + escapeHtml(role.role_name) + '</h2><p>Lihat laporan problem tim (untuk menanggapi/ubah status, gunakan Admin Console BD).</p></div><a href="admin.html" target="_blank" rel="noopener" class="btn-secondary">Tanggapi di Admin BD ↗</a></div>' +
+          '<div class="panel-box"><div class="field-grid">' +
+            '<div><label class="field-label" for="probCat">Kategori</label><select id="probCat" class="field-select"><option>Leads &amp; LPK</option><option>Script &amp; Konversi</option><option>Registrasi &amp; Teknis Kartu</option><option>Pengiriman &amp; Stok Titip</option><option>Sistem &amp; Operasional</option><option>Lainnya</option></select></div>' +
+            '<div><label class="field-label" for="probUrg">Urgensi</label><select id="probUrg" class="field-select"><option value="Sedang">Sedang</option><option value="Tinggi">Tinggi (Segera)</option><option value="Rendah">Rendah</option></select></div>' +
+          '</div>' +
+          '<div style="margin-bottom:11px;"><label class="field-label" for="probDesc">Catat Problem / Temuan BD *</label><textarea id="probDesc" class="field-textarea" placeholder="Catat temuan evaluasi lapangan..."></textarea></div>' +
+          '<div style="margin-bottom:14px;"><label class="field-label" for="probSug">Rencana Perbaikan (Opsional)</label><input type="text" id="probSug" class="field-input" /></div>' +
+          '<button type="button" class="btn-primary" id="btnSendProb">Simpan Temuan Problem</button></div>' +
+          '<h3 style="font-size:0.92rem;font-weight:800;margin:18px 0 10px;">Problem Tercatat (' + problems.length + ')</h3>' +
+          (problems.length ? problems.map(function (p) {
+            var uC = p.urgency === 'Tinggi' ? 'red' : (p.urgency === 'Sedang' ? 'amber' : 'gray');
+            var sC = p.status === 'Selesai' ? 'green' : (p.status === 'Diproses' ? 'amber' : 'red');
+            return '<div class="log-card"><div class="log-head"><div><div class="log-title">' + escapeHtml(p.category) + ' — ' + escapeHtml(p.member_name) + '</div><div class="log-meta">' + escapeHtml(p.submitted_at) + '</div></div><div style="display:flex;gap:6px;"><span class="pill ' + uC + '">' + escapeHtml(p.urgency) + '</span><span class="pill ' + sC + '">' + escapeHtml(p.status || 'Terbuka') + '</span></div></div><p style="font-size:0.84rem;">' + escapeHtml(p.description) + '</p>' + (p.suggested_fix ? '<p style="font-size:0.79rem;color:var(--muted);margin-top:5px;"><strong>Usulan:</strong> ' + escapeHtml(p.suggested_fix) + '</p>' : '') + (p.bd_response ? '<div class="bd-reply-box"><strong>Tanggapan BD:</strong> ' + escapeHtml(p.bd_response) + '</div>' : '') + '</div>';
+          }).join('') : '<div class="empty-state">Belum ada laporan problem di role ini.</div>');
+
+        onId('btnSendProb', 'click', function () {
+          var d = byId('probDesc').value.trim(); if (!d) { showToast('Isi deskripsi problem dulu.'); return; }
+          postApi({ action: 'submitProblem', data: { member_name: bdDisplayName, role_id: role.role_id, role_name: role.role_name, category: byId('probCat').value, urgency: byId('probUrg').value, description: d, suggested_fix: byId('probSug').value.trim() } }, 'Menyimpan Problem')
+            .then(function () { showToast('Temuan problem dicatat ✓'); renderWorkspace(); }).catch(function () {});
+        });
+      }
+
+      /* ===== ACCORDION, PRINT, UTILS ===== */
+      function bindAcc(el, rerender) {
+        var inp = byId('wsSearchInput');
+        if (inp) inp.addEventListener('input', function () { searchQuery = this.value; rerender(); var n = byId('wsSearchInput'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+        onId('btnToggleAcc', 'click', function () { allExpanded = !allExpanded; this.textContent = allExpanded ? 'Tutup Semua' : 'Buka Semua'; el.querySelectorAll('.accordion-card').forEach(function (c) { c.classList.toggle('open', allExpanded); }); });
+        el.querySelectorAll('.acc-header').forEach(function (h) { h.addEventListener('click', function () { this.closest('.accordion-card').classList.toggle('open'); }); });
+        el.querySelectorAll('.accordion-card').forEach(function (card) {
+          var tabs = card.querySelectorAll('.inner-tab'), panels = card.querySelectorAll('.inner-panel');
+          tabs.forEach(function (t) {
+            t.addEventListener('click', function () {
+              var pn = this.getAttribute('data-panel');
+              tabs.forEach(function (x) { x.classList.toggle('active', x === t); });
+              panels.forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel-name') === pn); });
+            });
+          });
+        });
+      }
+
+      function renderVersionTimeline() {
+        var hist = appData.history || [];
+        byId('versionTimeline').innerHTML = hist.length ? hist.map(function (h) {
+          return '<div class="tl-item"><div class="tl-top"><span class="tl-ver">' + escapeHtml(h.version) + '</span><span class="tl-date">' + escapeHtml(h.date) + '</span></div><div style="font-size:0.81rem;font-weight:700;">' + escapeHtml(h.target_module) + '</div><div style="font-size:0.8rem;color:var(--muted);">' + escapeHtml(h.summary) + '</div></div>';
+        }).join('') : '<p style="font-size:0.84rem;color:var(--muted);">Belum ada riwayat.</p>';
+      }
+
+      function executePrint(scope) {
+        closeModal('printModal');
+        var roles = scope === 'all' ? (appData.roles || []) : (appData.roles || []).filter(function (r) { return r.role_id === activeRoleId; });
+        var html = '<div class="p-header"><div><h1>JPS — Dokumen Resmi SOP</h1></div><div style="font-size:8.8pt;text-align:right;">Versi: ' + escapeHtml((appData.settings || {}).current_version || 'v2.6.5') + '</div></div>';
+        roles.forEach(function (role) {
+          var sops = (appData.sops || []).filter(function (x) { return x.role_id === role.role_id; });
+          var scs = getRoleScripts(role.role_id);
+          html += '<div class="p-role"><div class="p-role-title"><h2>' + escapeHtml(role.role_name) + '</h2><p>' + escapeHtml(role.short_desc) + '</p></div>';
+          sops.forEach(function (sop) {
+            html += '<div class="p-stage"><h3>' + escapeHtml(sop.stage_title) + '</h3><div class="p-sub">Langkah Kerja:</div><ol>' + splitLines(sop.steps).map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ol><div class="p-sub">Aturan Wajib:</div><ul>' + splitLines(sop.rules).map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul><div class="p-sub">KPI:</div><ul>' + splitLines(sop.kpis).map(function (i) { return '<li>' + escapeHtml(i) + '</li>'; }).join('') + '</ul><div class="p-sub">Checklist:</div><ul>' + splitLines(sop.checklist).map(function (i) { return '<li>☐ ' + escapeHtml(i) + '</li>'; }).join('') + '</ul></div>';
+          });
+          scs.forEach(function (sc) { html += '<div class="p-script"><h4>' + escapeHtml(sc.title) + '</h4><pre>' + escapeHtml(sc.content) + '</pre></div>'; });
+          html += '</div>';
+        });
+        byId('printSheet').innerHTML = html;
+        setTimeout(function () { window.print(); }, 150);
+      }
+
+      function openDrawer() { byId('wsSidebar').classList.add('drawer-open'); byId('sbBackdrop').classList.add('open'); }
+      function closeDrawer() { byId('wsSidebar').classList.remove('drawer-open'); byId('sbBackdrop').classList.remove('open'); }
+      function getTodayIso() { return appData.today_iso || new Date().toISOString().slice(0, 10); }
+      function normDate(v) { return String(v || '').replace(/^'/, '').slice(0, 10); }
+      function splitLines(t) { return String(t || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); }
+      function safeJson(s, fb) { try { return JSON.parse(s); } catch (e) { return fb; } }
+      function escapeHtml(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+      function highlightVars(s) { return escapeHtml(s).replace(/\[([^\]]+)\]/g, '<span class="var-hl">[$1]</span>'); }
+      function copyText(txt, btn) {
+        var ok = function () { var o = btn.textContent; btn.textContent = '✓ Tersalin'; btn.classList.add('copied'); showToast('Script disalin!'); setTimeout(function () { btn.textContent = o; btn.classList.remove('copied'); }, 1700); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(function () { fbCopy(txt); ok(); });
+        else { fbCopy(txt); ok(); }
+      }
+      function fbCopy(t) { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
+      var tmr = null;
+      function showToast(m) { var e = byId('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(function () { e.classList.remove('show'); }, 2600); }
+      function openModal(id) { if (byId(id)) byId(id).classList.add('open'); }
+      function closeModal(id) { if (byId(id)) byId(id).classList.remove('open'); }
+
+      /* ===== EVENTS ===== */
+      onId('btnHamburger', 'click', openDrawer);
+      onId('btnCloseDrawer', 'click', closeDrawer);
+      onId('sbBackdrop', 'click', closeDrawer);
+      onId('btnLockBd', 'click', lockBd);
+      document.querySelectorAll('#sbNav button.sb-item[data-tab]').forEach(function (b) { b.addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); }); });
+      onId('btnRefresh', 'click', function () { fetchAllData(true); });
+      onId('btnVersion', 'click', function () { openModal('historyModal'); });
+      onId('btnPrintOpen', 'click', function () {
+        var r = (appData.roles || []).filter(function (x) { return x.role_id === activeRoleId; })[0];
+        byId('printRoleLabel').textContent = 'Cetak Bagian: ' + (r ? r.role_name : 'Aktif');
+        openModal('printModal');
+      });
+      onId('printCurrentRole', 'click', function () { executePrint('current'); });
+      onId('printAllRoles', 'click', function () { executePrint('all'); });
+      document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeModal(this.getAttribute('data-close')); }); });
+      document.querySelectorAll('.modal-backdrop').forEach(function (bg) { bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); }); });
+
+      if (bdPin) enterBdShell();
+    })();
+  </script>
+</body>
+</html>
