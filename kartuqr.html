@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPS — Cetak Kartu Panduan QR APN &amp; WA CS (A4)</title>
+  <title>JPS — Dashboard Cetak Kartu QR &amp; Panduan APN (A4)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -17,6 +17,9 @@
       --green: #15803D;
       --green-soft: #F0FDF4;
       --green-border: #BBF7D0;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
       --bg: #F1F5F9;
       --surface: #FFFFFF;
       --text: #0F172A;
@@ -38,10 +41,10 @@
       position: sticky; top: 0; z-index: 100;
       background: rgba(255, 255, 255, 0.96);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 11px 20px;
     }
     .topbar-inner {
-      max-width: 1200px; margin: 0 auto;
+      max-width: 1220px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -51,62 +54,106 @@
       background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border);
       font-size: 0.74rem; font-weight: 800;
     }
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+    /* Menu Switcher di Topbar */
+    .menu-tabs {
+      display: inline-flex; gap: 5px; background: #F1F5F9;
+      padding: 4px; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .menu-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 13px; border-radius: 9px; font-family: inherit;
+      font-size: 0.79rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+    }
+    .menu-tab:hover { color: var(--text); }
+    .menu-tab.active {
+      background: var(--red); color: #FFFFFF;
+      box-shadow: 0 6px 14px -6px rgba(217, 30, 42, 0.5);
+    }
+
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-primary {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 10px 18px; border-radius: 11px; border: none;
+      padding: 9px 16px; border-radius: 11px; border: none;
       background: var(--red); color: #fff; font-family: inherit;
-      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
       box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45);
     }
     .btn-primary:hover { background: var(--red-dark); }
     .btn-secondary {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 14px; border-radius: 11px; border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); font-family: inherit;
-      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
     .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .btn-danger-sm {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--red-border);
+      background: var(--red-soft); color: var(--red); font-family: inherit;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-danger-sm:hover { background: var(--red); color: #fff; }
 
     .workspace {
-      max-width: 1200px; margin: 0 auto; padding: 22px 20px 60px;
-      display: grid; grid-template-columns: 356px 1fr; gap: 22px; align-items: start;
+      max-width: 1220px; margin: 0 auto; padding: 20px 20px 60px;
+      display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start;
     }
 
     .editor-panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px; position: sticky; top: 76px;
+      border-radius: 18px; padding: 18px 20px; position: sticky; top: 76px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .editor-panel h2 { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
-    .editor-panel .sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 16px; }
+    .editor-panel h2 { font-size: 0.98rem; font-weight: 800; margin-bottom: 3px; }
+    .editor-panel .sub { font-size: 0.77rem; color: var(--muted); margin-bottom: 14px; }
 
-    .fg { margin-bottom: 12px; }
-    .fl { display: block; font-size: 0.77rem; font-weight: 700; margin-bottom: 5px; }
-    .fh { font-size: 0.71rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .sec-divider { border-top: 1px solid #F1F5F9; margin: 14px 0; padding-top: 13px; }
+    .fg { margin-bottom: 11px; }
+    .fl { display: block; font-size: 0.76rem; font-weight: 700; margin-bottom: 5px; }
+    .fh { font-size: 0.7rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
     .fi, .fs {
-      width: 100%; padding: 9px 12px; border-radius: 10px;
+      width: 100%; padding: 9px 11px; border-radius: 10px;
       border: 1px solid var(--border); background: #F8FAFC;
-      font-family: inherit; font-size: 0.83rem; color: var(--text); outline: none;
+      font-family: inherit; font-size: 0.82rem; color: var(--text); outline: none;
     }
     .fi:focus, .fs:focus { border-color: var(--red); background: #fff; box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.08); }
+
+    /* Kotak Upload QR iPhone di Dashboard */
+    .upload-box {
+      border: 1.5px dashed var(--red-border); background: #FFFBFB;
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .upload-box.has-img { border-style: solid; border-color: var(--green-border); background: var(--green-soft); }
+    .upload-preview {
+      width: 92px; height: 92px; margin: 0 auto 8px;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px;
+      padding: 5px; display: flex; align-items: center; justify-content: center;
+    }
+    .upload-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .upload-placeholder-txt { font-size: 0.71rem; color: var(--muted); font-weight: 600; line-height: 1.3; }
+    .upload-actions { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+    .file-label-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 12px; border-radius: 9px; background: var(--red); color: #fff;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .file-label-btn:hover { background: var(--red-dark); }
 
     .check-toggle {
       display: flex; align-items: center; gap: 8px; padding: 9px 11px;
       border-radius: 10px; border: 1px solid var(--border); background: #F8FAFC;
-      font-size: 0.79rem; font-weight: 700; cursor: pointer; margin-bottom: 10px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; margin-bottom: 10px;
     }
     .check-toggle input { accent-color: var(--red); width: 16px; height: 16px; flex-shrink: 0; }
 
     .print-tip {
       background: var(--red-soft); border: 1px solid var(--red-border);
-      border-radius: 12px; padding: 11px 13px; font-size: 0.74rem; color: #7F1D1D;
-      line-height: 1.5; margin-top: 12px;
+      border-radius: 12px; padding: 10px 12px; font-size: 0.73rem; color: #7F1D1D;
+      line-height: 1.48; margin-top: 12px;
     }
-    .print-tip strong { display: block; margin-bottom: 3px; }
+    .print-tip strong { display: block; margin-bottom: 2px; }
 
-    .preview-col { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
+    .preview-col { display: flex; flex-direction: column; align-items: center; gap: 15px; min-width: 0; }
     .preview-label {
       width: 100%; max-width: 210mm;
       display: flex; align-items: center; justify-content: space-between;
@@ -136,22 +183,39 @@
       height: 272mm;
     }
     .size-md .insert-card, .size-md .back-card {
-      width: 96mm;
-      height: 68mm;
-      padding: 2.6mm 3.4mm 2.3mm 4.2mm;
+      width: 96mm; height: 68mm;
+      padding: 2.5mm 3.3mm 2.2mm 4.1mm;
     }
-    .size-md .c-head { padding-bottom: 1.2mm; margin-bottom: 1.2mm; }
-    .size-md .c-logo { height: 4.2mm; }
-    .size-md .c-body { grid-template-columns: 1fr 21.5mm; gap: 2.5mm; }
-    .size-md .c-steps-title { font-size: 6.9pt; margin-bottom: 1.2mm; }
-    .size-md .c-steps { gap: 1.1mm; }
-    .size-md .c-steps li { font-size: 6.05pt; line-height: 1.28; }
-    .size-md .c-num { width: 3.4mm; height: 3.4mm; font-size: 5.3pt; }
-    .size-md .c-qr-stack { gap: 1.4mm; }
-    .size-md .qr-box { padding: 0.9mm 0.8mm 0.7mm; }
-    .size-md .qr-canvas-wrap { width: 16.4mm; height: 16.4mm; margin-bottom: 0.5mm; }
-    .size-md .qr-lbl { font-size: 5.2pt; }
-    .size-md .c-foot { padding-top: 1.1mm; margin-top: 1.1mm; font-size: 5.5pt; }
+    .size-md .c-head { padding-bottom: 1.1mm; margin-bottom: 1.1mm; }
+    .size-md .c-logo { height: 4mm; }
+    .size-md .c-badge { font-size: 5.3pt; padding: 0.6mm 2mm; }
+    .size-md .c-foot { padding-top: 1mm; margin-top: 1mm; font-size: 5.4pt; }
+
+    /* Main Card (2 QR) - Size MD */
+    .size-md .c-body.main-body { grid-template-columns: 1fr 21.5mm; gap: 2.5mm; }
+    .size-md .main-body .c-steps-title { font-size: 6.8pt; margin-bottom: 1.1mm; }
+    .size-md .main-body .c-steps { gap: 1.1mm; }
+    .size-md .main-body .c-steps li { font-size: 6pt; line-height: 1.27; }
+    .size-md .c-num { width: 3.3mm; height: 3.3mm; font-size: 5.2pt; }
+    .size-md .c-qr-stack { gap: 1.3mm; }
+    .size-md .qr-box { padding: 0.85mm 0.75mm 0.65mm; }
+    .size-md .qr-canvas-wrap { width: 16.2mm; height: 16.2mm; margin-bottom: 0.45mm; }
+    .size-md .qr-lbl { font-size: 5.1pt; }
+
+    /* Android Card - Size MD */
+    .size-md .android-steps { gap: 1mm; }
+    .size-md .android-steps li { font-size: 5.35pt; line-height: 1.24; }
+    .size-md .apn-grid { gap: 0.8mm 1.8mm; padding: 1.2mm 1.8mm; margin-top: 0.8mm; }
+    .size-md .apn-cell { font-size: 5.25pt; line-height: 1.22; }
+
+    /* iPhone Card (1 QR Kanan) - Size MD */
+    .size-md .c-body.iphone-body { grid-template-columns: 1fr 25mm; gap: 2.6mm; }
+    .size-md .iphone-steps { gap: 1.15mm; }
+    .size-md .iphone-steps li { font-size: 5.4pt; line-height: 1.25; }
+    .size-md .iphone-qr-wrap { width: 21.5mm; height: 21.5mm; padding: 1mm; margin-bottom: 0.9mm; }
+    .size-md .iphone-qr-box { padding: 1.4mm 1mm 1.2mm; }
+    .size-md .iphone-qr-lbl { font-size: 5.6pt; }
+    .size-md .iphone-qr-sub { font-size: 4.9pt; }
 
     /* ===== PRESET 2: KARTU NAMA 90 x 55 mm (10 Kartu / A4) ===== */
     .cards-grid.size-sm {
@@ -162,25 +226,41 @@
       height: 275mm;
     }
     .size-sm .insert-card, .size-sm .back-card {
-      width: 90mm;
-      height: 55mm;
-      padding: 2mm 2.8mm 1.8mm 3.4mm;
+      width: 90mm; height: 55mm;
+      padding: 1.8mm 2.6mm 1.6mm 3.3mm;
     }
-    .size-sm .c-head { padding-bottom: 0.9mm; margin-bottom: 0.9mm; }
-    .size-sm .c-logo { height: 3.5mm; }
-    .size-sm .c-badge { font-size: 4.9pt; padding: 0.5mm 1.8mm; }
-    .size-sm .c-body { grid-template-columns: 1fr 18.2mm; gap: 2mm; }
-    .size-sm .c-steps-title { font-size: 5.9pt; margin-bottom: 0.7mm; }
-    .size-sm .c-steps { gap: 0.65mm; }
-    .size-sm .c-steps li { font-size: 5pt; line-height: 1.2; }
-    .size-sm .c-num { width: 2.9mm; height: 2.9mm; font-size: 4.6pt; }
-    .size-sm .c-qr-stack { gap: 1mm; }
-    .size-sm .qr-box { padding: 0.65mm 0.6mm 0.5mm; border-width: 0.35mm; }
-    .size-sm .qr-canvas-wrap { width: 13.4mm; height: 13.4mm; padding: 0.6mm; margin-bottom: 0.4mm; }
-    .size-sm .qr-lbl { font-size: 4.6pt; }
-    .size-sm .c-foot { padding-top: 0.8mm; margin-top: 0.8mm; font-size: 4.9pt; }
+    .size-sm .c-head { padding-bottom: 0.8mm; margin-bottom: 0.8mm; }
+    .size-sm .c-logo { height: 3.3mm; }
+    .size-sm .c-badge { font-size: 4.8pt; padding: 0.45mm 1.7mm; }
+    .size-sm .c-foot { padding-top: 0.75mm; margin-top: 0.75mm; font-size: 4.85pt; }
 
-    /* ================= GAYA DASAR KARTU DEPAN ================= */
+    /* Main Card (2 QR) - Size SM */
+    .size-sm .c-body.main-body { grid-template-columns: 1fr 18mm; gap: 1.9mm; }
+    .size-sm .main-body .c-steps-title { font-size: 5.8pt; margin-bottom: 0.65mm; }
+    .size-sm .main-body .c-steps { gap: 0.6mm; }
+    .size-sm .main-body .c-steps li { font-size: 4.95pt; line-height: 1.19; }
+    .size-sm .c-num { width: 2.8mm; height: 2.8mm; font-size: 4.5pt; }
+    .size-sm .c-qr-stack { gap: 0.9mm; }
+    .size-sm .qr-box { padding: 0.6mm 0.55mm 0.45mm; border-width: 0.35mm; }
+    .size-sm .qr-canvas-wrap { width: 13.2mm; height: 13.2mm; padding: 0.55mm; margin-bottom: 0.35mm; }
+    .size-sm .qr-lbl { font-size: 4.5pt; }
+
+    /* Android Card - Size SM */
+    .size-sm .android-steps { gap: 0.55mm; }
+    .size-sm .android-steps li { font-size: 4.42pt; line-height: 1.16; }
+    .size-sm .apn-grid { gap: 0.45mm 1.3mm; padding: 0.8mm 1.3mm; margin-top: 0.5mm; }
+    .size-sm .apn-cell { font-size: 4.35pt; line-height: 1.15; }
+
+    /* iPhone Card (1 QR Kanan) - Size SM */
+    .size-sm .c-body.iphone-body { grid-template-columns: 1fr 21mm; gap: 2mm; }
+    .size-sm .iphone-steps { gap: 0.65mm; }
+    .size-sm .iphone-steps li { font-size: 4.48pt; line-height: 1.17; }
+    .size-sm .iphone-qr-wrap { width: 17.5mm; height: 17.5mm; padding: 0.7mm; margin-bottom: 0.6mm; }
+    .size-sm .iphone-qr-box { padding: 1mm 0.8mm 0.9mm; }
+    .size-sm .iphone-qr-lbl { font-size: 4.9pt; }
+    .size-sm .iphone-qr-sub { font-size: 4.3pt; }
+
+    /* ================= GAYA DASAR KARTU ================= */
     .insert-card {
       background: #FFFFFF;
       position: relative;
@@ -194,11 +274,11 @@
       border: 0.25mm dashed #CBD5E1;
     }
     .insert-card::before {
-      content: "";
-      position: absolute; left: 0; top: 0; bottom: 0;
-      width: 1.6mm;
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.6mm;
       background: var(--red);
     }
+    .insert-card.theme-android::before { background: var(--green); }
+    .insert-card.theme-iphone::before { background: #0F172A; }
 
     .c-head {
       flex-shrink: 0;
@@ -206,13 +286,13 @@
       border-bottom: 0.25mm solid #F1F5F9;
     }
     .c-logo { width: auto; object-fit: contain; display: block; }
-    .c-logo-txt { font-size: 8pt; font-weight: 800; color: var(--red); display: none; }
+    .c-logo-txt { font-size: 7.8pt; font-weight: 800; color: var(--red); display: none; }
     .c-badge {
-      font-size: 5.4pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
-      background: var(--red); color: #FFFFFF;
-      padding: 0.65mm 2mm; border-radius: 99px;
-      line-height: 1.1;
+      font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      background: var(--red); color: #FFFFFF; border-radius: 99px; line-height: 1.1;
     }
+    .theme-android .c-badge { background: var(--green); }
+    .theme-iphone .c-badge { background: #0F172A; }
 
     .c-body {
       flex: 1;
@@ -221,88 +301,125 @@
       display: grid;
       align-items: center;
     }
+    .c-body.full-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
     .c-steps-title { font-weight: 800; color: var(--text); line-height: 1.18; }
     .c-steps { list-style: none; display: flex; flex-direction: column; }
     .c-steps li {
-      display: flex; align-items: flex-start; gap: 1.3mm;
+      display: flex; align-items: flex-start; gap: 1.25mm;
       color: #1E293B; font-weight: 500;
     }
     .c-steps li strong { color: #0F172A; font-weight: 700; }
     .c-steps li .hl-red { color: var(--red-dark); font-weight: 800; }
+    .c-steps li .hl-code {
+      font-weight: 800; color: #0F172A;
+      background: #F1F5F9; padding: 0 0.9mm; border-radius: 0.7mm;
+    }
     .c-num {
       border-radius: 50%;
       background: var(--red-soft); color: var(--red); border: 0.25mm solid var(--red-border);
-      font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; margin-top: 0.15mm;
     }
+    .theme-android .c-num { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+    .theme-iphone .c-num { background: #F1F5F9; color: #0F172A; border-color: #CBD5E1; }
 
-    /* 2 QR Vertikal Rapi di Kanan */
-    .c-qr-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .qr-box {
+    /* Tabel Mini Kolom APN Android */
+    .apn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #F8FAFC;
+      border: 0.3mm solid var(--green-border);
+      border-radius: 1.4mm;
       width: 100%;
-      border: 0.4mm solid var(--red);
-      background: #FFFBFB;
-      border-radius: 1.8mm;
-      display: flex; flex-direction: column; align-items: center; text-align: center;
     }
-    .qr-box.cs {
-      border-color: var(--green);
-      background: #F7FEF9;
+    .apn-cell { color: #334155; }
+    .apn-cell strong { color: #0F172A; font-weight: 800; }
+    .apn-cell.span-2 { grid-column: 1 / -1; }
+    .apn-val {
+      color: var(--red-dark); font-weight: 800;
+      background: #FFFFFF; padding: 0 0.9mm; border-radius: 0.6mm;
+      border: 0.2mm solid #E2E8F0;
     }
+
+    /* 2 QR Vertikal (Menu 1) */
+    .c-qr-stack { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .qr-box {
+      width: 100%; border: 0.4mm solid var(--red); background: #FFFBFB;
+      border-radius: 1.8mm; display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .qr-box.cs { border-color: var(--green); background: #F7FEF9; }
     .qr-canvas-wrap {
-      background: #FFFFFF;
-      padding: 0.7mm;
-      border-radius: 1mm;
+      background: #FFFFFF; padding: 0.65mm; border-radius: 1mm;
       display: flex; align-items: center; justify-content: center;
     }
     .qr-canvas-wrap img, .qr-canvas-wrap canvas {
-      width: 100% !important; height: 100% !important; display: block;
-      image-rendering: pixelated;
+      width: 100% !important; height: 100% !important; display: block; image-rendering: pixelated;
     }
     .qr-lbl { font-weight: 800; color: var(--red-dark); line-height: 1.1; letter-spacing: 0.02em; }
     .qr-box.cs .qr-lbl { color: #15803D; }
+
+    /* 1 QR Besar Kanan (Menu 3 - iPhone) */
+    .iphone-qr-box {
+      width: 100%;
+      border: 0.45mm solid #0F172A;
+      background: #F8FAFC;
+      border-radius: 2mm;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .iphone-qr-wrap {
+      background: #FFFFFF;
+      border: 0.25mm solid #E2E8F0;
+      border-radius: 1.4mm;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .iphone-qr-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .iphone-qr-empty {
+      font-size: 4.8pt; font-weight: 700; color: var(--muted);
+      line-height: 1.25; padding: 1mm; text-align: center;
+    }
+    .iphone-qr-lbl { font-weight: 800; color: #0F172A; line-height: 1.15; letter-spacing: 0.02em; }
+    .iphone-qr-sub { font-weight: 700; color: var(--red); line-height: 1.15; margin-top: 0.35mm; }
 
     /* Footer Terkunci & Tidak Terpotong */
     .c-foot {
       flex-shrink: 0;
       display: flex; align-items: center; justify-content: space-between; gap: 2mm;
       border-top: 0.25mm solid #E2E8F0;
-      color: var(--muted); font-weight: 600; line-height: 1.2;
-      white-space: nowrap;
+      color: var(--muted); font-weight: 600; line-height: 1.2; white-space: nowrap;
     }
     .c-foot strong { color: var(--text); font-weight: 800; }
 
-    /* ================= SISI BELAKANG (OPSIONAL) ================= */
+    /* ================= SISI BELAKANG (OPSIONAL MENU 1) ================= */
     .back-card {
       background: #FFFFFF; position: relative; overflow: hidden;
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .back-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.6mm; background: #0F172A; }
     .b-title {
-      font-size: 7pt; font-weight: 800; color: var(--red);
-      border-bottom: 0.25mm solid #F1F5F9; padding-bottom: 1.2mm; margin-bottom: 1.4mm;
+      font-size: 6.9pt; font-weight: 800; color: var(--red);
+      border-bottom: 0.25mm solid #F1F5F9; padding-bottom: 1.1mm; margin-bottom: 1.3mm;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .b-title span { font-size: 5.4pt; color: var(--muted); font-weight: 700; }
-    .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-bottom: 1.5mm; }
-    .b-box { background: #F8FAFC; border: 0.25mm solid var(--border); border-radius: 1.6mm; padding: 1.6mm 2mm; }
-    .b-box h5 { font-size: 6pt; font-weight: 800; color: var(--text); margin-bottom: 0.7mm; }
-    .b-box p { font-size: 5.3pt; line-height: 1.3; color: #334155; }
+    .b-title span { font-size: 5.3pt; color: var(--muted); font-weight: 700; }
+    .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-bottom: 1.4mm; }
+    .b-box { background: #F8FAFC; border: 0.25mm solid var(--border); border-radius: 1.6mm; padding: 1.5mm 1.9mm; }
+    .b-box h5 { font-size: 5.9pt; font-weight: 800; color: var(--text); margin-bottom: 0.6mm; }
+    .b-box p { font-size: 5.2pt; line-height: 1.28; color: #334155; }
     .b-note {
       background: var(--red-soft); border: 0.25mm solid var(--red-border);
-      border-radius: 1.6mm; padding: 1.4mm 2mm;
-      font-size: 5.2pt; line-height: 1.3; color: #7F1D1D;
+      border-radius: 1.6mm; padding: 1.3mm 1.9mm;
+      font-size: 5.1pt; line-height: 1.28; color: #7F1D1D;
     }
-    .size-sm .b-title { font-size: 6.2pt; padding-bottom: 0.8mm; margin-bottom: 1mm; }
-    .size-sm .b-box { padding: 1.1mm 1.5mm; }
-    .size-sm .b-box h5 { font-size: 5.4pt; }
-    .size-sm .b-box p, .size-sm .b-note { font-size: 4.8pt; line-height: 1.24; }
+    .size-sm .b-title { font-size: 6pt; padding-bottom: 0.7mm; margin-bottom: 0.9mm; }
+    .size-sm .b-box { padding: 1mm 1.4mm; }
+    .size-sm .b-box h5 { font-size: 5.2pt; }
+    .size-sm .b-box p, .size-sm .b-note { font-size: 4.65pt; line-height: 1.22; }
 
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(18px);
@@ -333,90 +450,85 @@
 </head>
 <body>
 
+  <!-- TOPBAR + 3 MENU PILIHAN -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" onerror="this.style.display='none';" />
-        <span class="brand-tag">Cetak Kartu Panduan QR (A4)</span>
+        <span class="brand-tag">Cetak Kartu Kemasan (A4)</span>
       </div>
+
+      <nav class="menu-tabs" id="menuTabs">
+        <button type="button" class="menu-tab active" data-menu="main">1. Kartu Utama (2 QR)</button>
+        <button type="button" class="menu-tab" data-menu="android">2. Setting APN Android</button>
+        <button type="button" class="menu-tab" data-menu="iphone">3. Setting APN iPhone</button>
+      </nav>
+
       <div class="top-actions">
-        <button type="button" class="btn-secondary" id="btnReset">Reset Default</button>
-        <button type="button" class="btn-primary" id="btnPrint">🖨️ Cetak / Simpan PDF (A4)</button>
+        <button type="button" class="btn-secondary" id="btnReset">Reset</button>
+        <button type="button" class="btn-primary" id="btnPrint">🖨️ Cetak Menu Ini (A4)</button>
       </div>
     </div>
   </header>
 
   <main class="workspace">
+    <!-- PANEL KIRI (DINAMIS SESUAI MENU AKTIF) -->
     <aside class="editor-panel">
-      <h2>Pengaturan Kartu QR</h2>
-      <p class="sub">QR dibuat renggang (Level L) &amp; link pendek agar langsung terbaca kamera HP.</p>
+      <div id="menuControls"></div>
 
-      <div class="fg">
-        <label class="fl" for="inpVideo">Link Video Tutorial Setting APN (QR Merah) *</label>
-        <input type="url" id="inpVideo" class="fi" placeholder="https://youtu.be/..." />
-        <div class="fh">Pakai link pendek (misal <code>youtu.be/...</code> atau <code>bit.ly/...</code>) biar QR merah makin simpel.</div>
+      <div class="sec-divider">
+        <div class="fg">
+          <label class="fl" for="inpWaDisplay">Nomor CS di Footer Semua Kartu</label>
+          <input type="text" id="inpWaDisplay" class="fi" placeholder="+62 813-8529-4467" />
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="selSize">Ukuran Kartu di Lembar A4</label>
+          <select id="selSize" class="fs">
+            <option value="md">Medium 96 × 68 mm — 8 Kartu / A4 (Direkomendasikan)</option>
+            <option value="sm">Kartu Nama 90 × 55 mm — 10 Kartu / A4 (Lebih Kecil)</option>
+          </select>
+        </div>
+
+        <label class="check-toggle">
+          <input type="checkbox" id="chkCuts" checked />
+          <span>Tampilkan garis potong putus-putus</span>
+        </label>
+
+        <button type="button" class="btn-primary" id="btnApply" style="width:100%;">Terapkan &amp; Simpan</button>
       </div>
-
-      <div class="fg">
-        <label class="fl" for="inpWa">Nomor WA Resmi CS JPS (QR Hijau) *</label>
-        <input type="text" id="inpWa" class="fi" placeholder="6281385294467" />
-        <div class="fh">Link pendek: <code id="waLinkPreview">https://wa.me/6281385294467</code></div>
-      </div>
-
-      <div class="fg">
-        <label class="fl" for="inpWaDisplay">Teks Nomor CS di Footer Kartu</label>
-        <input type="text" id="inpWaDisplay" class="fi" placeholder="+62 813-8529-4467" />
-      </div>
-
-      <div class="fg">
-        <label class="fl" for="selSize">Ukuran Kartu di Lembar A4</label>
-        <select id="selSize" class="fs">
-          <option value="md">Medium 96 × 68 mm — 8 Kartu / A4 (Direkomendasikan)</option>
-          <option value="sm">Kartu Nama 90 × 55 mm — 10 Kartu / A4 (Lebih Rapat)</option>
-        </select>
-      </div>
-
-      <div class="fg">
-        <label class="fl" for="selMode">Mode Cetak</label>
-        <select id="selMode" class="fs">
-          <option value="single">1 Sisi Saja (Paling Praktis)</option>
-          <option value="duplex">2 Sisi Bolak-Balik (Hal 2: Tips iPhone/Android &amp; Kontrak)</option>
-        </select>
-      </div>
-
-      <label class="check-toggle">
-        <input type="checkbox" id="chkCuts" checked />
-        <span>Tampilkan garis potong putus-putus</span>
-      </label>
-
-      <button type="button" class="btn-primary" id="btnApply" style="width:100%;">Terapkan &amp; Update QR</button>
 
       <div class="print-tip">
         <strong>Tips Cetak Presisi (A4):</strong>
         1. Kertas tebal <strong>Art Carton 260gsm / Brief Card</strong>.<br/>
-        2. Di dialog Print: <strong>Paper: A4</strong>, <strong>Margins: None</strong>, centang <strong>Background graphics</strong>.<br/>
-        3. Coba scan QR langsung dari layar pakai HP sebelum cetak banyak.
+        2. Dialog Print: <strong>Paper: A4</strong>, <strong>Margins: None</strong>, centang <strong>Background graphics</strong>.<br/>
+        3. Cetak terpisah tiap menu sesuai tab aktif di atas.
       </div>
     </aside>
 
+    <!-- PREVIEW A4 -->
     <section class="preview-col" id="previewArea"></section>
   </main>
 
+  <input type="file" id="hiddenIphoneQrInput" accept="image/*" style="display:none;" />
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'jps_qr_card_cfg_v2';
+      var STORAGE_KEY = 'jps_qr_card_cfg_v3';
       var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
       var DEFAULTS = {
+        activeMenu: 'main', // 'main' | 'android' | 'iphone'
         videoUrl: 'https://jpsmart.net/apn',
         waNumber: '6281385294467',
         waDisplay: '+62 813-8529-4467',
         cardSize: 'md',
         printMode: 'single',
-        showCuts: true
+        showCuts: true,
+        iphoneQrDataUrl: '',
+        iphoneQrCaption: 'jpmob.jp'
       };
 
       var cfg = loadConfig();
@@ -429,8 +541,11 @@
         } catch (e) {}
         return Object.assign({}, DEFAULTS);
       }
+
       function saveConfig() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {
+          showToast('Gambar terlalu besar untuk disimpan permanen, tapi siap dicetak sekarang.');
+        }
       }
 
       function normalizeWa(num) {
@@ -442,70 +557,188 @@
         return 'https://wa.me/' + normalizeWa(cfg.waNumber);
       }
 
-      function syncInputs() {
-        byId('inpVideo').value = cfg.videoUrl;
-        byId('inpWa').value = cfg.waNumber;
+      /* ===== UPLOAD & KOMPRES GAMBAR QR IPHONE ===== */
+      function handleIphoneQrFile(file) {
+        if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+          showToast('Pilih file gambar QR (PNG / JPG / WEBP).');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            // Resize maks 420px agar tetap super tajam saat print & ringan di localStorage
+            var maxSide = 420;
+            var w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              var ratio = Math.min(maxSide / w, maxSide / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            cfg.iphoneQrDataUrl = cv.toDataURL('image/png');
+            saveConfig();
+            renderControls();
+            renderSheets();
+            showToast('Gambar QR Profil iPhone berhasil diunggah ✓');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      byId('hiddenIphoneQrInput').addEventListener('change', function () {
+        if (this.files && this.files[0]) handleIphoneQrFile(this.files[0]);
+        this.value = '';
+      });
+
+      function buildIphoneUploadWidgetHtml(compact) {
+        var has = !!cfg.iphoneQrDataUrl;
+        return '<div class="upload-box ' + (has ? 'has-img' : '') + '">' +
+          '<div class="upload-preview">' +
+            (has
+              ? '<img src="' + cfg.iphoneQrDataUrl + '" alt="Preview QR iPhone" />'
+              : '<span class="upload-placeholder-txt">Belum ada<br/>QR iPhone</span>') +
+          '</div>' +
+          '<div style="font-size:0.74rem;font-weight:700;color:' + (has ? '#166534' : 'var(--text)') + ';">' +
+            (has ? '✓ QR Profil iPhone Siap Cetak' : (compact ? 'Upload QR Profil iPhone (untuk Menu 3)' : 'Unggah Gambar QR Profil iPhone')) +
+          '</div>' +
+          '<div class="upload-actions">' +
+            '<button type="button" class="file-label-btn" id="btnPickIphoneQr">' + (has ? 'Ganti Gambar QR' : '⬆ Upload Gambar QR') + '</button>' +
+            (has ? '<button type="button" class="btn-danger-sm" id="btnClearIphoneQr">Hapus</button>' : '') +
+          '</div>' +
+        '</div>';
+      }
+
+      /* ===== RENDER PANEL KONTROL SESUAI MENU AKTIF ===== */
+      function renderControls() {
+        document.querySelectorAll('.menu-tab').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-menu') === cfg.activeMenu);
+        });
+
         byId('inpWaDisplay').value = cfg.waDisplay;
         byId('selSize').value = cfg.cardSize;
-        byId('selMode').value = cfg.printMode;
         byId('chkCuts').checked = !!cfg.showCuts;
-        byId('waLinkPreview').textContent = buildSimpleWaLink();
+
+        var box = byId('menuControls');
+
+        if (cfg.activeMenu === 'main') {
+          box.innerHTML =
+            '<h2>Menu 1: Kartu Utama (2 QR)</h2>' +
+            '<p class="sub">Kartu langkah awal berisi QR Merah Video APN &amp; QR Hijau WA CS resmi.</p>' +
+            '<div class="fg">' +
+              '<label class="fl" for="inpVideo">Link Video Setting APN (QR Merah) *</label>' +
+              '<input type="url" id="inpVideo" class="fi" value="' + escapeHtml(cfg.videoUrl) + '" placeholder="https://youtu.be/..." />' +
+              '<div class="fh">Pakai link pendek biar titik QR renggang &amp; cepat di-scan.</div>' +
+            '</div>' +
+            '<div class="fg">' +
+              '<label class="fl" for="inpWa">Nomor WA Resmi CS (QR Hijau) *</label>' +
+              '<input type="text" id="inpWa" class="fi" value="' + escapeHtml(cfg.waNumber) + '" placeholder="6281385294467" />' +
+              '<div class="fh">Link simpel: <code>' + escapeHtml(buildSimpleWaLink()) + '</code></div>' +
+            '</div>' +
+            '<div class="fg">' +
+              '<label class="fl" for="selMode">Mode Cetak Kartu Utama</label>' +
+              '<select id="selMode" class="fs">' +
+                '<option value="single" ' + (cfg.printMode === 'single' ? 'selected' : '') + '>1 Sisi Saja (Paling Praktis)</option>' +
+                '<option value="duplex" ' + (cfg.printMode === 'duplex' ? 'selected' : '') + '>2 Sisi Bolak-Balik (Hal 2: Ringkasan &amp; Info ¥3.300)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="sec-divider">' +
+              '<label class="fl">Pintasan Upload QR Profil iPhone (Menu 3)</label>' +
+              buildIphoneUploadWidgetHtml(true) +
+            '</div>';
+
+          var selM = byId('selMode');
+          if (selM) selM.addEventListener('change', function () { readInputs(); renderSheets(); });
+        } else if (cfg.activeMenu === 'android') {
+          box.innerHTML =
+            '<h2>Menu 2: Kartu Setting APN Android</h2>' +
+            '<p class="sub">Panduan lengkap setting APN Android (Dual SIM, jpsim.me, jps@jps, 888, PAP/CHAP).</p>' +
+            '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:12px;padding:11px 13px;font-size:0.76rem;color:#166534;line-height:1.5;">' +
+              '<strong>✓ Isi Kartu Sudah Baku &amp; Siap Cetak</strong>' +
+              'Seluruh 5 tahapan dan data APN (<code>jpsim.me</code> / <code>jps@jps</code> / <code>888</code>) sudah tersusun rapi di lembar A4 sebelah kanan. Disarankan cetak ukuran <strong>Medium (96 × 68 mm)</strong> agar tulisan lega dibaca.' +
+            '</div>';
+        } else {
+          box.innerHTML =
+            '<h2>Menu 3: Kartu Setting APN iPhone</h2>' +
+            '<p class="sub">Panduan instal profil konfigurasi NEW JP MOBILE + kotak QR di samping kanan kartu.</p>' +
+            '<div class="fg">' +
+              '<label class="fl">Gambar QR Profil iPhone (Tampil di Kanan Kartu) *</label>' +
+              buildIphoneUploadWidgetHtml(false) +
+              '<div class="fh">Unggah gambar QR tautan <code>jpmob.jp</code> (format PNG/JPG). Otomatis muncul di semua kartu A4.</div>' +
+            '</div>' +
+            '<div class="fg">' +
+              '<label class="fl" for="inpIphoneCap">Teks Tautan di Bawah QR iPhone</label>' +
+              '<input type="text" id="inpIphoneCap" class="fi" value="' + escapeHtml(cfg.iphoneQrCaption) + '" placeholder="jpmob.jp" />' +
+            '</div>';
+        }
+
+        // Bind tombol upload & hapus QR iPhone (muncul di Menu 1 & Menu 3)
+        var pickBtn = byId('btnPickIphoneQr');
+        if (pickBtn) pickBtn.addEventListener('click', function () { byId('hiddenIphoneQrInput').click(); });
+        var clrBtn = byId('btnClearIphoneQr');
+        if (clrBtn) clrBtn.addEventListener('click', function () {
+          cfg.iphoneQrDataUrl = '';
+          saveConfig();
+          renderControls();
+          renderSheets();
+          showToast('Gambar QR iPhone dihapus');
+        });
       }
 
       function readInputs() {
-        cfg.videoUrl = byId('inpVideo').value.trim() || DEFAULTS.videoUrl;
-        cfg.waNumber = byId('inpWa').value.trim() || DEFAULTS.waNumber;
+        if (byId('inpVideo')) cfg.videoUrl = byId('inpVideo').value.trim() || DEFAULTS.videoUrl;
+        if (byId('inpWa')) cfg.waNumber = byId('inpWa').value.trim() || DEFAULTS.waNumber;
+        if (byId('selMode')) cfg.printMode = byId('selMode').value;
+        if (byId('inpIphoneCap')) cfg.iphoneQrCaption = byId('inpIphoneCap').value.trim() || 'jpmob.jp';
         cfg.waDisplay = byId('inpWaDisplay').value.trim() || ('+' + normalizeWa(cfg.waNumber));
         cfg.cardSize = byId('selSize').value;
-        cfg.printMode = byId('selMode').value;
         cfg.showCuts = byId('chkCuts').checked;
-        byId('waLinkPreview').textContent = buildSimpleWaLink();
         saveConfig();
       }
 
+      /* ===== GENERATOR QR SIMPEL (LEVEL L) ===== */
       function generateSimpleQr(text, darkHex, cb) {
         if (typeof QRCode !== 'undefined') {
           var tmp = document.createElement('div');
-          tmp.style.position = 'fixed';
-          tmp.style.left = '-9999px';
+          tmp.style.position = 'fixed'; tmp.style.left = '-9999px';
           document.body.appendChild(tmp);
           try {
             new QRCode(tmp, {
-              text: text,
-              width: 220,
-              height: 220,
-              colorDark: darkHex || '#000000',
-              colorLight: '#FFFFFF',
+              text: text, width: 220, height: 220,
+              colorDark: darkHex || '#000000', colorLight: '#FFFFFF',
               correctLevel: QRCode.CorrectLevel.L
             });
             setTimeout(function () {
-              var cv = tmp.querySelector('canvas');
-              var im = tmp.querySelector('img');
+              var cv = tmp.querySelector('canvas'), im = tmp.querySelector('img');
               var src = (cv && cv.toDataURL) ? cv.toDataURL('image/png') : (im && im.src ? im.src : '');
               document.body.removeChild(tmp);
               cb(src || fallbackQr(text, darkHex));
             }, 60);
             return;
-          } catch (e) {
-            document.body.removeChild(tmp);
-          }
+          } catch (e) { document.body.removeChild(tmp); }
         }
         cb(fallbackQr(text, darkHex));
       }
-
       function fallbackQr(text, darkHex) {
         var hex = String(darkHex || '000000').replace('#', '');
         return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&margin=2&color=' + hex + '&data=' + encodeURIComponent(text);
       }
 
-      function buildFrontCard(qrVideoSrc, qrCsSrc) {
+      /* ===== TEMPLATE 1: KARTU UTAMA (2 QR) ===== */
+      function buildMainCard(qrVideoSrc, qrCsSrc) {
         return '<article class="insert-card">' +
           '<div class="c-head">' +
             '<img src="' + LOGO_URL + '" alt="JPS" class="c-logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
             '<span class="c-logo-txt">JP SMART SIM</span>' +
             '<span class="c-badge">Panduan Setting APN</span>' +
           '</div>' +
-          '<div class="c-body">' +
+          '<div class="c-body main-body">' +
             '<div>' +
               '<div class="c-steps-title">Langkah Aktivasi &amp; Setting Kartu SIM JPS:</div>' +
               '<ol class="c-steps">' +
@@ -516,14 +749,8 @@
               '</ol>' +
             '</div>' +
             '<div class="c-qr-stack">' +
-              '<div class="qr-box">' +
-                '<div class="qr-canvas-wrap"><img src="' + qrVideoSrc + '" alt="QR Video APN" /></div>' +
-                '<div class="qr-lbl">VIDEO APN</div>' +
-              '</div>' +
-              '<div class="qr-box cs">' +
-                '<div class="qr-canvas-wrap"><img src="' + qrCsSrc + '" alt="QR WA CS" /></div>' +
-                '<div class="qr-lbl">WA RESMI CS</div>' +
-              '</div>' +
+              '<div class="qr-box"><div class="qr-canvas-wrap"><img src="' + qrVideoSrc + '" alt="QR Video APN" /></div><div class="qr-lbl">VIDEO APN</div></div>' +
+              '<div class="qr-box cs"><div class="qr-canvas-wrap"><img src="' + qrCsSrc + '" alt="QR WA CS" /></div><div class="qr-lbl">WA RESMI CS</div></div>' +
             '</div>' +
           '</div>' +
           '<div class="c-foot">' +
@@ -533,51 +760,126 @@
         '</article>';
       }
 
-      function buildBackCard() {
+      function buildMainBackCard() {
         return '<article class="back-card">' +
           '<div>' +
             '<div class="b-title">Ringkasan Setting &amp; Info Kontrak <span>JP Smart SIM</span></div>' +
             '<div class="b-grid">' +
-              '<div class="b-box">' +
-                '<h5>📱 Pengguna iPhone</h5>' +
-                '<p>Sambungkan Wi-Fi → buka link profil APN di video → <strong>Pengaturan &gt; Umum &gt; VPN &amp; Manajemen Perangkat</strong> → Instal Profil → Nyalakan Data.</p>' +
-              '</div>' +
-              '<div class="b-box">' +
-                '<h5>🤖 Pengguna Android</h5>' +
-                '<p>Buka <strong>Pengaturan &gt; Jaringan Seluler &gt; Nama Titik Akses (APN)</strong> → tambah APN sesuai video → Simpan &amp; pilih → Nyalakan Data.</p>' +
-              '</div>' +
+              '<div class="b-box"><h5>📱 Pengguna iPhone</h5><p>Sambungkan Wi-Fi → scan QR Profil (jpmob.jp) → <strong>Pengaturan &gt; Profil yang Diunduh &gt; NEW JP MOBILE</strong> → Instal → Nyalakan Data.</p></div>' +
+              '<div class="b-box"><h5>🤖 Pengguna Android</h5><p><strong>Pengaturan &gt; Jaringan Seluler &gt; APN</strong> → APN Baru: APN <strong>jpsim.me</strong>, User <strong>jps@jps</strong>, Pass <strong>888</strong>, Auth <strong>PAP/CHAP</strong> → Simpan.</p></div>' +
             '</div>' +
           '</div>' +
-          '<div class="b-note">' +
-            '<strong>Info Program ¥3.300:</strong> Gratis 2 bulan pertama sesuai kuota pilihan. Tagihan baru terbit di <strong>bulan ke-3</strong> jika lanjut kontrak, atau bebas <strong>stop kontrak GRATIS</strong> via WA Resmi CS (' + escapeHtml(cfg.waDisplay) + ') saat reminder bulan ke-3 diterima.' +
+          '<div class="b-note"><strong>Info Program ¥3.300:</strong> Gratis 2 bulan pertama sesuai kuota pilihan. Tagihan baru terbit di <strong>bulan ke-3</strong> jika lanjut kontrak, atau bebas <strong>stop kontrak GRATIS</strong> via WA Resmi CS (' + escapeHtml(cfg.waDisplay) + ') saat reminder bulan ke-3 diterima.</div>' +
+        '</article>';
+      }
+
+      /* ===== TEMPLATE 2: KARTU SETTING APN ANDROID ===== */
+      function buildAndroidCard() {
+        return '<article class="insert-card theme-android">' +
+          '<div class="c-head">' +
+            '<img src="' + LOGO_URL + '" alt="JPS" class="c-logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
+            '<span class="c-logo-txt">JP SMART SIM</span>' +
+            '<span class="c-badge">Setting APN • Android</span>' +
+          '</div>' +
+          '<div class="c-body full-col">' +
+            '<ol class="c-steps android-steps">' +
+              '<li><span class="c-num">1</span><span><strong>Persiapan:</strong> Jika HP kamu Dual SIM, pasang kartu <strong>JP SMART SIM saja</strong> (memasang 2 SIM sekaligus bisa membuat JP SMART SIM tidak berfungsi). Kembalikan APN ke bawaan (default) &amp; hapus semua profil APN lama.</span></li>' +
+              '<li><span class="c-num">2</span><span><strong>Buka menu APN:</strong> Masuk ke <strong>Pengaturan (Settings) &gt; Nirkabel &amp; Jaringan (Wireless &amp; networks)</strong> <em>(nama menu bisa berbeda tiap merek HP)</em> <strong>&gt; Jaringan Seluler (Mobile network) &gt; Nama Titik Akses / APN (Access Point Names)</strong>.</span></li>' +
+              '<li><span class="c-num">3</span><span><strong>Buat APN baru:</strong> Ketuk ikon <strong>titik tiga</strong> di pojok kanan atas, lalu pilih <strong>APN Baru (New APN)</strong>.</span></li>' +
+              '<li><span class="c-num">4</span><div style="flex:1;"><strong>Isi kolom berikut:</strong>' +
+                '<div class="apn-grid">' +
+                  '<div class="apn-cell"><strong>Nama (Name):</strong> <span class="apn-val">nama kamu</span></div>' +
+                  '<div class="apn-cell"><strong>APN:</strong> <span class="apn-val">jpsim.me</span></div>' +
+                  '<div class="apn-cell"><strong>Username:</strong> <span class="apn-val">jps@jps</span></div>' +
+                  '<div class="apn-cell"><strong>Password:</strong> <span class="apn-val">888</span></div>' +
+                  '<div class="apn-cell span-2"><strong>Jenis autentikasi (Authentication type):</strong> <span class="apn-val">PAP atau CHAP (PAP or CHAP)</span></div>' +
+                '</div>' +
+              '</div></li>' +
+              '<li><span class="c-num">5</span><span><strong>Simpan:</strong> Ketuk ikon <strong>centang</strong> di pojok kanan atas untuk menyimpan dan pastikan APN baru tersebut sudah dipilih/aktif.</span></li>' +
+            '</ol>' +
+          '</div>' +
+          '<div class="c-foot">' +
+            '<span>Panduan Resmi APN Android</span>' +
+            '<span>Bantuan WA CS: <strong>' + escapeHtml(cfg.waDisplay) + '</strong></span>' +
           '</div>' +
         '</article>';
       }
 
+      /* ===== TEMPLATE 3: KARTU SETTING APN IPHONE (QR UPLOAD DI KANAN) ===== */
+      function buildIphoneCard() {
+        var qrInner = cfg.iphoneQrDataUrl
+          ? '<img src="' + cfg.iphoneQrDataUrl + '" alt="QR Profil iPhone" />'
+          : '<div class="iphone-qr-empty">Upload QR<br/>Profil iPhone<br/>di Panel Kiri</div>';
+
+        return '<article class="insert-card theme-iphone">' +
+          '<div class="c-head">' +
+            '<img src="' + LOGO_URL + '" alt="JPS" class="c-logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
+            '<span class="c-logo-txt">JP SMART SIM</span>' +
+            '<span class="c-badge">Setting APN • iPhone</span>' +
+          '</div>' +
+          '<div class="c-body iphone-body">' +
+            '<ol class="c-steps iphone-steps">' +
+              '<li><span class="c-num">1</span><span><strong>Persiapan:</strong> Hubungkan iPhone ke <strong>Wi-Fi</strong> dan pastikan semua profil APN lama sudah dihapus.</span></li>' +
+              '<li><span class="c-num">2</span><span><strong>Unduh profil:</strong> Scan <strong>kode QR di sebelah ini</strong> lewat kamera iPhone, buka tautan yang muncul (<span class="hl-code">jpmob.jp</span>), lalu pilih <strong>Izinkan (Allow)</strong> untuk mengunduh profil konfigurasi.</span></li>' +
+              '<li><span class="c-num">3</span><span><strong>Buka profil:</strong> Masuk ke <strong>Pengaturan (Settings) &gt;</strong> pilih <strong>Profil yang Diunduh (Profile Downloaded) &gt;</strong> pilih <strong>NEW JP MOBILE</strong>.</span></li>' +
+              '<li><span class="c-num">4</span><span><strong>Instal profil:</strong> Ketuk <strong>Instal (Install)</strong>, masukkan kode sandi (passcode) buka kunci layar iPhone kamu, lalu ketuk <strong>Berikutnya (Next) &gt; Instal (Install)</strong> sekali lagi <strong>&gt; Selesai (Done)</strong>.</span></li>' +
+              '<li><span class="c-num">5</span><span><strong>Tes internet:</strong> Matikan Wi-Fi, nyalakan <strong>Data Seluler</strong>, lalu buka browser untuk memastikan internet sudah terhubung.</span></li>' +
+            '</ol>' +
+            '<div class="iphone-qr-box">' +
+              '<div class="iphone-qr-wrap">' + qrInner + '</div>' +
+              '<div class="iphone-qr-lbl">SCAN PROFIL</div>' +
+              '<div class="iphone-qr-sub">' + escapeHtml(cfg.iphoneQrCaption || 'jpmob.jp') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="c-foot">' +
+            '<span>Panduan Resmi APN iPhone (iOS)</span>' +
+            '<span>Bantuan WA CS: <strong>' + escapeHtml(cfg.waDisplay) + '</strong></span>' +
+          '</div>' +
+        '</article>';
+      }
+
+      /* ===== RENDER LEMBAR A4 SESUAI MENU AKTIF ===== */
       function renderSheets() {
+        var count = cfg.cardSize === 'sm' ? 10 : 8;
+        var sizeCls = cfg.cardSize === 'sm' ? 'size-sm' : 'size-md';
+        var sizeLabel = cfg.cardSize === 'sm' ? '10 Kartu • 90 × 55 mm' : '8 Kartu • 96 × 68 mm';
+        var cutsCls = cfg.showCuts ? 'show-cuts' : '';
+
+        if (cfg.activeMenu === 'android') {
+          var cardsA = '';
+          for (var a = 0; a < count; a++) cardsA += buildAndroidCard();
+          byId('previewArea').innerHTML =
+            '<div class="preview-label"><span>Kartu Setting APN Android (' + sizeLabel + ')</span><span>Kertas A4 Portrait</span></div>' +
+            '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + cardsA + '</div></div>';
+          return;
+        }
+
+        if (cfg.activeMenu === 'iphone') {
+          var cardsI = '';
+          for (var p = 0; p < count; p++) cardsI += buildIphoneCard();
+          byId('previewArea').innerHTML =
+            '<div class="preview-label"><span>Kartu Setting APN iPhone (' + sizeLabel + ')</span><span>Kertas A4 Portrait</span></div>' +
+            '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + cardsI + '</div></div>';
+          return;
+        }
+
+        // Menu 1: Kartu Utama (2 QR)
         var waLink = buildSimpleWaLink();
         generateSimpleQr(cfg.videoUrl, '#991B1B', function (qrVideoSrc) {
           generateSimpleQr(waLink, '#000000', function (qrCsSrc) {
-            var count = cfg.cardSize === 'sm' ? 10 : 8;
-            var sizeCls = cfg.cardSize === 'sm' ? 'size-sm' : 'size-md';
-            var sizeLabel = cfg.cardSize === 'sm' ? '10 Kartu • 90 × 55 mm' : '8 Kartu • 96 × 68 mm';
-            var cutsCls = cfg.showCuts ? 'show-cuts' : '';
-
             var fronts = '';
-            for (var i = 0; i < count; i++) fronts += buildFrontCard(qrVideoSrc, qrCsSrc);
-
+            for (var i = 0; i < count; i++) fronts += buildMainCard(qrVideoSrc, qrCsSrc);
             var html =
-              '<div class="preview-label"><span>Halaman 1 — Sisi Depan (' + sizeLabel + ')</span><span>Kertas A4 Portrait</span></div>' +
+              '<div class="preview-label"><span>Kartu Utama 2 QR — Sisi Depan (' + sizeLabel + ')</span><span>Kertas A4 Portrait</span></div>' +
               '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + fronts + '</div></div>';
 
             if (cfg.printMode === 'duplex') {
               var backs = '';
-              for (var j = 0; j < count; j++) backs += buildBackCard();
+              for (var j = 0; j < count; j++) backs += buildMainBackCard();
               html +=
-                '<div class="preview-label"><span>Halaman 2 — Sisi Belakang (Cetak Bolak-Balik / Flip Long Edge)</span><span>Kertas A4 Portrait</span></div>' +
+                '<div class="preview-label"><span>Kartu Utama — Sisi Belakang (Opsional Bolak-Balik)</span><span>Kertas A4 Portrait</span></div>' +
                 '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + backs + '</div></div>';
             }
-
             byId('previewArea').innerHTML = html;
           });
         });
@@ -591,20 +893,43 @@
       var tmr = null;
       function showToast(m) {
         var e = byId('toast'); e.textContent = m; e.classList.add('show');
-        clearTimeout(tmr); tmr = setTimeout(function () { e.classList.remove('show'); }, 2400);
+        clearTimeout(tmr); tmr = setTimeout(function () { e.classList.remove('show'); }, 2500);
       }
 
-      byId('btnApply').addEventListener('click', function () { readInputs(); renderSheets(); showToast('QR & kartu berhasil diperbarui ✓'); });
+      /* ===== EVENTS ===== */
+      document.querySelectorAll('.menu-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          readInputs();
+          cfg.activeMenu = this.getAttribute('data-menu');
+          saveConfig();
+          renderControls();
+          renderSheets();
+        });
+      });
+
+      byId('btnApply').addEventListener('click', function () {
+        readInputs();
+        renderControls();
+        renderSheets();
+        showToast('Pengaturan kartu berhasil diterapkan ✓');
+      });
       byId('selSize').addEventListener('change', function () { readInputs(); renderSheets(); });
-      byId('selMode').addEventListener('change', function () { readInputs(); renderSheets(); });
       byId('chkCuts').addEventListener('change', function () { readInputs(); renderSheets(); });
-      byId('btnPrint').addEventListener('click', function () { readInputs(); renderSheets(); setTimeout(function () { window.print(); }, 250); });
+      byId('btnPrint').addEventListener('click', function () {
+        readInputs();
+        renderSheets();
+        setTimeout(function () { window.print(); }, 250);
+      });
       byId('btnReset').addEventListener('click', function () {
-        cfg = Object.assign({}, DEFAULTS); saveConfig(); syncInputs(); renderSheets();
+        var keepMenu = cfg.activeMenu;
+        cfg = Object.assign({}, DEFAULTS, { activeMenu: keepMenu });
+        saveConfig();
+        renderControls();
+        renderSheets();
         showToast('Pengaturan dikembalikan ke bawaan');
       });
 
-      syncInputs();
+      renderControls();
       renderSheets();
     })();
   </script>
