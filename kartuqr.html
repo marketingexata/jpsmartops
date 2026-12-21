@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPS — Cetak Kartu Panduan QR APN & WA CS (A4)</title>
+  <title>JPS — Cetak Kartu Panduan QR APN &amp; WA CS (A4)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -113,7 +113,7 @@
       font-size: 0.8rem; font-weight: 700; color: var(--muted);
     }
 
-    /* ================= LEMBAR A4 (DUA OPSI UKURAN KARTU) ================= */
+    /* ================= LEMBAR A4 ================= */
     .a4-sheet {
       width: 210mm;
       height: 295mm;
@@ -127,7 +127,7 @@
       justify-content: center;
     }
 
-    /* Preset 1 (Direkomendasikan): 96 x 68 mm — 8 Kartu per A4 (2x4) */
+    /* ===== PRESET 1: MEDIUM 96 x 68 mm (8 Kartu / A4 — Direkomendasikan) ===== */
     .cards-grid.size-md {
       display: grid;
       grid-template-columns: repeat(2, 96mm);
@@ -136,18 +136,24 @@
       height: 272mm;
     }
     .size-md .insert-card, .size-md .back-card {
-      width: 96mm; height: 68mm;
-      padding: 3.4mm 3.8mm 2.8mm 4.4mm;
+      width: 96mm;
+      height: 68mm;
+      padding: 2.6mm 3.4mm 2.3mm 4.2mm;
     }
-    .size-md .c-body { grid-template-columns: 1fr 24.5mm; gap: 2.8mm; }
-    .size-md .c-steps-title { font-size: 7.4pt; margin-bottom: 1.8mm; }
-    .size-md .c-steps { gap: 1.5mm; }
-    .size-md .c-steps li { font-size: 6.35pt; line-height: 1.32; }
-    .size-md .c-num { width: 3.6mm; height: 3.6mm; font-size: 5.6pt; }
-    .size-md .qr-canvas-wrap { width: 19mm; height: 19mm; }
-    .size-md .qr-lbl { font-size: 5.5pt; }
+    .size-md .c-head { padding-bottom: 1.2mm; margin-bottom: 1.2mm; }
+    .size-md .c-logo { height: 4.2mm; }
+    .size-md .c-body { grid-template-columns: 1fr 21.5mm; gap: 2.5mm; }
+    .size-md .c-steps-title { font-size: 6.9pt; margin-bottom: 1.2mm; }
+    .size-md .c-steps { gap: 1.1mm; }
+    .size-md .c-steps li { font-size: 6.05pt; line-height: 1.28; }
+    .size-md .c-num { width: 3.4mm; height: 3.4mm; font-size: 5.3pt; }
+    .size-md .c-qr-stack { gap: 1.4mm; }
+    .size-md .qr-box { padding: 0.9mm 0.8mm 0.7mm; }
+    .size-md .qr-canvas-wrap { width: 16.4mm; height: 16.4mm; margin-bottom: 0.5mm; }
+    .size-md .qr-lbl { font-size: 5.2pt; }
+    .size-md .c-foot { padding-top: 1.1mm; margin-top: 1.1mm; font-size: 5.5pt; }
 
-    /* Preset 2 (Kartu Nama): 90 x 55 mm — 10 Kartu per A4 (2x5) */
+    /* ===== PRESET 2: KARTU NAMA 90 x 55 mm (10 Kartu / A4) ===== */
     .cards-grid.size-sm {
       display: grid;
       grid-template-columns: repeat(2, 90mm);
@@ -156,20 +162,23 @@
       height: 275mm;
     }
     .size-sm .insert-card, .size-sm .back-card {
-      width: 90mm; height: 55mm;
-      padding: 2.4mm 3mm 2mm 3.6mm;
+      width: 90mm;
+      height: 55mm;
+      padding: 2mm 2.8mm 1.8mm 3.4mm;
     }
-    .size-sm .c-head { padding-bottom: 1.2mm; margin-bottom: 1.2mm; }
-    .size-sm .c-logo { height: 4.2mm; }
-    .size-sm .c-body { grid-template-columns: 1fr 21.5mm; gap: 2.2mm; }
-    .size-sm .c-steps-title { font-size: 6.4pt; margin-bottom: 1mm; }
-    .size-sm .c-steps { gap: 0.9mm; }
-    .size-sm .c-steps li { font-size: 5.25pt; line-height: 1.24; }
-    .size-sm .c-num { width: 3.1mm; height: 3.1mm; font-size: 4.9pt; }
-    .size-sm .qr-box { padding: 1mm 0.8mm 0.9mm; }
-    .size-sm .qr-canvas-wrap { width: 15.2mm; height: 15.2mm; margin-bottom: 0.6mm; }
-    .size-sm .qr-lbl { font-size: 4.9pt; }
-    .size-sm .c-foot { padding-top: 1mm; margin-top: 1mm; font-size: 5pt; }
+    .size-sm .c-head { padding-bottom: 0.9mm; margin-bottom: 0.9mm; }
+    .size-sm .c-logo { height: 3.5mm; }
+    .size-sm .c-badge { font-size: 4.9pt; padding: 0.5mm 1.8mm; }
+    .size-sm .c-body { grid-template-columns: 1fr 18.2mm; gap: 2mm; }
+    .size-sm .c-steps-title { font-size: 5.9pt; margin-bottom: 0.7mm; }
+    .size-sm .c-steps { gap: 0.65mm; }
+    .size-sm .c-steps li { font-size: 5pt; line-height: 1.2; }
+    .size-sm .c-num { width: 2.9mm; height: 2.9mm; font-size: 4.6pt; }
+    .size-sm .c-qr-stack { gap: 1mm; }
+    .size-sm .qr-box { padding: 0.65mm 0.6mm 0.5mm; border-width: 0.35mm; }
+    .size-sm .qr-canvas-wrap { width: 13.4mm; height: 13.4mm; padding: 0.6mm; margin-bottom: 0.4mm; }
+    .size-sm .qr-lbl { font-size: 4.6pt; }
+    .size-sm .c-foot { padding-top: 0.8mm; margin-top: 0.8mm; font-size: 4.9pt; }
 
     /* ================= GAYA DASAR KARTU DEPAN ================= */
     .insert-card {
@@ -187,33 +196,35 @@
     .insert-card::before {
       content: "";
       position: absolute; left: 0; top: 0; bottom: 0;
-      width: 1.7mm;
+      width: 1.6mm;
       background: var(--red);
     }
 
     .c-head {
+      flex-shrink: 0;
       display: flex; align-items: center; justify-content: space-between;
       border-bottom: 0.25mm solid #F1F5F9;
-      padding-bottom: 1.6mm;
-      margin-bottom: 1.6mm;
     }
-    .c-logo { height: 4.8mm; width: auto; object-fit: contain; display: block; }
-    .c-logo-txt { font-size: 8.2pt; font-weight: 800; color: var(--red); display: none; }
+    .c-logo { width: auto; object-fit: contain; display: block; }
+    .c-logo-txt { font-size: 8pt; font-weight: 800; color: var(--red); display: none; }
     .c-badge {
-      font-size: 5.6pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      font-size: 5.4pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
       background: var(--red); color: #FFFFFF;
-      padding: 0.7mm 2.1mm; border-radius: 99px;
+      padding: 0.65mm 2mm; border-radius: 99px;
+      line-height: 1.1;
     }
 
     .c-body {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
       display: grid;
       align-items: center;
-      flex: 1;
     }
-    .c-steps-title { font-weight: 800; color: var(--text); line-height: 1.2; }
+    .c-steps-title { font-weight: 800; color: var(--text); line-height: 1.18; }
     .c-steps { list-style: none; display: flex; flex-direction: column; }
     .c-steps li {
-      display: flex; align-items: flex-start; gap: 1.4mm;
+      display: flex; align-items: flex-start; gap: 1.3mm;
       color: #1E293B; font-weight: 500;
     }
     .c-steps li strong { color: #0F172A; font-weight: 700; }
@@ -223,21 +234,21 @@
       background: var(--red-soft); color: var(--red); border: 0.25mm solid var(--red-border);
       font-weight: 800;
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; margin-top: 0.2mm;
+      flex-shrink: 0; margin-top: 0.15mm;
     }
 
-    /* 2 QR Vertikal di Kanan (Biar Teks 4 Langkah Lega + QR Gampang Scan) */
+    /* 2 QR Vertikal Rapi di Kanan */
     .c-qr-stack {
       display: flex;
       flex-direction: column;
-      gap: 1.6mm;
-      align-items: stretch;
+      align-items: center;
+      justify-content: center;
     }
     .qr-box {
-      border: 0.45mm solid var(--red);
+      width: 100%;
+      border: 0.4mm solid var(--red);
       background: #FFFBFB;
-      border-radius: 2mm;
-      padding: 1.2mm 1mm 1mm;
+      border-radius: 1.8mm;
       display: flex; flex-direction: column; align-items: center; text-align: center;
     }
     .qr-box.cs {
@@ -246,10 +257,9 @@
     }
     .qr-canvas-wrap {
       background: #FFFFFF;
-      padding: 0.9mm;
-      border-radius: 1.2mm;
+      padding: 0.7mm;
+      border-radius: 1mm;
       display: flex; align-items: center; justify-content: center;
-      margin-bottom: 0.8mm;
     }
     .qr-canvas-wrap img, .qr-canvas-wrap canvas {
       width: 100% !important; height: 100% !important; display: block;
@@ -258,35 +268,41 @@
     .qr-lbl { font-weight: 800; color: var(--red-dark); line-height: 1.1; letter-spacing: 0.02em; }
     .qr-box.cs .qr-lbl { color: #15803D; }
 
+    /* Footer Terkunci & Tidak Terpotong */
     .c-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      border-top: 0.25mm solid #F1F5F9;
-      padding-top: 1.3mm; margin-top: 1.3mm;
-      font-size: 5.4pt; color: var(--muted); font-weight: 600;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 2mm;
+      border-top: 0.25mm solid #E2E8F0;
+      color: var(--muted); font-weight: 600; line-height: 1.2;
+      white-space: nowrap;
     }
-    .c-foot strong { color: var(--text); }
+    .c-foot strong { color: var(--text); font-weight: 800; }
 
     /* ================= SISI BELAKANG (OPSIONAL) ================= */
     .back-card {
       background: #FFFFFF; position: relative; overflow: hidden;
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .back-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.7mm; background: #0F172A; }
+    .back-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.6mm; background: #0F172A; }
     .b-title {
-      font-size: 7.4pt; font-weight: 800; color: var(--red);
-      border-bottom: 0.25mm solid #F1F5F9; padding-bottom: 1.4mm; margin-bottom: 1.6mm;
+      font-size: 7pt; font-weight: 800; color: var(--red);
+      border-bottom: 0.25mm solid #F1F5F9; padding-bottom: 1.2mm; margin-bottom: 1.4mm;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .b-title span { font-size: 5.6pt; color: var(--muted); font-weight: 700; }
-    .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2mm; margin-bottom: 1.8mm; }
-    .b-box { background: #F8FAFC; border: 0.25mm solid var(--border); border-radius: 1.8mm; padding: 1.8mm 2.2mm; }
-    .b-box h5 { font-size: 6.2pt; font-weight: 800; color: var(--text); margin-bottom: 0.8mm; }
-    .b-box p { font-size: 5.5pt; line-height: 1.35; color: #334155; }
+    .b-title span { font-size: 5.4pt; color: var(--muted); font-weight: 700; }
+    .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-bottom: 1.5mm; }
+    .b-box { background: #F8FAFC; border: 0.25mm solid var(--border); border-radius: 1.6mm; padding: 1.6mm 2mm; }
+    .b-box h5 { font-size: 6pt; font-weight: 800; color: var(--text); margin-bottom: 0.7mm; }
+    .b-box p { font-size: 5.3pt; line-height: 1.3; color: #334155; }
     .b-note {
       background: var(--red-soft); border: 0.25mm solid var(--red-border);
-      border-radius: 1.8mm; padding: 1.6mm 2.2mm;
-      font-size: 5.5pt; line-height: 1.35; color: #7F1D1D;
+      border-radius: 1.6mm; padding: 1.4mm 2mm;
+      font-size: 5.2pt; line-height: 1.3; color: #7F1D1D;
     }
+    .size-sm .b-title { font-size: 6.2pt; padding-bottom: 0.8mm; margin-bottom: 1mm; }
+    .size-sm .b-box { padding: 1.1mm 1.5mm; }
+    .size-sm .b-box h5 { font-size: 5.4pt; }
+    .size-sm .b-box p, .size-sm .b-note { font-size: 4.8pt; line-height: 1.24; }
 
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(18px);
@@ -333,7 +349,7 @@
   <main class="workspace">
     <aside class="editor-panel">
       <h2>Pengaturan Kartu QR</h2>
-      <p class="sub">QR dibuat dengan kepadatan rendah &amp; link pendek agar langsung terbaca kamera HP.</p>
+      <p class="sub">QR dibuat renggang (Level L) &amp; link pendek agar langsung terbaca kamera HP.</p>
 
       <div class="fg">
         <label class="fl" for="inpVideo">Link Video Tutorial Setting APN (QR Merah) *</label>
@@ -344,18 +360,18 @@
       <div class="fg">
         <label class="fl" for="inpWa">Nomor WA Resmi CS JPS (QR Hijau) *</label>
         <input type="text" id="inpWa" class="fi" placeholder="6281385294467" />
-        <div class="fh">Menghasilkan link super pendek: <code id="waLinkPreview">https://wa.me/6281385294467</code></div>
+        <div class="fh">Link pendek: <code id="waLinkPreview">https://wa.me/6281385294467</code></div>
       </div>
 
       <div class="fg">
-        <label class="fl" for="inpWaDisplay">Teks Nomor CS di Kaki Kartu</label>
+        <label class="fl" for="inpWaDisplay">Teks Nomor CS di Footer Kartu</label>
         <input type="text" id="inpWaDisplay" class="fi" placeholder="+62 813-8529-4467" />
       </div>
 
       <div class="fg">
         <label class="fl" for="selSize">Ukuran Kartu di Lembar A4</label>
         <select id="selSize" class="fs">
-          <option value="md">Medium 96 × 68 mm — 8 Kartu / A4 (Direkomendasikan: Teks &amp; QR Besar)</option>
+          <option value="md">Medium 96 × 68 mm — 8 Kartu / A4 (Direkomendasikan)</option>
           <option value="sm">Kartu Nama 90 × 55 mm — 10 Kartu / A4 (Lebih Rapat)</option>
         </select>
       </div>
@@ -377,9 +393,9 @@
 
       <div class="print-tip">
         <strong>Tips Cetak Presisi (A4):</strong>
-        1. Gunakan kertas <strong>Art Carton 260gsm / Brief Card</strong>.<br/>
-        2. Di dialog Print browser: <strong>Paper: A4</strong>, <strong>Margins: None</strong>, centang <strong>Background graphics</strong>.<br/>
-        3. Coba langsung scan QR di layar pakai kamera HP sebelum cetak banyak.
+        1. Kertas tebal <strong>Art Carton 260gsm / Brief Card</strong>.<br/>
+        2. Di dialog Print: <strong>Paper: A4</strong>, <strong>Margins: None</strong>, centang <strong>Background graphics</strong>.<br/>
+        3. Coba scan QR langsung dari layar pakai HP sebelum cetak banyak.
       </div>
     </aside>
 
@@ -398,7 +414,7 @@
         videoUrl: 'https://jpsmart.net/apn',
         waNumber: '6281385294467',
         waDisplay: '+62 813-8529-4467',
-        cardSize: 'md', // 'md' (96x68mm, 8/A4) | 'sm' (90x55mm, 10/A4)
+        cardSize: 'md',
         printMode: 'single',
         showCuts: true
       };
@@ -423,7 +439,6 @@
         return d || '6281385294467';
       }
       function buildSimpleWaLink() {
-        // Link super pendek tanpa parameter ?text= agar QR sangat renggang & instan di-scan
         return 'https://wa.me/' + normalizeWa(cfg.waNumber);
       }
 
@@ -455,7 +470,6 @@
           tmp.style.left = '-9999px';
           document.body.appendChild(tmp);
           try {
-            // CorrectLevel.L menghasilkan kotak QR paling simpel & besar sehingga sangat mudah di-scan
             new QRCode(tmp, {
               text: text,
               width: 220,
@@ -542,7 +556,6 @@
 
       function renderSheets() {
         var waLink = buildSimpleWaLink();
-        // QR Video pakai merah gelap (#991B1B) & QR WA pakai hitam pekat (#000000) di bingkai hijau agar super cepat di-scan
         generateSimpleQr(cfg.videoUrl, '#991B1B', function (qrVideoSrc) {
           generateSimpleQr(waLink, '#000000', function (qrCsSrc) {
             var count = cfg.cardSize === 'sm' ? 10 : 8;
