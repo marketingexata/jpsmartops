@@ -9,23 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --red: #D91E2A;
-      --red-dark: #B51621;
-      --red-soft: #FEF2F2;
-      --red-border: #FECACA;
-      --amber: #D97706;
-      --amber-soft: #FFFBEB;
-      --amber-border: #FDE68A;
-      --green: #16A34A;
-      --green-soft: #F0FDF4;
-      --green-border: #BBF7D0;
-      --bg: #F8FAFC;
-      --surface: #FFFFFF;
-      --text: #0F172A;
-      --muted: #64748B;
-      --border: #E2E8F0;
-      --topbar-h: 60px;
-      --sidebar-w: 260px;
+      --red: #D91E2A; --red-dark: #B51621; --red-soft: #FEF2F2; --red-border: #FECACA;
+      --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+      --green: #16A34A; --green-dark: #15803D; --green-soft: #F0FDF4; --green-border: #BBF7D0;
+      --blue: #2563EB; --blue-soft: #EFF6FF; --blue-border: #BFDBFE;
+      --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
+      --topbar-h: 60px; --sidebar-w: 262px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 10px 26px -8px rgba(15, 23, 42, 0.1);
       --radius: 16px;
@@ -35,18 +24,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.58;
-      -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
+      background: var(--bg); color: var(--text); line-height: 1.58;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
     }
 
     /* ===== LOADER PERSENTASE ===== */
     #loaderOverlay {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(255, 255, 255, 0.97);
-      z-index: 9999;
+      position: fixed; inset: 0; background: rgba(255, 255, 255, 0.97); z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       transition: opacity 0.3s ease, visibility 0.3s ease;
     }
@@ -59,48 +43,27 @@
     .loader-title { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; }
     .loader-status { font-size: 0.8rem; color: var(--muted); }
 
-    /* ===== SCREEN 1: MASUK SEBAGAI (GRID 2 KOLOM x 3 BARIS, NAMA SAJA) ===== */
+    /* ===== SCREEN 1: MASUK SEBAGAI ===== */
     #loginView {
-      min-height: 100vh;
-      display: none;
-      align-items: center; justify-content: center;
-      padding: 24px 16px;
+      min-height: 100vh; display: none; align-items: center; justify-content: center; padding: 24px 16px;
       background: radial-gradient(circle at top right, #FEF2F2 0%, #F8FAFC 52%, #FFFFFF 100%);
     }
     #loginView.active { display: flex; }
     .login-card {
-      width: 100%; max-width: 390px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 24px; padding: 32px 24px 28px;
-      box-shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.13);
-      text-align: center;
+      width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 32px 24px 28px; box-shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.13); text-align: center;
     }
     .login-logo { height: 38px; width: auto; object-fit: contain; margin: 0 auto 16px; display: block; }
-    .login-logo-fb {
-      width: 46px; height: 46px; border-radius: 13px; background: var(--red); color: #fff;
-      font-weight: 800; font-size: 1rem; display: none; align-items: center; justify-content: center; margin: 0 auto 16px;
-    }
+    .login-logo-fb { width: 46px; height: 46px; border-radius: 13px; background: var(--red); color: #fff; font-weight: 800; font-size: 1rem; display: none; align-items: center; justify-content: center; margin: 0 auto 16px; }
     .login-card h1 { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 22px; }
 
-    .member-pick-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-rows: minmax(68px, auto);
-      gap: 11px;
-    }
+    .member-pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(68px, auto); gap: 11px; }
     .member-tile-btn {
-      position: relative;
-      display: flex; align-items: center; justify-content: center;
-      padding: 14px 10px;
-      border-radius: 15px; border: 1.5px solid var(--border);
-      background: var(--surface); font-family: inherit;
+      position: relative; display: flex; align-items: center; justify-content: center; padding: 14px 10px;
+      border-radius: 15px; border: 1.5px solid var(--border); background: var(--surface); font-family: inherit;
       cursor: pointer; transition: var(--ease); box-shadow: var(--shadow-sm); overflow: hidden;
     }
-    .member-tile-btn::after {
-      content: ""; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px;
-      border-radius: 99px 99px 0 0; background: var(--red);
-      transform: scaleX(0); transition: transform 0.24s ease;
-    }
+    .member-tile-btn::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; border-radius: 99px 99px 0 0; background: var(--red); transform: scaleX(0); transition: transform 0.24s ease; }
     .member-tile-btn:hover { border-color: var(--red); background: var(--red-soft); transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(217, 30, 42, 0.35); }
     .member-tile-btn:hover::after { transform: scaleX(1); }
     .member-tile-name { font-size: 0.95rem; font-weight: 700; color: var(--text); text-align: center; line-height: 1.25; }
@@ -110,43 +73,20 @@
     #appShell { display: none; min-height: 100vh; }
     #appShell.active { display: block; }
 
-    .topbar {
-      position: sticky; top: 0; z-index: 200; height: var(--topbar-h);
-      background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      height: 100%; max-width: 1280px; margin: 0 auto; padding: 0 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
+    .topbar { position: sticky; top: 0; z-index: 200; height: var(--topbar-h); background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--border); }
+    .topbar-inner { height: 100%; max-width: 1280px; margin: 0 auto; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .topbar-left { display: flex; align-items: center; gap: 10px; }
-    .hamburger-btn {
-      display: none; width: 38px; height: 38px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); align-items: center; justify-content: center; cursor: pointer;
-    }
+    .hamburger-btn { display: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); align-items: center; justify-content: center; cursor: pointer; }
     .hamburger-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
     .brand-logo { height: 31px; width: auto; object-fit: contain; display: block; }
-    .brand-fb {
-      width: 34px; height: 34px; border-radius: 9px; background: var(--red); color: #fff;
-      font-weight: 800; font-size: 0.84rem; display: none; align-items: center; justify-content: center;
-    }
+    .brand-fb { width: 34px; height: 34px; border-radius: 9px; background: var(--red); color: #fff; font-weight: 800; font-size: 0.84rem; display: none; align-items: center; justify-content: center; }
     .top-actions { display: flex; align-items: center; gap: 7px; }
-    .user-chip {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 4px 11px 4px 5px; border-radius: 99px;
-      border: 1px solid var(--border); background: var(--bg);
-      font-family: inherit; font-size: 0.78rem; font-weight: 700; color: var(--text); cursor: pointer;
-    }
+    .user-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 5px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); font-family: inherit; font-size: 0.78rem; font-weight: 700; color: var(--text); cursor: pointer; }
     .user-chip:hover { border-color: var(--red-border); background: var(--red-soft); color: var(--red); }
     .user-dot { width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; font-size: 0.68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
     .version-pill { padding: 6px 10px; border-radius: 99px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
     .version-pill:hover { background: var(--red); color: #fff; }
-    .icon-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-family: inherit;
-      font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: var(--ease);
-    }
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: var(--ease); }
     .icon-btn.sq { width: 35px; height: 35px; padding: 0; }
     .icon-btn:hover { border-color: var(--red-border); color: var(--red); background: var(--red-soft); }
     .icon-btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
@@ -156,13 +96,12 @@
     /* ===== WORKSPACE LAYOUT & SIDEBAR ===== */
     .ws-layout { max-width: 1280px; margin: 0 auto; display: flex; align-items: flex-start; min-height: calc(100vh - var(--topbar-h)); }
     .ws-sidebar {
-      width: var(--sidebar-w); flex-shrink: 0;
-      position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h));
+      width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h));
       background: var(--surface); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 18px 14px; overflow-y: auto; z-index: 150;
     }
-    .sb-backdrop { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.45); z-index: 240; }
+    .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 240; }
     .sb-backdrop.open { display: block; }
     .sb-mobile-head { display: none; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
     .sb-close { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; }
@@ -179,25 +118,47 @@
     .sb-nav { display: flex; flex-direction: column; gap: 5px; }
     .sb-item {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 11px 12px; border-radius: 12px; border: 1px solid transparent;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid transparent;
       background: transparent; color: var(--muted); font-family: inherit;
-      font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: left; text-decoration: none; transition: var(--ease);
+      font-size: 0.83rem; font-weight: 700; cursor: pointer; text-align: left; text-decoration: none; transition: var(--ease);
     }
     .sb-item-left { display: flex; align-items: center; gap: 10px; }
     .sb-item svg { width: 17px; height: 17px; flex-shrink: 0; }
     .sb-item:hover { background: var(--bg); color: var(--text); }
     .sb-item.active { background: var(--red); color: #fff; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45); }
-    .sb-item.qr-nav-item {
-      margin-top: 6px;
-      background: var(--red-soft);
-      border-color: var(--red-border);
-      color: var(--red-dark);
-    }
+    .sb-item.qr-nav-item { margin-top: 6px; background: var(--red-soft); border-color: var(--red-border); color: var(--red-dark); }
     .sb-item.qr-nav-item:hover { background: var(--red); border-color: var(--red); color: #fff; }
     .sb-item.qr-nav-item .sb-badge { background: #FFFFFF; color: var(--red); border-color: var(--red-border); }
     .sb-item.qr-nav-item:hover .sb-badge { background: rgba(255, 255, 255, 0.22); color: #fff; border-color: transparent; }
     .sb-badge { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
     .sb-item.active .sb-badge { background: rgba(255, 255, 255, 0.22); color: #fff; border-color: transparent; }
+    .sb-badge.alert-dot { background: var(--red); color: #fff; border-color: var(--red); }
+    .sb-item.active .sb-badge.alert-dot { background: #fff; color: var(--red); }
+    .lpk-reg-notif {
+      background: linear-gradient(135deg, #FEF2F2 0%, #FFFBEB 100%);
+      border: 1.5px solid var(--red-border); border-left: 5px solid var(--red);
+      border-radius: 15px; padding: 13px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .lpk-reg-notif-left { display: flex; align-items: flex-start; gap: 11px; flex: 1; min-width: 240px; }
+    .lpk-reg-bell {
+      width: 36px; height: 36px; border-radius: 11px; background: var(--red); color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1rem;
+    }
+    .lpk-reg-notif h4 { font-size: 0.88rem; font-weight: 800; color: #7F1D1D; margin-bottom: 2px; }
+    .lpk-reg-notif p { font-size: 0.78rem; color: #991B1B; }
+    .reg-queue-panel { border: 1.5px solid var(--red-border); background: #FFFDFD; }
+    .bulk-reg-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 11px;
+      padding: 9px 13px; margin-bottom: 10px; font-size: 0.8rem; color: #166534;
+    }
+    .acct-comm-strip {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: linear-gradient(135deg, #F0FDF4 0%, #EFF6FF 100%);
+      border: 1px solid var(--green-border); border-radius: 14px; padding: 13px 16px; margin-bottom: 14px;
+    }
 
     .sb-footer { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--border); }
     .sb-user-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 11px; background: var(--bg); }
@@ -209,13 +170,7 @@
     /* ===== MAIN CONTENT ===== */
     .ws-main { flex: 1; min-width: 0; padding: 20px 26px 76px; }
 
-    /* Banner Pesan Harian */
-    .info-banner {
-      border-radius: 15px; padding: 13px 17px; margin-bottom: 14px;
-      display: flex; align-items: flex-start; gap: 12px;
-      border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm);
-      position: relative; overflow: hidden;
-    }
+    .info-banner { border-radius: 15px; padding: 13px 17px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
     .info-banner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--red); }
     .info-banner.urgency-urgent { background: linear-gradient(135deg, #D91E2A, #B51621); border-color: #B51621; color: #fff; }
     .info-banner.urgency-urgent::before { background: rgba(255, 255, 255, 0.45); }
@@ -232,7 +187,6 @@
     .info-banner.urgency-urgent .banner-msg { color: rgba(255, 255, 255, 0.92); }
     .info-banner.urgency-warning .banner-msg { color: #78350F; }
 
-    /* 2 Bar Pencapaian Bulan Ini */
     .achievement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
     .ach-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px; box-shadow: var(--shadow-sm); }
     .ach-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
@@ -244,12 +198,68 @@
     .ach-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #EF4444, #D91E2A); border-radius: 99px; transition: width 0.55s ease; }
     .ach-fill.full { background: linear-gradient(90deg, #22C55E, #16A34A); }
 
-    /* Shared Script Info Banner (khusus Internship) */
-    .shared-banner {
-      background: var(--green-soft); border: 1px solid var(--green-border); color: #166534;
-      border-radius: 14px; padding: 11px 15px; font-size: 0.81rem; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    .shared-banner { background: var(--green-soft); border: 1px solid var(--green-border); color: #166534; border-radius: 14px; padding: 11px 15px; font-size: 0.81rem; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+    /* ===== STOK PERLENGKAPAN, SIM & LPK UI ===== */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px; box-shadow: var(--shadow-sm); }
+    .kpi-card.alert { border-color: var(--red-border); background: #FFFDFD; }
+    .kpi-card.success { border-color: var(--green-border); background: #FAFFFC; }
+    .kpi-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .kpi-val { font-size: 1.28rem; font-weight: 800; }
+    .kpi-val span { font-size: 0.73rem; font-weight: 700; color: var(--muted); margin-left: 4px; }
+    .kpi-sub { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+
+    .supply-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .supply-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 15px; padding: 15px 17px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 11px;
     }
+    .supply-card.low { border-color: var(--amber-border); background: #FFFDF7; }
+    .supply-card.empty { border-color: var(--red-border); background: #FFFBFB; }
+    .sup-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .sup-name { font-size: 0.94rem; font-weight: 800; }
+    .sup-qty { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0 2px; }
+    .sup-qty small { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .sup-meta { font-size: 0.72rem; color: var(--muted); }
+    .sup-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dist-details { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 7px; }
+    .dist-details summary {
+      list-style: none; cursor: pointer; font-size: 0.73rem; font-weight: 700; color: var(--red);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; user-select: none;
+    }
+    .dist-details summary::-webkit-details-marker { display: none; }
+    .dist-details summary::after { content: "▾"; font-size: 0.75rem; transition: transform 0.2s ease; }
+    .dist-details[open] summary::after { transform: rotate(180deg); }
+    .dist-list { margin-top: 7px; display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; }
+    .dist-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 4px 8px; border-radius: 7px; background: var(--bg); border: 1px solid #EDF2F7; font-size: 0.72rem;
+    }
+    .dist-row.office { background: #F8FAFC; font-weight: 700; }
+    .dist-empty { font-size: 0.71rem; color: var(--muted); padding: 4px 2px; }
+    .serial-picker-box {
+      max-height: 195px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px; background: var(--bg); display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 7px;
+    }
+    .serial-pick-item {
+      display: flex; align-items: flex-start; gap: 7px; padding: 7px 9px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface); cursor: pointer; user-select: none;
+    }
+    .serial-pick-item.checked { border-color: var(--red); background: var(--red-soft); }
+    .serial-pick-item input { accent-color: var(--red); margin-top: 2px; flex-shrink: 0; }
+    .check-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .check-chip input { accent-color: var(--red); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 9px 10px; border-bottom: 1.5px solid var(--border); background: #FCFDFE; white-space: nowrap; }
+    td { padding: 10px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    tr:hover td { background: #FAFCFF; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+    .code-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 9px; background: var(--bg); border: 1px dashed var(--red-border); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem; font-weight: 800; cursor: pointer; }
+    .code-chip:hover { background: var(--red-soft); color: var(--red); border-style: solid; }
+    .wa-preview { background: #F0FDF4; border: 1px solid var(--green-border); border-radius: 12px; padding: 13px 15px; font-size: 0.8rem; white-space: pre-wrap; color: #14532D; line-height: 1.55; margin-top: 8px; }
 
     /* Page Head, Search & Category Chips */
     .ws-page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
@@ -301,7 +311,7 @@
     .kpi-item { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 10px 13px; font-size: 0.82rem; font-weight: 600; display: flex; gap: 8px; }
     .kpi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-top: 7px; flex-shrink: 0; }
 
-    /* ===== PEKERJAAN HARI INI ===== */
+    /* ===== PEKERJAAN HARI INI & PANELS ===== */
     .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
     .panel-box-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
     .panel-box-head.with-body { margin-bottom: 14px; }
@@ -326,15 +336,11 @@
     .check-label-area input[type="checkbox"] { accent-color: var(--red); width: 17px; height: 17px; margin-top: 2px; cursor: pointer; flex-shrink: 0; }
     .check-label-area span { font-size: 0.85rem; }
     .check-item-wrap.checked .check-label-area span { text-decoration: line-through; color: var(--muted); }
-    .reason-toggle-btn {
-      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);
-      color: var(--muted); font-family: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;
-    }
+    .reason-toggle-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap; }
     .reason-toggle-btn:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
     .reason-toggle-btn.filled { border-color: var(--amber-border); background: var(--amber-soft); color: #92400E; }
     .reason-drawer { padding: 0 12px 10px 39px; }
     .reason-input { width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--amber-border); background: #fff; font-family: inherit; font-size: 0.81rem; outline: none; }
-    .reason-input:focus { border-color: var(--amber); }
     .reason-preview { padding: 0 12px 9px 39px; font-size: 0.77rem; color: #92400E; }
 
     .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; margin-bottom: 6px; user-select: none; }
@@ -355,12 +361,17 @@
     .field-input:focus, .field-textarea:focus, .field-select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.08); }
     .field-textarea { min-height: 76px; resize: vertical; }
     .field-label { display: block; font-size: 0.79rem; font-weight: 700; margin-bottom: 5px; }
+    .field-hint { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
     .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .field-group { margin-bottom: 12px; }
 
-    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 12px; border: none; background: var(--red); color: #fff; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45); }
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 11px; border: none; background: var(--red); color: #fff; font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px -6px rgba(217, 30, 42, 0.45); text-decoration: none; }
     .btn-primary:hover { background: var(--red-dark); }
-    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.81rem; font-weight: 700; cursor: pointer; white-space: nowrap; text-decoration: none; }
+    .btn-green { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: none; background: var(--green); color: #fff; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; text-decoration: none; }
     .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; border-radius: 8px; }
 
     .sales-alert-box { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
     .sales-alert-box.target-met { background: var(--green-soft); border-color: var(--green-border); color: #166534; }
@@ -398,29 +409,21 @@
     .log-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 7px; }
     .log-title { font-size: 0.9rem; font-weight: 800; }
     .log-meta { font-size: 0.75rem; color: var(--muted); }
-    .pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 0.71rem; font-weight: 700; }
+    .pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 0.71rem; font-weight: 700; white-space: nowrap; }
     .pill.red { background: var(--red-soft); color: var(--red); }
     .pill.green { background: var(--green-soft); color: var(--green); }
     .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.blue { background: var(--blue-soft); color: var(--blue); }
     .pill.gray { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
     .log-stats { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
     .bd-reply-box { margin-top: 9px; padding: 9px 12px; border-radius: 10px; background: var(--green-soft); border: 1px solid var(--green-border); font-size: 0.8rem; color: #166534; }
 
     /* ===== SPOTLIGHT TUTORIAL ===== */
-    .tour-blocker { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 2000; display: none; }
+    .tour-blocker { position: fixed; inset: 0; z-index: 2000; display: none; }
     .tour-blocker.active { display: block; }
-    .tour-spotlight {
-      position: fixed; z-index: 2001; border-radius: 15px; pointer-events: none; display: none;
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.66), 0 0 0 3px var(--red), 0 0 0 7px rgba(217, 30, 42, 0.25);
-      transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease;
-    }
+    .tour-spotlight { position: fixed; z-index: 2001; border-radius: 15px; pointer-events: none; display: none; box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.66), 0 0 0 3px var(--red), 0 0 0 7px rgba(217, 30, 42, 0.25); transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease; }
     .tour-spotlight.active { display: block; }
-    .tour-tooltip {
-      position: fixed; z-index: 2002; width: 354px; max-width: calc(100vw - 24px);
-      background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--red);
-      border-radius: 18px; padding: 17px 19px 14px;
-      box-shadow: 0 24px 48px -8px rgba(15, 23, 42, 0.34); display: none;
-    }
+    .tour-tooltip { position: fixed; z-index: 2002; width: 354px; max-width: calc(100vw - 24px); background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--red); border-radius: 18px; padding: 17px 19px 14px; box-shadow: 0 24px 48px -8px rgba(15, 23, 42, 0.34); display: none; }
     .tour-tooltip.active { display: block; }
     .tour-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
     .tour-step-pill { font-size: 0.71rem; font-weight: 800; color: var(--red); background: var(--red-soft); border: 1px solid var(--red-border); padding: 3px 9px; border-radius: 99px; }
@@ -438,13 +441,15 @@
     .tour-btn-next { padding: 7px 15px; border-radius: 9px; border: none; background: var(--red); color: #fff; font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
     /* ===== MODALS & TOAST ===== */
-    .modal-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.45); z-index: 500; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 500; display: none; align-items: center; justify-content: center; padding: 18px; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--surface); border-radius: 20px; width: 100%; max-width: 540px; max-height: 84vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22); }
-    .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-    .modal-head h3 { font-size: 0.98rem; font-weight: 800; }
-    .modal-close { border: none; background: var(--bg); width: 32px; height: 32px; border-radius: 10px; cursor: pointer; color: var(--muted); }
+    .modal-card { background: var(--surface); border-radius: 20px; width: 100%; max-width: 660px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22); }
+    .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h3 { font-size: 0.96rem; font-weight: 800; }
+    .modal-close { border: 1px solid var(--border); background: var(--bg); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; color: var(--text); font-weight: 800; transition: var(--ease); }
+    .modal-close:hover { background: var(--red); border-color: var(--red); color: #fff; }
     .modal-body { padding: 16px 20px; overflow-y: auto; }
+    .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: #FCFDFE; }
 
     .timeline { display: flex; flex-direction: column; gap: 11px; position: relative; padding-left: 18px; }
     .timeline::before { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
@@ -544,7 +549,7 @@
             <span class="user-dot" id="topUserInitial">?</span>
             <span class="u-name-txt" id="topUserName">Tim</span>
           </button>
-          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.6.2</span></button>
+          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.14.0</span></button>
           <button type="button" class="icon-btn sq" id="btnStartTour" title="Putar Ulang Tutorial">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           </button>
@@ -589,6 +594,18 @@
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Kumpulan Script</span></span>
               <span class="sb-badge" id="badgeScript">0</span>
             </button>
+            <button type="button" class="sb-item" data-tab="lpk_mou" id="sbBtnLpkMou" style="display:none;">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Mitra LPK MOU</span></span>
+              <span class="sb-badge" id="badgeLpkMou">0</span>
+            </button>
+            <button type="button" class="sb-item" data-tab="registrasi" id="sbBtnReg" style="display:none;">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 11l3 3L22 4"></path><rect x="2" y="4" width="16" height="16" rx="2" ry="2"></rect></svg><span>Registrasi Kartu</span></span>
+              <span class="sb-badge" id="badgeReg">0</span>
+            </button>
+            <button type="button" class="sb-item" data-tab="stock" id="sbBtnStock" style="display:none;">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><span>Stok &amp; Perlengkapan</span></span>
+              <span class="sb-badge" id="badgeStock">0</span>
+            </button>
             <button type="button" class="sb-item" data-tab="history">
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Riwayat Pekerjaan</span></span>
               <span class="sb-badge" id="badgeHistory">0</span>
@@ -597,9 +614,9 @@
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>Input Problem</span></span>
               <span class="sb-badge" id="badgeProblem">0</span>
             </button>
-            <a class="sb-item qr-nav-item" id="sbBtnQr" href="kartuqr.html" target="_blank" rel="noopener" style="display:none;" title="Buka Dashboard Cetak Kartu Utama 2 QR, Android &amp; iPhone">
+            <a class="sb-item qr-nav-item" id="sbBtnQr" href="kartu_qr.html" target="_blank" rel="noopener" style="display:none;" title="Buka Dashboard Cetak 4 Set Kartu: Utama 2 QR, Android Non-China, Android China &amp; iPhone">
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Cetak Kartu QR</span></span>
-              <span class="sb-badge">3 Set</span>
+              <span class="sb-badge">4 Set</span>
             </a>
           </nav>
         </div>
@@ -685,6 +702,15 @@
     </div>
   </div>
 
+  <!-- MODAL UNIVERSAL (TAMBAH LPK, COPY WA, INPUT STOK SIM, ATUR PERLENGKAPAN) -->
+  <div class="modal-backdrop" id="wsActionModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="wsActTitle">Aksi</h3><button type="button" class="modal-close" data-close="wsActionModal">✕</button></div>
+      <div class="modal-body" id="wsActBody"></div>
+      <div class="modal-foot" id="wsActFoot"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -692,19 +718,30 @@
       'use strict';
 
       var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
-      var CACHE_KEY = 'jps_ws_cache_v264';
+      var LPK_PORTAL_URL = 'https://marketingexata.github.io/jpsmartops/lpk.html';
+      var CS_PHONE = '+62 813-8529-4467';
+      var CACHE_KEY = 'jps_ws_cache_v2140';
       var MEMBER_KEY = 'jps_selected_member_v21';
       var DRAFT_PREFIX = 'jps_daily_draft_v23_';
       var TOUR_KEY = 'jps_tour_done_v23';
 
-      // Bersihkan sisa cache versi lama agar SOP & 20 script terbaru langsung tampil
+      // Daftar nama tambahan yang ingin disembunyikan dari layar Masuk Sebagai tim (huruf kecil)
+      var EXTRA_HIDDEN_NAMES = [];
+
+      // Bersihkan sisa cache versi lama
       try {
-        localStorage.removeItem('jps_ws_cache_v231');
-        localStorage.removeItem('jps_ws_cache_v263');
-        localStorage.removeItem('jps_guidebook_cache_v262');
+        ['jps_ws_cache_v231', 'jps_ws_cache_v263', 'jps_ws_cache_v264', 'jps_guidebook_cache_v262'].forEach(function (k) {
+          localStorage.removeItem(k);
+        });
       } catch (e) {}
 
-      var appData = { today_iso: new Date().toISOString().slice(0, 10), settings: {}, roles: [], sops: [], scripts: [], history: [], team: [], reports: [], problems: [] };
+      var appData = {
+        today_iso: new Date().toISOString().slice(0, 10),
+        settings: {}, roles: [], sops: [], scripts: [], history: [],
+        team: [], reports: [], problems: [],
+        supply_stock: [], supply_logs: [],
+        lpk_partners_team: [], sim_stock_overview: { stats: {}, recent_cards: [] }
+      };
       var currentView = 'login';
       var activeRoleId = '';
       var activeTab = 'sop';
@@ -713,6 +750,12 @@
 
       var searchQuery = '';
       var scriptCatFilter = 'Semua';
+      var stockSearch = '';
+      var stockStatFilter = 'Semua';
+      var selectedPendingReg = {};
+      var regSearch = '';
+      var regStatFilter = 'Semua';
+      var lpkSearch = '';
       var allExpanded = false;
       var historyFilterMine = false;
       var sopChecklistMinimized = false;
@@ -730,6 +773,20 @@
       function byId(id) { return document.getElementById(id); }
       function onId(id, ev, fn) { var el = byId(id); if (el) el.addEventListener(ev, fn); }
 
+      function isSalesRole(rid) { return rid === 'sales_lpk' || rid === 'sales_individu'; }
+      function isStockRole(rid) { return rid === 'cs' || rid === 'internship' || rid === 'stok_titip'; }
+
+      function isBdAccount(m) {
+        if (!m) return false;
+        var nm = String(m.name || '').trim().toLowerCase();
+        var pr = String(m.primary_role || '').trim().toLowerCase();
+        var al = String(m.allowed_roles || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (EXTRA_HIDDEN_NAMES.indexOf(nm) !== -1) return true;
+        return pr === 'bd' || pr === 'business_development' || pr === 'admin' ||
+               nm === 'bd' || /\bbd\b/.test(nm) || nm.indexOf('business development') !== -1 ||
+               (al.length >= 3 && (appData.roles || []).length >= 3);
+      }
+
       /* ===== HELPER SCRIPT BERSAMA: CS OTOMATIS MASUK KE INTERNSHIP ===== */
       function getRoleScripts(roleId) {
         var all = appData.scripts || [];
@@ -737,10 +794,7 @@
           var seen = {}, list = [];
           all.forEach(function (sc) {
             if (sc.role_id === 'internship' || sc.role_id === 'cs') {
-              if (!seen[sc.id]) {
-                seen[sc.id] = true;
-                list.push(sc);
-              }
+              if (!seen[sc.id]) { seen[sc.id] = true; list.push(sc); }
             }
           });
           return list.sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
@@ -749,10 +803,71 @@
           .sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
       }
 
+      /* ===== PESAN WHATSAPP SIAP KIRIM KE LPK ===== */
+      function buildLpkInviteMessage(p) {
+        var pic = (p && p.pic_name) ? ('Bapak/Ibu ' + p.pic_name) : 'Tim';
+        var lpk = (p && p.lpk_name) ? p.lpk_name : 'Mitra LPK';
+        var uname = (p && p.username) ? p.username : lpk;
+        var pass = (p && p.access_code) ? p.access_code : '-';
+        var email = (p && p.email) ? p.email : '';
+        var lines = [
+          'Halo ' + pic + ' (' + lpk + ') 👋',
+          '',
+          'Terima kasih telah resmi menjalin kerja sama (MOU) dengan *JP Smart SIM (JPS)* 🇯🇵✨',
+          '',
+          'Akun *Portal Mitra LPK* untuk *' + lpk + '* sudah aktif dan siap digunakan untuk memantau stok Kartu SIM, Packaging, Buku Panduan & Amplop titipan, tenggat waktu, pelaporan penjualan, hingga pencairan komisi:',
+          '',
+          '🔗 *Link Portal Mitra LPK:*',
+          LPK_PORTAL_URL,
+          '',
+          '👤 *Username:* ' + uname,
+          '🔑 *Password Default:* ' + pass
+        ];
+        if (email) {
+          lines.push('📧 *Email Reset Password:* ' + email);
+        }
+        lines.push(
+          '',
+          '*Cara Login & Keamanan Akun:*',
+          '1. Buka link portal di atas lalu login menggunakan *Username* dan *Password Default* tersebut.',
+          '2. Setelah masuk, Bapak/Ibu dapat langsung mengubah *Username & Password* sendiri melalui menu *Akun (⚙️)* di pojok kanan atas' + (email ? '.' : ' sekaligus mengisi *Email* agar fitur *Lupa Password* aktif.'),
+          '3. Apabila suatu saat lupa password, klik *Lupa Password* di halaman login dan masukkan email yang terdaftar untuk menerima kode reset.',
+          '4. Setiap ada siswa membeli kartu, klik *Lapor Terjual*, konfirmasi jumlah kartu, packaging, buku panduan & amplop yang terpakai, lalu kirim foto dokumen siswa ke WA Resmi CS JPS (' + CS_PHONE + ').',
+          '',
+          'Mohon simpan pesan ini dengan baik ya. Jika ada kendala atau pertanyaan, silakan hubungi kami kapan saja. Terima kasih & sukses selalu! 🙏'
+        );
+        return lines.join('\n');
+      }
+
+      function openLpkWaInviteModal(partner, isJustCreated) {
+        var msg = buildLpkInviteMessage(partner);
+        var uname = partner.username || partner.lpk_name || '-';
+        var cleanPhone = normalizePhoneForWa(partner.pic_phone);
+        var waHref = cleanPhone
+          ? ('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg))
+          : ('https://wa.me/?text=' + encodeURIComponent(msg));
+
+        openActionModal(
+          (isJustCreated ? '✓ LPK MOU Terdaftar — ' : 'Pesan WA Akses Portal — ') + (partner.lpk_name || ''),
+          '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:12px;padding:11px 14px;font-size:.81rem;color:#166534;margin-bottom:10px;">' +
+            '<strong>Username:</strong> <span class="mono" style="font-size:.88rem;">' + escapeHtml(uname) + '</span> &nbsp;|&nbsp; ' +
+            '<strong>Password:</strong> <span class="mono" style="font-size:.88rem;">' + escapeHtml(partner.access_code || '-') + '</span><br/>' +
+            (partner.email ? '<strong>Email Reset:</strong> ' + escapeHtml(partner.email) + '<br/>' : '') +
+            '<strong>Link Portal:</strong> <a href="' + LPK_PORTAL_URL + '" target="_blank" rel="noopener" style="color:#15803D;font-weight:700;">' + LPK_PORTAL_URL + '</a>' +
+          '</div>' +
+          '<label class="field-label">Preview Pesan WhatsApp Siap Kirim ke LPK:</label>' +
+          '<div class="wa-preview">' + escapeHtml(msg) + '</div>',
+          '<button type="button" class="btn-secondary" id="btnCopyLpkWaWs">📋 Copy Pesan WA</button>' +
+          '<a class="btn-green" href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener">📲 Buka WhatsApp</a>' +
+          '<button type="button" class="btn-primary" onclick="window.jpsCloseActionModal()">Tutup</button>'
+        );
+        onId('btnCopyLpkWaWs', 'click', function () {
+          copyPlain(msg, 'Pesan WA beserta Username, Password & Link Portal disalin ✓');
+        });
+      }
+
       /* ===== LOADER ===== */
-      var CIRC = 2 * Math.PI * 47;
-      var loaderTimer = null;
-      var curPct = 0;
+      var CIRC = 2 * Math.PI * 47, loaderTimer = null, curPct = 0;
       function setLoader(pct, st, ttl) {
         curPct = Math.min(100, Math.max(0, Math.round(pct)));
         if (byId('ringProgress')) byId('ringProgress').style.strokeDashoffset = CIRC - (curPct / 100) * CIRC;
@@ -764,10 +879,7 @@
         clearInterval(loaderTimer);
         if (byId('loaderOverlay')) byId('loaderOverlay').classList.remove('hidden');
         setLoader(12, st || 'Menghubungkan...', ttl || 'Memproses Data JPS');
-        loaderTimer = setInterval(function () {
-          if (curPct < 48) setLoader(curPct + 8);
-          else if (curPct < 86) setLoader(curPct + 4);
-        }, 130);
+        loaderTimer = setInterval(function () { if (curPct < 48) setLoader(curPct + 8); else if (curPct < 86) setLoader(curPct + 4); }, 130);
       }
       function finishLoader(st, cb) {
         clearInterval(loaderTimer);
@@ -775,12 +887,12 @@
         setTimeout(function () {
           if (byId('loaderOverlay')) byId('loaderOverlay').classList.add('hidden');
           if (typeof cb === 'function') cb();
-        }, 280);
+        }, 250);
       }
 
       /* ===== API ===== */
       function fetchAllData(isManual) {
-        showLoader('Menyiapkan Portal JPS', isManual ? 'Menarik SOP & script terbaru...' : 'Menghubungkan ke database...');
+        showLoader('Menyiapkan Portal JPS', isManual ? 'Menarik SOP, script & stok terbaru...' : 'Menghubungkan ke database...');
         fetch(API_URL + '?action=getAll&t=' + Date.now())
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function (json) {
@@ -792,7 +904,7 @@
               var td = ''; try { td = localStorage.getItem(TOUR_KEY) || ''; } catch (e) {}
               if (!isManual && currentView === 'workspace' && td !== '1') startTour();
             });
-            if (isManual) showToast('Data SOP, Script & Pencapaian sudah terbaru ✓');
+            if (isManual) showToast('Data SOP, Script, LPK & Stok sudah terbaru ✓');
           })
           .catch(function (err) {
             var cached = null; try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
@@ -816,18 +928,11 @@
           .then(function (r) { return r.json(); })
           .then(function (json) {
             if (!json || json.status !== 'ok') throw new Error((json && json.message) || 'Gagal simpan');
-            if (json.data) {
-              appData = json.data;
-              try { localStorage.setItem(CACHE_KEY, JSON.stringify(json.data)); } catch (e) {}
-            }
+            if (json.data) { appData = json.data; try { localStorage.setItem(CACHE_KEY, JSON.stringify(json.data)); } catch (e) {} }
             finishLoader('Berhasil disimpan!');
             return json;
           })
-          .catch(function (err) {
-            finishLoader('Gagal kirim');
-            showToast('Error: ' + err.message);
-            throw err;
-          });
+          .catch(function (err) { finishLoader('Gagal kirim'); showToast('Error: ' + err.message); throw err; });
       }
 
       /* ===== MEMBER & ROLE HELPERS ===== */
@@ -852,23 +957,10 @@
         return out.length ? out : roles.slice(0, 1);
       }
 
-      var EXTRA_HIDDEN_NAMES = []; // contoh: ['julian', 'admin']
-
-      function isBdAccount(m) {
-        if (!m) return false;
-        var nm = String(m.name || '').trim().toLowerCase();
-        var pr = String(m.primary_role || '').trim().toLowerCase();
-        var al = String(m.allowed_roles || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
-        if (EXTRA_HIDDEN_NAMES.indexOf(nm) !== -1) return true;
-        return pr === 'bd' || pr === 'business_development' || pr === 'admin' ||
-               nm === 'bd' || /\bbd\b/.test(nm) || nm.indexOf('business development') !== -1 ||
-               (al.length >= 3 && (appData.roles || []).length >= 3);
-      }
-
       /* ===== ROUTING ===== */
       function syncAfterData(isManual) {
         var s = appData.settings || {};
-        byId('versionLabel').textContent = s.current_version || 'v2.6.5';
+        byId('versionLabel').textContent = s.current_version || 'v2.14.0';
         renderVersionTimeline();
         var curMem = getMemberObj(selectedMember);
         if (!isManual) {
@@ -886,8 +978,7 @@
       }
 
       function showLoginView() {
-        currentView = 'login';
-        closeDrawer();
+        currentView = 'login'; closeDrawer();
         byId('appShell').classList.remove('active');
         byId('loginView').classList.add('active');
         renderLoginList();
@@ -917,10 +1008,9 @@
       function openWorkspace(roleId, tab) {
         activeRoleId = roleId;
         activeTab = tab || 'sop';
-        searchQuery = '';
-        scriptCatFilter = 'Semua';
-        allExpanded = false;
-        openReasonKeys = {};
+        if (activeTab === 'lpk_mou' && !isSalesRole(roleId)) activeTab = 'sop';
+        if ((activeTab === 'stock' || activeTab === 'registrasi') && !isStockRole(roleId)) activeTab = 'sop';
+        searchQuery = ''; scriptCatFilter = 'Semua'; allExpanded = false; openReasonKeys = {};
         currentView = 'workspace';
         byId('loginView').classList.remove('active');
         byId('appShell').classList.add('active');
@@ -953,19 +1043,15 @@
         var sTot = mReps.reduce(function (a, r) { return a + (Number(r.closing_count) || 0); }, 0);
         var sPct = Math.min(100, Math.round((sTot / sTgt) * 100));
         byId('achSalesNums').textContent = sTot + ' / ' + sTgt + ' pcs';
-        byId('achSalesPct').textContent = sPct + '%';
-        byId('achSalesPct').classList.toggle('full', sPct >= 100);
-        byId('achSalesBar').style.width = sPct + '%';
-        byId('achSalesBar').classList.toggle('full', sPct >= 100);
+        byId('achSalesPct').textContent = sPct + '%'; byId('achSalesPct').classList.toggle('full', sPct >= 100);
+        byId('achSalesBar').style.width = sPct + '%'; byId('achSalesBar').classList.toggle('full', sPct >= 100);
 
         var rTgt = Number(s.monthly_renewal_target) || 700;
         var rTot = mReps.reduce(function (a, r) { return a + (Number(r.renewal_count) || 0); }, 0);
         var rPct = Math.min(100, Math.round((rTot / rTgt) * 100));
         byId('achRenewNums').textContent = rTot + ' / ' + rTgt + ' nama';
-        byId('achRenewPct').textContent = rPct + '%';
-        byId('achRenewPct').classList.toggle('full', rPct >= 100);
-        byId('achRenewBar').style.width = rPct + '%';
-        byId('achRenewBar').classList.toggle('full', rPct >= 100);
+        byId('achRenewPct').textContent = rPct + '%'; byId('achRenewPct').classList.toggle('full', rPct >= 100);
+        byId('achRenewBar').style.width = rPct + '%'; byId('achRenewBar').classList.toggle('full', rPct >= 100);
       }
 
       /* ===== DRAFT ===== */
@@ -1021,11 +1107,11 @@
         byId('sbRoleName').textContent = role.role_name;
         byId('sbRolePic').textContent = role.pic_label || 'Tim JPS';
 
-        // Tampilkan menu Cetak Kartu QR (3 Set) di sidebar khusus CS & Internship
-        var qrBtn = byId('sbBtnQr');
-        if (qrBtn) {
-          qrBtn.style.display = (activeRoleId === 'cs' || activeRoleId === 'internship') ? 'flex' : 'none';
-        }
+        // Menu role-spesifik di sidebar
+        byId('sbBtnLpkMou').style.display = isSalesRole(activeRoleId) ? 'flex' : 'none';
+        byId('sbBtnReg').style.display = isStockRole(activeRoleId) ? 'flex' : 'none';
+        byId('sbBtnStock').style.display = isStockRole(activeRoleId) ? 'flex' : 'none';
+        byId('sbBtnQr').style.display = (activeRoleId === 'cs' || activeRoleId === 'internship') ? 'flex' : 'none';
 
         var allowed = getAllowedRoles(selectedMember);
         var sw = byId('sbRoleSwitchWrap');
@@ -1043,13 +1129,57 @@
           });
         } else { sw.style.display = 'none'; }
 
-        byId('wsBannerWrap').innerHTML = buildBannerHtml();
+        var ovAll = appData.sim_stock_overview || { stats: {}, pending_reg_cards: [] };
+        var pendingRegList = ovAll.pending_reg_cards || [];
+        var regNotifHtml = '';
+        if (isStockRole(activeRoleId) && pendingRegList.length > 0) {
+          var previewChips = pendingRegList.slice(0, 3).map(function (c) {
+            return '<strong>' + escapeHtml(c.serial_no) + '</strong> (' + escapeHtml(c.lpk_name || 'LPK') + ' — ' + escapeHtml(c.buyer_name || 'Siswa') + ')';
+          }).join(', ') + (pendingRegList.length > 3 ? ' &amp; ' + (pendingRegList.length - 3) + ' kartu lainnya' : '');
+          regNotifHtml =
+            '<div class="lpk-reg-notif">' +
+              '<div class="lpk-reg-notif-left">' +
+                '<div class="lpk-reg-bell">🔔</div>' +
+                '<div>' +
+                  '<h4>Notifikasi Registrasi LPK: ' + pendingRegList.length + ' Kartu Menunggu Diregistrasi!</h4>' +
+                  '<p>' + previewChips + '. Segera follow up dokumen &amp; tandai <strong>Diregistrasi</strong> agar komisi otomatis masuk ke dashboard LPK.</p>' +
+                '</div>' +
+              '</div>' +
+              (activeTab !== 'registrasi'
+                ? '<button type="button" class="btn-primary btn-sm" id="btnJumpPendingReg">Buka Registrasi Kartu →</button>'
+                : '<a href="#regQueuePanel" class="btn-primary btn-sm">Lihat Antrean ↓</a>') +
+            '</div>';
+        }
+        byId('wsBannerWrap').innerHTML = regNotifHtml + buildBannerHtml();
+        onId('btnJumpPendingReg', 'click', function () {
+          activeTab = 'registrasi';
+          renderWorkspace();
+          setTimeout(function () { var q = byId('regQueuePanel'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+        });
         updateAchievements();
 
         var st = calcProgress(roleSops);
+        var simStats = ovAll.stats || {};
         byId('badgeSop').textContent = roleSops.length;
         byId('badgeToday').textContent = st.pct + '%';
         byId('badgeScript').textContent = roleScripts.length;
+        byId('badgeLpkMou').textContent = (appData.lpk_partners_team || []).length;
+
+        // Pindahkan notifikasi registrasi ke menu Registrasi Kartu
+        var regBadge = byId('badgeReg');
+        if (pendingRegList.length > 0) {
+          regBadge.textContent = '🔔 ' + pendingRegList.length;
+          regBadge.classList.add('alert-dot');
+        } else {
+          regBadge.textContent = '0';
+          regBadge.classList.remove('alert-dot');
+        }
+
+        // Badge Stok & Perlengkapan kembali khusus stok SIM Di Kantor
+        var stBadge = byId('badgeStock');
+        stBadge.textContent = simStats.di_kantor || 0;
+        stBadge.classList.remove('alert-dot');
+
         byId('badgeHistory').textContent = roleReports.length;
         byId('badgeProblem').textContent = roleProblems.length;
 
@@ -1060,6 +1190,9 @@
         if (activeTab === 'sop') renderTabSop(role, roleSops);
         else if (activeTab === 'today') renderTabToday(role, roleSops);
         else if (activeTab === 'scripts') renderTabScripts(role, roleScripts);
+        else if (activeTab === 'lpk_mou') renderTabLpkMou(role);
+        else if (activeTab === 'registrasi') renderTabRegistrasi(role);
+        else if (activeTab === 'stock') renderTabStock(role);
         else if (activeTab === 'history') renderTabHistory(role, roleReports);
         else if (activeTab === 'problem') renderTabProblem(role, roleProblems);
       }
@@ -1075,15 +1208,817 @@
       }
 
       function switchTab(t) {
-        activeTab = t;
-        searchQuery = '';
-        scriptCatFilter = 'Semua';
-        allExpanded = false;
-        closeDrawer();
-        renderWorkspace();
+        activeTab = t; searchQuery = ''; scriptCatFilter = 'Semua'; allExpanded = false; closeDrawer(); renderWorkspace();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       window.jpsSwitchTab = switchTab;
+
+      /* ===== TAB KHUSUS SALES: MITRA LPK MOU + COPY PESAN WA ===== */
+      function renderTabLpkMou(role) {
+        var list = appData.lpk_partners_team || [];
+        var q = lpkSearch.trim().toLowerCase();
+        var filtered = list.filter(function (p) {
+          if (!q) return true;
+          return [p.lpk_name, p.username, p.email, p.city, p.pic_name, p.pic_phone, p.access_code, p.mou_status].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        var el = byId('wsContent');
+        el.innerHTML =
+          '<div class="ws-page-head">' +
+            '<div><h2>Mitra LPK / SO MOU (' + list.length + ')</h2><p>Daftarkan LPK yang sudah MOU beserta Password Default &amp; Emailnya, lalu salin pesan WhatsApp siap kirim beserta link portal.</p></div>' +
+            '<button type="button" class="btn-primary" id="btnSalesAddLpk">+ Daftarkan LPK MOU</button>' +
+          '</div>' +
+          '<div class="panel-box">' +
+            '<div class="search-row" style="margin-bottom:12px;">' +
+              '<div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="search" id="lpkSearchInp" class="search-input" value="' + escapeHtml(lpkSearch) + '" placeholder="Cari nama LPK, username, email, kota, atau PIC..." /></div>' +
+            '</div>' +
+            (filtered.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Mitra LPK &amp; Kota</th><th>PIC &amp; No. WA</th><th>Akun Login LPK</th><th>Status MOU</th><th>Pesan Undangan WA</th></tr></thead><tbody>' +
+              filtered.map(function (p) {
+                var uname = p.username || p.lpk_name || '-';
+                return '<tr>' +
+                  '<td><strong>' + escapeHtml(p.lpk_name) + '</strong>' + (p.city ? '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(p.city) + '</div>' : '') + '</td>' +
+                  '<td>' + escapeHtml(p.pic_name || '-') + (p.pic_phone ? '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(p.pic_phone) + '</div>' : '') + '</td>' +
+                  '<td style="font-size:.73rem;line-height:1.45;"><div>User: <strong class="mono">' + escapeHtml(uname) + '</strong></div>' +
+                    '<div style="margin-top:3px;"><button type="button" class="code-chip" data-cpcode="' + escapeHtml(p.access_code) + '" title="Salin Password">🔑 ' + escapeHtml(p.access_code) + ' 📋</button></div>' +
+                    (p.email ? '<div style="font-size:.69rem;color:var(--muted);margin-top:2px;">📧 ' + escapeHtml(p.email) + '</div>' : '') +
+                  '</td>' +
+                  '<td><span class="pill ' + (p.mou_status === 'Aktif' ? 'green' : 'amber') + '">' + escapeHtml(p.mou_status || 'Aktif') + '</span></td>' +
+                  '<td><button type="button" class="btn-green btn-sm" data-openwa="' + escapeHtml(p.lpk_id) + '">📋 Copy Pesan WA</button></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada Mitra LPK yang cocok. Klik <strong>+ Daftarkan LPK MOU</strong> untuk menambahkan.</div>') +
+          '</div>';
+
+        onId('btnSalesAddLpk', 'click', openSalesAddLpkModal);
+        onId('lpkSearchInp', 'input', function () { lpkSearch = this.value; renderTabLpkMou(role); var i = byId('lpkSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+        el.querySelectorAll('[data-cpcode]').forEach(function (b) {
+          b.addEventListener('click', function () { var c = this.getAttribute('data-cpcode'); copyPlain(c, 'Password "' + c + '" disalin ✓'); });
+        });
+        el.querySelectorAll('[data-openwa]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-openwa');
+            var p = list.filter(function (x) { return String(x.lpk_id) === String(id); })[0];
+            if (p) openLpkWaInviteModal(p, false);
+          });
+        });
+      }
+
+      function openSalesAddLpkModal() {
+        openActionModal(
+          'Daftarkan Mitra LPK / SO MOU Baru',
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Nama LPK / SO (Username Default) *</label><input id="slpName" class="field-input" placeholder="Contoh: LPK Minori" /></div>' +
+            '<div><label class="field-label">Kota / Wilayah</label><input id="slpCity" class="field-input" placeholder="Contoh: Bekasi / Ponorogo" /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Nama PIC LPK *</label><input id="slpPic" class="field-input" placeholder="Nama penanggung jawab" /></div>' +
+            '<div><label class="field-label">No. WA PIC</label><input id="slpPhone" class="field-input" placeholder="08..." /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Email LPK (Untuk Lupa Password)</label><input type="email" id="slpEmail" class="field-input" placeholder="admin@lpkcontoh.com" /><div class="field-hint">Disarankan diisi agar LPK bisa reset password sendiri.</div></div>' +
+            '<div><label class="field-label">Password Default Mitra (Manual / Otomatis)</label><input id="slpCode" class="field-input mono" placeholder="Isi password atau kosongkan = otomatis" /><div class="field-hint">LPK bisa ubah username &amp; password sendiri setelah login.</div></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Status MOU</label><select id="slpMou" class="field-select"><option value="Aktif" selected>MOU Aktif</option><option value="Proses">Proses MOU</option></select></div>' +
+            '<div><label class="field-label">Rekening Pencairan LPK (Opsional)</label><input id="slpBank" class="field-input" placeholder="Contoh: BCA 1234567890 a.n LPK ..." /></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Catatan (Opsional)</label><textarea id="slpNote" class="field-textarea" style="min-height:60px;" placeholder="Catatan tambahan MOU (tarif komisi khusus diatur BD di Admin)"></textarea></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveSalesLpk">Simpan &amp; Buat Pesan WA</button>'
+        );
+
+        onId('btnSaveSalesLpk', 'click', function () {
+          var name = byId('slpName').value.trim();
+          var pic = byId('slpPic').value.trim();
+          if (!name) { showToast('Nama LPK / SO wajib diisi.'); return; }
+          if (!pic) { showToast('Nama PIC LPK wajib diisi.'); return; }
+          var phone = byId('slpPhone').value.trim();
+          var city = byId('slpCity').value.trim();
+          var email = byId('slpEmail').value.trim().toLowerCase();
+          var code = byId('slpCode').value.trim();
+          var mou = byId('slpMou').value;
+          var bank = byId('slpBank').value.trim();
+          var note = byId('slpNote').value.trim();
+          closeActionModal();
+
+          postApi({
+            action: 'teamAddLpkPartner',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: {
+              lpk_name: name, username: name, email: email, city: city, pic_name: pic, pic_phone: phone,
+              access_code: code, mou_status: mou, bank_info: bank, notes: note
+            }
+          }, 'Mendaftarkan Mitra LPK MOU').then(function (res) {
+            renderWorkspace();
+            var pObj = res.partner || { lpk_name: name, username: res.username || name, email: email, pic_name: pic, pic_phone: phone, access_code: res.access_code };
+            openLpkWaInviteModal(pObj, true);
+          }).catch(function () {});
+        });
+      }
+
+      function renderDistDetailsHtml(officeQty, lpkList, unitLabel) {
+        var list = lpkList || [];
+        var u = unitLabel || 'pcs';
+        var sumLpk = list.reduce(function (a, x) { return a + (Number(x.qty) || 0); }, 0);
+        return '<details class="dist-details">' +
+          '<summary><span>📍 Sebaran Stok (' + list.length + ' LPK • ' + sumLpk.toLocaleString('id-ID') + ' ' + escapeHtml(u) + ')</span></summary>' +
+          '<div class="dist-list">' +
+            '<div class="dist-row office"><span>🏢 Gudang Kantor</span><span>' + Number(officeQty || 0).toLocaleString('id-ID') + ' ' + escapeHtml(u) + '</span></div>' +
+            (list.length ? list.map(function (x) {
+              return '<div class="dist-row"><span>' + escapeHtml(x.lpk_name) + (x.city ? ' <small style="color:var(--muted);">(' + escapeHtml(x.city) + ')</small>' : '') + (x.overdue ? ' <span class="pill red" style="padding:1px 6px;font-size:.62rem;">' + x.overdue + ' OD</span>' : '') + '</span><strong>' + Number(x.qty || 0).toLocaleString('id-ID') + ' ' + escapeHtml(u) + '</strong></div>';
+            }).join('') : '<div class="dist-empty">Belum ada stok yang dititipkan di LPK/SO.</div>') +
+          '</div>' +
+        '</details>';
+      }
+
+      /* ===== TAB KHUSUS CS & INTERN: REGISTRASI KARTU & DATA MASUK LPK ===== */
+      function renderTabRegistrasi(role) {
+        var ov = appData.sim_stock_overview || { stats: {}, pending_reg_cards: [], ready_commission_cards: [], recent_cards: [] };
+        var st = ov.stats || {};
+        var pendingReg = ov.pending_reg_cards || [];
+        var allRecent = ov.recent_cards || [];
+        var partnersTeam = appData.lpk_partners_team || [];
+        var readyLpkCount = partnersTeam.filter(function (p) { return (Number(p.commission_ready) || 0) > 0; }).length;
+        var totalCommReady = Number(st.total_commission_ready) || partnersTeam.reduce(function (a, p) { return a + (Number(p.commission_ready) || 0); }, 0);
+
+        // Semua data kartu yang terkait LPK (masuk dari LPK)
+        var lpkCardsAll = allRecent.filter(function (c) {
+          return !!(c.lpk_id || c.lpk_name || c.status === 'Terjual' || c.status === 'Diregistrasi' || c.status === 'Aktif');
+        });
+        var lpkSahCount = (Number(st.diregistrasi) || 0) + (Number(st.aktif) || 0);
+
+        var pendingMap = {};
+        pendingReg.forEach(function (c) { pendingMap[String(c.serial_no)] = c; });
+        var selRegKeys = Object.keys(selectedPendingReg).filter(function (k) { return selectedPendingReg[k] && pendingMap[k]; });
+        var allPendingChecked = pendingReg.length > 0 && pendingReg.every(function (c) { return !!selectedPendingReg[String(c.serial_no)]; });
+
+        var q = regSearch.trim().toLowerCase();
+        var filteredLpkCards = lpkCardsAll.filter(function (c) {
+          if (regStatFilter !== 'Semua' && c.status !== regStatFilter) return false;
+          if (q && [c.serial_no, c.card_type, c.quota, c.lpk_name, c.buyer_name, c.buyer_phone, c.notes].join(' ').toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        var el = byId('wsContent');
+        el.innerHTML =
+          '<div class="ws-page-head">' +
+            '<div><h2>Registrasi Kartu &amp; Data Masuk LPK</h2><p>Follow up dokumen siswa dari LPK, tandai kartu <strong>Sudah Diregistrasi</strong> (komisi otomatis ke LPK), &amp; ekspor Excel untuk Akunting.</p></div>' +
+            '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-green" id="btnWsExpCommXlsx">📊 Export Excel Komisi LPK (.xlsx)</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="kpi-grid">' +
+            '<div class="kpi-card ' + (pendingReg.length > 0 ? 'alert' : '') + '"><div class="kpi-label">Menunggu Registrasi</div><div class="kpi-val">' + pendingReg.length + '<span>kartu</span></div><div class="kpi-sub">' + (pendingReg.length > 0 ? '<strong style="color:var(--red);">Perlu segera diproses</strong>' : 'Antrean bersih ✓') + '</div></div>' +
+            '<div class="kpi-card success"><div class="kpi-label">Sudah Diregistrasi / Aktif</div><div class="kpi-val">' + lpkSahCount + '<span>kartu</span></div><div class="kpi-sub">Komisi otomatis masuk LPK</div></div>' +
+            '<div class="kpi-card success"><div class="kpi-label">Komisi Siap Cair (LPK)</div><div class="kpi-val" style="font-size:1.12rem;color:var(--green-dark);">' + formatRp(totalCommReady) + '</div><div class="kpi-sub">' + readyLpkCount + ' LPK siap diajukan</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Total Mitra LPK MOU</div><div class="kpi-val">' + partnersTeam.length + '<span>LPK</span></div><div class="kpi-sub">Data terhubung real-time</div></div>' +
+          '</div>' +
+
+          '<div class="acct-comm-strip">' +
+            '<div>' +
+              '<div style="font-size:.74rem;font-weight:800;color:#166534;text-transform:uppercase;letter-spacing:.04em;">📊 Pengajuan Dana Komisi LPK ke Bagian Akunting</div>' +
+              '<div style="font-size:.84rem;margin-top:2px;">Ekspor rekap lengkap <strong>Nama LPK, Nomor Rekening Pencairan, Jumlah Kartu Sah, &amp; Total Komisi</strong> + rincian nomor seri ke file Excel (.xlsx).</div>' +
+            '</div>' +
+            '<button type="button" class="btn-green btn-sm" id="btnWsExpCommXlsx2">⬇ Unduh Excel Akunting (.xlsx)</button>' +
+          '</div>' +
+
+          '<div class="panel-box ' + (pendingReg.length ? 'reg-queue-panel' : '') + '" id="regQueuePanel">' +
+            '<div class="panel-box-head with-body">' +
+              '<div><h3>1. 🔔 Antrean Kartu LPK Perlu Diregistrasi (' + pendingReg.length + ')</h3><p>Kartu berstatus <strong>Terjual</strong> yang dilaporkan Mitra LPK. Klik <strong>📲 WA</strong> untuk follow up dokumen, lalu klik <strong>✓ Sudah Diregistrasi</strong> bila sudah beres di pusat.</p></div>' +
+              (pendingReg.length ? '<span class="pill red">' + pendingReg.length + ' Menunggu Registrasi</span>' : '<span class="pill green">✓ Semua Sudah Beres</span>') +
+            '</div>' +
+            (selRegKeys.length ? (
+              '<div class="bulk-reg-bar">' +
+                '<strong>' + selRegKeys.length + ' kartu dipilih siap ditandai Diregistrasi</strong>' +
+                '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn-green btn-sm" id="btnBulkMarkReg">✓ Tandai Diregistrasi (' + selRegKeys.length + ' Kartu)</button>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnClearPendingReg">Batal Pilih</button>' +
+                '</div>' +
+              '</div>'
+            ) : '') +
+            (pendingReg.length ? (
+              '<div class="table-wrap"><table><thead><tr>' +
+                '<th style="width:32px;"><input type="checkbox" id="chkAllPendingReg" ' + (allPendingChecked ? 'checked' : '') + ' title="Pilih semua" /></th>' +
+                '<th>Nomor Seri</th><th>Kartu</th><th>Mitra LPK &amp; Tgl Lapor</th><th>Pembeli &amp; WA Follow Up</th><th>Est. Komisi LPK</th><th>Aksi Registrasi</th>' +
+              '</tr></thead><tbody>' +
+              pendingReg.map(function (c) {
+                var ser = String(c.serial_no);
+                var waDigits = normalizePhoneForWa(c.buyer_phone);
+                var fuMsg = 'Halo Kak ' + (c.buyer_name || '') + ' 👋 Kami dari Tim JP Smart SIM (JPS). Untuk proses registrasi kartu SIM nomor seri ' + ser + (c.lpk_name ? ' dari ' + c.lpk_name : '') + ', mohon kirimkan foto dokumen (KTP + Paspor hal. identitas + Email aktif, atau Zairyu Card depan-belakang + Email aktif jika sudah di Jepang) ya Kak. Terima kasih 🙏';
+                var buyerCol = (c.buyer_name ? '<strong>' + escapeHtml(c.buyer_name) + '</strong>' : '-') +
+                  (waDigits
+                    ? '<div style="margin-top:3px;"><a class="btn-green btn-sm" style="padding:3px 8px;font-size:.69rem;" target="_blank" rel="noopener" href="https://wa.me/' + waDigits + '?text=' + encodeURIComponent(fuMsg) + '">📲 WA ' + escapeHtml(c.buyer_phone) + '</a></div>'
+                    : (c.buyer_phone ? '<div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(c.buyer_phone) + '</div>' : ''));
+                return '<tr>' +
+                  '<td><input type="checkbox" class="preg-chk" value="' + escapeHtml(ser) + '" ' + (selectedPendingReg[ser] ? 'checked' : '') + ' /></td>' +
+                  '<td class="mono">' + escapeHtml(ser) + '</td>' +
+                  '<td><strong>' + escapeHtml(c.card_type) + '</strong><div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(c.quota) + '</div></td>' +
+                  '<td><strong>' + escapeHtml(c.lpk_name || 'Gudang Kantor') + '</strong>' + (c.sold_at ? '<div style="font-size:.69rem;color:var(--muted);">Lapor: ' + escapeHtml(c.sold_at) + '</div>' : '') + '</td>' +
+                  '<td>' + buyerCol + '</td>' +
+                  '<td><strong style="color:var(--green-dark);">' + formatRp(c.est_commission || 0) + '</strong></td>' +
+                  '<td><button type="button" class="btn-primary btn-sm" data-markreg="' + escapeHtml(ser) + '">✓ Sudah Diregistrasi</button></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state" style="padding:18px;">Tidak ada antrean kartu terjual dari LPK yang menunggu registrasi saat ini. 🎉</div>') +
+          '</div>' +
+
+          '<div class="panel-box">' +
+            '<div class="panel-box-head with-body"><div><h3>2. Data Masuk &amp; Riwayat Kartu LPK (' + filteredLpkCards.length + ')</h3><p>Pantau seluruh data siswa/pembeli dari Mitra LPK beserta status registrasi dan tombol WA follow up dokumen.</p></div></div>' +
+            '<div class="field-grid" style="grid-template-columns:1.6fr 1fr;margin-bottom:10px;">' +
+              '<input type="search" id="regSimSearch" class="field-input" value="' + escapeHtml(regSearch) + '" placeholder="Cari nomor seri, Mitra LPK, nama siswa, atau no. WA..." />' +
+              '<select id="regSimStat" class="field-select">' +
+                ['Semua', 'Terjual', 'Diregistrasi', 'Aktif', 'Dititip'].map(function (sOpt) {
+                  return '<option value="' + sOpt + '" ' + (regStatFilter === sOpt ? 'selected' : '') + '>' + (sOpt === 'Semua' ? 'Semua Status LPK' : sOpt) + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            (filteredLpkCards.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Nomor Seri</th><th>Kartu</th><th>Status</th><th>Mitra LPK</th><th>Pembeli &amp; WA Follow Up</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>' +
+              filteredLpkCards.slice(0, 80).map(function (c) {
+                var cMap = { 'Dititip': 'amber', 'Terjual': 'blue', 'Diregistrasi': 'green', 'Aktif': 'green', 'Dikembalikan': 'gray', 'Hilang': 'red' };
+                var waDigits = normalizePhoneForWa(c.buyer_phone);
+                var fuMsg = 'Halo Kak ' + (c.buyer_name || '') + ' 👋 Kami dari Tim JP Smart SIM (JPS). Untuk proses registrasi kartu SIM nomor seri ' + c.serial_no + (c.lpk_name ? ' dari ' + c.lpk_name : '') + ', mohon kirimkan foto dokumen (KTP + Paspor hal. identitas + Email aktif, atau Zairyu Card depan-belakang + Email aktif jika sudah di Jepang) ya Kak. Terima kasih 🙏';
+                var buyerCol = '-';
+                if (c.buyer_name || c.buyer_phone) {
+                  buyerCol = (c.buyer_name ? '<strong>' + escapeHtml(c.buyer_name) + '</strong>' : '') +
+                    (waDigits
+                      ? '<div style="margin-top:3px;"><a class="btn-green btn-sm" style="padding:3px 8px;font-size:.69rem;" target="_blank" rel="noopener" href="https://wa.me/' + waDigits + '?text=' + encodeURIComponent(fuMsg) + '">📲 WA ' + escapeHtml(c.buyer_phone) + '</a></div>'
+                      : (c.buyer_phone ? '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(c.buyer_phone) + '</div>' : ''));
+                }
+                var canReg = (c.status === 'Terjual' || (c.status === 'Dititip' && c.lpk_id));
+                var actCol = canReg
+                  ? '<button type="button" class="btn-green btn-sm" data-markreg="' + escapeHtml(c.serial_no) + '">✓ Diregistrasi</button>'
+                  : ((c.status === 'Diregistrasi' || c.status === 'Aktif') ? '<span class="pill green">✓ Sah</span>' : '<span style="color:var(--muted);font-size:.73rem;">-</span>');
+                return '<tr>' +
+                  '<td class="mono">' + escapeHtml(c.serial_no) + '</td>' +
+                  '<td><strong>' + escapeHtml(c.card_type) + '</strong><div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(c.quota) + '</div></td>' +
+                  '<td><span class="pill ' + (cMap[c.status] || 'gray') + '">' + escapeHtml(c.status) + '</span></td>' +
+                  '<td><strong>' + escapeHtml(c.lpk_name || 'Gudang Kantor') + '</strong>' + (c.sold_at ? '<div style="font-size:.69rem;color:var(--muted);">Lapor: ' + escapeHtml(c.sold_at) + '</div>' : '') + '</td>' +
+                  '<td>' + buyerCol + '</td>' +
+                  '<td style="font-size:.74rem;color:var(--muted);">' + escapeHtml(c.notes || '-') + '</td>' +
+                  '<td>' + actCol + '</td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada data kartu dari LPK yang cocok dengan filter ini.</div>') +
+          '</div>';
+
+        onId('btnWsExpCommXlsx', 'click', exportWsAccountingExcel);
+        onId('btnWsExpCommXlsx2', 'click', exportWsAccountingExcel);
+
+        var chkAllPr = byId('chkAllPendingReg');
+        if (chkAllPr) {
+          chkAllPr.addEventListener('change', function () {
+            var ck = this.checked;
+            pendingReg.forEach(function (c) {
+              var k = String(c.serial_no);
+              if (ck) selectedPendingReg[k] = true; else delete selectedPendingReg[k];
+            });
+            renderTabRegistrasi(role);
+          });
+        }
+        el.querySelectorAll('.preg-chk').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            if (this.checked) selectedPendingReg[this.value] = true; else delete selectedPendingReg[this.value];
+            renderTabRegistrasi(role);
+          });
+        });
+        onId('btnClearPendingReg', 'click', function () { selectedPendingReg = {}; renderTabRegistrasi(role); });
+        onId('btnBulkMarkReg', 'click', function () { openTeamMarkRegisteredModal(selRegKeys); });
+        el.querySelectorAll('[data-markreg]').forEach(function (b) {
+          b.addEventListener('click', function () { openTeamMarkRegisteredModal([this.getAttribute('data-markreg')]); });
+        });
+        onId('regSimSearch', 'input', function () { regSearch = this.value; renderTabRegistrasi(role); var i = byId('regSimSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+        onId('regSimStat', 'change', function () { regStatFilter = this.value; renderTabRegistrasi(role); });
+      }
+
+      /* ===== TAB KHUSUS CS & INTERN: STOK SIM & PERLENGKAPAN (MURNI STOK) ===== */
+      function renderTabStock(role) {
+        var supplies = appData.supply_stock || [];
+        var supplyLogs = appData.supply_logs || [];
+        var ov = appData.sim_stock_overview || { stats: {}, lpk_breakdown: [], office_cards: [], recent_cards: [] };
+        var st = ov.stats || {};
+        var simBreakdown = ov.lpk_breakdown || [];
+        var cards = ov.recent_cards || [];
+        var simTotalAvail = Number(st.total_available !== undefined ? st.total_available : ((Number(st.di_kantor) || 0) + (Number(st.dititip) || 0)));
+
+        var q = stockSearch.trim().toLowerCase();
+        var filteredCards = cards.filter(function (c) {
+          if (stockStatFilter !== 'Semua' && c.status !== stockStatFilter) return false;
+          if (q && [c.serial_no, c.card_type, c.quota, c.lpk_name, c.notes].join(' ').toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        var el = byId('wsContent');
+        el.innerHTML =
+          '<div class="ws-page-head">' +
+            '<div><h2>Stok Kartu SIM &amp; Perlengkapan</h2><p>Pantau total keseluruhan stok (Kantor + Semua LPK), input SIM baru, atau titip/kirim SIM, Packaging, Buku Panduan, &amp; Amplop ke LPK.</p></div>' +
+            '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-secondary" id="btnTeamRetSup">↩ Retur dari LPK</button>' +
+              '<button type="button" class="btn-green" id="btnTeamConsign">📦 Titip / Kirim ke LPK</button>' +
+              '<button type="button" class="btn-primary" id="btnTeamAddSim">+ Input Stok SIM</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel-box">' +
+            '<div class="panel-box-head with-body"><div><h3>1. Total Keseluruhan Stok (Kantor + Semua LPK)</h3><p>Klik <strong>Sebaran Stok</strong> pada tiap kartu untuk melihat rincian stok di Gudang Kantor dan masing-masing LPK/SO.</p></div></div>' +
+            '<div class="supply-grid" style="margin-bottom:0;">' +
+              '<div class="supply-card ' + (simTotalAvail <= 0 ? 'empty' : '') + '">' +
+                '<div>' +
+                  '<div class="sup-top"><div class="sup-name">Total Stok Kartu SIM</div><span class="pill blue">Kantor + LPK</span></div>' +
+                  '<div class="sup-qty">' + simTotalAvail.toLocaleString('id-ID') + ' <small>kartu</small></div>' +
+                  '<div class="sup-meta">Gudang Kantor: <strong>' + Number(st.di_kantor || 0).toLocaleString('id-ID') + '</strong> • Di LPK: <strong>' + Number(st.dititip || 0).toLocaleString('id-ID') + '</strong></div>' +
+                  renderDistDetailsHtml(st.di_kantor || 0, simBreakdown, 'kartu') +
+                '</div>' +
+                '<div class="sup-actions">' +
+                  '<button type="button" class="btn-primary btn-sm" id="btnCardAddSim">+ Input SIM</button>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnCardConsign">📦 Titip LPK</button>' +
+                '</div>' +
+              '</div>' +
+              (supplies.length ? supplies.map(function (it) {
+                var qty = Number(it.qty) || 0, lpkTot = Number(it.lpk_total) || 0;
+                var grand = it.grand_total !== undefined ? Number(it.grand_total) : (qty + lpkTot);
+                var min = Number(it.min_stock) || 50;
+                var hasLpk = (it.item_id === 'SUP-PKG' || it.item_id === 'SUP-BOOK' || it.item_id === 'SUP-ENV');
+                var cls = grand <= 0 ? 'empty' : (qty <= min ? 'low' : '');
+                var badge = grand <= 0 ? '<span class="pill red">Habis</span>' : (qty <= min ? '<span class="pill amber">Kantor Menipis</span>' : '<span class="pill green">Aman</span>');
+                return '<div class="supply-card ' + cls + '">' +
+                  '<div>' +
+                    '<div class="sup-top"><div class="sup-name">' + escapeHtml(it.item_name) + '</div>' + badge + '</div>' +
+                    '<div class="sup-qty">' + grand.toLocaleString('id-ID') + ' <small>' + escapeHtml(it.unit || 'pcs') + '</small></div>' +
+                    '<div class="sup-meta">' + (hasLpk ? ('Gudang Kantor: <strong>' + qty.toLocaleString('id-ID') + '</strong> • Di LPK: <strong>' + lpkTot.toLocaleString('id-ID') + '</strong>') : ('Min: ' + min + ' • Update: ' + escapeHtml(it.updated_by || '-'))) + '</div>' +
+                    (hasLpk ? renderDistDetailsHtml(qty, it.lpk_breakdown || [], it.unit || 'pcs') : '') +
+                  '</div>' +
+                  '<div class="sup-actions">' +
+                    '<button type="button" class="btn-green btn-sm" data-supact="add|' + escapeHtml(it.item_id) + '">+ Kantor</button>' +
+                    '<button type="button" class="btn-secondary btn-sm" data-supact="sub|' + escapeHtml(it.item_id) + '">- Pakai</button>' +
+                    '<button type="button" class="btn-secondary btn-sm" data-supact="set|' + escapeHtml(it.item_id) + '">Atur Stok</button>' +
+                  '</div>' +
+                '</div>';
+              }).join('') : '') +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel-box">' +
+            '<div class="panel-box-head with-body"><div><h3>2. Ringkasan &amp; Inventori Nomor Seri SIM</h3><p>Total tercatat: <strong>' + (st.total_cards || 0) + ' kartu</strong>. Untuk registrasi kartu LPK &amp; follow up pembeli, buka menu <strong>Registrasi Kartu</strong>.</p></div>' +
+            '<button type="button" class="btn-secondary btn-sm" id="btnGoRegFromStock">→ Menu Registrasi Kartu</button></div>' +
+            '<div class="kpi-grid">' +
+              '<div class="kpi-card"><div class="kpi-label">Di Kantor (Siap Pakai)</div><div class="kpi-val">' + (st.di_kantor || 0) + '<span>kartu</span></div></div>' +
+              '<div class="kpi-card ' + ((st.overdue_cards || 0) > 0 ? 'alert' : '') + '"><div class="kpi-label">Dititip di LPK</div><div class="kpi-val">' + (st.dititip || 0) + '<span>kartu</span></div>' + ((st.overdue_cards || 0) > 0 ? '<div class="kpi-sub" style="color:var(--red);font-weight:700;">' + st.overdue_cards + ' lewat tenggat</div>' : '') + '</div>' +
+              '<div class="kpi-card"><div class="kpi-label">Terjual (Tunggu Registrasi)</div><div class="kpi-val">' + (st.terjual || 0) + '<span>kartu</span></div></div>' +
+              '<div class="kpi-card success"><div class="kpi-label">Diregistrasi &amp; Aktif</div><div class="kpi-val">' + ((st.diregistrasi || 0) + (st.aktif || 0)) + '<span>kartu</span></div></div>' +
+            '</div>' +
+            '<div class="field-grid" style="grid-template-columns:1.6fr 1fr;margin-bottom:10px;">' +
+              '<input type="search" id="stSimSearch" class="field-input" value="' + escapeHtml(stockSearch) + '" placeholder="Cari nomor seri, jenis kartu, lokasi/LPK, atau catatan..." />' +
+              '<select id="stSimStat" class="field-select">' +
+                ['Semua', 'Di Kantor', 'Dititip', 'Terjual', 'Diregistrasi', 'Aktif', 'Dikembalikan', 'Hilang'].map(function (sOpt) {
+                  return '<option value="' + sOpt + '" ' + (stockStatFilter === sOpt ? 'selected' : '') + '>' + (sOpt === 'Semua' ? 'Semua Status' : sOpt) + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            (filteredCards.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Nomor Seri</th><th>Jenis &amp; Kuota</th><th>Status</th><th>Lokasi / LPK</th><th>Tenggat</th><th>Catatan</th></tr></thead><tbody>' +
+              filteredCards.slice(0, 80).map(function (c) {
+                var cMap = { 'Di Kantor': 'gray', 'Dititip': 'amber', 'Terjual': 'blue', 'Diregistrasi': 'green', 'Aktif': 'green', 'Dikembalikan': 'gray', 'Hilang': 'red' };
+                return '<tr>' +
+                  '<td class="mono">' + escapeHtml(c.serial_no) + '</td>' +
+                  '<td><strong>' + escapeHtml(c.card_type) + '</strong> <span style="font-size:.74rem;color:var(--muted);">(' + escapeHtml(c.quota) + ')</span></td>' +
+                  '<td><span class="pill ' + (cMap[c.status] || 'gray') + '">' + escapeHtml(c.status) + '</span></td>' +
+                  '<td>' + escapeHtml(c.lpk_name || 'Gudang Kantor') + '</td>' +
+                  '<td style="font-size:.74rem;color:var(--muted);">' + escapeHtml(c.due_date || '-') + '</td>' +
+                  '<td style="font-size:.74rem;color:var(--muted);">' + escapeHtml(c.notes || '-') + '</td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Tidak ada kartu SIM yang cocok. Klik <strong>+ Input Stok SIM</strong> di kanan atas untuk menambah.</div>') +
+          '</div>' +
+
+          '<div class="panel-box">' +
+            '<div class="panel-box-head with-body"><div><h3>3. Riwayat Perubahan Perlengkapan Terbaru (' + Math.min(15, supplyLogs.length) + ')</h3><p>Log otomatis setiap kali stok Packaging, Buku Panduan, atau Amplop diubah, dititipkan, atau dipakai LPK.</p></div></div>' +
+            (supplyLogs.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Item</th><th>Aksi &amp; Perubahan</th><th>Stok Akhir</th><th>Oleh</th><th>Catatan</th></tr></thead><tbody>' +
+              supplyLogs.slice(0, 15).map(function (lg) {
+                var d = Number(lg.delta) || 0;
+                return '<tr><td style="white-space:nowrap;font-size:.75rem;">' + escapeHtml(lg.timestamp || lg.date_iso) + '</td><td><strong>' + escapeHtml(lg.item_name) + '</strong></td>' +
+                  '<td><span class="pill gray" style="margin-right:4px;">' + escapeHtml(lg.action_type) + '</span><span class="pill ' + (d > 0 ? 'green' : (d < 0 ? 'red' : 'gray')) + '">' + (d > 0 ? '+' + d : d) + '</span> <span style="font-size:.72rem;color:var(--muted);">(' + lg.qty_before + '→' + lg.qty_after + ')</span></td>' +
+                  '<td><strong>' + lg.qty_after + '</strong></td><td>' + escapeHtml(lg.actor_name) + '</td><td style="font-size:.75rem;">' + escapeHtml(lg.note || '-') + '</td></tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada riwayat perubahan perlengkapan.</div>') +
+          '</div>';
+
+        onId('btnTeamAddSim', 'click', openTeamAddSimBatchModal);
+        onId('btnCardAddSim', 'click', openTeamAddSimBatchModal);
+        onId('btnTeamConsign', 'click', openTeamConsignModal);
+        onId('btnCardConsign', 'click', openTeamConsignModal);
+        onId('btnTeamRetSup', 'click', openTeamReturnSupplyModal);
+        onId('btnGoRegFromStock', 'click', function () { switchTab('registrasi'); });
+        onId('stSimSearch', 'input', function () { stockSearch = this.value; renderTabStock(role); var i = byId('stSimSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+        onId('stSimStat', 'change', function () { stockStatFilter = this.value; renderTabStock(role); });
+        el.querySelectorAll('[data-supact]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var p = this.getAttribute('data-supact').split('|');
+            openTeamAdjustSupplyModal(p[1], p[0], supplies);
+          });
+        });
+      }
+
+      function openTeamMarkRegisteredModal(serials) {
+        if (!serials || !serials.length) return;
+        var ov = appData.sim_stock_overview || { pending_reg_cards: [], recent_cards: [] };
+        var pool = (ov.pending_reg_cards || []).concat(ov.recent_cards || []);
+        var cardMap = {};
+        pool.forEach(function (c) { if (!cardMap[String(c.serial_no)]) cardMap[String(c.serial_no)] = c; });
+        var list = serials.map(function (s) { return cardMap[String(s)] || { serial_no: String(s) }; });
+
+        openActionModal(
+          list.length > 1 ? ('Konfirmasi Registrasi (' + list.length + ' Kartu LPK)') : ('Tandai Sudah Diregistrasi — ' + list[0].serial_no),
+          '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:12px;padding:11px 14px;font-size:.8rem;color:#166534;margin-bottom:12px;">' +
+            '<strong>✓ Komisi LPK Otomatis Bertambah:</strong> Begitu disimpan sebagai <strong>Diregistrasi</strong>, komisi kartu ini langsung terkunci sebagai <strong>Sah &amp; Siap Cair</strong> di Dashboard Mitra LPK dan masuk ke rekap Excel Akunting.' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Daftar Kartu yang Diubah (' + list.length + '):</label>' +
+            '<div style="max-height:170px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:.78rem;">' +
+              list.map(function (c, i) {
+                return '<div style="padding:4px 0;' + (i > 0 ? 'border-top:1px dashed var(--border);' : '') + '"><strong>' + (i + 1) + '. <span class="mono">' + escapeHtml(c.serial_no) + '</span></strong> — ' + escapeHtml(c.lpk_name || 'Kantor') + (c.buyer_name ? ' • Pembeli: <strong>' + escapeHtml(c.buyer_name) + '</strong>' : '') + '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Status Baru *</label><select id="tmrStatus" class="field-select"><option value="Diregistrasi" selected>Diregistrasi (Komisi Sah ✓)</option><option value="Aktif">Aktif (Sudah Menyala)</option></select></div>' +
+            '<div><label class="field-label">Catatan Registrasi (Opsional)</label><input id="tmrNote" class="field-input" placeholder="Misal: Approved pusat tgl hari ini" /></div>' +
+          '</div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button>' +
+          '<button type="button" class="btn-green" id="btnConfirmTeamReg">✓ Simpan &amp; Tambah Komisi LPK</button>'
+        );
+
+        onId('btnConfirmTeamReg', 'click', function () {
+          var newSt = byId('tmrStatus').value;
+          var note = byId('tmrNote').value.trim();
+          closeActionModal();
+          postApi({
+            action: 'teamMarkCardsRegistered',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: { serial_nos: serials, new_status: newSt, notes: note }
+          }, 'Menyimpan Status Registrasi').then(function (res) {
+            selectedPendingReg = {};
+            showToast((res.updated_count || serials.length) + ' kartu ditandai ' + newSt + ' & komisi LPK otomatis diperbarui ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+      }
+
+      function exportWsAccountingExcel() {
+        var partners = (appData.lpk_partners_team || []).slice();
+        var ov = appData.sim_stock_overview || { ready_commission_cards: [] };
+        var readyCards = ov.ready_commission_cards || [];
+        if (!partners.length) { showToast('Belum ada data Mitra LPK untuk di-export.'); return; }
+
+        partners.sort(function (a, b) {
+          var diff = (Number(b.commission_ready) || 0) - (Number(a.commission_ready) || 0);
+          return diff !== 0 ? diff : String(a.lpk_name || '').localeCompare(String(b.lpk_name || ''));
+        });
+
+        var totPendingCards = 0, totReadyCards = 0, totReadyAmt = 0, totPaidAmt = 0, totEarnedAmt = 0;
+        var summaryRows = [
+          ['No', 'Nama LPK / SO', 'Kota / Wilayah', 'Nama PIC', 'No. WA PIC', 'Status MOU', 'Nomor Rekening Pencairan', 'Tarif Komisi / Kartu (Rp)', 'Menunggu Reg (pcs)', 'Kartu Sah Siap Cair (pcs)', 'Komisi Harus Dibayar (Rp)', 'Sudah Cair (Rp)', 'Total Komisi Sah (Rp)', 'Daftar Nomor Seri Siap Cair']
+        ];
+        partners.forEach(function (p, idx) {
+          var terjualCnt = Number(p.count_terjual) || 0;
+          var readyCnt = Number(p.count_ready_cards) || 0;
+          var readyAmt = Number(p.commission_ready) || 0;
+          var paidAmt = Number(p.commission_paid) || 0;
+          var earnedAmt = readyAmt + paidAmt;
+          totPendingCards += terjualCnt;
+          totReadyCards += readyCnt;
+          totReadyAmt += readyAmt;
+          totPaidAmt += paidAmt;
+          totEarnedAmt += earnedAmt;
+          summaryRows.push([
+            idx + 1,
+            p.lpk_name || '-',
+            p.city || '-',
+            p.pic_name || '-',
+            String(p.pic_phone || '-'),
+            p.mou_status || 'Aktif',
+            p.bank_info || 'BELUM DIISI',
+            Number(p.effective_commission) || 0,
+            terjualCnt,
+            readyCnt,
+            readyAmt,
+            paidAmt,
+            earnedAmt,
+            (p.ready_serials || []).join(', ')
+          ]);
+        });
+        summaryRows.push({
+          _isTotal: true,
+          cells: ['', 'TOTAL KESELURUHAN (' + partners.length + ' LPK)', '', '', '', '', '', '', totPendingCards, totReadyCards, totReadyAmt, totPaidAmt, totEarnedAmt, '']
+        });
+
+        var detailRows = [
+          ['No', 'Nama LPK / SO', 'Nomor Rekening Pencairan', 'Nomor Seri (ICCID)', 'Jenis Kartu', 'Kuota', 'Status', 'Nama Siswa / Pembeli', 'No. WA Siswa', 'Tanggal Registrasi', 'Komisi Harus Dibayar (Rp)']
+        ];
+        var detTotal = 0;
+        readyCards.forEach(function (c, idx) {
+          var amt = Number(c.commission_amount) || 0;
+          detTotal += amt;
+          detailRows.push([
+            idx + 1,
+            c.lpk_name || '-',
+            c.bank_info || 'BELUM DIISI',
+            String(c.serial_no || ''),
+            c.card_type || '-',
+            c.quota || '-',
+            c.status || 'Diregistrasi',
+            c.buyer_name || '-',
+            String(c.buyer_phone || '-'),
+            c.registered_at || '-',
+            amt
+          ]);
+        });
+        detailRows.push({
+          _isTotal: true,
+          cells: ['', 'TOTAL KARTU SIAP CAIR (' + readyCards.length + ' Kartu)', '', '', '', '', '', '', '', '', detTotal]
+        });
+
+        downloadXlsx('Pengajuan_Komisi_LPK_JPS_' + getTodayIso() + '.xlsx', [
+          {
+            name: 'Pengajuan Komisi LPK',
+            widths: [5, 24, 15, 18, 16, 12, 34, 18, 14, 16, 22, 18, 20, 36],
+            currencyCols: [7, 10, 11, 12],
+            rows: summaryRows
+          },
+          {
+            name: 'Rincian Kartu Siap Cair',
+            widths: [5, 24, 34, 22, 14, 10, 14, 22, 16, 20, 20],
+            currencyCols: [10],
+            rows: detailRows
+          }
+        ]);
+      }
+
+      function openTeamConsignModal() {
+        var partners = appData.lpk_partners_team || [];
+        if (!partners.length) { showToast('Belum ada Mitra LPK terdaftar. Sales/Admin perlu menambahkan LPK dulu.'); return; }
+        var ov = appData.sim_stock_overview || { office_cards: [] };
+        var avail = ov.office_cards || [];
+        var supplies = appData.supply_stock || [];
+        var pkgItem = supplies.filter(function (x) { return x.item_id === 'SUP-PKG'; })[0] || { qty: 0 };
+        var bukuItem = supplies.filter(function (x) { return x.item_id === 'SUP-BOOK'; })[0] || { qty: 0 };
+        var ampItem = supplies.filter(function (x) { return x.item_id === 'SUP-ENV'; })[0] || { qty: 0 };
+        var defDays = Number((appData.settings || {}).default_consignment_days) || 60;
+
+        openActionModal(
+          'Titip / Kirim Stok ke Mitra LPK / SO',
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Mitra LPK / SO Tujuan *</label><select id="tcsLpk" class="field-select">' +
+              partners.map(function (p) {
+                return '<option value="' + escapeHtml(p.lpk_id) + '">' + escapeHtml(p.lpk_name) + (p.city ? ' (' + escapeHtml(p.city) + ')' : '') + ' — Pkg:' + (p.packaging_qty || 0) + ', Buku:' + (p.buku_qty || 0) + ', Amp:' + (p.amplop_qty || 0) + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">Batas Waktu Titip SIM (Hari)</label><input type="number" min="1" id="tcsDays" class="field-input" value="' + defDays + '" /></div>' +
+          '</div>' +
+          '<div style="background:var(--blue-soft);border:1px solid var(--blue-border);border-radius:12px;padding:11px 13px;margin-bottom:12px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' +
+              '<strong style="font-size:.8rem;color:var(--blue);">📦 Packaging, Buku Panduan &amp; Amplop (Opsional)</strong>' +
+              '<button type="button" class="btn-secondary btn-sm" id="btnTcsSync">Samakan dgn Jml SIM</button>' +
+            '</div>' +
+            '<div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:8px;">' +
+              '<div><label class="field-label">Packaging (Opsional)</label><input type="number" min="0" id="tcsPkg" class="field-input" value="0" /><div class="field-hint">Kantor: <strong>' + Number(pkgItem.qty || 0).toLocaleString('id-ID') + ' pcs</strong></div></div>' +
+              '<div><label class="field-label">Buku Panduan (Opsional)</label><input type="number" min="0" id="tcsBuku" class="field-input" value="0" /><div class="field-hint">Kantor: <strong>' + Number(bukuItem.qty || 0).toLocaleString('id-ID') + ' pcs</strong></div></div>' +
+              '<div><label class="field-label">Amplop (Opsional)</label><input type="number" min="0" id="tcsAmp" class="field-input" value="0" /><div class="field-hint">Kantor: <strong>' + Number(ampItem.qty || 0).toLocaleString('id-ID') + ' pcs</strong></div></div>' +
+            '</div>' +
+            '<label class="check-chip" style="background:#fff;"><input type="checkbox" id="tcsDeduct" checked /><span>Potong otomatis dari stok Gudang Kantor saat dikirim</span></label>' +
+          '</div>' +
+          '<div class="field-group">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">' +
+              '<label class="field-label" style="margin:0;">Pilih Kartu SIM "Di Kantor" — Opsional (<span id="tcsPickCnt">0</span> / ' + avail.length + ')</label>' +
+              (avail.length ? '<div style="display:flex;gap:6px;"><input type="number" min="1" max="' + avail.length + '" id="tcsQuickN" class="field-input" style="width:72px;padding:4px 7px;font-size:.74rem;" placeholder="Qty" /><button type="button" class="btn-secondary btn-sm" id="btnTcsPickN">Pilih Cepat</button><button type="button" class="btn-secondary btn-sm" id="btnTcsPickNone">Reset</button></div>' : '') +
+            '</div>' +
+            (avail.length ? (
+              '<div class="serial-picker-box">' +
+                avail.map(function (c) {
+                  var s = String(c.serial_no);
+                  return '<label class="serial-pick-item"><input type="checkbox" class="tcs-ser-cb" value="' + escapeHtml(s) + '" /><div><div class="mono" style="font-size:.73rem;">' + escapeHtml(s) + '</div><div style="font-size:.68rem;color:var(--muted);">' + escapeHtml(c.card_type + ' • ' + c.quota) + '</div></div></label>';
+                }).join('') +
+              '</div>'
+            ) : '<div class="empty-state" style="padding:14px;">Tidak ada SIM Di Kantor. Kamu tetap bisa mengirim Packaging, Buku Panduan &amp; Amplop saja ke LPK.</div>') +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Catatan Pengiriman (Opsional)</label><input id="tcsNote" class="field-input" placeholder="Contoh: Kirim JNE resi ... / titipan presentasi" /></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveTcs">Simpan Pengiriman ke LPK</button>'
+        );
+
+        var updTcsCnt = function () {
+          var cnt = 0;
+          document.querySelectorAll('.tcs-ser-cb').forEach(function (cb) {
+            cb.closest('.serial-pick-item').classList.toggle('checked', cb.checked);
+            if (cb.checked) cnt++;
+          });
+          byId('tcsPickCnt').textContent = cnt;
+        };
+        document.querySelectorAll('.tcs-ser-cb').forEach(function (cb) { cb.addEventListener('change', updTcsCnt); });
+        onId('btnTcsPickN', 'click', function () {
+          var n = Math.max(1, Number(byId('tcsQuickN').value) || 10);
+          document.querySelectorAll('.tcs-ser-cb').forEach(function (cb, idx) { cb.checked = idx < n; });
+          updTcsCnt();
+        });
+        onId('btnTcsPickNone', 'click', function () {
+          document.querySelectorAll('.tcs-ser-cb').forEach(function (cb) { cb.checked = false; });
+          updTcsCnt();
+        });
+        onId('btnTcsSync', 'click', function () {
+          var n = document.querySelectorAll('.tcs-ser-cb:checked').length;
+          byId('tcsPkg').value = n;
+          byId('tcsBuku').value = n;
+          byId('tcsAmp').value = n;
+          showToast('Packaging, Buku Panduan & Amplop disamakan menjadi ' + n + ' pcs');
+        });
+
+        onId('btnSaveTcs', 'click', function () {
+          var picked = [];
+          document.querySelectorAll('.tcs-ser-cb:checked').forEach(function (cb) { picked.push(cb.value); });
+          var pkgQty = Math.max(0, Math.round(Number(byId('tcsPkg').value) || 0));
+          var bukuQty = Math.max(0, Math.round(Number(byId('tcsBuku').value) || 0));
+          var ampQty = Math.max(0, Math.round(Number(byId('tcsAmp').value) || 0));
+          if (!picked.length && pkgQty === 0 && bukuQty === 0 && ampQty === 0) {
+            showToast('Pilih minimal 1 kartu SIM atau isi jumlah Packaging / Buku Panduan / Amplop.');
+            return;
+          }
+          var lpkId = byId('tcsLpk').value, dueDays = Number(byId('tcsDays').value) || defDays, deductOff = byId('tcsDeduct').checked, note = byId('tcsNote').value.trim();
+          closeActionModal();
+          postApi({
+            action: 'teamConsignToLpk',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: { lpk_id: lpkId, serial_nos: picked, packaging_qty: pkgQty, buku_qty: bukuQty, amplop_qty: ampQty, deduct_office: deductOff, due_days: dueDays, notes: note }
+          }, 'Menyimpan Titipan ke LPK').then(function (res) {
+            var parts = [];
+            if (picked.length) parts.push(picked.length + ' SIM');
+            if (pkgQty) parts.push(pkgQty + ' Packaging');
+            if (bukuQty) parts.push(bukuQty + ' Buku Panduan');
+            if (ampQty) parts.push(ampQty + ' Amplop');
+            showToast('Tercatat kirim ke LPK: ' + parts.join(', ') + ' ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+      }
+
+      function openTeamReturnSupplyModal() {
+        var partners = (appData.lpk_partners_team || []).filter(function (p) { return (p.packaging_qty || 0) > 0 || (p.buku_qty || 0) > 0 || (p.amplop_qty || 0) > 0; });
+        if (!partners.length) { showToast('Belum ada LPK yang memegang stok Packaging, Buku Panduan, atau Amplop.'); return; }
+        openActionModal(
+          'Retur Perlengkapan dari LPK ke Kantor',
+          '<div class="field-group"><label class="field-label">Mitra LPK *</label><select id="trtLpk" class="field-select">' +
+            partners.map(function (p) {
+              return '<option value="' + escapeHtml(p.lpk_id) + '">' + escapeHtml(p.lpk_name) + ' (Pkg: ' + (p.packaging_qty || 0) + ', Buku: ' + (p.buku_qty || 0) + ', Amp: ' + (p.amplop_qty || 0) + ')</option>';
+            }).join('') +
+          '</select></div>' +
+          '<div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">' +
+            '<div><label class="field-label">Packaging (pcs)</label><input type="number" min="0" id="trtPkg" class="field-input" value="0" /></div>' +
+            '<div><label class="field-label">Buku Panduan (pcs)</label><input type="number" min="0" id="trtBuku" class="field-input" value="0" /></div>' +
+            '<div><label class="field-label">Amplop (pcs)</label><input type="number" min="0" id="trtAmp" class="field-input" value="0" /></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="check-chip"><input type="checkbox" id="trtAddOff" checked /><span>Tambahkan kembali ke stok Gudang Kantor</span></label></div>' +
+          '<div class="field-group"><label class="field-label">Catatan Retur (Opsional)</label><input id="trtNote" class="field-input" placeholder="Contoh: Sisa titipan dikembalikan ke kantor" /></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveTrt">Simpan Retur</button>'
+        );
+
+        onId('btnSaveTrt', 'click', function () {
+          var lpkId = byId('trtLpk').value;
+          var pkg = Math.max(0, Math.round(Number(byId('trtPkg').value) || 0));
+          var buku = Math.max(0, Math.round(Number(byId('trtBuku').value) || 0));
+          var amp = Math.max(0, Math.round(Number(byId('trtAmp').value) || 0));
+          if (pkg === 0 && buku === 0 && amp === 0) { showToast('Isi jumlah Packaging, Buku Panduan, atau Amplop yang dikembalikan.'); return; }
+          var addOff = byId('trtAddOff').checked, note = byId('trtNote').value.trim();
+          closeActionModal();
+          postApi({
+            action: 'returnLpkSupplies',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: { lpk_id: lpkId, packaging_qty: pkg, buku_qty: buku, amplop_qty: amp, add_to_office: addOff, notes: note }
+          }, 'Mencatat Retur Perlengkapan').then(function () {
+            showToast('Retur perlengkapan dari LPK berhasil dicatat ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+      }
+
+      function openTeamAdjustSupplyModal(itemId, defaultMode, supplies) {
+        var item = (supplies || []).filter(function (x) { return x.item_id === itemId; })[0];
+        if (!item) return;
+        var mode = defaultMode || 'add';
+        openActionModal(
+          'Atur Stok — ' + item.item_name,
+          '<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 14px;margin-bottom:13px;display:flex;justify-content:space-between;align-items:center;">' +
+            '<div><div style="font-size:.74rem;color:var(--muted);font-weight:700;">Stok Saat Ini</div><div style="font-size:1.3rem;font-weight:800;">' + Number(item.qty).toLocaleString('id-ID') + ' ' + escapeHtml(item.unit || 'pcs') + '</div></div>' +
+            '<div style="text-align:right;font-size:.74rem;color:var(--muted);">Pelaksana:<br/><strong style="color:var(--text);">' + escapeHtml(selectedMember) + '</strong></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Jenis Aksi *</label><select id="tspMode" class="field-select">' +
+              '<option value="add" ' + (mode === 'add' ? 'selected' : '') + '>+ Tambah Stok Masuk</option>' +
+              '<option value="sub" ' + (mode === 'sub' ? 'selected' : '') + '>- Kurangi / Pemakaian</option>' +
+              '<option value="set" ' + (mode === 'set' ? 'selected' : '') + '>= Atur Langsung (Opname)</option>' +
+            '</select></div>' +
+            '<div><label class="field-label" id="tspAmtLbl">' + (mode === 'set' ? 'Jumlah Stok Fisik Baru *' : 'Jumlah (' + escapeHtml(item.unit || 'pcs') + ') *') + '</label><input type="number" min="0" id="tspAmt" class="field-input" value="' + (mode === 'set' ? item.qty : '') + '" placeholder="Contoh: 50" /></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Catatan (Opsional)</label><input id="tspNote" class="field-input" placeholder="Contoh: Dipakai kirim 12 paket hari ini / kiriman baru" /></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveTsp">Simpan Stok</button>'
+        );
+
+        onId('tspMode', 'change', function () {
+          var m = this.value;
+          byId('tspAmtLbl').textContent = m === 'set' ? 'Jumlah Stok Fisik Baru *' : 'Jumlah (' + (item.unit || 'pcs') + ') *';
+          byId('tspAmt').value = m === 'set' ? item.qty : '';
+        });
+
+        onId('btnSaveTsp', 'click', function () {
+          var m = byId('tspMode').value;
+          var amtRaw = byId('tspAmt').value.trim();
+          if (amtRaw === '' || isNaN(Number(amtRaw)) || Number(amtRaw) < 0) { showToast('Masukkan angka yang valid.'); return; }
+          var note = byId('tspNote').value.trim();
+          closeActionModal();
+          postApi({
+            action: 'adjustSupplyStock',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: { item_id: item.item_id, mode: m, amount: Number(amtRaw), note: note }
+          }, 'Memperbarui Stok Perlengkapan').then(function (res) {
+            var it = res.item || {};
+            showToast(item.item_name + ' kini ' + (it.qty_after !== undefined ? it.qty_after : '') + ' ' + (item.unit || 'pcs') + ' ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+      }
+
+      function openTeamAddSimBatchModal() {
+        openActionModal(
+          'Input Stok Kartu SIM Massal (CS / Intern)',
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Mode Input</label><select id="tsbMode" class="field-select"><option value="range">Rentang Nomor Seri Otomatis</option><option value="list">Paste Daftar Nomor Seri (1 Baris = 1 Kartu)</option></select></div>' +
+            '<div><label class="field-label">Jenis Kartu</label><select id="tsbType" class="field-select"><option value="Call SIM">Call SIM (Fisik)</option><option value="Data SIM">Data SIM (Fisik)</option><option value="e-SIM Call">e-SIM Call</option><option value="e-SIM Data">e-SIM Data</option></select></div>' +
+            '<div><label class="field-label">Kuota</label><select id="tsbQuota" class="field-select"><option value="50GB">50GB</option><option value="20GB">20GB</option><option value="100GB">100GB</option><option value="3GB">3GB</option></select></div>' +
+          '</div>' +
+          '<div id="tsbRangeBox" class="field-grid">' +
+            '<div><label class="field-label">Awalan / Prefix (Opsional)</label><input id="tsbPref" class="field-input" placeholder="Contoh: AX060780" /></div>' +
+            '<div><label class="field-label">Nomor Awal *</label><input id="tsbStart" class="field-input" placeholder="Contoh: 0001" /></div>' +
+            '<div><label class="field-label">Nomor Akhir *</label><input id="tsbEnd" class="field-input" placeholder="Contoh: 0050" /></div>' +
+          '</div>' +
+          '<div id="tsbListBox" class="field-group" style="display:none;">' +
+            '<label class="field-label">Daftar Nomor Seri (Pisahkan baris baru / koma) *</label>' +
+            '<textarea id="tsbList" class="field-textarea" style="min-height:130px;font-family:monospace;" placeholder="AX0607802288600&#10;AX0607802288601"></textarea>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Catatan Batch (Opsional)</label><input id="tsbNote" class="field-input" placeholder="Contoh: Stok datang dari Jepang" /></div>' +
+          '<div id="tsbPrev" style="font-size:.78rem;color:var(--muted);padding:9px 12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">Maksimal 500 kartu per sekali simpan. Duplikat otomatis dilewati.</div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveTsb">Simpan Stok ke Kantor</button>'
+        );
+
+        var updMode = function () {
+          var m = byId('tsbMode').value;
+          byId('tsbRangeBox').style.display = m === 'range' ? 'grid' : 'none';
+          byId('tsbListBox').style.display = m === 'list' ? 'block' : 'none';
+          updPreview();
+        };
+        var updPreview = function () {
+          var m = byId('tsbMode').value;
+          if (m === 'range') {
+            var p = byId('tsbPref').value.trim(), s = byId('tsbStart').value.trim(), e = byId('tsbEnd').value.trim();
+            var sn = parseInt(s, 10), en = parseInt(e, 10);
+            if (!isNaN(sn) && !isNaN(en) && en >= sn) {
+              var cnt = en - sn + 1, pad = Math.max(s.length, e.length);
+              byId('tsbPrev').innerHTML = 'Preview: <strong>' + cnt + ' kartu</strong> (<span class="mono">' + escapeHtml(p + String(sn).padStart(pad, '0')) + '</span> s/d <span class="mono">' + escapeHtml(p + String(en).padStart(pad, '0')) + '</span>).';
+            } else byId('tsbPrev').textContent = 'Isi Nomor Awal & Nomor Akhir (angka) untuk melihat preview jumlah kartu.';
+          } else {
+            var list = byId('tsbList').value.split(/[\r\n,;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+            byId('tsbPrev').innerHTML = 'Terdeteksi <strong>' + list.length + ' nomor seri</strong>.';
+          }
+        };
+        onId('tsbMode', 'change', updMode);
+        ['tsbPref', 'tsbStart', 'tsbEnd', 'tsbList'].forEach(function (id) { onId(id, 'input', updPreview); });
+
+        onId('btnSaveTsb', 'click', function () {
+          var payload = {
+            action: 'teamAddSimStockBatch',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: {
+              mode: byId('tsbMode').value, card_type: byId('tsbType').value, quota: byId('tsbQuota').value,
+              notes: byId('tsbNote').value.trim(), prefix: byId('tsbPref').value.trim(),
+              start_num: byId('tsbStart').value.trim(), end_num: byId('tsbEnd').value.trim(), serial_list: byId('tsbList').value
+            }
+          };
+          closeActionModal();
+          postApi(payload, 'Menambahkan Stok Kartu SIM').then(function (res) {
+            var sum = res.summary || {};
+            showToast('Berhasil tambah ' + (sum.added || 0) + ' kartu SIM' + (sum.skipped ? ' (' + sum.skipped + ' duplikat dilewati)' : '') + ' ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+      }
 
       /* ===== TAB 1: PANDUAN SOP (INLINE) ===== */
       function renderTabSop(role, sops) {
@@ -1119,7 +2054,7 @@
       /* ===== TAB 2: PEKERJAAN HARI INI ===== */
       function renderTabToday(role, sops) {
         var el = byId('wsContent');
-        var isSales = activeRoleId === 'sales_lpk' || activeRoleId === 'sales_individu';
+        var isSales = isSalesRole(activeRoleId);
         var isCs = activeRoleId === 'cs';
         var dTgt = Number((appData.settings || {}).daily_closing_target) || 10;
         var st = calcProgress(sops);
@@ -1220,21 +2155,14 @@
             var k = this.getAttribute('data-key');
             if (this.checked) {
               if (dailyDraft.checkedSop.indexOf(k) === -1) dailyDraft.checkedSop.push(k);
-              delete dailyDraft.uncheckedReasons[k];
-              delete openReasonKeys[k];
-            } else {
-              dailyDraft.checkedSop = dailyDraft.checkedSop.filter(function (x) { return x !== k; });
-            }
-            saveDraft();
-            byId('badgeToday').textContent = calcProgress(sops).pct + '%';
-            renderTabToday(role, sops);
+              delete dailyDraft.uncheckedReasons[k]; delete openReasonKeys[k];
+            } else dailyDraft.checkedSop = dailyDraft.checkedSop.filter(function (x) { return x !== k; });
+            saveDraft(); byId('badgeToday').textContent = calcProgress(sops).pct + '%'; renderTabToday(role, sops);
           });
         });
         el.querySelectorAll('[data-rtog]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            var k = this.getAttribute('data-rtog');
-            openReasonKeys[k] = !openReasonKeys[k];
-            renderTabToday(role, sops);
+            var k = this.getAttribute('data-rtog'); openReasonKeys[k] = !openReasonKeys[k]; renderTabToday(role, sops);
             if (openReasonKeys[k]) {
               var inps = el.querySelectorAll('[data-rinp]');
               for (var i = 0; i < inps.length; i++) if (inps[i].getAttribute('data-rinp') === k) { inps[i].focus(); break; }
@@ -1257,8 +2185,7 @@
         el.querySelectorAll('.extra-cb').forEach(function (cb) {
           cb.addEventListener('change', function () {
             dailyDraft.extraTasks[Number(this.getAttribute('data-eidx'))].done = this.checked;
-            saveDraft();
-            byId('badgeToday').textContent = calcProgress(sops).pct + '%';
+            saveDraft(); byId('badgeToday').textContent = calcProgress(sops).pct + '%';
             this.closest('.check-row').classList.toggle('checked', this.checked);
           });
         });
@@ -1269,10 +2196,8 @@
         if (isSales) {
           var lpkInp = byId('presLpkInput'), modeInp = byId('presModeInput');
           var addPres = function () {
-            var lpk = lpkInp.value.trim();
-            if (!lpk) { showToast('Ketik nama LPK/SO dulu.'); lpkInp.focus(); return; }
-            dailyDraft.presentations.push({ lpk: lpk, mode: modeInp.value });
-            saveDraft(); renderTabToday(role, sops);
+            var lpk = lpkInp.value.trim(); if (!lpk) { showToast('Ketik nama LPK/SO dulu.'); lpkInp.focus(); return; }
+            dailyDraft.presentations.push({ lpk: lpk, mode: modeInp.value }); saveDraft(); renderTabToday(role, sops);
           };
           onId('btnAddPres', 'click', addPres);
           if (lpkInp) lpkInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addPres(); } });
@@ -1282,8 +2207,7 @@
 
           onId('closingCountInput', 'input', function () {
             dailyDraft.closingCount = this.value; saveDraft();
-            var num = this.value === '' ? null : Number(this.value);
-            var sb = byId('targetStatusBox'), aw = byId('closingAlertWrap');
+            var num = this.value === '' ? null : Number(this.value), sb = byId('targetStatusBox'), aw = byId('closingAlertWrap');
             if (num === null) { sb.textContent = 'Belum diisi'; aw.innerHTML = ''; }
             else if (num < dTgt) {
               sb.textContent = 'Kurang ' + (dTgt - num) + ' pcs dari target';
@@ -1373,25 +2297,18 @@
         el.innerHTML =
           '<div class="ws-page-head"><div><h2>Kumpulan Script — ' + escapeHtml(role.role_name) + '</h2><p>Klik judul untuk membaca &amp; menyalin pesan siap kirim.</p></div></div>' +
           (activeRoleId === 'internship' ? (
-            '<div class="shared-banner"><span><strong>✓ Akses Bersama Aktif:</strong> Seluruh <strong>Script CS &amp; Template Jepang (Nguyen)</strong> tampil di sini untuk membantu balas chat customer.</span><a href="kartuqr.html" target="_blank" rel="noopener" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;">🖨️ Cetak Kartu QR (3 Set)</a></div>'
+            '<div class="shared-banner"><span><strong>✓ Akses Bersama Aktif:</strong> Seluruh <strong>Script CS &amp; Template Jepang (Nguyen)</strong> tampil di sini untuk membantu balas chat customer.</span><a href="kartu_qr.html" target="_blank" rel="noopener" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;">🖨️ Cetak Kartu QR (4 Set)</a></div>'
           ) : '') +
           '<div class="search-row"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" id="wsSearchInput" class="search-input" value="' + escapeHtml(searchQuery) + '" placeholder="Cari script (APN, PDP, VoLTE, Konbini, Mandiri, berhenti, Nguyen)..." /></div><button class="text-link-btn" id="btnToggleAcc" type="button">' + (allExpanded ? 'Tutup Semua' : 'Buka Semua') + '</button></div>' +
           (cats.length > 2 ? '<div class="cat-strip">' + cats.map(function (c) { return '<button type="button" class="cat-chip ' + (scriptCatFilter === c ? 'active' : '') + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'; }).join('') + '</div>' : '') +
-          '<div class="card-list">' + (filtered.length ? html : '<div class="empty-state">Script tidak ditemukan. Pastikan <code>migrateCsInternScriptsV262</code> sudah di-Run di Apps Script lalu klik <strong>Refresh</strong>.</div>') + '</div>';
+          '<div class="card-list">' + (filtered.length ? html : '<div class="empty-state">Script tidak ditemukan. Klik <strong>Refresh</strong> di kanan atas.</div>') + '</div>';
 
         bindAcc(el, function () { renderTabScripts(role, scripts); });
-        el.querySelectorAll('[data-cat]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            scriptCatFilter = this.getAttribute('data-cat');
-            renderTabScripts(role, scripts);
-          });
-        });
+        el.querySelectorAll('[data-cat]').forEach(function (b) { b.addEventListener('click', function () { scriptCatFilter = this.getAttribute('data-cat'); renderTabScripts(role, scripts); }); });
         el.querySelectorAll('[data-copy]').forEach(function (b) {
           b.addEventListener('click', function () {
             var id = this.getAttribute('data-copy');
-            for (var i = 0; i < scripts.length; i++) {
-              if (String(scripts[i].id) === String(id)) { copyText(scripts[i].content, this); break; }
-            }
+            for (var i = 0; i < scripts.length; i++) if (String(scripts[i].id) === String(id)) { copyText(scripts[i].content, this); break; }
           });
         });
       }
@@ -1407,8 +2324,7 @@
             var pres = safeJson(r.presentations_json, []), fus = safeJson(r.fu_scripts_json, []);
             var unch = Object.keys(safeJson(r.unchecked_reasons_json, {})).length;
             return '<div class="log-card"><div class="log-head"><div><div class="log-title">' + escapeHtml(r.member_name) + ' • ' + escapeHtml(normDate(r.date_iso)) + '</div><div class="log-meta">Disubmit: ' + escapeHtml(r.submitted_at) + '</div></div><div style="display:flex;gap:7px;align-items:center;"><span class="pill ' + (pct >= 100 ? 'green' : (pct >= 70 ? 'amber' : 'red')) + '">' + pct + '%</span><button class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;" data-vrep="' + escapeHtml(r.report_id) + '">Detail</button></div></div>' +
-              '<div class="log-stats">' +
-                '<span class="pill gray">SOP: ' + r.sop_done + '/' + r.sop_total + '</span>' +
+              '<div class="log-stats"><span class="pill gray">SOP: ' + r.sop_done + '/' + r.sop_total + '</span>' +
                 (pres.length ? '<span class="pill red">Presentasi: ' + pres.length + ' LPK</span>' : '') +
                 ((r.closing_count !== '' && r.closing_count !== undefined) ? '<span class="pill ' + (Number(r.closing_count) >= Number(r.daily_target || 10) ? 'green' : 'amber') + '">Closing: ' + r.closing_count + '/' + (r.daily_target || 10) + ' pcs</span>' : '') +
                 ((r.renewal_count !== '' && r.renewal_count !== undefined) ? '<span class="pill green">Perpanjang: ' + r.renewal_count + ' nama</span>' : '') +
@@ -1463,8 +2379,7 @@
           }).join('') : '<div class="empty-state">Belum ada laporan problem.</div>');
 
         onId('btnSendProb', 'click', function () {
-          var d = byId('probDesc').value.trim();
-          if (!d) { showToast('Isi deskripsi problem dulu.'); return; }
+          var d = byId('probDesc').value.trim(); if (!d) { showToast('Isi deskripsi problem dulu.'); return; }
           postApi({ action: 'submitProblem', data: { member_name: selectedMember, role_id: role.role_id, role_name: role.role_name, category: byId('probCat').value, urgency: byId('probUrg').value, description: d, suggested_fix: byId('probSug').value.trim() } }, 'Mengirim Problem')
             .then(function () { showToast('Problem berhasil dicatat ✓'); renderWorkspace(); }).catch(function () {});
         });
@@ -1473,16 +2388,8 @@
       /* ===== ACCORDION BINDING ===== */
       function bindAcc(el, rerender) {
         var inp = byId('wsSearchInput');
-        if (inp) inp.addEventListener('input', function () {
-          searchQuery = this.value;
-          rerender();
-          var n = byId('wsSearchInput');
-          if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
-        });
-        onId('btnToggleAcc', 'click', function () {
-          allExpanded = !allExpanded; this.textContent = allExpanded ? 'Tutup Semua' : 'Buka Semua';
-          el.querySelectorAll('.accordion-card').forEach(function (c) { c.classList.toggle('open', allExpanded); });
-        });
+        if (inp) inp.addEventListener('input', function () { searchQuery = this.value; rerender(); var n = byId('wsSearchInput'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+        onId('btnToggleAcc', 'click', function () { allExpanded = !allExpanded; this.textContent = allExpanded ? 'Tutup Semua' : 'Buka Semua'; el.querySelectorAll('.accordion-card').forEach(function (c) { c.classList.toggle('open', allExpanded); }); });
         el.querySelectorAll('.acc-header').forEach(function (h) { h.addEventListener('click', function () { this.closest('.accordion-card').classList.toggle('open'); }); });
         el.querySelectorAll('.accordion-card').forEach(function (card) {
           var tabs = card.querySelectorAll('.inner-tab'), panels = card.querySelectorAll('.inner-panel');
@@ -1501,7 +2408,7 @@
       function isMob() { return window.innerWidth <= 900; }
       function tourSteps() {
         return [
-          { title: isMob() ? '1. Menu Navigasi (Hamburger)' : '1. Menu Navigasi Role', desc: isMob() ? 'Ketuk tombol <strong>garis tiga</strong> di kiri atas untuk pindah antara SOP, Pekerjaan Hari Ini, Script, Riwayat, dan Input Problem.' : 'Seluruh menu kerjamu menempel rapi di sisi kiri.', sel: isMob() ? '#btnHamburger' : '#wsSidebar', fixed: true, prep: function () { if (activeTab !== 'sop') switchTab('sop'); } },
+          { title: isMob() ? '1. Menu Navigasi (Hamburger)' : '1. Menu Navigasi Role', desc: isMob() ? 'Ketuk tombol <strong>garis tiga</strong> di kiri atas untuk pindah antara SOP, Pekerjaan Hari Ini, Script, LPK/Stok, Riwayat, dan Input Problem.' : 'Seluruh menu kerjamu (termasuk Mitra LPK MOU untuk Sales atau Stok &amp; Perlengkapan + Cetak Kartu QR untuk CS/Intern) ada di sisi kiri.', sel: isMob() ? '#btnHamburger' : '#wsSidebar', fixed: true, prep: function () { if (activeTab !== 'sop') switchTab('sop'); } },
           { title: '2. Pencapaian Penjualan & Perpanjangan', desc: 'Di atas selalu tampil progres bulan ini untuk <strong>Penjualan Sales</strong> dan <strong>Perpanjangan Kontrak CS</strong>.', sel: '#wsAchievementStrip', prep: function () { if (activeTab !== 'sop') switchTab('sop'); } },
           { title: '3. Panduan SOP Buka-Tutup', desc: 'Klik judul tahap untuk membuka Langkah Kerja, Aturan Wajib, dan KPI.', sel: '#wsContent .accordion-card:first-child', fb: '#wsContent', prep: function () { if (activeTab !== 'sop') switchTab('sop'); var c = document.querySelector('#wsContent .accordion-card:first-child'); if (c) c.classList.add('open'); } },
           { title: '4. Pekerjaan Hari Ini, Minimize & Alasan', desc: 'Centang checklist SOP (bisa di-<strong>minimize</strong>). Jika tidak dikerjakan, klik <strong>+ Alasan</strong> di kanan, lalu klik <strong>Submit</strong>.', sel: '#tourSopChecklistBox', fb: '#wsContent', prep: function () { sopChecklistMinimized = false; switchTab('today'); } },
@@ -1522,20 +2429,16 @@
         showToast(skip ? 'Tutorial dilewati. Klik ? di atas kapan saja untuk ulang.' : 'Tutorial selesai! Selamat bekerja 🎉');
       }
       function showTourStep() {
-        var steps = tourSteps(), st = steps[tourIdx];
-        if (!st) return endTour(false);
+        var steps = tourSteps(), st = steps[tourIdx]; if (!st) return endTour(false);
         if (st.prep) st.prep();
         byId('tourStepPill').textContent = 'Langkah ' + (tourIdx + 1) + ' / ' + steps.length;
-        byId('tourTitle').textContent = st.title;
-        byId('tourDesc').innerHTML = st.desc;
+        byId('tourTitle').textContent = st.title; byId('tourDesc').innerHTML = st.desc;
         byId('tourPrevBtn').style.display = tourIdx === 0 ? 'none' : 'inline-block';
         byId('tourNextBtn').textContent = tourIdx === steps.length - 1 ? 'Mulai Kerja' : 'Next →';
         byId('tourDots').innerHTML = steps.map(function (_, i) { return '<span class="tour-dot ' + (i === tourIdx ? 'active' : (i < tourIdx ? 'done' : '')) + '"></span>'; }).join('');
         setTimeout(function () {
-          var t = document.querySelector(st.sel) || (st.fb ? document.querySelector(st.fb) : null);
-          if (!t) return;
-          if (!st.fixed) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          else window.scrollTo({ top: 0, behavior: 'smooth' });
+          var t = document.querySelector(st.sel) || (st.fb ? document.querySelector(st.fb) : null); if (!t) return;
+          if (!st.fixed) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); else window.scrollTo({ top: 0, behavior: 'smooth' });
           setTimeout(function () { positionTour(t); }, 260);
         }, 120);
       }
@@ -1550,8 +2453,7 @@
           tp.style.left = (left + w + 18) + 'px'; tp.style.top = Math.max(74, (window.innerHeight - th) / 2) + 'px'; return;
         }
         var tTop = (top + h + 16 + th <= window.innerHeight - 10) ? top + h + 16 : (top - 16 - th >= 10 ? top - 16 - th : Math.max(12, window.innerHeight - th - 16));
-        tp.style.top = tTop + 'px';
-        tp.style.left = Math.max(12, Math.min(window.innerWidth - tw - 12, left + w / 2 - tw / 2)) + 'px';
+        tp.style.top = tTop + 'px'; tp.style.left = Math.max(12, Math.min(window.innerWidth - tw - 12, left + w / 2 - tw / 2)) + 'px';
       }
 
       /* ===== VERSION & PRINT ===== */
@@ -1564,7 +2466,7 @@
       function executePrint(scope) {
         closeModal('printModal');
         var roles = scope === 'all' ? (appData.roles || []) : (appData.roles || []).filter(function (r) { return r.role_id === activeRoleId; });
-        var html = '<div class="p-header"><div><h1>JPS — Dokumen Resmi SOP</h1></div><div style="font-size:8.8pt;text-align:right;">Versi: ' + escapeHtml((appData.settings || {}).current_version || 'v2.6.2') + '</div></div>';
+        var html = '<div class="p-header"><div><h1>JPS — Dokumen Resmi SOP</h1></div><div style="font-size:8.8pt;text-align:right;">Versi: ' + escapeHtml((appData.settings || {}).current_version || 'v2.14.0') + '</div></div>';
         roles.forEach(function (role) {
           var sops = (appData.sops || []).filter(function (x) { return x.role_id === role.role_id; });
           var scs = getRoleScripts(role.role_id);
@@ -1580,6 +2482,209 @@
       }
 
       /* ===== UTILS ===== */
+      function formatRp(num) { return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID'); }
+
+      /* ===== PURE-JS GENUINE .XLSX GENERATOR (TANPA CDN, 100% KOMPATIBEL EXCEL) ===== */
+      function xlsxXmlEsc(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+      }
+      function xlsxColName(idx) {
+        var name = '', n = idx + 1;
+        while (n > 0) { var r = (n - 1) % 26; name = String.fromCharCode(65 + r) + name; n = Math.floor((n - 1) / 26); }
+        return name;
+      }
+      function utf8Bytes(str) {
+        if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+        var out = [], i, c;
+        for (i = 0; i < str.length; i++) {
+          c = str.charCodeAt(i);
+          if (c < 0x80) out.push(c);
+          else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+          else if (c < 0xd800 || c >= 0xe000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+          else {
+            i++; c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+            out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+          }
+        }
+        return new Uint8Array(out);
+      }
+      var XLSX_CRC_TBL = (function () {
+        var t = new Uint32Array(256);
+        for (var i = 0; i < 256; i++) {
+          var c = i;
+          for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+      function crc32Bytes(u8) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < u8.length; i++) c = XLSX_CRC_TBL[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+      function buildZipStore(files) {
+        var parts = [], central = [], offset = 0;
+        for (var i = 0; i < files.length; i++) {
+          var nameB = utf8Bytes(files[i].name);
+          var dataB = utf8Bytes(files[i].content);
+          var crc = crc32Bytes(dataB);
+          var lh = new Uint8Array(30 + nameB.length);
+          var dv = new DataView(lh.buffer);
+          dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+          dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0x5421, true);
+          dv.setUint32(14, crc, true); dv.setUint32(18, dataB.length, true); dv.setUint32(22, dataB.length, true);
+          dv.setUint16(26, nameB.length, true); dv.setUint16(28, 0, true);
+          lh.set(nameB, 30);
+          parts.push(lh, dataB);
+
+          var ch = new Uint8Array(46 + nameB.length);
+          var cdv = new DataView(ch.buffer);
+          cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+          cdv.setUint16(8, 0x0800, true); cdv.setUint16(10, 0, true); cdv.setUint16(12, 0, true);
+          cdv.setUint16(14, 0x5421, true); cdv.setUint32(16, crc, true); cdv.setUint32(20, dataB.length, true);
+          cdv.setUint32(24, dataB.length, true); cdv.setUint16(28, nameB.length, true); cdv.setUint16(30, 0, true);
+          cdv.setUint16(32, 0, true); cdv.setUint16(34, 0, true); cdv.setUint16(36, 0, true);
+          cdv.setUint32(38, 0, true); cdv.setUint32(42, offset, true);
+          ch.set(nameB, 46);
+          central.push(ch);
+          offset += lh.length + dataB.length;
+        }
+        var cSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+        var eocd = new Uint8Array(22);
+        var edv = new DataView(eocd.buffer);
+        edv.setUint32(0, 0x06054b50, true); edv.setUint16(4, 0, true); edv.setUint16(6, 0, true);
+        edv.setUint16(8, files.length, true); edv.setUint16(10, files.length, true);
+        edv.setUint32(12, cSize, true); edv.setUint32(16, offset, true); edv.setUint16(20, 0, true);
+        var all = parts.concat(central, [eocd]);
+        var totalLen = all.reduce(function (a, b) { return a + b.length; }, 0);
+        var out = new Uint8Array(totalLen), pos = 0;
+        for (var j = 0; j < all.length; j++) { out.set(all[j], pos); pos += all[j].length; }
+        return out;
+      }
+      function buildSheetXml(sheet) {
+        var widths = sheet.widths || [];
+        var colsXml = widths.length ? ('<cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>') : '';
+        var rowsXml = (sheet.rows || []).map(function (row, rIdx) {
+          var rowNum = rIdx + 1;
+          var isHdr = rIdx === 0;
+          var isTot = !!(row && !Array.isArray(row) && row._isTotal);
+          var vals = Array.isArray(row) ? row : (row.cells || []);
+          var cells = vals.map(function (val, cIdx) {
+            var ref = xlsxColName(cIdx) + rowNum;
+            var isNum = typeof val === 'number' && !isNaN(val);
+            var isCurrency = isNum && (sheet.currencyCols || []).indexOf(cIdx) !== -1;
+            var styleId = isHdr ? 1 : (isTot ? (isCurrency ? 4 : 3) : (isCurrency ? 2 : 0));
+            if (isNum) return '<c r="' + ref + '" s="' + styleId + '"><v>' + val + '</v></c>';
+            return '<c r="' + ref + '" t="inlineStr" s="' + styleId + '"><is><t>' + xlsxXmlEsc(val) + '</t></is></c>';
+          }).join('');
+          return '<row r="' + rowNum + '"' + (isHdr ? ' ht="24" customHeight="1"' : '') + '>' + cells + '</row>';
+        }).join('');
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+          colsXml + '<sheetData>' + rowsXml + '</sheetData></worksheet>';
+      }
+      function buildXlsxBytes(sheets) {
+        var safeSheets = sheets.map(function (sh, i) {
+          return Object.assign({}, sh, { safeName: String(sh.name || ('Sheet' + (i + 1))).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31) });
+        });
+        var files = [
+          {
+            name: '[Content_Types].xml',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+              '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+              '<Default Extension="xml" ContentType="application/xml"/>' +
+              '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+              '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+              safeSheets.map(function (_, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') +
+              '</Types>'
+          },
+          {
+            name: '_rels/.rels',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+              '</Relationships>'
+          },
+          {
+            name: 'xl/workbook.xml',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+              safeSheets.map(function (sh, i) { return '<sheet name="' + xlsxXmlEsc(sh.safeName) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') +
+              '</sheets></workbook>'
+          },
+          {
+            name: 'xl/_rels/workbook.xml.rels',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              safeSheets.map(function (_, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+              '<Relationship Id="rId' + (safeSheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+              '</Relationships>'
+          },
+          {
+            name: 'xl/styles.xml',
+            content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+              '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+              '<fonts count="3">' +
+                '<font><sz val="10"/><name val="Calibri"/></font>' +
+                '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+                '<font><b/><sz val="10"/><color rgb="FF14532D"/><name val="Calibri"/></font>' +
+              '</fonts>' +
+              '<fills count="4">' +
+                '<fill><patternFill patternType="none"/></fill>' +
+                '<fill><patternFill patternType="gray125"/></fill>' +
+                '<fill><patternFill patternType="solid"><fgColor rgb="FFD91E2A"/><bgColor indexed="64"/></patternFill></fill>' +
+                '<fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/><bgColor indexed="64"/></patternFill></fill>' +
+              '</fills>' +
+              '<borders count="2">' +
+                '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+                '<border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom></border>' +
+              '</borders>' +
+              '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+              '<cellXfs count="5">' +
+                '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"/>' +
+                '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+                '<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1"/>' +
+                '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1"/>' +
+                '<xf numFmtId="3" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>' +
+              '</cellXfs>' +
+              '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+              '</styleSheet>'
+          }
+        ];
+        safeSheets.forEach(function (sh, i) {
+          files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', content: buildSheetXml(sh) });
+        });
+        return buildZipStore(files);
+      }
+      function downloadXlsx(filename, sheets) {
+        var bytes = buildXlsxBytes(sheets);
+        var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File Excel (.xlsx) pengajuan dana komisi diunduh ✓');
+      }
+
+      function normalizePhoneForWa(phone) {
+        var d = String(phone || '').replace(/\D/g, '');
+        if (!d) return '';
+        if (d.indexOf('0') === 0) d = '62' + d.slice(1);
+        return d;
+      }
+      function openActionModal(ttl, body, foot) {
+        byId('wsActTitle').textContent = ttl;
+        byId('wsActBody').innerHTML = body;
+        byId('wsActFoot').innerHTML = foot || '';
+        openModal('wsActionModal');
+      }
+      function closeActionModal() { closeModal('wsActionModal'); }
+      window.jpsCloseActionModal = closeActionModal;
+
       function getTodayIso() { return appData.today_iso || new Date().toISOString().slice(0, 10); }
       function normDate(v) { return String(v || '').replace(/^'/, '').slice(0, 10); }
       function splitLines(t) { return String(t || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); }
@@ -1592,13 +2697,11 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(function () { fbCopy(txt); ok(); });
         else { fbCopy(txt); ok(); }
       }
-      function fbCopy(t) {
-        var ta = document.createElement('textarea');
-        ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
+      function copyPlain(txt, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { showToast(msg || 'Disalin ✓'); }).catch(function () { fbCopy(txt); showToast(msg || 'Disalin ✓'); });
+        else { fbCopy(txt); showToast(msg || 'Disalin ✓'); }
       }
+      function fbCopy(t) { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
       var tmr = null;
       function showToast(m) { var e = byId('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(function () { e.classList.remove('show'); }, 2800); }
       function openModal(id) { if (byId(id)) byId(id).classList.add('open'); }
@@ -1610,9 +2713,7 @@
       onId('btnHamburger', 'click', openDrawer);
       onId('btnCloseDrawer', 'click', closeDrawer);
       onId('sbBackdrop', 'click', closeDrawer);
-      document.querySelectorAll('#sbNav button.sb-item[data-tab]').forEach(function (b) {
-        b.addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
-      });
+      document.querySelectorAll('#sbNav button.sb-item[data-tab]').forEach(function (b) { b.addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); }); });
       onId('btnRefresh', 'click', function () { fetchAllData(true); });
       onId('btnVersion', 'click', function () { openModal('historyModal'); });
       onId('btnStartTour', 'click', startTour);
@@ -1628,7 +2729,7 @@
       onId('printCurrentRole', 'click', function () { executePrint('current'); });
       onId('printAllRoles', 'click', function () { executePrint('all'); });
       document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeModal(this.getAttribute('data-close')); }); });
-      document.querySelectorAll('.modal-backdrop').forEach(function (bg) { bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); }); });
+      // Popup hanya ditutup via tombol X / tombol aksi (klik di luar popup tidak menutup modal)
 
       fetchAllData(false);
     })();
