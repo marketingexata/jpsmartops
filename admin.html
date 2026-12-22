@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPS Admin — Dashboard BD v2.14</title>
+  <title>JPS Admin — Dashboard BD v2.15</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -429,7 +429,7 @@
         </div>
 
         <div class="top-actions">
-          <span class="ver-pill" id="verPill">v2.14.0</span>
+          <span class="ver-pill" id="verPill">v2.15.0</span>
           <button type="button" class="icon-btn" id="btnRefresh">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><polyline points="21 3 21 8 16 8"></polyline></svg>
             <span class="lbl">Refresh</span>
@@ -555,6 +555,7 @@
 
       var onbSubTab = 'results';
       var onbRoleFilter = 'SEMUA';
+      var onbCatFilter = 'SEMUA';
 
       var invSubTab = 'cards'; // 'cards' | 'supplies' | 'partners' | 'payouts'
       var invSearch = '';
@@ -706,7 +707,7 @@
       }
 
       function updateNavMeta() {
-        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.14.0';
+        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.15.0';
         byId('navOpenProb').textContent = (appData.problems || []).filter(function (p) { return p.status !== 'Selesai'; }).length;
         byId('navOnbCount').textContent = (appData.onboarding_results || []).length;
         byId('navSopCount').textContent = (appData.sops || []).length;
@@ -2006,46 +2007,197 @@
       }
 
       /* =====================================================================
-         3. ONBOARDING STAF BARU
+         3. ONBOARDING STAF BARU v3 (MASTERY ROLE, 3 KATEGORI, DURASI & SKOR DETAIL)
          ===================================================================== */
+      function normOnbCat(raw) {
+        var s = String(raw || '').trim().toLowerCase();
+        if (s === 'penalaran' || s.indexOf('nalar') !== -1 || s.indexOf('solusi') !== -1 || s.indexOf('masalah') !== -1) return 'penalaran';
+        if (s === 'psikotes' || s.indexOf('psiko') !== -1 || s.indexOf('logika') !== -1) return 'psikotes';
+        return 'pengetahuan';
+      }
+      function onbCatMeta(cat) {
+        var c = normOnbCat(cat);
+        if (c === 'penalaran') return { key: 'penalaran', label: 'Penalaran Masalah & Solusi', short: 'Penalaran', cls: 'amber' };
+        if (c === 'psikotes') return { key: 'psikotes', label: 'Psikotes & Ketelitian', short: 'Psikotes', cls: 'blue' };
+        return { key: 'pengetahuan', label: 'Pengetahuan Produk & Role', short: 'Pengetahuan', cls: 'red' };
+      }
+      function formatDurSec(sec) {
+        var s = Math.max(0, Math.round(Number(sec) || 0));
+        if (!s) return '-';
+        var m = Math.floor(s / 60), r = s % 60;
+        return m ? (m + 'm ' + r + 'd') : (r + ' dtk');
+      }
+
       function renderOnboardingAdmin() {
         var results = appData.onboarding_results || [], modules = appData.onboarding_modules || [], quizzes = appData.onboarding_quizzes || [];
-        var passScore = Number((appData.settings || {}).onboarding_pass_score) || 80;
+        var cfg = appData.settings || {};
+        var passScore = Number(cfg.onboarding_pass_score) || 80;
         var area = byId('mainArea');
         area.innerHTML =
-          '<div class="page-head"><div><h2>Kelola Onboarding Staf Baru</h2><p>Pantau kelulusan staf baru, atur modul materi &amp; ritme harian, serta kelola bank soal kuis.</p></div></div>' +
+          '<div class="page-head">' +
+            '<div><h2>Kelola Onboarding Mastery Staf Baru</h2><p>Atur batas skor minimal, durasi &amp; jumlah soal per kategori (Pengetahuan, Penalaran, Psikotes), modul per role, dan pantau skor detail peserta.</p></div>' +
+            '<div class="head-actions">' +
+              '<a class="btn-secondary btn-sm" href="onboarding.html" target="_blank" rel="noopener">↗ Buka Halaman Onboarding</a>' +
+              '<button type="button" class="btn-green btn-sm" id="btnSeedOnbV3">⚡ Muat Bank Soal &amp; Modul v3</button>' +
+            '</div>' +
+          '</div>' +
           '<div class="sub-tabs">' +
-            '<button type="button" class="sub-tab ' + (onbSubTab === 'results' ? 'active' : '') + '" data-ost="results">Hasil Kelulusan (' + results.length + ')</button>' +
+            '<button type="button" class="sub-tab ' + (onbSubTab === 'results' ? 'active' : '') + '" data-ost="results">Hasil &amp; Aturan Skor (' + results.length + ')</button>' +
             '<button type="button" class="sub-tab ' + (onbSubTab === 'modules' ? 'active' : '') + '" data-ost="modules">Modul &amp; Ritme (' + modules.length + ')</button>' +
             '<button type="button" class="sub-tab ' + (onbSubTab === 'quizzes' ? 'active' : '') + '" data-ost="quizzes">Bank Soal Kuis (' + quizzes.length + ')</button>' +
           '</div><div id="onbSubContent"></div>';
 
+        onId('btnSeedOnbV3', 'click', function () {
+          openModal(
+            '⚡ Muat Bank Soal & Modul Mastery v3',
+            '<p style="font-size:.84rem;margin-bottom:12px;">Fitur ini otomatis mengisi <strong>10 Modul Mastery Role</strong> dan <strong>75 Soal Pilihan Ganda</strong> (15 Pengetahuan per role, 5 Penalaran Masalah &amp; Solusi per role, serta 10 Psikotes) ke Google Sheets.</p>' +
+            '<div class="field-group"><label class="check-chip"><input type="checkbox" id="seedOvChk" /><span>Timpa juga soal/modul bawaan (ID QZ-*/MOD-*) yang sudah ada (soal buatan sendiri tidak ikut terhapus)</span></label></div>',
+            '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-green" id="btnRunSeedOnb">Jalankan Sekarang</button>'
+          );
+          onId('btnRunSeedOnb', 'click', function () {
+            var ov = !!(byId('seedOvChk') && byId('seedOvChk').checked);
+            closeModal();
+            postAdmin({ action: 'seedOnboardingV3', overwrite_defaults: ov }, 'Memuat Bank Soal & Modul v3')
+              .then(function (res) {
+                var sm = res.summary || {};
+                showToast('Selesai! Modul +' + (sm.mod_added || 0) + ' (upd ' + (sm.mod_updated || 0) + '), Soal +' + (sm.quiz_added || 0) + ' (upd ' + (sm.quiz_updated || 0) + ') ✓');
+                renderOnboardingAdmin();
+              }).catch(function () {});
+          });
+        });
+
         area.querySelectorAll('[data-ost]').forEach(function (b) { b.addEventListener('click', function () { onbSubTab = this.getAttribute('data-ost'); renderOnboardingAdmin(); }); });
-        if (onbSubTab === 'results') renderOnbResults(results, passScore);
+        if (onbSubTab === 'results') renderOnbResults(results, cfg);
         else if (onbSubTab === 'modules') renderOnbModules(modules);
         else renderOnbQuizzes(quizzes, passScore);
       }
 
-      function renderOnbResults(results, passScore) {
+      function renderOnbResults(results, cfg) {
+        var passScore = Number(cfg.onboarding_pass_score) || 80;
+        var minPeng = Number(cfg.onb_min_pengetahuan !== undefined ? cfg.onb_min_pengetahuan : 75);
+        var minPenl = Number(cfg.onb_min_penalaran !== undefined ? cfg.onb_min_penalaran : 70);
+        var minPsik = Number(cfg.onb_min_psikotes !== undefined ? cfg.onb_min_psikotes : 70);
+        var durPeng = Number(cfg.onb_dur_pengetahuan) || 15;
+        var durPenl = Number(cfg.onb_dur_penalaran) || 10;
+        var durPsik = Number(cfg.onb_dur_psikotes) || 10;
+        var cntPeng = Number(cfg.onb_count_pengetahuan) || 15;
+        var cntPenl = Number(cfg.onb_count_penalaran) || 5;
+        var cntPsik = Number(cfg.onb_count_psikotes) || 10;
+
         var lulus = results.filter(function (r) { return r.passed === 'LULUS'; }).length;
         var avg = results.length ? Math.round(results.reduce(function (a, r) { return a + (Number(r.score) || 0); }, 0) / results.length) : 0;
+
         byId('onbSubContent').innerHTML =
-          '<div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">Total Peserta</div><div class="kpi-val">' + results.length + '<span>orang</span></div></div><div class="kpi-card"><div class="kpi-label">Lulus</div><div class="kpi-val">' + lulus + '<span>orang</span></div><div class="kpi-sub">Minimal: ' + passScore + '%</div></div><div class="kpi-card"><div class="kpi-label">Rata-rata Skor</div><div class="kpi-val">' + avg + '%</div></div></div>' +
-          '<div class="card"><div class="card-head"><div><h3>Nilai Minimal Lulus Kuis</h3></div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:420px;"><input type="number" min="50" max="100" id="passScoreInp" class="field-input" style="max-width:120px;" value="' + passScore + '" /><span style="font-size:.84rem;font-weight:700;">%</span><button type="button" class="btn-primary" id="btnSavePass">Simpan</button></div></div>' +
-          '<div class="card"><div class="card-head"><div><h3>Riwayat Kelulusan Staf Baru</h3></div><button type="button" class="btn-secondary btn-sm" id="btnExpOnbCsv">⬇ Export CSV</button></div>' +
-          (results.length ? '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Staf</th><th>Role</th><th>Skor</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
-            results.map(function (r) { return '<tr><td><strong>' + escapeHtml(normDate(r.date_iso)) + '</strong><div style="font-size:.7rem;color:var(--muted);">' + escapeHtml(r.completed_at) + '</div></td><td><strong>' + escapeHtml(r.staff_name) + '</strong></td><td>' + escapeHtml(r.role_name) + '</td><td><strong>' + escapeHtml(String(r.score)) + '%</strong></td><td><span class="pill ' + (r.passed === 'LULUS' ? 'green' : 'red') + '">' + escapeHtml(r.passed) + '</span></td><td><button type="button" class="btn-danger btn-sm" data-donb="' + escapeHtml(r.onb_id) + '">Hapus</button></td></tr>'; }).join('') +
+          '<div class="kpi-grid">' +
+            '<div class="kpi-card"><div class="kpi-label">Total Peserta</div><div class="kpi-val">' + results.length + '<span>orang</span></div></div>' +
+            '<div class="kpi-card success"><div class="kpi-label">Lulus Sertifikasi</div><div class="kpi-val">' + lulus + '<span>orang</span></div><div class="kpi-sub">Minimal Akhir: ' + passScore + '%</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Rata-rata Skor Akhir</div><div class="kpi-val">' + avg + '%</div><div class="kpi-sub">3 Sesi: ' + cntPeng + ' + ' + cntPenl + ' + ' + cntPsik + ' soal</div></div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Pengaturan Minimal Skor, Jumlah Soal &amp; Durasi Ujian</h3><p>Berlaku langsung pada halaman <code>onboarding.html</code>. Jika soal memiliki durasi khusus (detik), durasi sesi otomatis mengikuti total durasi soal yang terpilih.</p></div></div>' +
+            '<div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));">' +
+              '<div><label class="field-label">Minimal Skor Akhir (%) *</label><input type="number" min="40" max="100" id="passScoreInp" class="field-input" value="' + passScore + '" /></div>' +
+              '<div><label class="field-label">Min. Pengetahuan (%)</label><input type="number" min="0" max="100" id="minPengInp" class="field-input" value="' + minPeng + '" /></div>' +
+              '<div><label class="field-label">Min. Penalaran (%)</label><input type="number" min="0" max="100" id="minPenlInp" class="field-input" value="' + minPenl + '" /></div>' +
+              '<div><label class="field-label">Min. Psikotes (%)</label><input type="number" min="0" max="100" id="minPsikInp" class="field-input" value="' + minPsik + '" /></div>' +
+            '</div>' +
+            '<div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr));padding-top:10px;border-top:1px dashed var(--border);">' +
+              '<div><label class="field-label">Jml Soal Pengetahuan</label><input type="number" min="1" max="50" id="cntPengInp" class="field-input" value="' + cntPeng + '" /></div>' +
+              '<div><label class="field-label">Durasi Pengetahuan (Menit)</label><input type="number" min="1" max="120" id="durPengInp" class="field-input" value="' + durPeng + '" /></div>' +
+              '<div><label class="field-label">Jml Soal Penalaran</label><input type="number" min="1" max="30" id="cntPenlInp" class="field-input" value="' + cntPenl + '" /></div>' +
+              '<div><label class="field-label">Durasi Penalaran (Menit)</label><input type="number" min="1" max="120" id="durPenlInp" class="field-input" value="' + durPenl + '" /></div>' +
+              '<div><label class="field-label">Jml Soal Psikotes</label><input type="number" min="1" max="50" id="cntPsikInp" class="field-input" value="' + cntPsik + '" /></div>' +
+              '<div><label class="field-label">Durasi Psikotes (Menit)</label><input type="number" min="1" max="120" id="durPsikInp" class="field-input" value="' + durPsik + '" /></div>' +
+            '</div>' +
+            '<button type="button" class="btn-primary btn-sm" id="btnSavePass">Simpan Pengaturan Onboarding</button>' +
+          '</div>' +
+
+          '<div class="card"><div class="card-head"><div><h3>Riwayat &amp; Skor Detail Peserta Onboarding</h3></div><button type="button" class="btn-secondary btn-sm" id="btnExpOnbCsv">⬇ Export CSV Detail</button></div>' +
+          (results.length ? '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Staf &amp; Role</th><th>Skor Akhir</th><th>Pengetahuan</th><th>Penalaran</th><th>Psikotes</th><th>Durasi</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+            results.map(function (r) {
+              var hasDet = (r.score_pengetahuan !== '' && r.score_pengetahuan !== undefined);
+              var pTxt = hasDet ? (r.score_pengetahuan + '% <small style="color:var(--muted);">(' + (r.correct_pengetahuan || 0) + '/' + (r.total_pengetahuan || 0) + ')</small>') : '-';
+              var nTxt = (r.score_penalaran !== '' && r.score_penalaran !== undefined) ? (r.score_penalaran + '% <small style="color:var(--muted);">(' + (r.correct_penalaran || 0) + '/' + (r.total_penalaran || 0) + ')</small>') : '-';
+              var sTxt = (r.score_psikotes !== '' && r.score_psikotes !== undefined) ? (r.score_psikotes + '% <small style="color:var(--muted);">(' + (r.correct_psikotes || 0) + '/' + (r.total_psikotes || 0) + ')</small>') : '-';
+              return '<tr>' +
+                '<td style="white-space:nowrap;"><strong>' + escapeHtml(normDate(r.date_iso)) + '</strong><div style="font-size:.7rem;color:var(--muted);">' + escapeHtml(r.completed_at) + '</div></td>' +
+                '<td><strong>' + escapeHtml(r.staff_name) + '</strong><div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(r.role_name) + '</div></td>' +
+                '<td><strong style="font-size:.92rem;">' + escapeHtml(String(r.score)) + '%</strong></td>' +
+                '<td style="font-size:.76rem;">' + pTxt + '</td>' +
+                '<td style="font-size:.76rem;">' + nTxt + '</td>' +
+                '<td style="font-size:.76rem;">' + sTxt + '</td>' +
+                '<td style="font-size:.75rem;color:var(--muted);">' + escapeHtml(formatDurSec(r.time_spent_sec)) + '</td>' +
+                '<td><span class="pill ' + (r.passed === 'LULUS' ? 'green' : 'red') + '">' + escapeHtml(r.passed) + '</span></td>' +
+                '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn-secondary btn-sm" data-vonb="' + escapeHtml(r.onb_id) + '">Detail</button>' +
+                  '<button type="button" class="btn-danger btn-sm" data-donb="' + escapeHtml(r.onb_id) + '">Hapus</button>' +
+                '</div></td>' +
+              '</tr>';
+            }).join('') +
           '</tbody></table></div>' : '<div class="empty-state">Belum ada peserta onboarding.</div>') + '</div>';
 
         onId('btnSavePass', 'click', function () {
-          var v = Number(byId('passScoreInp').value); if (v < 50 || v > 100) { showToast('Isi nilai antara 50–100%.'); return; }
-          postAdmin({ action: 'updateOnboardingSettings', data: { onboarding_pass_score: v } }, 'Menyimpan Batas Nilai').then(function () { showToast('Batas lulus diperbarui ✓'); renderOnboardingAdmin(); }).catch(function () {});
+          var v = Number(byId('passScoreInp').value);
+          if (v < 40 || v > 100) { showToast('Minimal skor akhir harus antara 40–100%.'); return; }
+          postAdmin({
+            action: 'updateOnboardingSettings',
+            data: {
+              onboarding_pass_score: v,
+              onb_min_pengetahuan: Math.max(0, Math.min(100, Number(byId('minPengInp').value) || 0)),
+              onb_min_penalaran: Math.max(0, Math.min(100, Number(byId('minPenlInp').value) || 0)),
+              onb_min_psikotes: Math.max(0, Math.min(100, Number(byId('minPsikInp').value) || 0)),
+              onb_count_pengetahuan: Math.max(1, Number(byId('cntPengInp').value) || 15),
+              onb_dur_pengetahuan: Math.max(1, Number(byId('durPengInp').value) || 15),
+              onb_count_penalaran: Math.max(1, Number(byId('cntPenlInp').value) || 5),
+              onb_dur_penalaran: Math.max(1, Number(byId('durPenlInp').value) || 10),
+              onb_count_psikotes: Math.max(1, Number(byId('cntPsikInp').value) || 10),
+              onb_dur_psikotes: Math.max(1, Number(byId('durPsikInp').value) || 10)
+            }
+          }, 'Menyimpan Pengaturan Onboarding').then(function () { showToast('Pengaturan skor & durasi onboarding disimpan ✓'); renderOnboardingAdmin(); }).catch(function () {});
         });
+
         onId('btnExpOnbCsv', 'click', function () {
           if (!results.length) { showToast('Belum ada data.'); return; }
-          downloadCsv('Hasil_Onboarding_JPS_' + getTodayIso() + '.csv', ['Tanggal', 'Selesai', 'Nama', 'Role', 'Skor', 'Status'],
-            results.map(function (r) { return [normDate(r.date_iso), r.completed_at, r.staff_name, r.role_name, r.score, r.passed]; }));
+          downloadCsv('Hasil_Onboarding_JPS_' + getTodayIso() + '.csv',
+            ['Tanggal', 'Selesai', 'Nama', 'Role', 'Skor Akhir (%)', 'Status', 'Pengetahuan (%)', 'Benar Pengetahuan', 'Penalaran (%)', 'Benar Penalaran', 'Psikotes (%)', 'Benar Psikotes', 'Total Durasi (dtk)'],
+            results.map(function (r) {
+              return [
+                normDate(r.date_iso), r.completed_at, r.staff_name, r.role_name, r.score, r.passed,
+                r.score_pengetahuan, (r.correct_pengetahuan !== '' && r.correct_pengetahuan !== undefined ? (r.correct_pengetahuan + '/' + r.total_pengetahuan) : ''),
+                r.score_penalaran, (r.correct_penalaran !== '' && r.correct_penalaran !== undefined ? (r.correct_penalaran + '/' + r.total_penalaran) : ''),
+                r.score_psikotes, (r.correct_psikotes !== '' && r.correct_psikotes !== undefined ? (r.correct_psikotes + '/' + r.total_psikotes) : ''),
+                r.time_spent_sec
+              ];
+            }));
         });
+
+        byId('onbSubContent').querySelectorAll('[data-vonb]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var r = results.filter(function (x) { return String(x.onb_id) === String(b.getAttribute('data-vonb')); })[0];
+            if (!r) return;
+            var det = safeJson(r.detail_json, {});
+            var reasons = det.fail_reasons || [];
+            openModal(
+              'Detail Hasil Onboarding — ' + r.staff_name,
+              '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px;">' +
+                '<span class="pill red">' + escapeHtml(r.role_name) + '</span>' +
+                '<span class="pill ' + (r.passed === 'LULUS' ? 'green' : 'red') + '">' + escapeHtml(r.passed) + ' • ' + escapeHtml(String(r.score)) + '%</span>' +
+                '<span class="pill gray">Durasi: ' + escapeHtml(formatDurSec(r.time_spent_sec)) + '</span>' +
+                (det.tab_switches ? '<span class="pill amber">Pindah Tab: ' + det.tab_switches + 'x</span>' : '') +
+              '</div>' +
+              '<div class="kpi-grid" style="margin-bottom:12px;">' +
+                '<div class="kpi-card"><div class="kpi-label">Pengetahuan</div><div class="kpi-val">' + (r.score_pengetahuan !== '' && r.score_pengetahuan !== undefined ? (r.score_pengetahuan + '%') : '-') + '</div><div class="kpi-sub">Benar: ' + (r.correct_pengetahuan || 0) + '/' + (r.total_pengetahuan || 0) + (det.dur_pengetahuan_sec ? ' • ' + formatDurSec(det.dur_pengetahuan_sec) : '') + '</div></div>' +
+                '<div class="kpi-card"><div class="kpi-label">Penalaran &amp; Solusi</div><div class="kpi-val">' + (r.score_penalaran !== '' && r.score_penalaran !== undefined ? (r.score_penalaran + '%') : '-') + '</div><div class="kpi-sub">Benar: ' + (r.correct_penalaran || 0) + '/' + (r.total_penalaran || 0) + (det.dur_penalaran_sec ? ' • ' + formatDurSec(det.dur_penalaran_sec) : '') + '</div></div>' +
+                '<div class="kpi-card"><div class="kpi-label">Psikotes Kerja</div><div class="kpi-val">' + (r.score_psikotes !== '' && r.score_psikotes !== undefined ? (r.score_psikotes + '%') : '-') + '</div><div class="kpi-sub">Benar: ' + (r.correct_psikotes || 0) + '/' + (r.total_psikotes || 0) + (det.dur_psikotes_sec ? ' • ' + formatDurSec(det.dur_psikotes_sec) : '') + '</div></div>' +
+              '</div>' +
+              (reasons.length ? '<div style="background:var(--red-soft);border:1px solid var(--red-border);border-radius:11px;padding:10px 13px;font-size:.8rem;color:#7F1D1D;margin-bottom:10px;"><strong>Catatan Belum Memenuhi Syarat:</strong><ul style="padding-left:18px;margin-top:4px;">' + reasons.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+              (det.summary_note ? '<div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:10px 13px;font-size:.81rem;"><strong>Evaluasi Profil:</strong><br/>' + escapeHtml(det.summary_note) + '</div>' : ''),
+              '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Tutup</button>'
+            );
+          });
+        });
+
         byId('onbSubContent').querySelectorAll('[data-donb]').forEach(function (b) {
           b.addEventListener('click', function () {
             if (!confirm('Hapus catatan ini?')) return;
@@ -2101,20 +2253,43 @@
       }
 
       function renderOnbQuizzes(quizzes, passScore) {
-        var roles = appData.roles || [], filtered = onbRoleFilter === 'SEMUA' ? quizzes : quizzes.filter(function (q) { return q.role_id === onbRoleFilter; }), labels = ['A', 'B', 'C', 'D'];
+        var roles = appData.roles || [], labels = ['A', 'B', 'C', 'D'];
+        var byRole = onbRoleFilter === 'SEMUA' ? quizzes : quizzes.filter(function (q) { return q.role_id === onbRoleFilter; });
+        var cntP = byRole.filter(function (q) { return normOnbCat(q.category) === 'pengetahuan'; }).length;
+        var cntN = byRole.filter(function (q) { return normOnbCat(q.category) === 'penalaran'; }).length;
+        var cntS = byRole.filter(function (q) { return normOnbCat(q.category) === 'psikotes'; }).length;
+        var filtered = onbCatFilter === 'SEMUA' ? byRole : byRole.filter(function (q) { return normOnbCat(q.category) === onbCatFilter; });
+
         var box = byId('onbSubContent');
         box.innerHTML =
-          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
-            '<div class="role-pills" style="margin-bottom:0;"><button type="button" class="role-pill ' + (onbRoleFilter === 'SEMUA' ? 'active' : '') + '" data-orf="SEMUA">Semua (' + quizzes.length + ')</button><button type="button" class="role-pill ' + (onbRoleFilter === 'all' ? 'active' : '') + '" data-orf="all">Umum</button>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">' +
+            '<div class="role-pills" style="margin-bottom:0;"><button type="button" class="role-pill ' + (onbRoleFilter === 'SEMUA' ? 'active' : '') + '" data-orf="SEMUA">Semua Role (' + quizzes.length + ')</button><button type="button" class="role-pill ' + (onbRoleFilter === 'all' ? 'active' : '') + '" data-orf="all">Umum</button>' +
               roles.map(function (r) { return '<button type="button" class="role-pill ' + (onbRoleFilter === r.role_id ? 'active' : '') + '" data-orf="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name.replace(' (LPK/SO & Individu)', '')) + '</button>'; }).join('') +
             '</div><button type="button" class="btn-primary" id="btnNewQz">+ Buat Soal Kuis</button></div>' +
-          '<p style="font-size:.79rem;color:var(--muted);margin-bottom:12px;">Batas lulus saat ini: <strong>' + passScore + '%</strong>.</p>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">' +
+            '<div class="mini-switch">' +
+              '<button type="button" class="' + (onbCatFilter === 'SEMUA' ? 'active' : '') + '" data-ocf="SEMUA">Semua Kategori (' + byRole.length + ')</button>' +
+              '<button type="button" class="' + (onbCatFilter === 'pengetahuan' ? 'active' : '') + '" data-ocf="pengetahuan">Pengetahuan (' + cntP + ')</button>' +
+              '<button type="button" class="' + (onbCatFilter === 'penalaran' ? 'active' : '') + '" data-ocf="penalaran">Penalaran (' + cntN + ')</button>' +
+              '<button type="button" class="' + (onbCatFilter === 'psikotes' ? 'active' : '') + '" data-ocf="psikotes">Psikotes (' + cntS + ')</button>' +
+            '</div>' +
+            '<span style="font-size:.76rem;color:var(--muted);">Minimal lulus akhir: <strong>' + passScore + '%</strong> • Urutan soal &amp; opsi A–D diacak otomatis di layar peserta.</span>' +
+          '</div>' +
           (filtered.length ? filtered.map(function (q) {
             var opts = [q.opt_a, q.opt_b, q.opt_c, q.opt_d], ans = Number(q.correct_index) || 0;
-            return '<div class="item-card"><div class="item-card-top"><div style="flex:1;min-width:250px;"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;"><span class="pill ' + (q.role_id === 'all' ? 'red' : 'amber') + '">' + escapeHtml(roleLabelOf(q.role_id)) + '</span><span class="pill gray">#' + q.sort_order + '</span><span class="pill green">Kunci: ' + labels[ans] + '</span></div><h4>' + escapeHtml(q.question) + '</h4><div class="qz-opt-grid">' + opts.map(function (o, oi) { return '<div class="qz-opt-box ' + (oi === ans ? 'correct' : '') + '"><strong>' + labels[oi] + '.</strong> ' + escapeHtml(o) + (oi === ans ? ' ✓' : '') + '</div>'; }).join('') + '</div>' + (q.explanation ? '<p class="sub" style="margin-top:8px;"><strong>Pembahasan:</strong> ' + escapeHtml(q.explanation) + '</p>' : '') + '</div><div class="item-actions"><button type="button" class="btn-secondary btn-sm" data-eqz="' + escapeHtml(q.quiz_id) + '">Edit</button><button type="button" class="btn-danger btn-sm" data-dqz="' + escapeHtml(q.quiz_id) + '">Hapus</button></div></div></div>';
-          }).join('') : '<div class="empty-state">Belum ada soal kuis.</div>');
+            var cm = onbCatMeta(q.category);
+            var durSec = Number(q.duration_sec) || 0;
+            return '<div class="item-card"><div class="item-card-top"><div style="flex:1;min-width:250px;"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
+              '<span class="pill ' + cm.cls + '">' + escapeHtml(cm.short) + '</span>' +
+              '<span class="pill ' + (q.role_id === 'all' ? 'gray' : 'amber') + '">' + escapeHtml(roleLabelOf(q.role_id)) + '</span>' +
+              '<span class="pill gray">⏱ ' + (durSec > 0 ? (durSec + ' dtk') : 'Default sesi') + '</span>' +
+              '<span class="pill gray">#' + q.sort_order + '</span>' +
+              '<span class="pill green">Kunci: ' + labels[ans] + '</span>' +
+            '</div><h4>' + escapeHtml(q.question) + '</h4><div class="qz-opt-grid">' + opts.map(function (o, oi) { return '<div class="qz-opt-box ' + (oi === ans ? 'correct' : '') + '"><strong>' + labels[oi] + '.</strong> ' + escapeHtml(o) + (oi === ans ? ' ✓' : '') + '</div>'; }).join('') + '</div>' + (q.explanation ? '<p class="sub" style="margin-top:8px;"><strong>Pembahasan:</strong> ' + escapeHtml(q.explanation) + '</p>' : '') + '</div><div class="item-actions"><button type="button" class="btn-secondary btn-sm" data-eqz="' + escapeHtml(q.quiz_id) + '">Edit</button><button type="button" class="btn-danger btn-sm" data-dqz="' + escapeHtml(q.quiz_id) + '">Hapus</button></div></div></div>';
+          }).join('') : '<div class="empty-state">Belum ada soal kuis untuk filter ini. Klik <strong>+ Buat Soal Kuis</strong> atau <strong>⚡ Muat Bank Soal &amp; Modul v3</strong>.</div>');
 
         box.querySelectorAll('[data-orf]').forEach(function (b) { b.addEventListener('click', function () { onbRoleFilter = this.getAttribute('data-orf'); renderOnboardingAdmin(); }); });
+        box.querySelectorAll('[data-ocf]').forEach(function (b) { b.addEventListener('click', function () { onbCatFilter = this.getAttribute('data-ocf'); renderOnboardingAdmin(); }); });
         onId('btnNewQz', 'click', function () { openQuizModal(null); });
         box.querySelectorAll('[data-eqz]').forEach(function (b) { b.addEventListener('click', function () { var q = quizzes.filter(function (x) { return x.quiz_id === b.getAttribute('data-eqz'); })[0]; if (q) openQuizModal(q); }); });
         box.querySelectorAll('[data-dqz]').forEach(function (b) {
@@ -2126,18 +2301,48 @@
       }
 
       function openQuizModal(qz) {
-        var ed = !!qz, roles = appData.roles || [], defRole = ed ? qz.role_id : (onbRoleFilter === 'SEMUA' ? 'all' : onbRoleFilter), curAns = ed ? Number(qz.correct_index) : 0;
-        openModal(ed ? 'Edit Soal Kuis' : 'Buat Soal Kuis Baru',
-          '<div class="field-grid"><div><label class="field-label">Target Role</label><select id="qzRole" class="field-select"><option value="all" ' + (defRole === 'all' ? 'selected' : '') + '>Umum (Semua Role)</option>' + roles.map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + (defRole === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') + '</select></div><div><label class="field-label">Urutan</label><input type="number" min="1" id="qzOrd" class="field-input" value="' + (ed ? qz.sort_order : (appData.onboarding_quizzes.length + 1)) + '" /></div><div><label class="field-label">Kunci Benar *</label><select id="qzAns" class="field-select"><option value="0" ' + (curAns === 0 ? 'selected' : '') + '>Pilihan A</option><option value="1" ' + (curAns === 1 ? 'selected' : '') + '>Pilihan B</option><option value="2" ' + (curAns === 2 ? 'selected' : '') + '>Pilihan C</option><option value="3" ' + (curAns === 3 ? 'selected' : '') + '>Pilihan D</option></select></div></div>' +
-          '<div class="field-group"><label class="field-label">Pertanyaan *</label><textarea id="qzQ" class="field-textarea" style="min-height:68px;">' + escapeHtml(ed ? qz.question : '') + '</textarea></div>' +
-          '<div class="field-grid"><div><label class="field-label">Pilihan A *</label><input id="qzA" class="field-input" value="' + escapeHtml(ed ? qz.opt_a : '') + '" /></div><div><label class="field-label">Pilihan B *</label><input id="qzB" class="field-input" value="' + escapeHtml(ed ? qz.opt_b : '') + '" /></div><div><label class="field-label">Pilihan C *</label><input id="qzC" class="field-input" value="' + escapeHtml(ed ? qz.opt_c : '') + '" /></div><div><label class="field-label">Pilihan D *</label><input id="qzD" class="field-input" value="' + escapeHtml(ed ? qz.opt_d : '') + '" /></div></div>' +
-          '<div class="field-group"><label class="field-label">Pembahasan</label><textarea id="qzExp" class="field-textarea" style="min-height:64px;">' + escapeHtml(ed ? qz.explanation : '') + '</textarea></div>',
+        var ed = !!qz, roles = appData.roles || [];
+        var defRole = ed ? qz.role_id : (onbRoleFilter === 'SEMUA' ? 'all' : onbRoleFilter);
+        var defCat = ed ? normOnbCat(qz.category) : (onbCatFilter === 'SEMUA' ? 'pengetahuan' : onbCatFilter);
+        var defDur = ed ? (Number(qz.duration_sec) || '') : (defCat === 'penalaran' ? 120 : 60);
+        var curAns = ed ? Number(qz.correct_index) : 0;
+
+        openModal(ed ? 'Edit Soal Kuis — ' + qz.quiz_id : 'Buat Soal Kuis Baru',
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Target Role *</label><select id="qzRole" class="field-select"><option value="all" ' + (defRole === 'all' ? 'selected' : '') + '>Umum (Semua Role)</option>' + roles.map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + (defRole === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') + '</select></div>' +
+            '<div><label class="field-label">Kategori Soal *</label><select id="qzCat" class="field-select">' +
+              '<option value="pengetahuan" ' + (defCat === 'pengetahuan' ? 'selected' : '') + '>Pengetahuan Produk &amp; Role</option>' +
+              '<option value="penalaran" ' + (defCat === 'penalaran' ? 'selected' : '') + '>Penalaran Masalah &amp; Solusi</option>' +
+              '<option value="psikotes" ' + (defCat === 'psikotes' ? 'selected' : '') + '>Psikotes &amp; Ketelitian</option>' +
+            '</select></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Durasi Soal (Detik)</label><input type="number" min="0" max="600" id="qzDur" class="field-input" value="' + escapeHtml(defDur) + '" placeholder="Kosong/0 = ikut durasi sesi" /><div class="field-hint">Contoh: 60 dtk (Pengetahuan/Psikotes), 120 dtk (Penalaran).</div></div>' +
+            '<div><label class="field-label">Urutan</label><input type="number" min="1" id="qzOrd" class="field-input" value="' + (ed ? qz.sort_order : (appData.onboarding_quizzes.length + 1)) + '" /></div>' +
+            '<div><label class="field-label">Kunci Benar *</label><select id="qzAns" class="field-select"><option value="0" ' + (curAns === 0 ? 'selected' : '') + '>Pilihan A</option><option value="1" ' + (curAns === 1 ? 'selected' : '') + '>Pilihan B</option><option value="2" ' + (curAns === 2 ? 'selected' : '') + '>Pilihan C</option><option value="3" ' + (curAns === 3 ? 'selected' : '') + '>Pilihan D</option></select><div class="field-hint">Urutan A–D tetap diacak otomatis ke peserta.</div></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Pertanyaan *</label><textarea id="qzQ" class="field-textarea" style="min-height:74px;">' + escapeHtml(ed ? qz.question : '') + '</textarea></div>' +
+          '<div class="field-grid"><div><label class="field-label">Pilihan A *</label><textarea id="qzA" class="field-textarea" style="min-height:60px;">' + escapeHtml(ed ? qz.opt_a : '') + '</textarea></div><div><label class="field-label">Pilihan B *</label><textarea id="qzB" class="field-textarea" style="min-height:60px;">' + escapeHtml(ed ? qz.opt_b : '') + '</textarea></div><div><label class="field-label">Pilihan C *</label><textarea id="qzC" class="field-textarea" style="min-height:60px;">' + escapeHtml(ed ? qz.opt_c : '') + '</textarea></div><div><label class="field-label">Pilihan D *</label><textarea id="qzD" class="field-textarea" style="min-height:60px;">' + escapeHtml(ed ? qz.opt_d : '') + '</textarea></div></div>' +
+          '<div class="field-group"><label class="field-label">Pembahasan (Tampil di Evaluasi Akhir)</label><textarea id="qzExp" class="field-textarea" style="min-height:64px;">' + escapeHtml(ed ? qz.explanation : '') + '</textarea></div>',
           '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="svQz">Simpan Soal</button>');
         onId('svQz', 'click', function () {
           var q = byId('qzQ').value.trim(), a = byId('qzA').value.trim(), b = byId('qzB').value.trim(), c = byId('qzC').value.trim(), d = byId('qzD').value.trim();
           if (!q || !a || !b || !c || !d) { showToast('Pertanyaan & pilihan A–D wajib diisi.'); return; }
           closeModal();
-          postAdmin({ action: 'saveOnboardingQuiz', data: { quiz_id: ed ? qz.quiz_id : '', role_id: byId('qzRole').value, sort_order: Number(byId('qzOrd').value) || 1, question: q, opt_a: a, opt_b: b, opt_c: c, opt_d: d, correct_index: Number(byId('qzAns').value) || 0, explanation: byId('qzExp').value.trim(), status: 'active' } }, 'Menyimpan Soal')
+          postAdmin({
+            action: 'saveOnboardingQuiz',
+            data: {
+              quiz_id: ed ? qz.quiz_id : '',
+              role_id: byId('qzRole').value,
+              category: byId('qzCat').value,
+              duration_sec: Math.max(0, Number(byId('qzDur').value) || 0),
+              sort_order: Number(byId('qzOrd').value) || 1,
+              question: q, opt_a: a, opt_b: b, opt_c: c, opt_d: d,
+              correct_index: Number(byId('qzAns').value) || 0,
+              explanation: byId('qzExp').value.trim(),
+              status: 'active'
+            }
+          }, 'Menyimpan Soal')
             .then(function () { showToast('Soal kuis disimpan ✓'); renderOnboardingAdmin(); }).catch(function () {});
         });
       }
