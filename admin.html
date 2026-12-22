@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPS Admin — Dashboard BD v2.11</title>
+  <title>JPS Admin — Dashboard BD v2.12</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -393,7 +393,7 @@
         </div>
 
         <div class="top-actions">
-          <span class="ver-pill" id="verPill">v2.13.0</span>
+          <span class="ver-pill" id="verPill">v2.14.0</span>
           <button type="button" class="icon-btn" id="btnRefresh">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><polyline points="21 3 21 8 16 8"></polyline></svg>
             <span class="lbl">Refresh</span>
@@ -670,7 +670,7 @@
       }
 
       function updateNavMeta() {
-        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.13.0';
+        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.14.0';
         byId('navOpenProb').textContent = (appData.problems || []).filter(function (p) { return p.status !== 'Selesai'; }).length;
         byId('navOnbCount').textContent = (appData.onboarding_results || []).length;
         byId('navSopCount').textContent = (appData.sops || []).length;
@@ -1670,7 +1670,7 @@
                 return '<tr>' +
                   '<td><strong>' + escapeHtml(p.lpk_name) + '</strong><div style="font-size:.72rem;color:var(--muted);">' + escapeHtml((p.pic_name || '-') + (p.city ? ' • ' + p.city : '') + (p.pic_phone ? ' • ' + p.pic_phone : '')) + '</div></td>' +
                   '<td style="font-size:.73rem;line-height:1.45;"><div>User: <strong class="mono">' + escapeHtml(uname) + '</strong></div>' +
-                    '<div style="margin-top:3px;"><button type="button" class="code-chip" data-copycode="' + escapeHtml(p.access_code) + '" title="Salin password">🔑 ' + escapeHtml(p.access_code) + ' 📋</button></div>' +
+                    '<div style="margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><button type="button" class="code-chip" data-copycode="' + escapeHtml(p.access_code) + '" title="Salin password">🔑 ' + escapeHtml(p.access_code) + ' 📋</button>' + (p.password_changed ? '<span class="pill green" style="font-size:.64rem;" title="Disembunyikan di Workspace">🔒 Diganti LPK</span>' : '<span class="pill gray" style="font-size:.64rem;">Default</span>') + '</div>' +
                     (p.email ? '<div style="font-size:.69rem;color:var(--muted);margin-top:2px;">📧 ' + escapeHtml(p.email) + '</div>' : '<div style="font-size:.68rem;color:var(--amber);margin-top:2px;">Email reset belum diisi</div>') +
                   '</td>' +
                   '<td><span class="pill ' + (p.mou_status === 'Aktif' ? 'green' : 'amber') + '">' + escapeHtml(p.mou_status || 'Aktif') + '</span>' +
@@ -1729,6 +1729,7 @@
               : '<div class="field-group"><label class="field-label">Status MOU</label><select id="lpMou" class="field-select"><option value="Aktif" selected>MOU Aktif</option><option value="Proses">Proses MOU</option><option value="Nonaktif">Nonaktif</option></select></div>') +
           '<div class="field-grid"><div><label class="field-label">Tarif Khusus MOU (Rp — Opsional)</label><input type="number" min="0" step="1000" id="lpComm" class="field-input" value="' + escapeHtml(ed && partner.custom_commission !== '' && partner.custom_commission !== undefined ? partner.custom_commission : '') + '" placeholder="Kosongkan = ' + formatRp(defRate) + '" /></div><div><label class="field-label">Rekening Pencairan LPK</label><input id="lpBank" class="field-input" value="' + escapeHtml(ed ? partner.bank_info : '') + '" placeholder="Bank + No Rek + a.n" /></div></div>' +
           (ed ? '<div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));"><div><label class="field-label">Stok Packaging (Opname)</label><input type="number" min="0" id="lpPkg" class="field-input" value="' + (partner.packaging_qty || 0) + '" /></div><div><label class="field-label">Stok Buku Panduan (Opname)</label><input type="number" min="0" id="lpBuku" class="field-input" value="' + (partner.buku_qty || 0) + '" /></div><div><label class="field-label">Stok Amplop (Opname)</label><input type="number" min="0" id="lpAmp" class="field-input" value="' + (partner.amplop_qty || 0) + '" /></div></div>' : '') +
+          (ed ? '<div class="field-group"><label class="check-chip"><input type="checkbox" id="lpPassChg" ' + (partner.password_changed ? 'checked' : '') + ' /><span>🔒 Sembunyikan password ini di halaman Workspace (tandai sudah diganti LPK)</span></label></div>' : '') +
           '<div class="field-group"><label class="field-label">Catatan MOU</label><textarea id="lpNote" class="field-textarea" style="min-height:62px;">' + escapeHtml(ed ? partner.notes : '') + '</textarea></div>',
           '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveLpk">Simpan &amp; Buat Pesan WA</button>'
         );
@@ -1745,7 +1746,7 @@
             data: {
               lpk_id: ed ? partner.lpk_id : '', lpk_name: name, username: username, email: email,
               city: byId('lpCity').value.trim(), pic_name: picName, pic_phone: picPhone,
-              access_code: byId('lpCode').value.trim(), mou_status: byId('lpMou').value,
+              access_code: byId('lpCode').value.trim(), password_changed: byId('lpPassChg') ? (byId('lpPassChg').checked ? 'true' : 'false') : undefined, mou_status: byId('lpMou').value,
               custom_commission: cRaw !== '' ? Number(cRaw) : '', bank_info: byId('lpBank').value.trim(),
               packaging_qty: byId('lpPkg') ? Math.max(0, Number(byId('lpPkg').value) || 0) : undefined,
               buku_qty: byId('lpBuku') ? Math.max(0, Number(byId('lpBuku').value) || 0) : undefined,
