@@ -57,21 +57,24 @@
 
     /* Menu Switcher di Topbar */
     .menu-tabs {
-      display: inline-flex; gap: 5px; background: #F1F5F9;
+      order: 3; width: 100%;
+      display: flex; gap: 5px; background: #F1F5F9;
       padding: 4px; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap;
     }
     .menu-tab {
       border: none; background: transparent; color: var(--muted);
       padding: 7px 13px; border-radius: 9px; font-family: inherit;
+      flex: 1 1 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25;
       font-size: 0.79rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
     }
     .menu-tab:hover { color: var(--text); }
+    .mt-sub { font-size: 0.64rem; font-weight: 600; opacity: 0.8; }
     .menu-tab.active {
       background: var(--red); color: #FFFFFF;
       box-shadow: 0 6px 14px -6px rgba(217, 30, 42, 0.5);
     }
 
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
     .btn-primary {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       padding: 9px 16px; border-radius: 11px; border: none;
@@ -101,7 +104,7 @@
 
     .editor-panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px 20px; position: sticky; top: 76px;
+      border-radius: 18px; padding: 18px 20px; position: sticky; top: 136px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .editor-panel h2 { font-size: 0.98rem; font-weight: 800; margin-bottom: 3px; }
@@ -328,6 +331,27 @@
     .theme-android .c-num { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
     .theme-iphone .c-num { background: #F1F5F9; color: #0F172A; border-color: #CBD5E1; }
 
+
+    /* ===== Android: Non-China (hijau) & China (oranye) ===== */
+    .insert-card.theme-android-cn::before { background: #EA580C; }
+    .theme-android-cn .c-badge { background: #EA580C; }
+    .theme-android-cn .c-num { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+    .theme-android-cn .apn-grid { border-color: #FED7AA; }
+    .c-for { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-align: center; font-weight: 800; color: #166534; padding: 0 1mm; }
+    .theme-android-cn .c-for { color: #9A3412; }
+    .size-md .c-for { font-size: 5.3pt; }
+    .size-sm .c-for { font-size: 4.4pt; }
+    .android-prep { background: var(--green-soft); border-left: 0.6mm solid var(--green); color: #166534; font-weight: 700; border-radius: 0.8mm; }
+    .theme-android-cn .android-prep { background: #FFF7ED; border-left-color: #EA580C; color: #9A3412; }
+    .android-save { color: #334155; }
+    .size-md .android-steps { gap: 0.7mm; }
+    .size-md .android-steps li { font-size: 5.05pt; line-height: 1.2; }
+    .size-md .apn-cell { font-size: 4.95pt; }
+    .size-md .android-prep { font-size: 5.3pt; line-height: 1.2; padding: 0.7mm 1.5mm; margin-bottom: 0.9mm; }
+    .size-md .android-save { font-size: 5pt; margin-top: 0.5mm; }
+    .size-sm .android-prep { font-size: 4.4pt; line-height: 1.15; padding: 0.5mm 1.2mm; margin-bottom: 0.6mm; }
+    .size-sm .android-save { font-size: 4.2pt; margin-top: 0.35mm; }
+
     /* Tabel Mini Kolom APN Android */
     .apn-grid {
       display: grid;
@@ -363,7 +387,7 @@
     .qr-lbl { font-weight: 800; color: var(--red-dark); line-height: 1.1; letter-spacing: 0.02em; }
     .qr-box.cs .qr-lbl { color: #15803D; }
 
-    /* 1 QR Besar Kanan (Menu 3 - iPhone) */
+    /* 1 QR Besar Kanan (Menu 4 - iPhone) */
     .iphone-qr-box {
       width: 100%;
       border: 0.45mm solid #0F172A;
@@ -458,16 +482,17 @@
         <span class="brand-tag">Cetak Kartu Kemasan (A4)</span>
       </div>
 
-      <nav class="menu-tabs" id="menuTabs">
-        <button type="button" class="menu-tab active" data-menu="main">1. Kartu Utama (2 QR)</button>
-        <button type="button" class="menu-tab" data-menu="android">2. Setting APN Android</button>
-        <button type="button" class="menu-tab" data-menu="iphone">3. Setting APN iPhone</button>
-      </nav>
-
       <div class="top-actions">
         <button type="button" class="btn-secondary" id="btnReset">Reset</button>
         <button type="button" class="btn-primary" id="btnPrint">🖨️ Cetak Menu Ini (A4)</button>
       </div>
+
+      <nav class="menu-tabs" id="menuTabs">
+        <button type="button" class="menu-tab active" data-menu="main">1. Kartu Utama (2 QR)</button>
+        <button type="button" class="menu-tab" data-menu="androidNon">2. Android Non-China<span class="mt-sub">Samsung, Asus, dll</span></button>
+        <button type="button" class="menu-tab" data-menu="androidCn">3. Android China<span class="mt-sub">Xiaomi, Redmi, OPPO, dll</span></button>
+        <button type="button" class="menu-tab" data-menu="iphone">4. Setting APN iPhone</button>
+      </nav>
     </div>
   </header>
 
@@ -502,7 +527,8 @@
         <strong>Tips Cetak Presisi (A4):</strong>
         1. Kertas tebal <strong>Art Carton 260gsm / Brief Card</strong>.<br/>
         2. Dialog Print: <strong>Paper: A4</strong>, <strong>Margins: None</strong>, centang <strong>Background graphics</strong>.<br/>
-        3. Cetak terpisah tiap menu sesuai tab aktif di atas.
+        3. Cetak terpisah tiap menu sesuai tab aktif di atas.<br/>
+        4. Mode bolak-balik: pilih <strong>2-sided / Dua sisi</strong>, <strong>flip on long edge</strong>, lalu cetak (kedua halaman keluar dalam satu proses).
       </div>
     </aside>
 
@@ -520,18 +546,22 @@
       var STORAGE_KEY = 'jps_qr_card_cfg_v3';
       var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
       var DEFAULTS = {
-        activeMenu: 'main', // 'main' | 'android' | 'iphone'
+        activeMenu: 'main', // 'main' | 'androidNon' | 'androidCn' | 'iphone'
         videoUrl: 'https://jpsmart.net/apn',
         waNumber: '6281385294467',
         waDisplay: '+62 813-8529-4467',
         cardSize: 'md',
         printMode: 'single',
+        androidNonMode: 'single', // 'single' | 'duplex'
+        androidCnMode: 'single',  // 'single' | 'duplex'
         showCuts: true,
         iphoneQrDataUrl: '',
         iphoneQrCaption: 'jpmob.jp'
       };
 
       var cfg = loadConfig();
+      if (cfg.activeMenu === 'android') cfg.activeMenu = 'androidNon';
+      function isAndroidMenu() { return cfg.activeMenu === 'androidNon' || cfg.activeMenu === 'androidCn'; }
       function byId(id) { return document.getElementById(id); }
 
       function loadConfig() {
@@ -606,7 +636,7 @@
               : '<span class="upload-placeholder-txt">Belum ada<br/>QR iPhone</span>') +
           '</div>' +
           '<div style="font-size:0.74rem;font-weight:700;color:' + (has ? '#166534' : 'var(--text)') + ';">' +
-            (has ? '✓ QR Profil iPhone Siap Cetak' : (compact ? 'Upload QR Profil iPhone (untuk Menu 3)' : 'Unggah Gambar QR Profil iPhone')) +
+            (has ? '✓ QR Profil iPhone Siap Cetak' : (compact ? 'Upload QR Profil iPhone (untuk Menu 4)' : 'Unggah Gambar QR Profil iPhone')) +
           '</div>' +
           '<div class="upload-actions">' +
             '<button type="button" class="file-label-btn" id="btnPickIphoneQr">' + (has ? 'Ganti Gambar QR' : '⬆ Upload Gambar QR') + '</button>' +
@@ -649,23 +679,36 @@
               '</select>' +
             '</div>' +
             '<div class="sec-divider">' +
-              '<label class="fl">Pintasan Upload QR Profil iPhone (Menu 3)</label>' +
+              '<label class="fl">Pintasan Upload QR Profil iPhone (Menu 4)</label>' +
               buildIphoneUploadWidgetHtml(true) +
             '</div>';
 
           var selM = byId('selMode');
           if (selM) selM.addEventListener('change', function () { readInputs(); renderSheets(); });
-        } else if (cfg.activeMenu === 'android') {
+        } else if (isAndroidMenu()) {
+          var isCn = cfg.activeMenu === 'androidCn';
+          var own = isCn ? 'China' : 'Non-China', other = isCn ? 'Non-China' : 'China';
+          var curMode = isCn ? cfg.androidCnMode : cfg.androidNonMode;
           box.innerHTML =
-            '<h2>Menu 2: Kartu Setting APN Android</h2>' +
-            '<p class="sub">Panduan lengkap setting APN Android (Dual SIM, jpsim.me, jps@jps, 888, PAP/CHAP).</p>' +
+            '<h2>Menu ' + (isCn ? '3' : '2') + ': Kartu APN Android ' + own + '</h2>' +
+            '<p class="sub">' + (isCn ? 'Xiaomi, Redmi, OPPO, dan HP Android merek China lainnya.' : 'Samsung, Asus, dan HP Android selain merek China.') + ' Langkah 1 sampai 8 plus data APN jpsmart / jpsim.me.</p>' +
+            '<div class="fg">' +
+              '<label class="fl" for="selAndroidMode">Mode Cetak</label>' +
+              '<select id="selAndroidMode" class="fs">' +
+                '<option value="single" ' + (curMode === 'single' ? 'selected' : '') + '>1 Sisi Saja (Android ' + own + ')</option>' +
+                '<option value="duplex" ' + (curMode === 'duplex' ? 'selected' : '') + '>Bolak-Balik: depan ' + own + ', belakang ' + other + '</option>' +
+              '</select>' +
+              '<div class="fh">Mode bolak-balik membuat 1 kartu berisi 2 jenis HP, jadi tidak perlu memilah kartu sebelum dikirim.</div>' +
+            '</div>' +
             '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:12px;padding:11px 13px;font-size:0.76rem;color:#166534;line-height:1.5;">' +
               '<strong>✓ Isi Kartu Sudah Baku &amp; Siap Cetak</strong>' +
-              'Seluruh 5 tahapan dan data APN (<code>jpsim.me</code> / <code>jps@jps</code> / <code>888</code>) sudah tersusun rapi di lembar A4 sebelah kanan. Disarankan cetak ukuran <strong>Medium (96 × 68 mm)</strong> agar tulisan lega dibaca.' +
+              'Disarankan ukuran <strong>Medium (96 × 68 mm)</strong>. Untuk bolak-balik, di dialog Print pilih <strong>2-sided / Dua sisi</strong> dengan <strong>flip on long edge</strong>.' +
             '</div>';
+          var selA = byId('selAndroidMode');
+          if (selA) selA.addEventListener('change', function () { readInputs(); renderSheets(); });
         } else {
           box.innerHTML =
-            '<h2>Menu 3: Kartu Setting APN iPhone</h2>' +
+            '<h2>Menu 4: Kartu Setting APN iPhone</h2>' +
             '<p class="sub">Panduan instal profil konfigurasi NEW JP MOBILE + kotak QR di samping kanan kartu.</p>' +
             '<div class="fg">' +
               '<label class="fl">Gambar QR Profil iPhone (Tampil di Kanan Kartu) *</label>' +
@@ -678,7 +721,7 @@
             '</div>';
         }
 
-        // Bind tombol upload & hapus QR iPhone (muncul di Menu 1 & Menu 3)
+        // Bind tombol upload & hapus QR iPhone (muncul di Menu 1 & Menu 4)
         var pickBtn = byId('btnPickIphoneQr');
         if (pickBtn) pickBtn.addEventListener('click', function () { byId('hiddenIphoneQrInput').click(); });
         var clrBtn = byId('btnClearIphoneQr');
@@ -695,6 +738,7 @@
         if (byId('inpVideo')) cfg.videoUrl = byId('inpVideo').value.trim() || DEFAULTS.videoUrl;
         if (byId('inpWa')) cfg.waNumber = byId('inpWa').value.trim() || DEFAULTS.waNumber;
         if (byId('selMode')) cfg.printMode = byId('selMode').value;
+        if (byId('selAndroidMode')) cfg[cfg.activeMenu === 'androidCn' ? 'androidCnMode' : 'androidNonMode'] = byId('selAndroidMode').value;
         if (byId('inpIphoneCap')) cfg.iphoneQrCaption = byId('inpIphoneCap').value.trim() || 'jpmob.jp';
         cfg.waDisplay = byId('inpWaDisplay').value.trim() || ('+' + normalizeWa(cfg.waNumber));
         cfg.cardSize = byId('selSize').value;
@@ -773,33 +817,67 @@
         '</article>';
       }
 
-      /* ===== TEMPLATE 2: KARTU SETTING APN ANDROID ===== */
-      function buildAndroidCard() {
-        return '<article class="insert-card theme-android">' +
+      /* ===== TEMPLATE 2 & 3: KARTU APN ANDROID NON-CHINA / CHINA ===== */
+      var APN_GRID =
+        '<div class="apn-grid">' +
+          '<div class="apn-cell"><strong>Nama (Name):</strong> <span class="apn-val">jpsmart</span></div>' +
+          '<div class="apn-cell"><strong>APN:</strong> <span class="apn-val">jpsim.me</span></div>' +
+          '<div class="apn-cell"><strong>Username/ID:</strong> <span class="apn-val">jps@jps</span></div>' +
+          '<div class="apn-cell"><strong>Password/PW:</strong> <span class="apn-val">888</span></div>' +
+          '<div class="apn-cell span-2"><strong>Jenis autentikasi (Authentication Type):</strong> <span class="apn-val">PAP atau CHAP</span></div>' +
+        '</div>';
+      var ANDROID = {
+        non: {
+          cls: 'theme-android',
+          badge: 'Setting APN • Android Non-China',
+          who: 'Samsung, Asus, dll',
+          foot: 'Panduan Resmi APN Android',
+          steps: [
+            '<strong>Buka Pengaturan (Settings)</strong> di HP kamu.',
+            'Pilih menu <strong>Koneksi (Connections)</strong>.',
+            'Pilih <strong>Jaringan Seluler (Mobile Networks)</strong>.',
+            'Pilih <strong>Nama Poin Akses (Access Point Names/APN)</strong>.',
+            'Ketuk <strong>Tambah (Add)</strong> atau ikon <strong>titik tiga (⋮)</strong> di kanan atas untuk APN baru.',
+            '<div style="flex:1;"><strong>Isi informasi APN:</strong>' + APN_GRID + '<div class="android-save">Lalu ketuk <strong>titik tiga (⋮) &gt; Simpan (Save)</strong>, atau tanda <strong>centang (✓)</strong>.</div></div>',
+            'Kembali ke halaman Nama Poin Akses, <strong>pilih &amp; aktifkan APN jpsmart</strong>.',
+            '<strong>Uji koneksi:</strong> matikan Wi-Fi, buka browser. Jika halaman web tampil, APN berhasil.'
+          ]
+        },
+        cn: {
+          cls: 'theme-android-cn',
+          badge: 'Setting APN • Android China',
+          who: 'Xiaomi, Redmi, OPPO, dll',
+          foot: 'Panduan Resmi APN Android',
+          steps: [
+            '<strong>Buka Pengaturan (Settings)</strong> di HP kamu.',
+            'Pilih <strong>Kartu SIM &amp; Data Seluler (SIM Card &amp; Mobile Data)</strong> atau <strong>Jaringan Seluler (Mobile Networks)</strong>.',
+            'Pilih <strong>SIM 1 NTT DOCOMO</strong> untuk membuka pengaturan kartu JP SMART SIM.',
+            'Pilih <strong>APN / Nama Titik Akses (Access Point Names)</strong>.',
+            'Ketuk ikon <strong>tambah (+)</strong>, <strong>titik tiga (⋮)</strong>, atau tombol <strong>Tambah (Add)</strong> di kanan atas.',
+            '<div style="flex:1;"><strong>Isi informasi APN:</strong>' + APN_GRID + '<div class="android-save">Lalu ketuk <strong>centang (✓)</strong> atau tombol <strong>Simpan (Save)</strong>.</div></div>',
+            'Kembali ke halaman Nama Titik Akses, <strong>pilih &amp; aktifkan APN jpsmart</strong>.',
+            '<strong>Uji koneksi:</strong> matikan Wi-Fi, buka browser. Jika halaman web tampil, APN berhasil.'
+          ]
+        }
+      };
+      function buildAndroidCard(type) {
+        var d = ANDROID[type], li = '';
+        for (var i = 0; i < d.steps.length; i++) {
+          li += '<li><span class="c-num">' + (i + 1) + '</span>' + (d.steps[i].indexOf('<div') === 0 ? d.steps[i] : '<span>' + d.steps[i] + '</span>') + '</li>';
+        }
+        return '<article class="insert-card ' + d.cls + '">' +
           '<div class="c-head">' +
             '<img src="' + LOGO_URL + '" alt="JPS" class="c-logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
             '<span class="c-logo-txt">JP SMART SIM</span>' +
-            '<span class="c-badge">Setting APN • Android</span>' +
+            '<span class="c-for">' + d.who + '</span>' +
+            '<span class="c-badge">' + d.badge + '</span>' +
           '</div>' +
           '<div class="c-body full-col">' +
-            '<ol class="c-steps android-steps">' +
-              '<li><span class="c-num">1</span><span><strong>Persiapan:</strong> Jika HP kamu Dual SIM, pasang kartu <strong>JP SMART SIM saja</strong> (memasang 2 SIM sekaligus bisa membuat JP SMART SIM tidak berfungsi). Kembalikan APN ke bawaan (default) &amp; hapus semua profil APN lama.</span></li>' +
-              '<li><span class="c-num">2</span><span><strong>Buka menu APN:</strong> Masuk ke <strong>Pengaturan (Settings) &gt; Nirkabel &amp; Jaringan (Wireless &amp; networks)</strong> <em>(nama menu bisa berbeda tiap merek HP)</em> <strong>&gt; Jaringan Seluler (Mobile network) &gt; Nama Titik Akses / APN (Access Point Names)</strong>.</span></li>' +
-              '<li><span class="c-num">3</span><span><strong>Buat APN baru:</strong> Ketuk ikon <strong>titik tiga</strong> di pojok kanan atas, lalu pilih <strong>APN Baru (New APN)</strong>.</span></li>' +
-              '<li><span class="c-num">4</span><div style="flex:1;"><strong>Isi kolom berikut:</strong>' +
-                '<div class="apn-grid">' +
-                  '<div class="apn-cell"><strong>Nama (Name):</strong> <span class="apn-val">nama kamu</span></div>' +
-                  '<div class="apn-cell"><strong>APN:</strong> <span class="apn-val">jpsim.me</span></div>' +
-                  '<div class="apn-cell"><strong>Username:</strong> <span class="apn-val">jps@jps</span></div>' +
-                  '<div class="apn-cell"><strong>Password:</strong> <span class="apn-val">888</span></div>' +
-                  '<div class="apn-cell span-2"><strong>Jenis autentikasi (Authentication type):</strong> <span class="apn-val">PAP atau CHAP (PAP or CHAP)</span></div>' +
-                '</div>' +
-              '</div></li>' +
-              '<li><span class="c-num">5</span><span><strong>Simpan:</strong> Ketuk ikon <strong>centang</strong> di pojok kanan atas untuk menyimpan dan pastikan APN baru tersebut sudah dipilih/aktif.</span></li>' +
-            '</ol>' +
+            '<div class="android-prep">Persiapan: pasang SIM JP SMART di <strong>slot SIM 1</strong>, kosongkan <strong>slot SIM 2</strong>.</div>' +
+            '<ol class="c-steps android-steps">' + li + '</ol>' +
           '</div>' +
           '<div class="c-foot">' +
-            '<span>Panduan Resmi APN Android</span>' +
+            '<span>' + d.foot + '</span>' +
             '<span>Bantuan WA CS: <strong>' + escapeHtml(cfg.waDisplay) + '</strong></span>' +
           '</div>' +
         '</article>';
@@ -845,12 +923,22 @@
         var sizeLabel = cfg.cardSize === 'sm' ? '10 Kartu • 90 × 55 mm' : '8 Kartu • 96 × 68 mm';
         var cutsCls = cfg.showCuts ? 'show-cuts' : '';
 
-        if (cfg.activeMenu === 'android') {
-          var cardsA = '';
-          for (var a = 0; a < count; a++) cardsA += buildAndroidCard();
-          byId('previewArea').innerHTML =
-            '<div class="preview-label"><span>Kartu Setting APN Android (' + sizeLabel + ')</span><span>Kertas A4 Portrait</span></div>' +
+        if (isAndroidMenu()) {
+          var isCn = cfg.activeMenu === 'androidCn';
+          var own = isCn ? 'cn' : 'non', other = isCn ? 'non' : 'cn';
+          var names = { non: 'Android Non-China', cn: 'Android China' };
+          var duplexA = (isCn ? cfg.androidCnMode : cfg.androidNonMode) === 'duplex';
+          var cardsA = '', cardsB = '';
+          for (var a = 0; a < count; a++) { cardsA += buildAndroidCard(own); if (duplexA) cardsB += buildAndroidCard(other); }
+          var htmlA =
+            '<div class="preview-label"><span>' + (duplexA ? 'Sisi Depan — ' : 'Kartu APN ') + names[own] + ' (' + sizeLabel + ')</span><span>Kertas A4 Portrait</span></div>' +
             '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + cardsA + '</div></div>';
+          if (duplexA) {
+            htmlA +=
+              '<div class="preview-label"><span>Sisi Belakang — ' + names[other] + '</span><span>Kertas A4 Portrait</span></div>' +
+              '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + cardsB + '</div></div>';
+          }
+          byId('previewArea').innerHTML = htmlA;
           return;
         }
 
