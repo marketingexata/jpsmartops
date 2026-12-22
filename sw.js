@@ -3,7 +3,7 @@
  * Ubah APP_VERSION setiap kali push update index.html ke GitHub Pages
  * agar perangkat tim langsung mendeteksi versi baru & reload otomatis.
  */
-const APP_VERSION = 'v2.15.1';
+const APP_VERSION = 'v2.15.2';
 const CACHE_NAME = 'jps-workspace-' + APP_VERSION;
 
 // File inti yang dicadangkan (fallback jika sinyal terputus)
@@ -20,7 +20,9 @@ const BYPASS_PATTERNS = [
   'admin.html',
   'lpk.html',
   'bd.html',
-  'kartu_qr.html'
+  'kartuqr.html',
+  'kartu_qr.html',
+  'onboarding.html'
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,14 +59,25 @@ self.addEventListener('fetch', (event) => {
   const url = req.url;
   if (BYPASS_PATTERNS.some((p) => url.includes(p))) return;
 
-  const isHtmlNav =
-    req.mode === 'navigate' ||
-    url.endsWith('/') ||
-    url.includes('/index.html') ||
-    (req.headers.get('accept') || '').includes('text/html');
+  let reqUrl;
+  try {
+    reqUrl = new URL(url);
+  } catch (e) {
+    return;
+  }
+
+  // Biarkan semua halaman .html lain (selain index.html) lewat langsung ke jaringan
+  const path = reqUrl.pathname;
+  if (reqUrl.origin === self.location.origin && path.endsWith('.html') && !path.endsWith('/index.html')) {
+    return;
+  }
+
+  const isIndexNav =
+    reqUrl.origin === self.location.origin &&
+    (path.endsWith('/') || path.endsWith('/index.html'));
 
   // Khusus index.html: Network-First tanpa HTTP cache agar update langsung tampil
-  if (isHtmlNav) {
+  if (isIndexNav) {
     event.respondWith(
       fetch(new Request(req.url, { cache: 'no-store' }))
         .then((res) => {
@@ -79,16 +92,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Aset pendukung (manifest/ikon): Network-First dengan fallback cache
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.ok && new URL(url).origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(req))
-  );
+  // Aset pendukung (manifest/ikon) pada origin yang sama: Network-First dengan fallback cache
+  if (reqUrl.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+  }
 });
