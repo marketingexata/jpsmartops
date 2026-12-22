@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPS Admin — Dashboard BD v2.12</title>
+  <title>JPS Admin — Dashboard BD v2.13</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -295,7 +295,39 @@
     /* ===== MODAL & TOAST ===== */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 600; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--surface); border-radius: 20px; width: 100%; max-width: 720px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 52px rgba(15,23,42,.25); }
+    .modal-card { background: var(--surface); border-radius: 20px; width: 100%; max-width: 720px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 52px rgba(15,23,42,.25); transition: max-width .2s ease; }
+    .modal-card.wide { max-width: 900px; }
+    .imp-dropzone {
+      border: 2px dashed var(--red-border); border-radius: 14px; background: linear-gradient(135deg, #FFFDFD 0%, #FEF2F2 100%);
+      padding: 18px 16px; text-align: center; cursor: pointer; transition: var(--ease); margin-bottom: 12px;
+    }
+    .imp-dropzone:hover, .imp-dropzone.dragover { border-color: var(--red); background: var(--red-soft); }
+    .imp-dropzone strong { display: block; font-size: .88rem; color: var(--red-dark); margin-bottom: 3px; }
+    .imp-dropzone span { font-size: .75rem; color: var(--muted); }
+    .imp-summary-bar {
+      background: var(--blue-soft); border: 1px solid var(--blue-border); border-radius: 12px;
+      padding: 10px 13px; margin-bottom: 12px; font-size: .78rem; color: #1E3A8A;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .imp-stage-card {
+      border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface);
+      padding: 12px 14px; margin-bottom: 11px;
+    }
+    .imp-stage-card.unchecked { opacity: .52; background: var(--bg); }
+    .imp-stage-head {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px dashed var(--border);
+    }
+    .imp-item-row {
+      display: grid; grid-template-columns: 24px 138px 1fr; gap: 8px; align-items: start;
+      padding: 7px 8px; border-radius: 10px; border: 1px solid #EEF2F6; background: var(--bg); margin-bottom: 6px;
+    }
+    .imp-item-row.unchecked { opacity: .45; }
+    .imp-item-row input[type="checkbox"] { accent-color: var(--red); width: 16px; height: 16px; margin-top: 7px; cursor: pointer; }
+    .imp-item-row .field-select { padding: 6px 8px; font-size: .75rem; border-radius: 8px; }
+    .imp-item-row .field-input { padding: 6px 9px; font-size: .79rem; border-radius: 8px; }
+    .imp-src-tag { font-size: .67rem; color: var(--muted); margin-top: 3px; }
+    @media (max-width: 680px) { .imp-item-row { grid-template-columns: 24px 1fr; } .imp-item-row .imp-cat-wrap { grid-column: 2; } .imp-item-row .imp-txt-wrap { grid-column: 2; } }
     .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .modal-head h3 { font-size: .96rem; font-weight: 800; }
     .modal-close { border: 1px solid var(--border); background: var(--bg); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; color: var(--text); font-weight: 800; transition: var(--ease); }
@@ -458,7 +490,7 @@
             <button type="button" class="sb-item" data-sec="team">
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Tim, Versi &amp; PIN</span></span>
             </button>
-            <a class="sb-item" href="kartu_qr.html" target="_blank" rel="noopener" style="text-decoration:none;">
+            <a class="sb-item" href="kartuqr.html" target="_blank" rel="noopener" style="text-decoration:none;">
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Cetak Kartu QR</span></span>
               <span class="sb-badge neutral">↗</span>
             </a>
@@ -2118,7 +2150,7 @@
 
         var area = byId('mainArea');
         area.innerHTML =
-          '<div class="page-head"><div><h2>Kelola Pekerjaan Harian per Role</h2><p>Tambah, ubah, urutkan, atau hapus checklist wajib harian tim.</p></div></div>' +
+          '<div class="page-head"><div><h2>Kelola Pekerjaan Harian per Role</h2><p>Tambah, ubah, urutkan, atau hapus checklist wajib harian tim.</p></div><button type="button" class="btn-green" id="btnImpSopFromTasks">📥 Import SOP / Checklist (Word / Excel)</button></div>' +
           '<div class="role-pills">' + roles.map(function (r) { return '<button type="button" class="role-pill ' + (r.role_id === selectedRoleFilter ? 'active' : '') + '" data-pr="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name) + '</button>'; }).join('') + '</div>' +
           (roleSops.length ? (
             '<div class="card"><div class="card-head"><div><h3>+ Tambah Pekerjaan Harian (' + escapeHtml(role ? role.role_name : '') + ')</h3><p>Total: <strong>' + tot + ' item</strong> di ' + roleSops.length + ' tahap SOP.</p></div></div>' +
@@ -2135,6 +2167,7 @@
             }).join('')
           ) : '<div class="empty-state">Role ini belum punya tahap SOP.</div>');
 
+        onId('btnImpSopFromTasks', 'click', function () { openImportSopModal('single', 'tasks'); });
         area.querySelectorAll('[data-pr]').forEach(function (b) { b.addEventListener('click', function () { selectedRoleFilter = this.getAttribute('data-pr'); renderDailyTasks(); }); });
         onId('btnAddTask', 'click', function () {
           var sop = findSop(byId('qtStage').value), txt = byId('qtText').value.trim(); if (!txt || !sop) { showToast('Isi nama pekerjaan dulu.'); return; }
@@ -2209,7 +2242,7 @@
 
         var area = byId('mainArea');
         area.innerHTML =
-          '<div class="page-head"><div><h2>Kelola SOP &amp; Profil Role</h2><p>Setiap perubahan otomatis mencatat nomor versi baru.</p></div><button type="button" class="btn-primary" id="btnNewSop">+ Tambah Tahap SOP</button></div>' +
+          '<div class="page-head"><div><h2>Kelola SOP &amp; Profil Role</h2><p>Setiap perubahan otomatis mencatat nomor versi baru.</p></div><div class="head-actions"><button type="button" class="btn-green" id="btnImportSop">📥 Import SOP (Word / Excel)</button><button type="button" class="btn-primary" id="btnNewSop">+ Tambah Tahap SOP</button></div></div>' +
           '<div class="role-pills">' + roles.map(function (r) { return '<button type="button" class="role-pill ' + (r.role_id === selectedRoleFilter ? 'active' : '') + '" data-pr="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name) + '</button>'; }).join('') + '</div>' +
           (role ? '<div class="card" style="background:linear-gradient(180deg,#FFF,#FFFBFB);border-color:var(--red-border);"><div class="item-card-top"><div><span class="pill red" style="margin-bottom:5px;">Profil Role</span><h4>' + escapeHtml(role.role_name) + '</h4><p class="sub">' + escapeHtml(role.short_desc) + '</p><div style="font-size:.77rem;margin-top:5px;"><strong>PIC:</strong> ' + escapeHtml(role.pic_label) + ' • <strong>Fokus:</strong> ' + escapeHtml(role.target_focus) + '</div></div><button type="button" class="btn-secondary btn-sm" id="btnEdRole">Edit Role</button></div></div>' : '') +
           (sops.length ? sops.map(function (sop) {
@@ -2217,6 +2250,7 @@
           }).join('') : '<div class="empty-state">Belum ada tahap SOP.</div>');
 
         area.querySelectorAll('[data-pr]').forEach(function (b) { b.addEventListener('click', function () { selectedRoleFilter = this.getAttribute('data-pr'); renderSops(); }); });
+        onId('btnImportSop', 'click', function () { openImportSopModal('', 'sops'); });
         onId('btnNewSop', 'click', function () { openSopModal(null); });
         onId('btnEdRole', 'click', function () { if (role) openRoleModal(role); });
         area.querySelectorAll('[data-esop]').forEach(function (b) { b.addEventListener('click', function () { var t = findSop(this.getAttribute('data-esop')); if (t) openSopModal(t); }); });
@@ -2259,6 +2293,1096 @@
           postAdmin({ action: 'saveSop', changeNote: byId('msNote').value.trim() || 'Update SOP', data: { id: ed ? sop.id : '', role_id: byId('msRole').value, stage_order: Number(byId('msOrd').value) || 1, stage_title: ttl, summary: byId('msSum').value.trim(), steps: byId('msStp').value.trim(), rules: byId('msRul').value.trim(), kpis: byId('msKpi').value.trim(), checklist: byId('msChk').value.trim(), status: 'active' } }, 'Menyimpan SOP')
             .then(function () { showToast('SOP disimpan ✓'); renderSops(); }).catch(function () {});
         });
+      }
+
+
+      /* =====================================================================
+         6B. IMPORT SOP DARI WORD (.DOCX) & EXCEL (.XLSX / .CSV) — 100% LOKAL
+         ===================================================================== */
+      function downloadSopTemplateXlsx() {
+        downloadXlsx('Template_Import_SOP_JPS.xlsx', [
+          {
+            name: 'Template SOP',
+            widths: [10, 28, 34, 42, 38, 30, 38],
+            currencyCols: [],
+            rows: [
+              ['Urutan', 'Judul Tahap', 'Ringkasan', 'Langkah Kerja', 'Aturan Wajib', 'KPI', 'Checklist Harian'],
+              [
+                1,
+                'Tahap 1 — Contoh Prospek & Edukasi',
+                'Pendekatan awal ke calon mitra LPK atau siswa dengan gaya edukatif.',
+                '1. Cek daftar prospek harian di spreadsheet\n2. Kirim pesan perkenalan edukatif ke PIC\n3. Catat status respon di tracker',
+                'Dilarang kirim harga di chat pertama\nWajib pakai sapaan personal',
+                'Respon leads <= 15 menit\nMinimal 10 prospek/hari',
+                'Cek antrean prospek pagi hari\nUpdate tracker sebelum jam pulang'
+              ],
+              [
+                2,
+                'Tahap 2 — Contoh Follow Up & Closing',
+                'Menindaklanjuti prospek dan memverifikasi kelengkapan dokumen.',
+                '1. Follow up siswa di jadwal pegang HP\n2. Jelaskan aturan 2 bulan gratis secara transparan\n3. Verifikasi foto KTP dan Paspor',
+                'Wajib jelaskan syarat stop kontrak bulan ke-3\nJangan kirim foto dokumen buram ke CS',
+                'Konversi closing >= 25%\n0 dokumen buram lolos ke CS',
+                'Follow up antrean hari ini\nSubmit laporan closing harian'
+              ]
+            ]
+          }
+        ], 'Template Excel SOP (.xlsx) berhasil diunduh ✓');
+      }
+
+      /* ---- PURE-JS ZIP READER (SUPPORT STORE & DEFLATE VIA DecompressionStream) ---- */
+      function readZipEntries(arrayBuffer) {
+        var u8 = new Uint8Array(arrayBuffer);
+        var dv = new DataView(arrayBuffer);
+        var eocdPos = -1;
+        var minPos = Math.max(0, u8.length - 65558);
+        for (var i = u8.length - 22; i >= minPos; i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+        }
+        if (eocdPos === -1) return Promise.reject(new Error('File bukan arsip .docx/.xlsx yang valid (ZIP header tidak ditemukan).'));
+
+        var cdCount = dv.getUint16(eocdPos + 10, true);
+        var cdOffset = dv.getUint32(eocdPos + 16, true);
+        var td = new TextDecoder('utf-8');
+        var entries = [];
+        var pos = cdOffset;
+
+        for (var k = 0; k < cdCount; k++) {
+          if (pos + 46 > u8.length || dv.getUint32(pos, true) !== 0x02014b50) break;
+          var method = dv.getUint16(pos + 10, true);
+          var compSize = dv.getUint32(pos + 20, true);
+          var nameLen = dv.getUint16(pos + 28, true);
+          var extraLen = dv.getUint16(pos + 30, true);
+          var commentLen = dv.getUint16(pos + 32, true);
+          var localOffset = dv.getUint32(pos + 42, true);
+          var name = td.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+          pos += 46 + nameLen + extraLen + commentLen;
+          if (!name || name.endsWith('/')) continue;
+          entries.push({ name: name, method: method, compSize: compSize, localOffset: localOffset });
+        }
+
+        function decompressEntry(en) {
+          var lo = en.localOffset;
+          if (lo + 30 > u8.length || dv.getUint32(lo, true) !== 0x04034b50) {
+            return Promise.resolve({ name: en.name, text: '' });
+          }
+          var lNameLen = dv.getUint16(lo + 26, true);
+          var lExtraLen = dv.getUint16(lo + 28, true);
+          var dataStart = lo + 30 + lNameLen + lExtraLen;
+          var slice = u8.subarray(dataStart, dataStart + en.compSize);
+
+          if (en.method === 0) {
+            return Promise.resolve({ name: en.name, text: td.decode(slice) });
+          }
+          if (en.method === 8) {
+            if (typeof DecompressionStream === 'undefined') {
+              return Promise.reject(new Error('Browser ini belum mendukung pembacaan ZIP terkompresi (DecompressionStream). Gunakan Chrome/Edge/Safari versi terbaru atau simpan file sebagai CSV.'));
+            }
+            var stream = new Blob([slice]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+            return new Response(stream).arrayBuffer().then(function (buf) {
+              return { name: en.name, text: td.decode(new Uint8Array(buf)) };
+            });
+          }
+          return Promise.resolve({ name: en.name, text: '' });
+        }
+
+        var wanted = entries.filter(function (en) {
+          var n = en.name.toLowerCase();
+          return n === 'word/document.xml' ||
+            n === 'xl/workbook.xml' ||
+            n === 'xl/_rels/workbook.xml.rels' ||
+            n === 'xl/sharedstrings.xml' ||
+            n.indexOf('xl/worksheets/sheet') === 0;
+        });
+
+        return Promise.all(wanted.map(decompressEntry)).then(function (arr) {
+          var map = {};
+          arr.forEach(function (item) { map[item.name] = item.text; map[item.name.toLowerCase()] = item.text; });
+          return map;
+        });
+      }
+
+      function xlsxColLettersToIdx(letters) {
+        var idx = 0;
+        for (var i = 0; i < letters.length; i++) {
+          idx = idx * 26 + (letters.charCodeAt(i) - 64);
+        }
+        return idx - 1;
+      }
+
+      function parseXlsxFile(arrayBuffer) {
+        return readZipEntries(arrayBuffer).then(function (map) {
+          var parser = new DOMParser();
+          var sharedStrings = [];
+          var ssXml = map['xl/sharedStrings.xml'] || map['xl/sharedstrings.xml'];
+          if (ssXml) {
+            var ssDoc = parser.parseFromString(ssXml, 'application/xml');
+            var sis = ssDoc.getElementsByTagName('*');
+            for (var i = 0; i < sis.length; i++) {
+              if (sis[i].localName === 'si') {
+                var ts = sis[i].getElementsByTagName('*');
+                var buf = '';
+                for (var j = 0; j < ts.length; j++) {
+                  if (ts[j].localName === 't') buf += ts[j].textContent || '';
+                }
+                sharedStrings.push(buf);
+              }
+            }
+          }
+
+          var relMap = {};
+          var relXml = map['xl/_rels/workbook.xml.rels'];
+          if (relXml) {
+            var relDoc = parser.parseFromString(relXml, 'application/xml');
+            var rels = relDoc.getElementsByTagName('*');
+            for (var r = 0; r < rels.length; r++) {
+              if (rels[r].localName === 'Relationship') {
+                var rid = rels[r].getAttribute('Id') || '';
+                var tgt = (rels[r].getAttribute('Target') || '').replace(/^(\.\.\/|\/)+/, '');
+                if (tgt && tgt.toLowerCase().indexOf('xl/') !== 0) tgt = 'xl/' + tgt;
+                if (rid) relMap[rid] = tgt;
+              }
+            }
+          }
+
+          var sheetDefs = [];
+          var wbXml = map['xl/workbook.xml'];
+          if (wbXml) {
+            var wbDoc = parser.parseFromString(wbXml, 'application/xml');
+            var els = wbDoc.getElementsByTagName('*');
+            for (var s = 0; s < els.length; s++) {
+              if (els[s].localName === 'sheet') {
+                var sName = els[s].getAttribute('name') || ('Sheet ' + (sheetDefs.length + 1));
+                var rId = els[s].getAttribute('r:id') || els[s].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || '';
+                var target = relMap[rId] || ('xl/worksheets/sheet' + (sheetDefs.length + 1) + '.xml');
+                sheetDefs.push({ name: sName, target: target });
+              }
+            }
+          }
+          if (!sheetDefs.length) {
+            Object.keys(map).forEach(function (k) {
+              if (k.indexOf('xl/worksheets/sheet') === 0 && k === k.toLowerCase()) {
+                sheetDefs.push({ name: 'Sheet ' + (sheetDefs.length + 1), target: k });
+              }
+            });
+          }
+
+          var sheets = sheetDefs.map(function (def) {
+            var xml = map[def.target] || map[def.target.toLowerCase()] || '';
+            var rows = [];
+            if (!xml) return { name: def.name, rows: rows };
+            var doc = parser.parseFromString(xml, 'application/xml');
+            var all = doc.getElementsByTagName('*');
+            for (var x = 0; x < all.length; x++) {
+              if (all[x].localName !== 'row') continue;
+              var rowArr = [];
+              var children = all[x].childNodes;
+              for (var c = 0; c < children.length; c++) {
+                var cell = children[c];
+                if (!cell || cell.localName !== 'c') continue;
+                var ref = cell.getAttribute('r') || '';
+                var mCol = /^([A-Z]+)/i.exec(ref);
+                var colIdx = mCol ? xlsxColLettersToIdx(mCol[1].toUpperCase()) : rowArr.length;
+                var cType = cell.getAttribute('t') || '';
+                var val = '';
+                if (cType === 'inlineStr') {
+                  var its = cell.getElementsByTagName('*');
+                  for (var q = 0; q < its.length; q++) {
+                    if (its[q].localName === 't') val += its[q].textContent || '';
+                  }
+                } else {
+                  var vNode = null;
+                  for (var ch = 0; ch < cell.childNodes.length; ch++) {
+                    if (cell.childNodes[ch].localName === 'v') { vNode = cell.childNodes[ch]; break; }
+                  }
+                  var rawV = vNode ? (vNode.textContent || '') : '';
+                  if (cType === 's') val = sharedStrings[Number(rawV)] !== undefined ? sharedStrings[Number(rawV)] : '';
+                  else if (cType === 'b') val = rawV === '1' ? 'TRUE' : 'FALSE';
+                  else val = rawV;
+                }
+                while (rowArr.length < colIdx) rowArr.push('');
+                rowArr[colIdx] = String(val || '').trim();
+              }
+              if (rowArr.some(function (v) { return v !== ''; })) rows.push(rowArr);
+            }
+            return { name: def.name, rows: rows };
+          });
+
+          if (!sheets.length || !sheets.some(function (sh) { return sh.rows.length > 0; })) {
+            throw new Error('Tidak ada isi data yang terbaca pada file Excel ini.');
+          }
+          return { kind: 'excel', sheets: sheets };
+        });
+      }
+
+      function parseCsvText(text) {
+        var rows = [], row = [], cur = '', inQ = false;
+        var clean = String(text || '').replace(/^\uFEFF/, '');
+        var firstLine = clean.split(/\r?\n/)[0] || '';
+        var delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+        for (var i = 0; i < clean.length; i++) {
+          var ch = clean[i], nxt = clean[i + 1] || '';
+          if (inQ) {
+            if (ch === '"' && nxt === '"') { cur += '"'; i++; }
+            else if (ch === '"') inQ = false;
+            else cur += ch;
+          } else {
+            if (ch === '"') inQ = true;
+            else if (ch === delim) { row.push(cur.trim()); cur = ''; }
+            else if (ch === '\r' && nxt === '\n') { row.push(cur.trim()); if (row.some(Boolean)) rows.push(row); row = []; cur = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(cur.trim()); if (row.some(Boolean)) rows.push(row); row = []; cur = ''; }
+            else cur += ch;
+          }
+        }
+        if (cur !== '' || row.length) { row.push(cur.trim()); if (row.some(Boolean)) rows.push(row); }
+        return { kind: 'excel', sheets: [{ name: 'Data CSV', rows: rows }] };
+      }
+
+      function extractWordParagraphInfo(pNode) {
+        var text = '', styleVal = '', isList = false, isBold = false;
+        var rCount = 0, boldRuns = 0;
+        var children = pNode.childNodes;
+        for (var i = 0; i < children.length; i++) {
+          var n = children[i];
+          if (!n || !n.localName) continue;
+          if (n.localName === 'pPr') {
+            var pEls = n.getElementsByTagName('*');
+            for (var j = 0; j < pEls.length; j++) {
+              if (pEls[j].localName === 'pStyle') styleVal = pEls[j].getAttribute('w:val') || pEls[j].getAttribute('val') || '';
+              if (pEls[j].localName === 'numPr') isList = true;
+            }
+          } else if (n.localName === 'r' || n.localName === 'hyperlink') {
+            var rEls = n.getElementsByTagName('*');
+            var runTxt = '', runBold = false;
+            for (var k = 0; k < rEls.length; k++) {
+              var ln = rEls[k].localName;
+              if (ln === 't') runTxt += rEls[k].textContent || '';
+              else if (ln === 'br' || ln === 'cr') runTxt += '\n';
+              else if (ln === 'tab') runTxt += ' ';
+              else if (ln === 'b') {
+                var bv = rEls[k].getAttribute('w:val') || rEls[k].getAttribute('val') || '';
+                if (bv !== '0' && bv !== 'false') runBold = true;
+              }
+            }
+            if (runTxt.trim()) { rCount++; if (runBold) boldRuns++; }
+            text += runTxt;
+          }
+        }
+        isBold = rCount > 0 && boldRuns === rCount;
+        var headingLvl = 0;
+        var hm = /(?:heading|judul)\s*(\d)/i.exec(styleVal);
+        if (hm) headingLvl = Number(hm[1]) || 1;
+        else if (/^title$/i.test(styleVal)) headingLvl = 1;
+        return { text: text.trim(), headingLvl: headingLvl, isList: isList, isBold: isBold };
+      }
+
+      function parseDocxFile(arrayBuffer) {
+        return readZipEntries(arrayBuffer).then(function (map) {
+          var xml = map['word/document.xml'];
+          if (!xml) throw new Error('File Word (.docx) tidak memiliki word/document.xml yang valid.');
+          var doc = new DOMParser().parseFromString(xml, 'application/xml');
+          var bodies = doc.getElementsByTagName('*');
+          var bodyNode = null;
+          for (var i = 0; i < bodies.length; i++) {
+            if (bodies[i].localName === 'body') { bodyNode = bodies[i]; break; }
+          }
+          if (!bodyNode) throw new Error('Struktur isi dokumen Word tidak ditemukan.');
+
+          var blocks = [], pNum = 0, tNum = 0;
+          for (var c = 0; c < bodyNode.childNodes.length; c++) {
+            var node = bodyNode.childNodes[c];
+            if (!node || !node.localName) continue;
+            if (node.localName === 'p') {
+              pNum++;
+              var info = extractWordParagraphInfo(node);
+              if (info.text) blocks.push(Object.assign({ type: 'p', idx: pNum }, info));
+            } else if (node.localName === 'tbl') {
+              tNum++;
+              var rows = [];
+              for (var r = 0; r < node.childNodes.length; r++) {
+                var tr = node.childNodes[r];
+                if (!tr || tr.localName !== 'tr') continue;
+                var rowCells = [];
+                for (var tcIdx = 0; tcIdx < tr.childNodes.length; tcIdx++) {
+                  var tc = tr.childNodes[tcIdx];
+                  if (!tc || tc.localName !== 'tc') continue;
+                  var cellLines = [];
+                  for (var cp = 0; cp < tc.childNodes.length; cp++) {
+                    if (tc.childNodes[cp].localName === 'p') {
+                      var pInf = extractWordParagraphInfo(tc.childNodes[cp]);
+                      if (pInf.text) cellLines.push(pInf.text);
+                    }
+                  }
+                  rowCells.push(cellLines.join('\n').trim());
+                }
+                if (rowCells.some(Boolean)) rows.push(rowCells);
+              }
+              if (rows.length) blocks.push({ type: 'tbl', idx: tNum, rows: rows });
+            }
+          }
+          if (!blocks.length) throw new Error('Tidak ada teks atau tabel yang terbaca di file Word ini.');
+          return { kind: 'word', blocks: blocks };
+        });
+      }
+
+      /* ---- MESIN DETEKSI & PENCOCOKAN LETAK DATA SOP OTOMATIS ---- */
+      function cleanSopItemText(raw) {
+        return String(raw || '')
+          .replace(/^[\s•●▪◦\-–—*✓✔☐☑\[\]]+\s*/, '')
+          .replace(/^\d+[\.\)]\s+/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function splitSopCellLines(raw) {
+        var s = String(raw || '').trim();
+        if (!s || s === '-' || s === '—') return [];
+        var parts = s.split(/\r?\n+/);
+        if (parts.length === 1 && s.indexOf('•') !== -1) parts = s.split(/\s*•\s*/);
+        var out = [];
+        parts.forEach(function (ln) {
+          var c = cleanSopItemText(ln);
+          if (c) out.push(c);
+        });
+        return out;
+      }
+
+      function matchSectionKeyword(text) {
+        var t = String(text || '').toLowerCase().replace(/[:\-–—\(\)\[\]\d\.]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!t || t.length > 52) return null;
+        if (/^(langkah kerja|langkah|prosedur|alur kerja|tahapan kerja|cara kerja|instruksi|pelaksanaan|detail langkah|step|steps|uraian kerja|uraian sop|isi sop)$/.test(t) ||
+            (t.indexOf('langkah') !== -1 && t.length < 36) || (t.indexOf('prosedur') !== -1 && t.length < 30)) return 'steps';
+        if (/^(aturan wajib|aturan|larangan|ketentuan|aturan main|do & dont|do and dont|pantangan|kebijakan|rules|rule|catatan penting|hal wajib)$/.test(t) ||
+            (t.indexOf('aturan') !== -1 && t.length < 34) || (t.indexOf('larangan') !== -1 && t.length < 34)) return 'rules';
+        if (/^(kpi|target|indikator|indikator kinerja|sla|standar kinerja|ukuran keberhasilan|target kinerja)$/.test(t) ||
+            (t.indexOf('kpi') !== -1 && t.length < 32)) return 'kpis';
+        if (/^(checklist|checklist harian|ceklist|ceklis|pekerjaan harian|tugas harian|daily checklist|daftar cek|verifikasi harian)$/.test(t) ||
+            (t.indexOf('checklist') !== -1 && t.length < 36) || (t.indexOf('tugas harian') !== -1 && t.length < 36) || (t.indexOf('pekerjaan harian') !== -1 && t.length < 36)) return 'checklist';
+        if (/^(ringkasan|deskripsi|tujuan|overview|summary|penjelasan singkat)$/.test(t)) return 'summary';
+        return null;
+      }
+
+      function guessCategoryByContent(text, fallbackCat) {
+        var t = String(text || '').toLowerCase();
+        if (/^(☐|\[ \]|\[x\]|ceklist|checklist)/.test(t)) return 'checklist';
+        if (/\b(dilarang|tidak boleh|jangan pernah|pantang|anti-|wajib menjelaskan|harus mematuhi|nol komplain|zero tolerance)\b/.test(t)) return 'rules';
+        if (/\b(kpi|sla|target|minimal \d+|maksimal \d+|<=|>=|\d+\s*%|\d+\s*(menit|jam|hari|pcs|orang)\/)\b/.test(t)) return 'kpis';
+        return fallbackCat || 'steps';
+      }
+
+      function classifyHeaderCol(colText) {
+        var t = String(colText || '').toLowerCase().replace(/[^a-z0-9\s\/&]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!t) return null;
+        if (/^(no|nomor|#)$/.test(t)) return 'no';
+        if (/(urutan|order|no tahap|nomor tahap)/.test(t)) return 'stage_order';
+        if (/(tahap|judul|stage|nama sop|topik|modul|proses|bagian sop)/.test(t)) return 'stage_title';
+        if (/(ringkasan|deskripsi|summary|tujuan|overview|keterangan)/.test(t)) return 'summary';
+        if (/(langkah|prosedur|alur|step|uraian|instruksi|cara kerja|aktivitas|kegiatan|isi sop|poin sop|detail)/.test(t)) return 'steps';
+        if (/(aturan|larangan|rule|ketentuan|wajib|pantangan|kebijakan)/.test(t)) return 'rules';
+        if (/(kpi|target|indikator|sla|ukuran)/.test(t)) return 'kpis';
+        if (/(checklist|ceklist|ceklis|tugas harian|pekerjaan harian|daily|verifikasi)/.test(t)) return 'checklist';
+        if (/(kategori|jenis|tipe|kelompok|kolom)/.test(t)) return 'category';
+        return null;
+      }
+
+      function detectSopFromTableGrid(rows, sourcePrefix, defaultTitle) {
+        if (!rows || !rows.length) return null;
+        var bestHdrIdx = -1, bestScore = 0, bestMap = {};
+        var scanLimit = Math.min(12, rows.length);
+
+        for (var r = 0; r < scanLimit; r++) {
+          var cols = rows[r] || [], score = 0, cMap = {};
+          for (var c = 0; c < cols.length; c++) {
+            var role = classifyHeaderCol(cols[c]);
+            if (role && cMap[role] === undefined) {
+              cMap[role] = c;
+              score += (role === 'no' ? 0.5 : (role === 'stage_title' || role === 'steps' || role === 'rules' || role === 'kpis' || role === 'checklist' ? 2 : 1));
+            }
+          }
+          if (score > bestScore) { bestScore = score; bestHdrIdx = r; bestMap = cMap; }
+        }
+
+        // Pola 1: Tabel Horizontal Multi-Kolom SOP (misal: Tahap | Ringkasan | Langkah | Aturan | KPI | Checklist)
+        var hasMultiCols = bestHdrIdx !== -1 && (
+          bestMap.steps !== undefined || bestMap.rules !== undefined || bestMap.kpis !== undefined || bestMap.checklist !== undefined
+        ) && (bestMap.stage_title !== undefined || bestScore >= 3);
+
+        if (hasMultiCols && bestMap.category === undefined) {
+          var stages = [], hdrRow = rows[bestHdrIdx];
+          var colLabels = Object.keys(bestMap).filter(function (k) { return k !== 'no'; }).map(function (k) { return hdrRow[bestMap[k]] || k; });
+          for (var i = bestHdrIdx + 1; i < rows.length; i++) {
+            var row = rows[i] || [];
+            if (!row.some(Boolean)) continue;
+            var sTitle = bestMap.stage_title !== undefined ? String(row[bestMap.stage_title] || '').trim() : '';
+            var sSum = bestMap.summary !== undefined ? String(row[bestMap.summary] || '').trim() : '';
+            var sOrdRaw = bestMap.stage_order !== undefined ? row[bestMap.stage_order] : (bestMap.no !== undefined ? row[bestMap.no] : '');
+            var sOrd = parseInt(String(sOrdRaw || '').replace(/\D/g, ''), 10) || (stages.length + 1);
+            var items = [];
+            ['steps', 'rules', 'kpis', 'checklist'].forEach(function (cat) {
+              if (bestMap[cat] === undefined) return;
+              var colHdrName = hdrRow[bestMap[cat]] || cat;
+              splitSopCellLines(row[bestMap[cat]]).forEach(function (txt) {
+                items.push({ checked: true, cat: cat, text: txt, source: sourcePrefix + ' • Baris ' + (i + 1) + ' • Kolom "' + colHdrName + '"' });
+              });
+            });
+            if (!sTitle && !items.length && !sSum) continue;
+            // Jika judul tahap kosong tapi sebelumnya ada tahap, gabungkan item ke tahap sebelumnya (pola merged cell Excel!)
+            if (!sTitle && stages.length > 0) {
+              stages[stages.length - 1].items = stages[stages.length - 1].items.concat(items);
+              if (sSum && !stages[stages.length - 1].summary) stages[stages.length - 1].summary = sSum;
+            } else {
+              stages.push({
+                checked: true,
+                order: sOrd,
+                title: sTitle || (defaultTitle + ' #' + (stages.length + 1)),
+                summary: sSum,
+                source: sourcePrefix + ' • Baris ' + (i + 1),
+                items: items
+              });
+            }
+          }
+          if (stages.length && stages.some(function (st) { return st.items.length > 0 || st.title; })) {
+            return {
+              detectedFormat: 'Tabel SOP Terstruktur (' + sourcePrefix + ' • Header Baris ' + (bestHdrIdx + 1) + ': ' + colLabels.join(', ') + ')',
+              stages: stages
+            };
+          }
+        }
+
+        // Pola 2: Tabel Vertikal Berkategori (misal: [Tahap] | Kategori | Isi SOP)
+        if (bestHdrIdx !== -1 && bestMap.category !== undefined) {
+          var contentCol = bestMap.steps !== undefined ? bestMap.steps : (bestMap.summary !== undefined ? bestMap.summary : -1);
+          if (contentCol === -1) {
+            for (var cc = 0; cc < (rows[bestHdrIdx] || []).length; cc++) {
+              if (cc !== bestMap.category && cc !== bestMap.no && cc !== bestMap.stage_title && cc !== bestMap.stage_order) { contentCol = cc; break; }
+            }
+          }
+          if (contentCol !== -1) {
+            var stageMap = {}, stageList = [];
+            var lastTitle = defaultTitle || 'Tahap SOP Impor';
+            for (var r2 = bestHdrIdx + 1; r2 < rows.length; r2++) {
+              var rw = rows[r2] || [];
+              var catTxt = String(rw[bestMap.category] || '').trim();
+              var bodyTxt = String(rw[contentCol] || '').trim();
+              if (!bodyTxt) continue;
+              var tVal = bestMap.stage_title !== undefined ? String(rw[bestMap.stage_title] || '').trim() : '';
+              if (tVal) lastTitle = tVal;
+              if (!stageMap[lastTitle]) {
+                stageMap[lastTitle] = { checked: true, order: stageList.length + 1, title: lastTitle, summary: '', source: sourcePrefix + ' • Baris ' + (r2 + 1), items: [] };
+                stageList.push(stageMap[lastTitle]);
+              }
+              var mappedCat = matchSectionKeyword(catTxt) || guessCategoryByContent(bodyTxt, 'steps');
+              splitSopCellLines(bodyTxt).forEach(function (ln) {
+                if (mappedCat === 'summary' && !stageMap[lastTitle].summary) stageMap[lastTitle].summary = ln;
+                else stageMap[lastTitle].items.push({ checked: true, cat: mappedCat === 'summary' ? 'steps' : mappedCat, text: ln, source: sourcePrefix + ' • Baris ' + (r2 + 1) + ' (' + (catTxt || 'Otomatis') + ')' });
+              });
+            }
+            if (stageList.length) {
+              return {
+                detectedFormat: 'Tabel Vertikal Berkategori (' + sourcePrefix + ' • Header Baris ' + (bestHdrIdx + 1) + ')',
+                stages: stageList
+              };
+            }
+          }
+        }
+
+        // Pola 3: Fallback tabel bebas (deteksi baris sub-judul / key-value / daftar)
+        var pseudoLines = [];
+        rows.forEach(function (row, rIdx) {
+          var nonEmpty = row.map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+          if (!nonEmpty.length) return;
+          if (nonEmpty.length === 2 && matchSectionKeyword(nonEmpty[0])) {
+            pseudoLines.push({ text: nonEmpty[0], headingLvl: 0, isBold: true, isList: false, source: sourcePrefix + ' • Baris ' + (rIdx + 1) });
+            splitSopCellLines(nonEmpty[1]).forEach(function (ln) {
+              pseudoLines.push({ text: ln, headingLvl: 0, isBold: false, isList: true, source: sourcePrefix + ' • Baris ' + (rIdx + 1) });
+            });
+          } else {
+            var joined = nonEmpty.length === 2 && /^\d+[\.\)]?$/.test(nonEmpty[0]) ? nonEmpty[1] : nonEmpty.join(' — ');
+            splitSopCellLines(joined).forEach(function (ln) {
+              pseudoLines.push({ text: ln, headingLvl: 0, isBold: nonEmpty.length === 1 && ln.length < 70, isList: nonEmpty.length > 1, source: sourcePrefix + ' • Baris ' + (rIdx + 1) });
+            });
+          }
+        });
+        return detectSopFromBlocks(pseudoLines, sourcePrefix, defaultTitle);
+      }
+
+      function isLikelyStageHeading(blk) {
+        var t = String(blk.text || '').trim();
+        if (!t || t.length > 110) return false;
+        if (matchSectionKeyword(t)) return false;
+        if (blk.headingLvl === 1 || blk.headingLvl === 2) return true;
+        if (/^(tahap|stage|step|bab|bagian|proses|fase|modul)\s*\d*\s*[:\-–—\.]/i.test(t)) return true;
+        if (/^[IVXLCDM]+\.\s+[A-Za-z]/.test(t) && t.length < 85) return true;
+        if (blk.isBold && !blk.isList && t.length >= 5 && t.length <= 75 && !/[.?!]$/.test(t)) return true;
+        return false;
+      }
+
+      function detectSopFromBlocks(blocks, sourcePrefix, defaultTitle) {
+        var stages = [];
+        var curStage = null;
+        var curCat = 'steps';
+        var tableCount = 0;
+
+        function ensureStage(title, src) {
+          if (!curStage) {
+            curStage = { checked: true, order: stages.length + 1, title: title || defaultTitle || 'Tahap SOP Impor', summary: '', source: src || sourcePrefix, items: [] };
+            stages.push(curStage);
+          }
+          return curStage;
+        }
+
+        blocks.forEach(function (blk) {
+          if (blk.type === 'tbl') {
+            tableCount++;
+            var tblRes = detectSopFromTableGrid(blk.rows, sourcePrefix + ' • Tabel #' + blk.idx, curStage ? curStage.title : defaultTitle);
+            if (tblRes && tblRes.stages && tblRes.stages.length) {
+              tblRes.stages.forEach(function (ts) {
+                if (curStage && !curStage.items.length && tblRes.stages.length === 1) {
+                  curStage.items = curStage.items.concat(ts.items);
+                  if (ts.summary && !curStage.summary) curStage.summary = ts.summary;
+                } else {
+                  ts.order = stages.length + 1;
+                  stages.push(ts);
+                  curStage = ts;
+                }
+              });
+            }
+            return;
+          }
+
+          var rawLines = String(blk.text || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+          rawLines.forEach(function (lineText) {
+            var srcLabel = blk.source || (sourcePrefix + ' • Paragraf ' + (blk.idx || ''));
+            // Cek format "Label Kategori: isi langsung" di 1 baris (misal "Aturan Wajib: Dilarang spam")
+            var inlineMatch = /^([A-Za-z\s&\/]{3,30})\s*:\s+(.+)$/.exec(lineText);
+            if (inlineMatch) {
+              var inlineCat = matchSectionKeyword(inlineMatch[1]);
+              if (inlineCat) {
+                var stObj = ensureStage(defaultTitle, srcLabel);
+                curCat = inlineCat;
+                var cleanInline = cleanSopItemText(inlineMatch[2]);
+                if (cleanInline) {
+                  if (inlineCat === 'summary') stObj.summary = stObj.summary ? (stObj.summary + ' ' + cleanInline) : cleanInline;
+                  else stObj.items.push({ checked: true, cat: inlineCat, text: cleanInline, source: srcLabel + ' • "' + inlineMatch[1].trim() + '"' });
+                }
+                return;
+              }
+            }
+
+            var secCat = matchSectionKeyword(lineText);
+            if (secCat) {
+              ensureStage(defaultTitle, srcLabel);
+              curCat = secCat;
+              return;
+            }
+
+            if (isLikelyStageHeading({ text: lineText, headingLvl: blk.headingLvl, isBold: blk.isBold, isList: blk.isList })) {
+              var cleanTitle = lineText.replace(/^(?:bab|bagian)\s+\d+\s*[:\-–—\.]\s*/i, '').trim();
+              if (curStage && !curStage.items.length && !curStage.summary && stages.length === 1 && curStage.title === defaultTitle) {
+                curStage.title = cleanTitle;
+                curStage.source = srcLabel;
+              } else {
+                curStage = { checked: true, order: stages.length + 1, title: cleanTitle, summary: '', source: srcLabel, items: [] };
+                stages.push(curStage);
+              }
+              curCat = 'steps';
+              return;
+            }
+
+            var stCur = ensureStage(defaultTitle, srcLabel);
+            var cleanItem = cleanSopItemText(lineText);
+            if (!cleanItem) return;
+            if (curCat === 'summary') {
+              stCur.summary = stCur.summary ? (stCur.summary + ' ' + cleanItem) : cleanItem;
+            } else {
+              var finalCat = (curCat === 'steps') ? guessCategoryByContent(cleanItem, 'steps') : curCat;
+              stCur.items.push({ checked: true, cat: finalCat, text: cleanItem, source: srcLabel });
+            }
+          });
+        });
+
+        stages = stages.filter(function (s) { return s.items.length > 0 || s.summary; });
+        return {
+          detectedFormat: sourcePrefix + ' (' + stages.length + ' tahap' + (tableCount ? ', ' + tableCount + ' tabel' : '') + ' terdeteksi otomatis)',
+          stages: stages
+        };
+      }
+
+      /* ---- MODAL IMPORT SOP INTERAKTIF (OPSI A & B + KONFIRMASI CHECKLIST) ---- */
+      var impState = null;
+
+      function openImportSopModal(preferredMode, returnView) {
+        var roles = appData.roles || [];
+        var defRole = selectedRoleFilter || (roles[0] ? roles[0].role_id : '');
+        var roleSops = (appData.sops || []).filter(function (s) { return s.role_id === defRole; });
+
+        impState = {
+          returnView: returnView || 'sops',
+          roleId: defRole,
+          mode: preferredMode || (roleSops.length ? 'single' : 'multi'),
+          targetSopId: roleSops.length ? roleSops[0].id : '__NEW__',
+          mergeMode: 'append',
+          newStageOrder: roleSops.length + 1,
+          newStageTitle: '',
+          startOrder: roleSops.length + 1,
+          fileName: '',
+          parsedRaw: null,
+          sheetIdx: 0,
+          detectedFormat: '',
+          stages: []
+        };
+
+        openModal('📥 Import SOP dari Word (.docx) atau Excel (.xlsx / .csv)', '<div id="impModalRoot"></div>', '<div id="impModalFootInner" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%;"></div>');
+        var mc = document.querySelector('#editorModal .modal-card');
+        if (mc) mc.classList.add('wide');
+        renderImportSopModal();
+      }
+
+      function applyParsedSheetToImpState() {
+        if (!impState || !impState.parsedRaw) return;
+        var baseName = String(impState.fileName || 'SOP Impor').replace(/\.[^.]+$/, '');
+        var res = null;
+        if (impState.parsedRaw.kind === 'excel') {
+          var sh = impState.parsedRaw.sheets[impState.sheetIdx] || impState.parsedRaw.sheets[0];
+          res = detectSopFromTableGrid(sh.rows, 'Sheet "' + sh.name + '"', sh.name || baseName);
+        } else {
+          res = detectSopFromBlocks(impState.parsedRaw.blocks, 'Word', baseName);
+        }
+        impState.detectedFormat = (res && res.detectedFormat) ? res.detectedFormat : 'Terbaca otomatis';
+        impState.stages = (res && res.stages) ? res.stages : [];
+        if (impState.stages.length > 1 && !impState.modeLocked) {
+          impState.mode = 'multi';
+        }
+        if (impState.stages.length && !impState.newStageTitle) {
+          impState.newStageTitle = impState.stages[0].title || baseName;
+        }
+        // Renumber start orders for multi mode
+        var baseOrd = Math.max(1, Number(impState.startOrder) || 1);
+        impState.stages.forEach(function (st, i) { st.order = baseOrd + i; });
+      }
+
+      function countCheckedImport() {
+        var itemCnt = 0, stageCnt = 0, cats = { steps: 0, rules: 0, kpis: 0, checklist: 0, summary: 0 };
+        if (!impState || !impState.stages) return { items: 0, stages: 0, cats: cats };
+        impState.stages.forEach(function (st) {
+          if (impState.mode === 'multi' && !st.checked) return;
+          var stChecked = 0;
+          (st.items || []).forEach(function (it) {
+            if (it.checked && String(it.text || '').trim()) {
+              itemCnt++; stChecked++;
+              if (cats[it.cat] !== undefined) cats[it.cat]++;
+            }
+          });
+          if (stChecked > 0 || (impState.mode === 'multi' && st.checked && st.title)) stageCnt++;
+        });
+        return { items: itemCnt, stages: stageCnt, cats: cats };
+      }
+
+      function updateImportFooterCount() {
+        var c = countCheckedImport();
+        var btn = byId('btnRunImportSop');
+        if (btn) {
+          btn.disabled = (impState.mode === 'single' ? c.items === 0 : c.stages === 0);
+          btn.style.opacity = btn.disabled ? '.5' : '1';
+          btn.textContent = impState.mode === 'single'
+            ? ('✓ Impor ' + c.items + ' Item SOP Terpilih')
+            : ('✓ Impor ' + c.stages + ' Tahap (' + c.items + ' Item) SOP');
+        }
+        var statEl = byId('impCatCounts');
+        if (statEl) {
+          statEl.innerHTML =
+            '<span class="pill gray">Langkah: ' + c.cats.steps + '</span> ' +
+            '<span class="pill red">Aturan: ' + c.cats.rules + '</span> ' +
+            '<span class="pill blue">KPI: ' + c.cats.kpis + '</span> ' +
+            '<span class="pill green">Checklist: ' + c.cats.checklist + '</span>';
+        }
+      }
+
+      function renderImportSopModal() {
+        var roles = appData.roles || [];
+        var roleSops = (appData.sops || []).filter(function (s) { return s.role_id === impState.roleId; })
+          .sort(function (a, b) { return Number(a.stage_order) - Number(b.stage_order); });
+
+        if (impState.targetSopId !== '__NEW__' && !roleSops.some(function (s) { return s.id === impState.targetSopId; })) {
+          impState.targetSopId = roleSops.length ? roleSops[0].id : '__NEW__';
+        }
+
+        var sheetSelHtml = '';
+        if (impState.parsedRaw && impState.parsedRaw.kind === 'excel' && impState.parsedRaw.sheets.length > 1) {
+          sheetSelHtml =
+            '<div class="field-group"><label class="field-label">Pilih Sheet Excel yang Dibaca</label><select id="impSheetSel" class="field-select">' +
+            impState.parsedRaw.sheets.map(function (sh, i) {
+              return '<option value="' + i + '" ' + (i === impState.sheetIdx ? 'selected' : '') + '>' + escapeHtml(sh.name) + ' (' + sh.rows.length + ' baris)</option>';
+            }).join('') + '</select></div>';
+        }
+
+        var targetCfgHtml = '';
+        if (impState.mode === 'single') {
+          targetCfgHtml =
+            '<div class="field-grid">' +
+              '<div><label class="field-label">Tahap SOP Tujuan *</label><select id="impTargetStage" class="field-select">' +
+                roleSops.map(function (s) {
+                  return '<option value="' + escapeHtml(s.id) + '" ' + (impState.targetSopId === s.id ? 'selected' : '') + '>Tahap #' + s.stage_order + ' — ' + escapeHtml(s.stage_title) + '</option>';
+                }).join('') +
+                '<option value="__NEW__" ' + (impState.targetSopId === '__NEW__' ? 'selected' : '') + '>➕ Buat 1 Tahap Baru (Urutan #' + (roleSops.length + 1) + ')</option>' +
+              '</select></div>' +
+              (impState.targetSopId !== '__NEW__'
+                ? '<div><label class="field-label">Cara Gabung dengan Isi Lama</label><select id="impMergeMode" class="field-select"><option value="append" ' + (impState.mergeMode === 'append' ? 'selected' : '') + '>Tambahkan di bawah daftar lama (Aman)</option><option value="replace" ' + (impState.mergeMode === 'replace' ? 'selected' : '') + '>Ganti isi kategori yang diimpor</option></select></div>'
+                : '<div><label class="field-label">Urutan Tahap Baru</label><input type="number" min="1" id="impNewOrd" class="field-input" value="' + impState.newStageOrder + '" /></div>') +
+            '</div>' +
+            (impState.targetSopId === '__NEW__'
+              ? '<div class="field-group"><label class="field-label">Judul Tahap SOP Baru *</label><input id="impNewTitle" class="field-input" value="' + escapeHtml(impState.newStageTitle) + '" placeholder="Misal: Tahap 4 — Follow Up & Evaluasi" /></div>'
+              : '');
+        } else {
+          targetCfgHtml =
+            '<div class="field-grid">' +
+              '<div><label class="field-label">Mulai dari Nomor Urut Tahap *</label><input type="number" min="1" id="impStartOrd" class="field-input" value="' + impState.startOrder + '" /><div class="field-hint">Tahap SOP yang sudah ada di bagian ini: <strong>' + roleSops.length + ' tahap</strong>.</div></div>' +
+              '<div><label class="field-label">Status Tahap Baru</label><div style="padding:9px 12px;border-radius:11px;border:1px solid var(--border);background:var(--bg);font-size:.8rem;color:var(--muted);">Setiap tahap terpilih akan ditambahkan sebagai tahap SOP baru (tidak menghapus SOP lama).</div></div>' +
+            '</div>';
+        }
+
+        var previewHtml = '';
+        if (impState.fileName) {
+          var totalFoundItems = impState.stages.reduce(function (a, s) { return a + (s.items || []).length; }, 0);
+          if (!impState.stages.length || (impState.mode === 'single' && totalFoundItems === 0)) {
+            previewHtml = '<div class="empty-state">Tidak ditemukan poin SOP yang bisa diimpor dari file <strong>' + escapeHtml(impState.fileName) + '</strong>. Coba pilih sheet lain atau unduh Template Excel SOP.</div>';
+          } else {
+            var catOpts = function (cur) {
+              return [
+                ['steps', 'Langkah Kerja'],
+                ['rules', 'Aturan Wajib'],
+                ['kpis', 'KPI'],
+                ['checklist', 'Checklist Harian'],
+                ['summary', 'Ringkasan']
+              ].map(function (p) { return '<option value="' + p[0] + '" ' + (cur === p[0] ? 'selected' : '') + '>' + p[1] + '</option>'; }).join('');
+            };
+
+            previewHtml =
+              '<div class="imp-summary-bar">' +
+                '<div><strong>✓ File terbaca: ' + escapeHtml(impState.fileName) + '</strong><div style="font-size:.73rem;">Lokasi &amp; pola: ' + escapeHtml(impState.detectedFormat) + '</div></div>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnImpCheckAll">✓ Centang Semua</button>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnImpUncheckAll">☐ Batal Semua</button>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
+                '<strong style="font-size:.82rem;">Konfirmasi Data SOP yang Akan Diimpor (Centang &amp; koreksi kategori bila perlu):</strong>' +
+                '<div id="impCatCounts" style="display:flex;gap:5px;flex-wrap:wrap;"></div>' +
+              '</div>';
+
+            if (impState.mode === 'single') {
+              previewHtml += '<div style="max-height:330px;overflow-y:auto;padding-right:3px;">';
+              impState.stages.forEach(function (st, sIdx) {
+                (st.items || []).forEach(function (it, iIdx) {
+                  previewHtml +=
+                    '<div class="imp-item-row ' + (it.checked ? '' : 'unchecked') + '">' +
+                      '<input type="checkbox" class="imp-it-cb" data-si="' + sIdx + '" data-ii="' + iIdx + '" ' + (it.checked ? 'checked' : '') + ' />' +
+                      '<div class="imp-cat-wrap"><select class="field-select imp-it-cat" data-si="' + sIdx + '" data-ii="' + iIdx + '">' + catOpts(it.cat) + '</select></div>' +
+                      '<div class="imp-txt-wrap"><input type="text" class="field-input imp-it-txt" data-si="' + sIdx + '" data-ii="' + iIdx + '" value="' + escapeHtml(it.text) + '" />' +
+                        '<div class="imp-src-tag">📍 ' + escapeHtml(it.source || st.title) + (impState.stages.length > 1 ? (' • Asal: ' + escapeHtml(st.title)) : '') + '</div>' +
+                      '</div>' +
+                    '</div>';
+                });
+              });
+              previewHtml += '</div>';
+            } else {
+              previewHtml += '<div style="max-height:360px;overflow-y:auto;padding-right:3px;">';
+              impState.stages.forEach(function (st, sIdx) {
+                previewHtml +=
+                  '<div class="imp-stage-card ' + (st.checked ? '' : 'unchecked') + '">' +
+                    '<div class="imp-stage-head">' +
+                      '<input type="checkbox" class="imp-st-cb" data-si="' + sIdx + '" ' + (st.checked ? 'checked' : '') + ' style="accent-color:var(--red);width:17px;height:17px;cursor:pointer;" />' +
+                      '<input type="number" min="1" class="field-input imp-st-ord" data-si="' + sIdx + '" value="' + st.order + '" style="width:66px;padding:5px 8px;font-weight:800;" title="Urutan Tahap" />' +
+                      '<input type="text" class="field-input imp-st-ttl" data-si="' + sIdx + '" value="' + escapeHtml(st.title) + '" style="flex:1;min-width:190px;padding:6px 10px;font-weight:700;" placeholder="Judul Tahap SOP..." />' +
+                      '<span class="pill gray">' + (st.items || []).length + ' poin</span>' +
+                    '</div>' +
+                    '<div style="margin-bottom:8px;"><input type="text" class="field-input imp-st-sum" data-si="' + sIdx + '" value="' + escapeHtml(st.summary || '') + '" style="padding:6px 10px;font-size:.77rem;" placeholder="Ringkasan singkat tahap ini (opsional)..." /></div>' +
+                    (st.items || []).map(function (it, iIdx) {
+                      return '<div class="imp-item-row ' + (it.checked ? '' : 'unchecked') + '">' +
+                        '<input type="checkbox" class="imp-it-cb" data-si="' + sIdx + '" data-ii="' + iIdx + '" ' + (it.checked ? 'checked' : '') + ' />' +
+                        '<div class="imp-cat-wrap"><select class="field-select imp-it-cat" data-si="' + sIdx + '" data-ii="' + iIdx + '">' + catOpts(it.cat) + '</select></div>' +
+                        '<div class="imp-txt-wrap"><input type="text" class="field-input imp-it-txt" data-si="' + sIdx + '" data-ii="' + iIdx + '" value="' + escapeHtml(it.text) + '" />' +
+                          '<div class="imp-src-tag">📍 ' + escapeHtml(it.source || st.source || '') + '</div>' +
+                        '</div>' +
+                      '</div>';
+                    }).join('') +
+                  '</div>';
+              });
+              previewHtml += '</div>';
+            }
+          }
+        }
+
+        byId('impModalRoot').innerHTML =
+          '<div class="field-grid">' +
+            '<div><label class="field-label">1. Bagian / Role Tujuan *</label><select id="impRoleSel" class="field-select">' +
+              roles.map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + (impState.roleId === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">2. Mode Impor *</label><select id="impModeSel" class="field-select">' +
+              '<option value="single" ' + (impState.mode === 'single' ? 'selected' : '') + '>A. Masukkan ke 1 Tahap SOP Tertentu</option>' +
+              '<option value="multi" ' + (impState.mode === 'multi' ? 'selected' : '') + '>B. Impor Banyak Tahap SOP Baru Sekaligus</option>' +
+            '</select></div>' +
+          '</div>' +
+          targetCfgHtml +
+          '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">' +
+            '<label class="field-label" style="margin:0;">3. Unggah File Word (.docx) atau Excel (.xlsx / .csv) *</label>' +
+            '<button type="button" class="btn-secondary btn-sm" id="btnDlSopTpl">⬇ Unduh Template Excel SOP</button>' +
+          '</div>' +
+          '<div class="imp-dropzone" id="impDropzone">' +
+            '<input type="file" id="impFileInp" accept=".docx,.xlsx,.csv,.txt" style="display:none;" />' +
+            '<strong>' + (impState.fileName ? ('📄 ' + escapeHtml(impState.fileName) + ' (Klik untuk ganti file)') : '📂 Klik atau tarik file Word (.docx) / Excel (.xlsx, .csv) ke sini') + '</strong>' +
+            '<span>Sistem otomatis mendeteksi judul tahap, tabel, Langkah Kerja, Aturan Wajib, KPI, dan Checklist Harian.</span>' +
+          '</div>' +
+          sheetSelHtml +
+          previewHtml;
+
+        byId('impModalFootInner').innerHTML =
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button>' +
+          '<button type="button" class="btn-primary" id="btnRunImportSop" disabled style="opacity:.5;">✓ Impor SOP Terpilih</button>';
+
+        updateImportFooterCount();
+
+        // Bind settings controls
+        onId('impRoleSel', 'change', function () {
+          impState.roleId = this.value;
+          var rs = (appData.sops || []).filter(function (s) { return s.role_id === impState.roleId; });
+          impState.targetSopId = rs.length ? rs[0].id : '__NEW__';
+          impState.newStageOrder = rs.length + 1;
+          impState.startOrder = rs.length + 1;
+          impState.stages.forEach(function (st, i) { st.order = impState.startOrder + i; });
+          renderImportSopModal();
+        });
+        onId('impModeSel', 'change', function () {
+          impState.mode = this.value;
+          impState.modeLocked = true;
+          renderImportSopModal();
+        });
+        onId('impTargetStage', 'change', function () { impState.targetSopId = this.value; renderImportSopModal(); });
+        onId('impMergeMode', 'change', function () { impState.mergeMode = this.value; });
+        onId('impNewOrd', 'input', function () { impState.newStageOrder = Math.max(1, Number(this.value) || 1); });
+        onId('impNewTitle', 'input', function () { impState.newStageTitle = this.value; });
+        onId('impStartOrd', 'input', function () {
+          impState.startOrder = Math.max(1, Number(this.value) || 1);
+          impState.stages.forEach(function (st, i) { st.order = impState.startOrder + i; });
+          document.querySelectorAll('.imp-st-ord').forEach(function (inp) {
+            var si = Number(inp.getAttribute('data-si'));
+            if (impState.stages[si]) inp.value = impState.stages[si].order;
+          });
+        });
+        onId('impSheetSel', 'change', function () {
+          impState.sheetIdx = Number(this.value) || 0;
+          applyParsedSheetToImpState();
+          renderImportSopModal();
+        });
+        onId('btnDlSopTpl', 'click', downloadSopTemplateXlsx);
+
+        // Bind dropzone & file input
+        var dz = byId('impDropzone'), fi = byId('impFileInp');
+        if (dz && fi) {
+          dz.addEventListener('click', function () { fi.click(); });
+          dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('dragover'); });
+          dz.addEventListener('dragleave', function () { dz.classList.remove('dragover'); });
+          dz.addEventListener('drop', function (e) {
+            e.preventDefault(); dz.classList.remove('dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleSopImportFile(e.dataTransfer.files[0]);
+          });
+          fi.addEventListener('change', function () {
+            if (this.files && this.files[0]) handleSopImportFile(this.files[0]);
+          });
+        }
+
+        // Bind check all / uncheck all & item/stage edits
+        onId('btnImpCheckAll', 'click', function () {
+          impState.stages.forEach(function (st) { st.checked = true; (st.items || []).forEach(function (it) { it.checked = true; }); });
+          renderImportSopModal();
+        });
+        onId('btnImpUncheckAll', 'click', function () {
+          impState.stages.forEach(function (st) { st.checked = false; (st.items || []).forEach(function (it) { it.checked = false; }); });
+          renderImportSopModal();
+        });
+        document.querySelectorAll('.imp-st-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var si = Number(this.getAttribute('data-si'));
+            impState.stages[si].checked = this.checked;
+            this.closest('.imp-stage-card').classList.toggle('unchecked', !this.checked);
+            updateImportFooterCount();
+          });
+        });
+        document.querySelectorAll('.imp-st-ord').forEach(function (inp) {
+          inp.addEventListener('input', function () { impState.stages[Number(this.getAttribute('data-si'))].order = Math.max(1, Number(this.value) || 1); });
+        });
+        document.querySelectorAll('.imp-st-ttl').forEach(function (inp) {
+          inp.addEventListener('input', function () { impState.stages[Number(this.getAttribute('data-si'))].title = this.value; });
+        });
+        document.querySelectorAll('.imp-st-sum').forEach(function (inp) {
+          inp.addEventListener('input', function () { impState.stages[Number(this.getAttribute('data-si'))].summary = this.value; });
+        });
+        document.querySelectorAll('.imp-it-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var si = Number(this.getAttribute('data-si')), ii = Number(this.getAttribute('data-ii'));
+            impState.stages[si].items[ii].checked = this.checked;
+            this.closest('.imp-item-row').classList.toggle('unchecked', !this.checked);
+            if (this.checked && impState.mode === 'multi' && !impState.stages[si].checked) {
+              impState.stages[si].checked = true;
+              var stCard = this.closest('.imp-stage-card');
+              if (stCard) {
+                stCard.classList.remove('unchecked');
+                var stCb = stCard.querySelector('.imp-st-cb');
+                if (stCb) stCb.checked = true;
+              }
+            }
+            updateImportFooterCount();
+          });
+        });
+        document.querySelectorAll('.imp-it-cat').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            var si = Number(this.getAttribute('data-si')), ii = Number(this.getAttribute('data-ii'));
+            impState.stages[si].items[ii].cat = this.value;
+            updateImportFooterCount();
+          });
+        });
+        document.querySelectorAll('.imp-it-txt').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var si = Number(this.getAttribute('data-si')), ii = Number(this.getAttribute('data-ii'));
+            impState.stages[si].items[ii].text = this.value;
+            updateImportFooterCount();
+          });
+        });
+
+        onId('btnRunImportSop', 'click', executeSopImport);
+      }
+
+      function handleSopImportFile(file) {
+        var name = String(file.name || ''), ext = name.split('.').pop().toLowerCase();
+        if (ext === 'doc' || ext === 'xls') {
+          showToast('Format lama .' + ext + ' belum didukung. Simpan ulang file sebagai .docx atau .xlsx di Word/Excel ya.');
+          return;
+        }
+        if (['docx', 'xlsx', 'csv', 'txt'].indexOf(ext) === -1) {
+          showToast('Format file harus Word (.docx), Excel (.xlsx / .csv), atau Teks (.txt).');
+          return;
+        }
+        showLoader('Membaca & Mencocokkan SOP', 'Menganalisis struktur file "' + name + '"...');
+        var reader = new FileReader();
+        reader.onerror = function () { finishLoader('Gagal baca file'); showToast('Gagal membaca file dari perangkat.'); };
+        reader.onload = function (ev) {
+          var p;
+          if (ext === 'docx') p = parseDocxFile(ev.target.result);
+          else if (ext === 'xlsx') p = parseXlsxFile(ev.target.result);
+          else if (ext === 'csv') p = Promise.resolve(parseCsvText(ev.target.result));
+          else {
+            var lines = String(ev.target.result || '').split(/\r?\n/).map(function (ln, idx) {
+              return { type: 'p', idx: idx + 1, text: ln.trim(), headingLvl: 0, isBold: false, isList: false };
+            }).filter(function (x) { return !!x.text; });
+            p = Promise.resolve({ kind: 'word', blocks: lines });
+          }
+
+          p.then(function (parsed) {
+            impState.fileName = name;
+            impState.parsedRaw = parsed;
+            impState.sheetIdx = 0;
+            applyParsedSheetToImpState();
+            finishLoader('File berhasil dibaca!');
+            renderImportSopModal();
+            var c = countCheckedImport();
+            showToast('Terbaca ' + c.items + ' item SOP (' + impState.stages.length + ' tahap) — silakan konfirmasi centang ✓');
+          }).catch(function (err) {
+            finishLoader('Gagal membaca file');
+            showToast(err.message || 'Gagal membaca isi file.');
+          });
+        };
+        if (ext === 'docx' || ext === 'xlsx') reader.readAsArrayBuffer(file);
+        else reader.readAsText(file, 'UTF-8');
+      }
+
+      function executeSopImport() {
+        var payloads = [];
+        var roleId = impState.roleId;
+
+        if (impState.mode === 'single') {
+          var buckets = { steps: [], rules: [], kpis: [], checklist: [], summary: [] };
+          impState.stages.forEach(function (st) {
+            (st.items || []).forEach(function (it) {
+              var txt = String(it.text || '').trim();
+              if (it.checked && txt && buckets[it.cat]) buckets[it.cat].push(txt);
+            });
+          });
+          var totalSel = buckets.steps.length + buckets.rules.length + buckets.kpis.length + buckets.checklist.length + buckets.summary.length;
+          if (!totalSel) { showToast('Centang minimal 1 item SOP untuk diimpor.'); return; }
+
+          if (impState.targetSopId === '__NEW__') {
+            var ttl = String(impState.newStageTitle || '').trim() || (impState.stages[0] && impState.stages[0].title) || 'Tahap SOP Impor';
+            var sumTxt = buckets.summary.join(' ') || (impState.stages[0] && impState.stages[0].summary) || '';
+            payloads.push({
+              changeNote: 'Import SOP baru "' + ttl + '" dari ' + impState.fileName,
+              data: {
+                id: '', role_id: roleId, stage_order: Math.max(1, Number(impState.newStageOrder) || 1),
+                stage_title: ttl, summary: sumTxt,
+                steps: buckets.steps.join('\n'), rules: buckets.rules.join('\n'),
+                kpis: buckets.kpis.join('\n'), checklist: buckets.checklist.join('\n'), status: 'active'
+              }
+            });
+          } else {
+            var existing = findSop(impState.targetSopId);
+            if (!existing) { showToast('Tahap SOP tujuan tidak ditemukan.'); return; }
+            var mergeField = function (oldStr, newArr) {
+              if (!newArr.length) return oldStr || '';
+              if (impState.mergeMode === 'replace') return newArr.join('\n');
+              var cur = splitLines(oldStr);
+              newArr.forEach(function (line) { if (cur.indexOf(line) === -1) cur.push(line); });
+              return cur.join('\n');
+            };
+            payloads.push({
+              changeNote: 'Import ' + totalSel + ' item SOP ke "' + existing.stage_title + '" dari ' + impState.fileName,
+              data: Object.assign({}, existing, {
+                summary: buckets.summary.length ? (impState.mergeMode === 'replace' ? buckets.summary.join(' ') : ((existing.summary ? existing.summary + ' ' : '') + buckets.summary.join(' '))) : (existing.summary || ''),
+                steps: mergeField(existing.steps, buckets.steps),
+                rules: mergeField(existing.rules, buckets.rules),
+                kpis: mergeField(existing.kpis, buckets.kpis),
+                checklist: mergeField(existing.checklist, buckets.checklist)
+              })
+            });
+          }
+        } else {
+          impState.stages.forEach(function (st) {
+            if (!st.checked) return;
+            var b = { steps: [], rules: [], kpis: [], checklist: [], summary: [] };
+            (st.items || []).forEach(function (it) {
+              var txt = String(it.text || '').trim();
+              if (it.checked && txt && b[it.cat]) b[it.cat].push(txt);
+            });
+            var ttl = String(st.title || '').trim();
+            if (!ttl && !(b.steps.length + b.rules.length + b.kpis.length + b.checklist.length)) return;
+            var finalSum = [String(st.summary || '').trim()].concat(b.summary).filter(Boolean).join(' ');
+            payloads.push({
+              changeNote: 'Import tahap SOP "' + (ttl || 'Tahap Impor') + '" dari ' + impState.fileName,
+              data: {
+                id: '', role_id: roleId, stage_order: Math.max(1, Number(st.order) || 1),
+                stage_title: ttl || ('Tahap SOP #' + st.order), summary: finalSum,
+                steps: b.steps.join('\n'), rules: b.rules.join('\n'),
+                kpis: b.kpis.join('\n'), checklist: b.checklist.join('\n'), status: 'active'
+              }
+            });
+          });
+          if (!payloads.length) { showToast('Centang minimal 1 tahap SOP untuk diimpor.'); return; }
+        }
+
+        var retView = impState.returnView;
+        closeModal();
+        selectedRoleFilter = roleId;
+
+        var seq = Promise.resolve();
+        payloads.forEach(function (pl, idx) {
+          seq = seq.then(function () {
+            return postAdmin({ action: 'saveSop', changeNote: pl.changeNote, data: pl.data },
+              'Mengimpor SOP (' + (idx + 1) + ' / ' + payloads.length + ')');
+          });
+        });
+        seq.then(function () {
+          showToast('Berhasil mengimpor ' + payloads.length + ' tahap SOP dari file ✓');
+          if (retView === 'tasks') renderDailyTasks();
+          else renderSops();
+        }).catch(function () {});
       }
 
       /* =====================================================================
@@ -2586,13 +3710,13 @@
         });
         return buildZipStore(files);
       }
-      function downloadXlsx(filename, sheets) {
+      function downloadXlsx(filename, sheets, toastMsg) {
         var bytes = buildXlsxBytes(sheets);
         var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         var url = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('File Excel (.xlsx) pengajuan dana komisi diunduh ✓');
+        showToast(toastMsg || 'File Excel (.xlsx) pengajuan dana komisi diunduh ✓');
       }
 
       function downloadCsv(filename, headers, rows) {
@@ -2604,7 +3728,11 @@
       function findSop(id) { return (appData.sops || []).filter(function (s) { return s.id === id; })[0] || null; }
       function findScript(id) { return (appData.scripts || []).filter(function (s) { return s.id === id; })[0] || null; }
       function openModal(ttl, body, foot) { byId('modalTitle').textContent = ttl; byId('modalBody').innerHTML = body; byId('modalFoot').innerHTML = foot || ''; byId('editorModal').classList.add('open'); }
-      function closeModal() { byId('editorModal').classList.remove('open'); }
+      function closeModal() {
+        byId('editorModal').classList.remove('open');
+        var mc = document.querySelector('#editorModal .modal-card');
+        if (mc) mc.classList.remove('wide');
+      }
       window.jpsCloseModal = closeModal;
       function openDrawer() { byId('sidebar').classList.add('drawer-open'); byId('sbBackdrop').classList.add('open'); }
       function closeDrawer() { byId('sidebar').classList.remove('drawer-open'); byId('sbBackdrop').classList.remove('open'); }
