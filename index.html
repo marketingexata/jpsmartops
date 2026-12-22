@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta name="theme-color" content="#D91E2A" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="JPS Work" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="manifest" href="./manifest.json" />
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JPS Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <meta name="theme-color" content="#D91E2A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="JPS Work" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  
   <style>
     :root {
       --red: #D91E2A; --red-dark: #B51621; --red-soft: #FEF2F2; --red-border: #FECACA;
@@ -555,7 +556,7 @@
             <span class="user-dot" id="topUserInitial">?</span>
             <span class="u-name-txt" id="topUserName">Tim</span>
           </button>
-          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.14.0</span></button>
+          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.15.0</span></button>
           <button type="button" class="icon-btn sq" id="btnStartTour" title="Putar Ulang Tutorial">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           </button>
@@ -726,7 +727,7 @@
       var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
       var LPK_PORTAL_URL = 'https://marketingexata.github.io/jpsmartops/lpk.html';
       var CS_PHONE = '+62 813-8529-4467';
-      var CACHE_KEY = 'jps_ws_cache_v2140';
+      var CACHE_KEY = 'jps_ws_cache_v2150';
       var MEMBER_KEY = 'jps_selected_member_v21';
       var DRAFT_PREFIX = 'jps_daily_draft_v23_';
       var TOUR_KEY = 'jps_tour_done_v23';
@@ -736,7 +737,7 @@
 
       // Bersihkan sisa cache versi lama
       try {
-        ['jps_ws_cache_v231', 'jps_ws_cache_v263', 'jps_ws_cache_v264', 'jps_guidebook_cache_v262'].forEach(function (k) {
+        ['jps_ws_cache_v231', 'jps_ws_cache_v263', 'jps_ws_cache_v264', 'jps_guidebook_cache_v262', 'jps_ws_cache_v2110', 'jps_ws_cache_v2120', 'jps_ws_cache_v2130', 'jps_ws_cache_v2140'].forEach(function (k) {
           localStorage.removeItem(k);
         });
       } catch (e) {}
@@ -814,7 +815,8 @@
         var pic = (p && p.pic_name) ? ('Bapak/Ibu ' + p.pic_name) : 'Tim';
         var lpk = (p && p.lpk_name) ? p.lpk_name : 'Mitra LPK';
         var uname = (p && p.username) ? p.username : lpk;
-        var pass = (p && p.access_code) ? p.access_code : '-';
+        var isChanged = !!(p && (p.password_changed || !p.access_code));
+        var pass = (!isChanged && p && p.access_code) ? p.access_code : '';
         var email = (p && p.email) ? p.email : '';
         var lines = [
           'Halo ' + pic + ' (' + lpk + ') 👋',
@@ -827,7 +829,9 @@
           LPK_PORTAL_URL,
           '',
           '👤 *Username:* ' + uname,
-          '🔑 *Password Default:* ' + pass
+          isChanged
+            ? '🔑 *Password:* _(Gunakan password pribadi yang telah Anda ubah. Jika lupa, gunakan menu "Lupa Password" di halaman login)_'
+            : ('🔑 *Password Default:* ' + pass)
         ];
         if (email) {
           lines.push('📧 *Email Reset Password:* ' + email);
@@ -835,8 +839,10 @@
         lines.push(
           '',
           '*Cara Login & Keamanan Akun:*',
-          '1. Buka link portal di atas lalu login menggunakan *Username* dan *Password Default* tersebut.',
-          '2. Setelah masuk, Bapak/Ibu dapat langsung mengubah *Username & Password* sendiri melalui menu *Akun (⚙️)* di pojok kanan atas' + (email ? '.' : ' sekaligus mengisi *Email* agar fitur *Lupa Password* aktif.'),
+          isChanged
+            ? '1. Buka link portal di atas lalu login menggunakan *Username* dan password pribadi Anda.'
+            : '1. Buka link portal di atas lalu login menggunakan *Username* dan *Password Default* tersebut.',
+          '2. Setelah masuk, Bapak/Ibu dapat mengubah *Username, Password, Email, maupun Rekening Pencairan Komisi* sendiri melalui menu *Akun & Rekening (⚙️)* di sidebar' + (email ? '.' : ' sekaligus mengisi *Email* agar fitur *Lupa Password* aktif.'),
           '3. Apabila suatu saat lupa password, klik *Lupa Password* di halaman login dan masukkan email yang terdaftar untuk menerima kode reset.',
           '4. Setiap ada siswa membeli kartu, klik *Lapor Terjual*, konfirmasi jumlah kartu, packaging, buku panduan & amplop yang terpakai, lalu kirim foto dokumen siswa ke WA Resmi CS JPS (' + CS_PHONE + ').',
           '',
@@ -848,6 +854,7 @@
       function openLpkWaInviteModal(partner, isJustCreated) {
         var msg = buildLpkInviteMessage(partner);
         var uname = partner.username || partner.lpk_name || '-';
+        var isChanged = !!(partner && (partner.password_changed || !partner.access_code));
         var cleanPhone = normalizePhoneForWa(partner.pic_phone);
         var waHref = cleanPhone
           ? ('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg))
@@ -857,7 +864,9 @@
           (isJustCreated ? '✓ LPK MOU Terdaftar — ' : 'Pesan WA Akses Portal — ') + (partner.lpk_name || ''),
           '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:12px;padding:11px 14px;font-size:.81rem;color:#166534;margin-bottom:10px;">' +
             '<strong>Username:</strong> <span class="mono" style="font-size:.88rem;">' + escapeHtml(uname) + '</span> &nbsp;|&nbsp; ' +
-            '<strong>Password:</strong> <span class="mono" style="font-size:.88rem;">' + escapeHtml(partner.access_code || '-') + '</span><br/>' +
+            '<strong>Password:</strong> ' + (isChanged
+              ? '<span class="pill green" style="font-size:.73rem;">🔒 Sudah diganti LPK (Disembunyikan)</span>'
+              : '<span class="mono" style="font-size:.88rem;">' + escapeHtml(partner.access_code || '-') + '</span>') + '<br/>' +
             (partner.email ? '<strong>Email Reset:</strong> ' + escapeHtml(partner.email) + '<br/>' : '') +
             '<strong>Link Portal:</strong> <a href="' + LPK_PORTAL_URL + '" target="_blank" rel="noopener" style="color:#15803D;font-weight:700;">' + LPK_PORTAL_URL + '</a>' +
           '</div>' +
@@ -868,7 +877,7 @@
           '<button type="button" class="btn-primary" onclick="window.jpsCloseActionModal()">Tutup</button>'
         );
         onId('btnCopyLpkWaWs', 'click', function () {
-          copyPlain(msg, 'Pesan WA beserta Username, Password & Link Portal disalin ✓');
+          copyPlain(msg, isChanged ? 'Pesan WA berisi Username & Link Portal disalin ✓' : 'Pesan WA beserta Username, Password Default & Link Portal disalin ✓');
         });
       }
 
@@ -966,7 +975,7 @@
       /* ===== ROUTING ===== */
       function syncAfterData(isManual) {
         var s = appData.settings || {};
-        byId('versionLabel').textContent = s.current_version || 'v2.14.0';
+        byId('versionLabel').textContent = s.current_version || 'v2.15.0';
         renderVersionTimeline();
         var curMem = getMemberObj(selectedMember);
         if (!isManual) {
@@ -1225,13 +1234,14 @@
         var q = lpkSearch.trim().toLowerCase();
         var filtered = list.filter(function (p) {
           if (!q) return true;
-          return [p.lpk_name, p.username, p.email, p.city, p.pic_name, p.pic_phone, p.access_code, p.mou_status].join(' ').toLowerCase().indexOf(q) !== -1;
+          var searchableCode = (p.password_changed || !p.access_code) ? '' : p.access_code;
+          return [p.lpk_name, p.username, p.email, p.city, p.pic_name, p.pic_phone, searchableCode, p.mou_status].join(' ').toLowerCase().indexOf(q) !== -1;
         });
 
         var el = byId('wsContent');
         el.innerHTML =
           '<div class="ws-page-head">' +
-            '<div><h2>Mitra LPK / SO MOU (' + list.length + ')</h2><p>Daftarkan LPK yang sudah MOU beserta Password Default &amp; Emailnya, lalu salin pesan WhatsApp siap kirim beserta link portal.</p></div>' +
+            '<div><h2>Mitra LPK / SO MOU (' + list.length + ')</h2><p>Daftarkan LPK yang sudah MOU beserta Password Default &amp; Emailnya. Password yang sudah diganti sendiri oleh LPK otomatis disembunyikan demi privasi.</p></div>' +
             '<button type="button" class="btn-primary" id="btnSalesAddLpk">+ Daftarkan LPK MOU</button>' +
           '</div>' +
           '<div class="panel-box">' +
@@ -1242,11 +1252,15 @@
               '<div class="table-wrap"><table><thead><tr><th>Mitra LPK &amp; Kota</th><th>PIC &amp; No. WA</th><th>Akun Login LPK</th><th>Status MOU</th><th>Pesan Undangan WA</th></tr></thead><tbody>' +
               filtered.map(function (p) {
                 var uname = p.username || p.lpk_name || '-';
+                var isPassChanged = !!(p.password_changed || !p.access_code);
+                var passCellHtml = isPassChanged
+                  ? '<div style="margin-top:4px;"><span class="pill green" style="font-size:.69rem;" title="Password sudah diganti oleh LPK — hanya Admin yang dapat melihat">🔒 Sudah diganti LPK</span></div>'
+                  : '<div style="margin-top:3px;"><button type="button" class="code-chip" data-cpcode="' + escapeHtml(p.access_code) + '" title="Salin Password Default">🔑 ' + escapeHtml(p.access_code) + ' 📋</button></div>';
                 return '<tr>' +
                   '<td><strong>' + escapeHtml(p.lpk_name) + '</strong>' + (p.city ? '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(p.city) + '</div>' : '') + '</td>' +
                   '<td>' + escapeHtml(p.pic_name || '-') + (p.pic_phone ? '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(p.pic_phone) + '</div>' : '') + '</td>' +
                   '<td style="font-size:.73rem;line-height:1.45;"><div>User: <strong class="mono">' + escapeHtml(uname) + '</strong></div>' +
-                    '<div style="margin-top:3px;"><button type="button" class="code-chip" data-cpcode="' + escapeHtml(p.access_code) + '" title="Salin Password">🔑 ' + escapeHtml(p.access_code) + ' 📋</button></div>' +
+                    passCellHtml +
                     (p.email ? '<div style="font-size:.69rem;color:var(--muted);margin-top:2px;">📧 ' + escapeHtml(p.email) + '</div>' : '') +
                   '</td>' +
                   '<td><span class="pill ' + (p.mou_status === 'Aktif' ? 'green' : 'amber') + '">' + escapeHtml(p.mou_status || 'Aktif') + '</span></td>' +
@@ -2472,7 +2486,7 @@
       function executePrint(scope) {
         closeModal('printModal');
         var roles = scope === 'all' ? (appData.roles || []) : (appData.roles || []).filter(function (r) { return r.role_id === activeRoleId; });
-        var html = '<div class="p-header"><div><h1>JPS — Dokumen Resmi SOP</h1></div><div style="font-size:8.8pt;text-align:right;">Versi: ' + escapeHtml((appData.settings || {}).current_version || 'v2.14.0') + '</div></div>';
+        var html = '<div class="p-header"><div><h1>JPS — Dokumen Resmi SOP</h1></div><div style="font-size:8.8pt;text-align:right;">Versi: ' + escapeHtml((appData.settings || {}).current_version || 'v2.15.0') + '</div></div>';
         roles.forEach(function (role) {
           var sops = (appData.sops || []).filter(function (x) { return x.role_id === role.role_id; });
           var scs = getRoleScripts(role.role_id);
