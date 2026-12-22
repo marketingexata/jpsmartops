@@ -10,6 +10,7 @@
 
   <meta name="theme-color" content="#D91E2A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="JPS Work" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -2755,20 +2756,24 @@
     })();
 
     if ('serviceWorker' in navigator) {
+      var hadController = !!navigator.serviceWorker.controller;
       var swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (swReloading) return;
+        if (!hadController || swReloading) return;
         swReloading = true;
         window.location.reload();
       });
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
-          reg.update();
-          setInterval(function () { reg.update(); }, 5 * 60 * 1000);
+          var checkUpd = function () {
+            try { reg.update().catch(function () {}); } catch (e) {}
+          };
+          checkUpd();
+          setInterval(checkUpd, 5 * 60 * 1000);
           document.addEventListener('visibilitychange', function () {
-            if (document.visibilityState === 'visible') reg.update();
+            if (document.visibilityState === 'visible') checkUpd();
           });
-        });
+        }).catch(function () {});
       });
     }
   </script>
