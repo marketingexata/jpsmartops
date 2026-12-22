@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar JP Smart — Panduan Mudah &amp; Tes Pemahaman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D91E2A; --red-dark: #B51621; --red-soft: #FEF2F2; --red-border: #FECACA;
+      --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+      --green: #16A34A; --green-dark: #15803D; --green-soft: #F0FDF4; --green-border: #BBF7D0;
+      --blue: #2563EB; --blue-soft: #EFF6FF; --blue-border: #BFDBFE;
+      --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #CBD5E1;
+      --shadow-sm: 0 2px 6px rgba(15,23,42,.05);
+      --shadow-md: 0 14px 32px -12px rgba(15,23,42,.12);
+      --ease: .2s cubic-bezier(.22,1,.36,1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #FFF7F7 0%, #F8FAFC 38%, #FFFFFF 100%);
+      color: var(--text); font-size: 16px; line-height: 1.7;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+
+    /* ===== LOADER PERSENTASE ===== */
+    #loaderOverlay {
+      position: fixed; inset: 0; background: rgba(255,255,255,.97); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity .26s ease, visibility .26s ease;
+    }
+    #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ring-wrap { position: relative; width: 108px; height: 108px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 8; }
+    .ring-progress { fill: none; stroke: var(--red); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 295.31; stroke-dashoffset: 295.31; transition: stroke-dashoffset .2s ease; }
+    .ring-percent { position: absolute; font-size: 1.3rem; font-weight: 800; }
+    .loader-title { font-size: 1rem; font-weight: 800; margin-bottom: 2px; }
+    .loader-status { font-size: .88rem; color: var(--muted); }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      position: sticky; top: 0; z-index: 200; background: rgba(255,255,255,.96);
+      backdrop-filter: blur(10px); border-bottom: 1.5px solid #E2E8F0;
+    }
+    .topbar-inner {
+      max-width: 780px; margin: 0 auto; padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { height: 32px; width: auto; object-fit: contain; display: block; }
+    .brand-fb { width: 36px; height: 36px; border-radius: 10px; background: var(--red); color: #fff; font-weight: 800; font-size: .88rem; display: none; align-items: center; justify-content: center; }
+    .brand-tag { padding: 4px 11px; border-radius: 99px; background: var(--red-soft); color: var(--red-dark); border: 1px solid var(--red-border); font-size: .78rem; font-weight: 800; }
+    .user-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: var(--bg); border: 1.5px solid #E2E8F0; font-size: .82rem; font-weight: 700; }
+
+    /* ===== SIMPLE 4-STEP BAR ===== */
+    .steps-bar { background: var(--surface); border-bottom: 1px solid #E2E8F0; }
+    .steps-inner {
+      max-width: 780px; margin: 0 auto; padding: 10px 16px;
+      display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px;
+    }
+    .st-pill {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 6px; border-radius: 12px; border: 1.5px solid #E2E8F0;
+      background: var(--bg); color: var(--muted); font-size: .78rem; font-weight: 700; text-align: center;
+    }
+    .st-pill.active { background: var(--red-soft); border-color: var(--red); color: var(--red-dark); }
+    .st-pill.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+
+    /* ===== MAIN SINGLE-COLUMN FOCUS CONTAINER ===== */
+    .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px 88px; }
+    .card {
+      background: var(--surface); border: 1.5px solid #E2E8F0; border-radius: 22px;
+      padding: 24px 22px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .card-hero {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF5F5 100%);
+      border: 2px solid var(--red-border);
+    }
+
+    h1 { font-size: 1.55rem; font-weight: 800; line-height: 1.3; margin-bottom: 8px; }
+    h2 { font-size: 1.28rem; font-weight: 800; line-height: 1.35; margin-bottom: 8px; }
+    h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.4; margin-bottom: 6px; }
+    p.lead { font-size: 1rem; color: var(--muted); line-height: 1.68; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 99px; font-size: .8rem; font-weight: 800; }
+    .badge.red { background: var(--red-soft); color: var(--red-dark); border: 1px solid var(--red-border); }
+    .badge.green { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); }
+    .badge.amber { background: var(--amber-soft); color: #92400E; border: 1px solid var(--amber-border); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
+    .badge.gray { background: var(--bg); color: var(--muted); border: 1px solid #CBD5E1; }
+
+    /* ===== BIG FRIENDLY BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 52px; padding: 12px 22px; border-radius: 14px; border: none;
+      font-family: inherit; font-size: .96rem; font-weight: 800; cursor: pointer;
+      text-decoration: none; transition: var(--ease);
+    }
+    .btn-red { background: var(--red); color: #fff; box-shadow: 0 10px 22px -8px rgba(217,30,42,.5); }
+    .btn-red:hover:not(:disabled) { background: var(--red-dark); transform: translateY(-1px); }
+    .btn-red:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .btn-green { background: var(--green); color: #fff; box-shadow: 0 10px 22px -8px rgba(22,163,74,.45); }
+    .btn-green:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 2px solid #CBD5E1; }
+    .btn-outline:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .btn-voice {
+      min-height: 44px; padding: 8px 15px; border-radius: 12px; font-size: .88rem; font-weight: 800;
+      background: var(--blue-soft); color: var(--blue); border: 1.5px solid var(--blue-border);
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-family: inherit; transition: var(--ease);
+    }
+    .btn-voice:hover { background: var(--blue); color: #fff; }
+    .btn-voice.speaking { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* ===== FORM INPUTS (LARGE & CLEAR) ===== */
+    .fg { margin-bottom: 16px; }
+    .flbl { display: block; font-size: .95rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .fhint { font-size: .82rem; color: var(--muted); margin-top: 5px; }
+    .finp, .fsel {
+      width: 100%; min-height: 52px; padding: 12px 15px; border-radius: 14px;
+      border: 2px solid #CBD5E1; background: var(--surface); font-family: inherit;
+      font-size: 1rem; color: var(--text); outline: none; transition: var(--ease);
+    }
+    .finp:focus, .fsel:focus { border-color: var(--red); box-shadow: 0 0 0 4px rgba(217,30,42,.12); }
+    .soc-grid { display: grid; grid-template-columns: 165px 1fr; gap: 10px; }
+
+    /* ===== VISUAL INFO BLOCKS ===== */
+    .journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 16px; }
+    .j-box { background: var(--bg); border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 14px; text-align: center; }
+    .j-icon { font-size: 1.8rem; margin-bottom: 4px; display: block; }
+    .j-box strong { display: block; font-size: .92rem; margin-bottom: 2px; }
+    .j-box span { font-size: .8rem; color: var(--muted); }
+
+    .slide-prog-wrap { margin-bottom: 14px; }
+    .slide-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .prog-track { height: 12px; width: 100%; background: #E2E8F0; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #EF4444, #D91E2A); border-radius: 99px; transition: width .35s ease; }
+    .prog-fill.full { background: linear-gradient(90deg, #22C55E, #16A34A); }
+    .dot-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .s-dot {
+      flex: 1; min-width: 40px; height: 34px; border-radius: 10px; border: 1.5px solid #CBD5E1;
+      background: var(--surface); font-family: inherit; font-size: .82rem; font-weight: 800; color: var(--muted); cursor: pointer;
+    }
+    .s-dot.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .s-dot.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .big-point {
+      display: flex; align-items: flex-start; gap: 13px; padding: 15px 16px; border-radius: 16px;
+      border: 1.5px solid #E2E8F0; background: var(--bg); margin-bottom: 11px;
+    }
+    .bp-emoji { font-size: 1.75rem; line-height: 1.1; flex-shrink: 0; margin-top: 2px; }
+    .bp-body strong { display: block; font-size: 1rem; margin-bottom: 2px; color: var(--text); }
+    .bp-body p { font-size: .93rem; color: var(--muted); }
+
+    .callout-box {
+      border-radius: 16px; padding: 15px 17px; margin-top: 12px; font-size: .94rem; line-height: 1.65;
+    }
+    .callout-box.red { background: var(--red-soft); border: 1.5px solid var(--red-border); color: #7F1D1D; }
+    .callout-box.green { background: var(--green-soft); border: 1.5px solid var(--green-border); color: #14532D; }
+    .callout-box.blue { background: var(--blue-soft); border: 1.5px solid var(--blue-border); color: #1E3A8A; }
+    .callout-box.amber { background: var(--amber-soft); border: 1.5px solid var(--amber-border); color: #78350F; }
+
+    .choice-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .c-tab {
+      flex: 1; min-width: 140px; min-height: 46px; padding: 9px 13px; border-radius: 12px;
+      border: 2px solid #CBD5E1; background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; transition: var(--ease);
+    }
+    .c-tab.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .do-dont-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 10px; }
+    .dont-card { background: var(--red-soft); border: 2px solid var(--red-border); border-radius: 16px; padding: 16px; color: #7F1D1D; font-size: .94rem; }
+    .do-card { background: var(--green-soft); border: 2px solid var(--green-border); border-radius: 16px; padding: 16px; color: #14532D; font-size: .94rem; }
+    .dont-card h4, .do-card h4 { font-size: .92rem; font-weight: 800; margin-bottom: 6px; }
+
+    .month-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 12px 0; }
+    .month-card { border-radius: 16px; padding: 15px; text-align: center; border: 2px solid var(--green-border); background: var(--green-soft); color: #14532D; }
+    .month-card.pick { border-color: var(--amber-border); background: var(--amber-soft); color: #78350F; }
+    .month-card .m-big { font-size: 1.15rem; font-weight: 800; margin: 4px 0; }
+    .month-card p { font-size: .84rem; line-height: 1.48; }
+
+    .fee-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 12px 0; }
+    .fee-tile { border: 1.5px solid #CBD5E1; border-radius: 16px; padding: 14px; background: var(--bg); }
+    .fee-price { font-size: 1.25rem; font-weight: 800; color: var(--red); margin: 4px 0; }
+    .fee-price.free { color: var(--green-dark); }
+    .fee-tile p { font-size: .83rem; color: var(--muted); line-height: 1.48; }
+
+    .slide-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 20px; padding-top: 16px; border-top: 1.5px solid #F1F5F9; }
+
+    /* ===== EXAM UI (CLEAN, CALM, EASY TO TAP) ===== */
+    .exam-bar {
+      position: sticky; top: 58px; z-index: 160;
+      background: rgba(255,255,255,.97); backdrop-filter: blur(8px);
+      border: 2px solid #E2E8F0; border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+    .timer-pill {
+      padding: 7px 14px; border-radius: 12px; background: var(--green-soft); border: 1.5px solid var(--green-border);
+      color: var(--green-dark); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.08rem; font-weight: 800;
+    }
+    .timer-pill.warn { background: var(--amber-soft); border-color: var(--amber); color: #92400E; }
+    .timer-pill.danger { background: var(--red); border-color: var(--red-dark); color: #fff; animation: pulseT 1s infinite; }
+    @keyframes pulseT { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+
+    .q-title { font-size: 1.12rem; font-weight: 800; line-height: 1.62; margin: 14px 0 18px; color: var(--text); }
+    .opt-stack { display: flex; flex-direction: column; gap: 11px; }
+    .opt-card {
+      width: 100%; text-align: left; display: flex; align-items: flex-start; gap: 13px;
+      min-height: 60px; padding: 14px 16px; border-radius: 15px; border: 2px solid #CBD5E1;
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: .96rem;
+      line-height: 1.55; cursor: pointer; transition: var(--ease);
+    }
+    .opt-card:hover { border-color: var(--red-border); background: #FFFBFB; }
+    .opt-card.selected { border-color: var(--red); background: var(--red-soft); box-shadow: 0 8px 18px -10px rgba(217,30,42,.5); }
+    .opt-ltr {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--bg); border: 1.5px solid #CBD5E1;
+      font-weight: 800; font-size: .92rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .opt-card.selected .opt-ltr { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .num-drawer {
+      background: var(--surface); border: 1.5px solid #E2E8F0; border-radius: 16px;
+      padding: 13px 16px; margin-top: 14px;
+    }
+    .num-drawer summary { cursor: pointer; font-weight: 800; font-size: .92rem; color: var(--text); }
+    .num-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+    .num-btn {
+      height: 42px; border-radius: 11px; border: 2px solid #CBD5E1; background: var(--bg);
+      font-family: inherit; font-size: .9rem; font-weight: 800; color: var(--muted); cursor: pointer;
+    }
+    .num-btn.answered { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .num-btn.current { background: var(--red); border-color: var(--red); color: #fff; }
+
+    /* ===== RESULT ===== */
+    .res-hero {
+      border-radius: 22px; padding: 28px 22px; text-align: center; margin-bottom: 16px;
+      border: 2.5px solid var(--green-border); background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%);
+    }
+    .res-hero.fail { border-color: var(--red-border); background: linear-gradient(135deg, #FEF2F2 0%, #FFFFFF 100%); }
+    .res-score { font-size: 3.4rem; font-weight: 800; line-height: 1.05; margin: 8px 0; color: var(--green-dark); }
+    .res-hero.fail .res-score { color: var(--red); }
+
+    .dim-stack { display: flex; flex-direction: column; gap: 11px; margin-bottom: 16px; }
+    .dim-row { background: var(--surface); border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 15px 18px; }
+    .dim-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; font-weight: 800; font-size: .95rem; }
+
+    .wrong-card {
+      border: 1.5px solid var(--red-border); border-radius: 15px; padding: 15px 16px;
+      margin-bottom: 10px; background: #FFFDFD; font-size: .92rem;
+    }
+
+    .action-stack { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 16px; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0F172A; color: #fff; padding: 11px 20px; border-radius: 99px; font-size: .88rem; font-weight: 700; opacity: 0; pointer-events: none; z-index: 3000; transition: all .26s ease; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== PRINT CERTIFICATE ===== */
+    #printCertArea { display: none; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff !important; }
+      #loaderOverlay, .topbar, .steps-bar, #appRoot, #toast { display: none !important; }
+      #printCertArea { display: block !important; padding: 12mm; }
+      .cert-frame { border: 3px double #D91E2A; border-radius: 16px; padding: 24px 28px; }
+      .cert-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #D91E2A; padding-bottom: 12px; margin-bottom: 18px; }
+      .cert-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: .88rem; }
+      .cert-table th { background: #D91E2A; color: #fff; padding: 8px 10px; border: 1px solid #D91E2A; text-align: left; }
+      .cert-table td { padding: 8px 10px; border: 1px solid #CBD5E1; }
+    }
+
+    @media (max-width: 720px) {
+      .journey-grid, .do-dont-grid, .month-grid, .fee-grid, .soc-grid { grid-template-columns: 1fr; }
+      .st-pill { font-size: .68rem; padding: 7px 4px; flex-direction: column; gap: 2px; }
+      .card { padding: 18px 16px; }
+      .slide-nav { flex-direction: column-reverse; align-items: stretch; }
+      .slide-nav .btn { width: 100%; }
+      .action-stack { flex-direction: column; }
+      .action-stack .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER PERSENTASE -->
+  <div id="loaderOverlay" role="status" aria-live="polite">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="47"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
+      </svg>
+      <div class="ring-percent" id="ringPercent">0%</div>
+    </div>
+    <div class="loader-title" id="loaderTitle">Menyiapkan Halaman Belajar</div>
+    <div class="loader-status" id="loaderStatus">Sebentar ya, materi sedang dibuka...</div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JP Smart" class="brand-logo" onerror="this.style.display='none';document.getElementById('brandFb').style.display='flex';" />
+        <div id="brandFb" class="brand-fb">JPS</div>
+        <span class="brand-tag">Belajar JP Smart</span>
+      </div>
+      <span class="user-chip" id="topUser" style="display:none;">👤 <span id="topUserTxt">-</span></span>
+    </div>
+  </header>
+
+  <!-- 4-STEP BAR -->
+  <div class="steps-bar">
+    <div class="steps-inner" id="stepsBar"></div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <main class="wrap" id="appRoot"></main>
+
+  <!-- PRINT CERTIFICATE -->
+  <div id="printCertArea"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
+      var SESSION_KEY = 'jps_onboarding_umum_simple_v2';
+      var PASS_MIN = 80; // Minimal 12 dari 15 benar
+      var EXAM_SECONDS = 20 * 60;
+
+      var QUESTION_BANK = [
+  {
+    "id": "BU-01",
+    "dim": "brand",
+    "q": "Calon pembeli tanya: 'Kenapa beli JP Smart di Indonesia? Di bandara Jepang kan ada kartu lebih murah.' Jawaban mana yang paling benar dan jujur?",
+    "opts": [
+      "JP Smart aktif sejak dari Indonesia pakai sinyal Docomo, ada CS Bahasa Indonesia, dan ada pilihan nomor Jepang.",
+      "Semua kartu bandara Jepang pasti mati setelah 7 hari dan cuma bisa dipakai di kota Tokyo.",
+      "Kalau beli hari ini, biaya ¥3.300 bisa didiskon separuh plus gratis internet sampai 4 bulan pertama.",
+      "Beli JP Smart tidak perlu kirim foto KTP, Paspor, atau email sama sekali jadi jauh lebih gampang."
+    ],
+    "ans": 0,
+    "exp": "Keunggulan jujur JP Smart: bisa aktif sejak dari Indonesia, pakai jaringan luas NTT Docomo, dibantu CS Bahasa Indonesia, dan ada pilihan Call SIM (nomor Jepang). Kita tidak boleh memberi info salah soal kartu lain atau janji diskon palsu."
+  },
+  {
+    "id": "BU-02",
+    "dim": "brand",
+    "q": "Kamu baru pertama kali chat pengurus LPK lewat WhatsApp untuk kenalan. Cara mana yang SALAH dan bisa merusak nama baik JP Smart?",
+    "opts": [
+      "Menyapa sopan pakai nama pengurus LPK lalu tawarkan info soal persiapan internet siswa.",
+      "Langsung kirim daftar harga panjang berulang kali ke banyak nomor tanpa izin dan tanpa jeda.",
+      "Kirim pesan di jam kerja yang wajar lalu tanya jadwal luang 15 menit untuk ngobrol singkat.",
+      "Beri tahu manfaat siswa punya nomor telepon Jepang sejak awal supaya gampang buat rekening bank di Jepang."
+    ],
+    "ans": 1,
+    "exp": "Chat pertama harus sopan, personal, dan memberi info berguna dulu. Langsung lempar daftar harga atau kirim pesan berulang tanpa jeda bikin orang tidak nyaman dan nomor WA bisa diblokir."
+  },
+  {
+    "id": "BU-03",
+    "dim": "brand",
+    "q": "Pelanggan di Jepang marah di chat karena kaget ada tagihan bulan ke-3. Ia mengira kartunya gratis terus. Apa sikap paling benar?",
+    "opts": [
+      "Bilang ke pelanggan kalau bagian Sales memang sering lupa menjelaskan, lalu suruh komplain ke Sales.",
+      "Kirim link aturan resmi bahasa Jepang saja supaya pelanggan baca sendiri kesalahannya.",
+      "Minta maaf ramah, jelaskan aturan gratis 2 bulan & boleh berhenti gratis di bulan ke-3, lalu bantu pilihannya.",
+      "Janji langsung menghapus tagihan bulan ke-3 di chat hari itu juga supaya pelanggan cepat tenang."
+    ],
+    "ans": 2,
+    "exp": "Kita semua adalah satu wajah JP Smart. Jangan pernah menyalahkan rekan kerja di depan pelanggan atau berjanji menghapus tagihan seenaknya. Tetap ramah, jelaskan aturan yang benar, dan bantu jalan keluarnya."
+  },
+  {
+    "id": "BU-04",
+    "dim": "brand",
+    "q": "Kenapa kita wajib teliti cek foto KTP/Paspor pelanggan sekaligus menjaga fotonya agar tidak bocor ke orang lain?",
+    "opts": [
+      "Supaya foto KTP dan Paspor pelanggan bisa diunggah di Instagram kantor sebagai bukti nyata pembelian.",
+      "Supaya bagian kirim barang tahu warna amplop apa yang cocok dipakai untuk rumah pelanggan.",
+      "Karena aturan Jepang mewajibkan kita kirim salinan paspor siswa ke semua LPK lain sebelum aktif.",
+      "Supaya pendaftaran tidak ditolak sistem, dan pelanggan merasa aman karena data pribadinya dijaga."
+    ],
+    "ans": 3,
+    "exp": "Foto yang jelas membuat pendaftaran kartu cepat beres tanpa bolak-balik. Menjaga rahasia KTP/Paspor membuat siswa dan LPK makin percaya pada JP Smart."
+  },
+  {
+    "id": "BU-05",
+    "dim": "brand",
+    "q": "Kamu bukan bagian CS. Pembeli lama chat ke WA pribadimu dari bandara Jepang karena internet belum nyala dan memaksa Video Call sekarang juga. Apa yang harus kamu lakukan?",
+    "opts": [
+      "Tenangkan dengan ramah, arahkan ke WA Resmi CS (+62 813-8529-4467) yang punya video panduan HP, lalu kabari tim CS.",
+      "Langsung angkat Video Call dari HP pribadimu selama 20 menit lalu pandu seingatmu tanpa cek jenis HP-nya.",
+      "Biarkan pesannya sampai besok pagi karena urusan sinyal bukan tugas kerjamu di kantor.",
+      "Suruh pembeli cabut kartunya dan beli kartu baru di bandara, lalu janjikan uangnya diganti penuh oleh kantor."
+    ],
+    "ans": 0,
+    "exp": "Urusan teknis internet dan pengaturan HP harus satu pintu lewat WA Resmi CS (+62 813-8529-4467) pakai video panduan resmi, bukan Video Call pribadi. Tapi kita tetap harus ramah dan cepat menyambungkan ke CS."
+  },
+  {
+    "id": "BU-06",
+    "dim": "produk",
+    "q": "Andi mau magang 3 tahun di Jepang. Ia butuh internet sekaligus mau buka rekening bank Jepang dan daftar alamat rumah. Kartu mana yang paling cocok untuk Andi?",
+    "opts": [
+      "Data SIM 50GB, karena semua kartu data tetap punya nomor telepon Jepang untuk SMS bank.",
+      "Call SIM 50GB, karena selain internet juga punya nomor telepon Jepang untuk urusan bank dan alamat.",
+      "Data SIM 20GB, karena hanya kartu Data SIM yang bisa dipakai berbagi hotspot ke HP lain.",
+      "Tunggu 3 bulan di Jepang dulu karena Call SIM hanya bisa dibeli kalau sudah punya rekening bank Jepang."
+    ],
+    "ans": 1,
+    "exp": "Call SIM punya internet + nomor telepon Jepang yang penting untuk buka bank, daftar alamat, dan urusan kerja di Jepang. Data SIM hanya internet saja (tidak ada nomor telepon). Keduanya sama-sama bisa hotspot."
+  },
+  {
+    "id": "BU-07",
+    "dim": "produk",
+    "q": "Syarat foto untuk daftar JP Smart SIM berbeda antara yang masih di Indonesia dan yang sudah di Jepang. Pasangan mana yang 100% BENAR?",
+    "opts": [
+      "Di Indonesia: KTP, tiket pesawat, surat LPK. Di Jepang: Paspor dan buku tabungan bank.",
+      "Di Indonesia maupun di Jepang sama-sama wajib kirim KTP, Paspor, dan Zairyu Card sekaligus.",
+      "Di Indonesia: KTP, Paspor, dan email aktif. Di Jepang: Zairyu Card depan-belakang dan email aktif.",
+      "Di Indonesia: cukup foto KTP dan nomor WA saja. Di Jepang: cukup foto Zairyu Card depan saja."
+    ],
+    "ans": 2,
+    "exp": "Ingat pasangan wajibnya: kalau masih di Indonesia butuh KTP + Paspor halaman identitas + email aktif. Kalau sudah di Jepang butuh Zairyu Card (KTP orang asing di Jepang) depan-belakang + email aktif."
+  },
+  {
+    "id": "BU-08",
+    "dim": "produk",
+    "q": "Rina baru pakai Call SIM JP Smart di Jepang. Saat mau daftar aplikasi LINE, tiba-tiba muncul nama akun orang lain di nomor Jepangnya. Penjelasan mana yang benar?",
+    "opts": [
+      "Itu artinya gudang Indonesia salah kirim kartu bekas orang lain jadi kartu harus segera diganti gratis.",
+      "Nomor JP Smart memang selamanya tidak bisa dipakai daftar LINE, jadi Rina harus pakai nomor Indonesia.",
+      "Rina boleh langsung masuk ke akun LINE itu lalu ganti nama dan hapus semua kontak pemilik lama.",
+      "Nomor Docomo lama memang dipakai ulang resmi; klik 'Bukan, itu bukan saya' atau hubungi CS LINE."
+    ],
+    "ans": 3,
+    "exp": "Di Jepang, nomor yang sudah tidak dipakai pemilik lama memang didaur ulang resmi oleh operator NTT Docomo. Caranya cukup klik 'Bukan, itu bukan saya' saat daftar LINE atau hubungi bantuan LINE untuk melepas akun lama."
+  },
+  {
+    "id": "BU-09",
+    "dim": "produk",
+    "q": "Apa bedanya cara kirim paket untuk pembeli SIM Fisik dengan pembeli e-SIM (kartu tanpa fisik)?",
+    "opts": [
+      "SIM Fisik dikirim pakai amplop + Kartu QR panduan HP; e-SIM dikirim digital tanpa amplop fisik.",
+      "SIM Fisik dan e-SIM sama-sama dikirim pakai amplop dan kotak kemasan lewat kurir supaya ada bukti resi.",
+      "Kartu QR hanya dimasukkan untuk iPhone saja; e-SIM tetap dikirim amplop kosong berisi kertas QR.",
+      "Kartu QR dipakai untuk diskon bulan ke-3; setiap pembeli e-SIM wajib dikirim satu SIM fisik cadangan."
+    ],
+    "ans": 0,
+    "exp": "Setiap paket SIM Fisik WAJIB diselipi Kartu QR (panduan cara atur internet HP + nomor WA CS). Sedangkan e-SIM adalah kartu digital, jadi tidak pernah dikirim dalam amplop fisik."
+  },
+  {
+    "id": "BU-10",
+    "dim": "produk",
+    "q": "Pembeli pakai HP Android buatan China (seperti Xiaomi/Oppo) di Jepang. Sinyal 4G sudah penuh, tapi internet tidak jalan dan SMS bank tidak masuk. Langkah pertama yang benar adalah...",
+    "opts": [
+      "Suruh pembeli ganti kartu fisik baru bayar ¥3.300 karena sinyal 4G tanpa internet tandanya kartu rusak.",
+      "Kirim panduan APN Android China + panduan SMS (IMS), suruh restart HP 1x, lalu cek foto layarnya.",
+      "Suruh pembeli langsung chat pusat Jepang (CoeNova) cukup sebut nama panggilan tanpa coba atur HP.",
+      "Suruh pembeli hapus semua data di HP (reset pabrik) sebelum mencoba memasukkan ulang kartu SIM."
+    ],
+    "ans": 1,
+    "exp": "Kalau sinyal 4G sudah ada tapi internet/SMS belum jalan di Android China, biasanya hanya perlu atur APN khusus Android China, nyalakan Roaming/VoLTE, atur IMS untuk SMS, restart HP 1x, dan cek screenshot layarnya dulu. Kalau masih gagal, baru kirim ke pusat CoeNova dengan data lengkap."
+  },
+  {
+    "id": "BU-11",
+    "dim": "skema",
+    "q": "Sebelum pembeli transfer uang untuk promo ¥3.300, penjelasan mana yang paling jujur dan wajib disampaikan?",
+    "opts": [
+      "Bayar ¥3.300 sekali saja di awal, setelah itu gratis internet terus selama di Jepang tanpa tagihan lagi.",
+      "Uang ¥3.300 itu cuma biaya kirim kartu saja, jadi di bulan ke-1 dan ke-2 tetap harus bayar kuota lagi.",
+      "¥3.300 sudah gratis 2 bulan pertama; bulan ke-3 baru bayar kalau lanjut, atau boleh berhenti gratis.",
+      "Kalau sudah bayar ¥3.300 di awal, pembeli wajib lanjut minimal 1 tahun penuh dan kena denda kalau berhenti."
+    ],
+    "ans": 2,
+    "exp": "Wajib jujur sejak sebelum pembeli bayar: ¥3.300 sudah termasuk gratis internet 2 bulan pertama. Di bulan ke-3 baru mulai bayar bulanan jika mau lanjut, atau boleh berhenti gratis tanpa denda saat tagihan bulan ke-3 keluar."
+  },
+  {
+    "id": "BU-12",
+    "dim": "skema",
+    "q": "Budi mau daftar bayar otomatis (Autodebit) pakai kartu Visa/Mastercard di website MyPage supaya tidak lupa bayar. Aturan tulis nama kartu dan jadwal pengingat saldonya yang BENAR adalah...",
+    "opts": [
+      "Nama ditulis huruf kecil pakai spasi sesuai KTP; uang ditarik tgl 1–5 jadi diingatkan tgl 28–30.",
+      "Nama ditulis huruf Jepang Katakana; uang ditarik tgl 10–15 dengan syarat saldo 3 kali lipat tagihan.",
+      "Staf kantor Indonesia yang mendaftarkan pakai foto kartu dan PIN ATM Budi; uang ditarik tgl 15–20.",
+      "Nama HURUF BESAR tanpa spasi + 3 angka belakang; uang ditarik tgl 25–30 jadi diingatkan tgl 20–24."
+    ],
+    "ans": 3,
+    "exp": "Di website MyPage, nama kartu Visa/Mastercard wajib HURUF BESAR SEMUA tanpa spasi (contoh: BUDISANTOSO) + 3 angka keamanan di belakang kartu. Karena uang ditarik otomatis tanggal 25–30, CS mengingatkan jaga saldo pada tanggal 20–24."
+  },
+  {
+    "id": "BU-13",
+    "dim": "skema",
+    "q": "Cek 3 biaya layanan JP Smart di Jepang ini: (1) Pindah e-SIM ke HP baru, (2) Ubah Data SIM jadi Call SIM di MyPage, (3) Ganti SIM fisik rusak/hilang. Urutan biaya yang BENAR adalah...",
+    "opts": [
+      "(1) ¥1.100 • (2) Gratis (dikirim SIM fisik) • (3) ¥3.300",
+      "(1) Gratis • (2) ¥1.100 langsung aktif • (3) ¥3.300",
+      "(1) ¥3.300 • (2) ¥3.300 kontrak baru • (3) ¥1.100",
+      "(1) ¥1.100 • (2) ¥2.200 • (3) Gratis di bawah 6 bulan"
+    ],
+    "ans": 0,
+    "exp": "Ingat 3 angka resminya: pindah/buat ulang e-SIM = ¥1.100; ubah Data SIM ke Call SIM di MyPage = Gratis (dikirim SIM fisik 2–3 hari); ganti kartu SIM fisik rusak/hilang = ¥3.300."
+  },
+  {
+    "id": "BU-14",
+    "dim": "skema",
+    "q": "Siti pakai e-SIM JP Smart dan baru beli HP baru di Jepang. Ia mau langsung menghapus e-SIM di HP lamanya lalu memindai ulang kode QR dari email lama. Nasihat mana yang benar?",
+    "opts": [
+      "Boleh langsung hapus e-SIM lama lalu pindai lagi QR email pertama, karena satu QR bisa untuk 3 HP.",
+      "Jangan dihapus sembarangan; buat ulang e-SIM di MyPage pakai kode EID HP baru (¥1.100) + Wi-Fi lancar.",
+      "Tunggu saja bulan ke-3 selesai, nanti e-SIM otomatis pindah sendiri ke HP baru tanpa kode EID.",
+      "Pengguna e-SIM tidak bisa pindah HP di Jepang, jadi Siti harus berhenti dan beli nomor baru."
+    ],
+    "ans": 1,
+    "exp": "Kode QR e-SIM lama tidak bisa dipindai ulang di HP baru. Jangan hapus e-SIM yang sedang aktif sembarangan; ajukan penerbitan ulang di MyPage pakai kode EID HP baru (biaya ¥1.100) dan pastikan tersambung Wi-Fi yang lancar saat pasang."
+  },
+  {
+    "id": "BU-15",
+    "dim": "skema",
+    "q": "Jika JP Smart menitipkan kartu ke LPK mitra, kapan komisi penjualan resmi menjadi hak LPK dan siap dicairkan?",
+    "opts": [
+      "Langsung cair pada hari kartu dititipkan begitu surat serah terima ditandatangani pengurus LPK.",
+      "LPK cukup kirim kira-kira jumlah kartu laku di akhir tahun tanpa mencatat nomor seri kartunya.",
+      "Batas titip 60 hari; klik 'Lapor Terjual' masih perkiraan, komisi siap cair setelah 'Diregistrasi'.",
+      "Komisi baru cair setelah siswa melunasi tagihan bulan ke-6 berturut-turut pakai Autodebit."
+    ],
+    "ans": 2,
+    "exp": "Kartu titipan di LPK dicatat per nomor seri (ICCID) dengan batas waktu standar 60 hari. Saat LPK klik 'Lapor Terjual', statusnya baru perkiraan. Komisi baru sah dan siap cair setelah tim JPS menyelesaikan pendaftaran kartu (status Diregistrasi)."
+  }
+];
+
+      var VOICE_EXAMPLES = [
+        {
+          id: 'lpk',
+          label: '1. Chat Pengurus LPK',
+          dont: 'Langsung kirim daftar harga panjang dan kirim pesan sama berkali-kali tanpa izin dan tanpa jeda.',
+          doIt: 'Sapa sopan pakai nama pengurus LPK, kenalkan diri dari JP Smart, lalu tawarkan info berguna soal internet siswa.'
+        },
+        {
+          id: 'marah',
+          label: '2. Pembeli Marah Bulan ke-3',
+          dont: 'Menyalahkan rekan Sales di depan pembeli atau asal janji menghapus tagihan padahal tidak boleh.',
+          doIt: 'Minta maaf dengan ramah, jelaskan ulang aturan gratis 2 bulan & boleh berhenti gratis di bulan ke-3, lalu bantu pilihannya.'
+        },
+        {
+          id: 'vc',
+          label: '3. Minta Video Call Pribadi',
+          dont: 'Langsung angkat Video Call dari HP pribadi (kalau bukan CS) atau membiarkan pesan tanpa balasan.',
+          doIt: 'Tenangkan dengan sopan, arahkan ke WA Resmi CS (+62 813-8529-4467) yang punya video panduan HP, lalu kabari tim CS.'
+        }
+      ];
+
+      var state = {
+        step: 0, // 0: Isi Data, 1: 6 Kartu Belajar, 2: Tes 15 Soal, 3: Hasil Nilai
+        name: '',
+        wa: '',
+        socPlat: 'Instagram',
+        socHandle: '',
+        slideIdx: 0, // 0..5
+        visitedSlides: { 0: true },
+        uiVoice: 'lpk',
+        uiDoc: 'id', // 'id' | 'jp'
+        exam: null,
+        result: null
+      };
+
+      var timerInt = null;
+      var CIRC = 2 * Math.PI * 47, lTimer = null, curPct = 0;
+
+      function byId(id) { return document.getElementById(id); }
+      function onId(id, ev, fn) { var el = byId(id); if (el) el.addEventListener(ev, fn); }
+      function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+      var toastTmr = null;
+      function showToast(m) {
+        var e = byId('toast');
+        e.textContent = m;
+        e.classList.add('show');
+        clearTimeout(toastTmr);
+        toastTmr = setTimeout(function () { e.classList.remove('show'); }, 3000);
+      }
+
+      /* ===== SUARA BACA OTOMATIS (RAMAH LITERASI RENDAH) ===== */
+      var isSpeaking = false;
+      function stopSpeech() {
+        isSpeaking = false;
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+        document.querySelectorAll('.btn-voice').forEach(function (b) {
+          b.classList.remove('speaking');
+          b.textContent = b.getAttribute('data-idle') || '🔊 Bacakan Suara';
+        });
+      }
+      function toggleSpeech(text, btnEl) {
+        if (!window.speechSynthesis) {
+          showToast('Browser di HP ini belum mendukung fitur baca suara.');
+          return;
+        }
+        if (isSpeaking) {
+          stopSpeech();
+          return;
+        }
+        stopSpeech();
+        var utter = new SpeechSynthesisUtterance(String(text || ''));
+        utter.lang = 'id-ID';
+        utter.rate = 0.94;
+        utter.onend = function () { stopSpeech(); };
+        utter.onerror = function () { stopSpeech(); };
+        isSpeaking = true;
+        if (btnEl) {
+          btnEl.classList.add('speaking');
+          btnEl.textContent = '⏹ Berhenti Membaca';
+        }
+        window.speechSynthesis.speak(utter);
+      }
+
+      /* ===== LOADER ===== */
+      function setLoader(p, st, ttl) {
+        curPct = Math.min(100, Math.max(0, Math.round(p)));
+        byId('ringProgress').style.strokeDashoffset = CIRC - (curPct / 100) * CIRC;
+        byId('ringPercent').textContent = curPct + '%';
+        if (st) byId('loaderStatus').textContent = st;
+        if (ttl) byId('loaderTitle').textContent = ttl;
+      }
+      function showLoader(ttl, st) {
+        clearInterval(lTimer);
+        byId('loaderOverlay').classList.remove('hidden');
+        setLoader(20, st || 'Sebentar ya...', ttl || 'Memproses');
+        lTimer = setInterval(function () { if (curPct < 65) setLoader(curPct + 12); else if (curPct < 90) setLoader(curPct + 4); }, 85);
+      }
+      function finishLoader(st, cb) {
+        clearInterval(lTimer);
+        setLoader(100, st || 'Siap!');
+        setTimeout(function () {
+          byId('loaderOverlay').classList.add('hidden');
+          if (typeof cb === 'function') cb();
+        }, 210);
+      }
+
+      /* ===== SESSION ===== */
+      function saveSession() {
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function restoreSession() {
+        try {
+          var raw = sessionStorage.getItem(SESSION_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = Object.assign(state, parsed);
+            state.visitedSlides = Object.assign({ 0: true }, parsed.visitedSlides || {});
+          }
+        } catch (e) {}
+      }
+
+      function normalizeWa(raw) {
+        var d = String(raw || '').replace(/\D/g, '');
+        if (!d) return '';
+        if (d.indexOf('0') === 0) d = '62' + d.slice(1);
+        return d;
+      }
+      function formatSosmed() {
+        var h = String(state.socHandle || '').trim();
+        if (!h) return '-';
+        return (state.socPlat ? (state.socPlat + ': ') : '') + h;
+      }
+
+      /* ===== ACAK SOAL & ACAK PILIHAN A-D ===== */
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+      function buildExam() {
+        var qs = shuffle(QUESTION_BANK).map(function (q) {
+          var opts = shuffle(q.opts.map(function (t, i) { return { orig: i, text: t }; }));
+          var newAns = 0;
+          for (var k = 0; k < opts.length; k++) if (opts[k].orig === q.ans) { newAns = k; break; }
+          return {
+            id: q.id, dim: q.dim, q: q.q,
+            opts: opts.map(function (o) { return o.text; }),
+            ans: newAns, exp: q.exp, chosen: null
+          };
+        });
+        return {
+          phase: 'brief',
+          questions: qs,
+          curIdx: 0,
+          remainingSec: EXAM_SECONDS,
+          spentSec: 0,
+          tabSwitches: 0,
+          savedToServer: false
+        };
+      }
+
+      function dimName(dim) {
+        if (dim === 'brand') return { lbl: 'Cara Jaga Nama Baik', cls: 'red' };
+        if (dim === 'produk') return { lbl: 'Jenis Kartu & Foto', cls: 'blue' };
+        return { lbl: 'Harga ¥3.300 & Aturan', cls: 'amber' };
+      }
+
+      /* ===== TIMER ===== */
+      function stopTimer() { clearInterval(timerInt); timerInt = null; }
+      function fmtClock(sec) {
+        var s = Math.max(0, Math.floor(Number(sec) || 0));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+      function fmtDur(sec) {
+        var s = Math.max(0, Math.round(Number(sec) || 0));
+        var m = Math.floor(s / 60), r = s % 60;
+        if (!m) return r + ' detik';
+        return m + ' menit' + (r ? (' ' + r + ' detik') : '');
+      }
+      function updateTimerUi(rem) {
+        var el = byId('examTimer');
+        if (!el) return;
+        el.textContent = '⏱ ' + fmtClock(rem);
+        el.classList.remove('warn', 'danger');
+        if (rem <= 60) el.classList.add('danger');
+        else if (rem <= 180) el.classList.add('warn');
+      }
+      function startTimer() {
+        stopTimer();
+        timerInt = setInterval(function () {
+          if (state.step !== 2 || !state.exam || state.exam.phase !== 'active') { stopTimer(); return; }
+          state.exam.remainingSec = Math.max(0, state.exam.remainingSec - 1);
+          state.exam.spentSec = (state.exam.spentSec || 0) + 1;
+          updateTimerUi(state.exam.remainingSec);
+          if (state.exam.spentSec % 5 === 0) saveSession();
+          if (state.exam.remainingSec <= 0) {
+            stopTimer();
+            showToast('⏰ Waktu habis! Jawaban kamu langsung dinilai.');
+            finalizeExam();
+          }
+        }, 1000);
+      }
+
+      /* ===== TOP & STEP BAR ===== */
+      function renderChrome() {
+        var labels = ['1. Isi Data', '2. Belajar', '3. Tes 15 Soal', '4. Nilai'];
+        byId('stepsBar').innerHTML = labels.map(function (t, i) {
+          var cls = i === state.step ? 'active' : (i < state.step ? 'done' : '');
+          return '<div class="st-pill ' + cls + '">' + (i < state.step ? '✓ ' : '') + t + '</div>';
+        }).join('');
+
+        var chip = byId('topUser');
+        if (state.name && state.wa) {
+          chip.style.display = 'inline-flex';
+          byId('topUserTxt').textContent = state.name;
+        } else {
+          chip.style.display = 'none';
+        }
+      }
+
+      function render() {
+        stopSpeech();
+        renderChrome();
+        if (state.step !== 2) stopTimer();
+        if (state.step === 0) renderStep0();
+        else if (state.step === 1) renderStep1();
+        else if (state.step === 2) renderStep2();
+        else renderStep3();
+      }
+
+      /* =====================================================================
+         LANGKAH 1: ISI DATA DIRI
+         ===================================================================== */
+      function renderStep0() {
+        byId('appRoot').innerHTML =
+          '<div class="card card-hero">' +
+            '<span class="badge red" style="margin-bottom:8px;">👋 Selamat Datang</span>' +
+            '<h1>Yuk Kenalan dengan JP Smart!</h1>' +
+            '<p class="lead">Di sini kamu akan belajar tentang JP Smart dengan <strong>bahasa yang gampang dipahami</strong>. Setelah itu ada tes 15 soal untuk mengecek pemahamanmu.</p>' +
+            '<div class="journey-grid">' +
+              '<div class="j-box"><span class="j-icon">📖</span><strong>6 Kartu Belajar</strong><span>Singkat, jelas &amp; bisa dibacakan suara</span></div>' +
+              '<div class="j-box"><span class="j-icon">📝</span><strong>15 Soal Pilihan</strong><span>Waktu 20 menit, lulus minimal 12 benar</span></div>' +
+              '<div class="j-box"><span class="j-icon">🏆</span><strong>Nilai &amp; Sertifikat</strong><span>Langsung keluar &amp; bisa disimpan PDF</span></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<h2>Isi Data Diri Kamu Dulu Ya</h2>' +
+            '<p class="lead" style="margin-bottom:18px;">Nama dan nomor WhatsApp akan dipakai untuk sertifikat kelulusanmu.</p>' +
+            '<form id="frmUser" novalidate>' +
+              '<div class="fg">' +
+                '<label class="flbl" for="inName">Siapa nama lengkap kamu? *</label>' +
+                '<input type="text" id="inName" class="finp" value="' + esc(state.name) + '" placeholder="Tulis nama lengkap kamu di sini..." required />' +
+              '</div>' +
+              '<div class="fg">' +
+                '<label class="flbl" for="inWa">Berapa nomor WhatsApp aktif kamu? *</label>' +
+                '<input type="tel" id="inWa" class="finp" value="' + esc(state.wa) + '" placeholder="Contoh: 081234567890" required />' +
+                '<div class="fhint">Pastikan nomor WA benar ya (mulai dari 08 atau 62).</div>' +
+              '</div>' +
+              '<div class="fg">' +
+                '<label class="flbl" for="inSoc">Akun Media Sosial kamu</label>' +
+                '<div class="soc-grid">' +
+                  '<select id="inPlat" class="fsel">' +
+                    ['Instagram', 'TikTok', 'Facebook', 'LinkedIn', 'Lainnya'].map(function (p) {
+                      return '<option value="' + p + '" ' + (state.socPlat === p ? 'selected' : '') + '>' + p + '</option>';
+                    }).join('') +
+                  '</select>' +
+                  '<input type="text" id="inSoc" class="finp" value="' + esc(state.socHandle) + '" placeholder="Contoh: @namakamu (tidak wajib)" />' +
+                '</div>' +
+              '</div>' +
+              '<button type="submit" class="btn btn-red" style="width:100%;margin-top:6px;">Mulai Belajar Sekarang →</button>' +
+            '</form>' +
+          '</div>';
+
+        onId('frmUser', 'submit', function (e) {
+          e.preventDefault();
+          var nm = String(byId('inName').value || '').trim();
+          var wa = String(byId('inWa').value || '').trim();
+          var digits = normalizeWa(wa);
+          if (nm.length < 2) { showToast('Tulis nama lengkap kamu dulu ya.'); byId('inName').focus(); return; }
+          if (digits.length < 9 || digits.length > 15) { showToast('Nomor WhatsApp belum benar (harus 9 sampai 15 angka).'); byId('inWa').focus(); return; }
+          state.name = nm;
+          state.wa = wa;
+          state.socPlat = byId('inPlat').value;
+          state.socHandle = String(byId('inSoc').value || '').trim();
+          state.step = 1;
+          saveSession();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      /* =====================================================================
+         LANGKAH 2: 6 KARTU BELAJAR PENDEK (1 LAYAR = 1 TOPIK + BACA SUARA)
+         ===================================================================== */
+      function getSlideContent(idx) {
+        if (idx === 0) {
+          return {
+            tag: 'Kartu 1 dari 6 • Kenal JP Smart',
+            title: 'Apa Itu JP Smart?',
+            speech: 'Kartu satu. Apa itu JP Smart? JP Smart adalah kartu internet dan telepon untuk orang Indonesia yang mau ke Jepang. Pertama, kartunya bisa langsung aktif sejak dari Indonesia, jadi sampai di bandara Jepang langsung bisa internetan. Kedua, pakai sinyal NTT Docomo yang kuat sampai ke daerah. Ketiga, ada CS berbahasa Indonesia yang siap membantu. Ingat: kita bukan cuma jual kartu, kita bantu siswa Indonesia hidup nyaman di Jepang.',
+            html:
+              '<p class="lead" style="margin-bottom:14px;">JP Smart adalah <strong>kartu SIM Jepang</strong> yang dibuat khusus supaya orang Indonesia gampang internetan di Jepang.</p>' +
+              '<div class="big-point"><span class="bp-emoji">✈️</span><div class="bp-body"><strong>Aktif Sejak dari Indonesia</strong><p>Kartu didaftarkan sebelum berangkat. Begitu pesawat mendarat di Jepang, HP langsung bisa online.</p></div></div>' +
+              '<div class="big-point"><span class="bp-emoji">📶</span><div class="bp-body"><strong>Pakai Sinyal NTT Docomo</strong><p>Ini sinyal paling kuat dan luas di Jepang. Lancar dipakai di kota besar maupun di daerah tempat magang.</p></div></div>' +
+              '<div class="big-point"><span class="bp-emoji">🇮🇩</span><div class="bp-body"><strong>Ada CS Bahasa Indonesia</strong><p>Kalau bingung atur HP di Jepang, pembeli bisa dibantu CS berbahasa Indonesia — tidak perlu bingung bahasa Jepang.</p></div></div>' +
+              '<div class="callout-box red"><strong>💡 Ingat Selalu:</strong> Kita bukan cuma jualan kartu. Kita membantu siswa dan pekerja Indonesia merasa tenang saat baru tiba di Jepang.</div>'
+          };
+        }
+
+        if (idx === 1) {
+          var ex = VOICE_EXAMPLES.filter(function (v) { return v.id === state.uiVoice; })[0] || VOICE_EXAMPLES[0];
+          return {
+            tag: 'Kartu 2 dari 6 • Cara Ngobrol yang Baik',
+            title: 'Cara Jaga Nama Baik JP Smart Setiap Hari',
+            speech: 'Kartu dua. Cara jaga nama baik JP Smart setiap hari. Saat bicara dengan pembeli atau pengurus LPK, kita harus ramah, jujur, dan tidak memaksa. Jangan langsung kirim daftar harga berulang-ulang tanpa izin. Jangan pernah menyalahkan teman kerja di depan pembeli. Dan kalau bukan bagian CS, jangan buka Video Call pribadi untuk urusan sinyal; arahkan dengan ramah ke WA Resmi CS.',
+            html:
+              '<p class="lead" style="margin-bottom:10px;">Cara kita membalas chat menentukan apakah orang percaya pada JP Smart atau tidak. Klik 3 contoh di bawah ini:</p>' +
+              '<div class="choice-tabs">' +
+                VOICE_EXAMPLES.map(function (v) {
+                  return '<button type="button" class="c-tab ' + (v.id === ex.id ? 'active' : '') + '" data-vbtn="' + v.id + '">' + esc(v.label) + '</button>';
+                }).join('') +
+              '</div>' +
+              '<div class="do-dont-grid">' +
+                '<div class="dont-card"><h4>❌ JANGAN LAKUKAN INI</h4><p>' + esc(ex.dont) + '</p></div>' +
+                '<div class="do-card"><h4>✅ LAKUKAN INI</h4><p>' + esc(ex.doIt) + '</p></div>' +
+              '</div>' +
+              '<div class="callout-box blue"><strong>🤝 Aturan Satu Tim:</strong> Di mata pembeli, Sales, CS, dan semua staf adalah <strong>satu keluarga JP Smart</strong>. Jangan pernah saling menyalahkan di depan pembeli ya!</div>'
+          };
+        }
+
+        if (idx === 2) {
+          return {
+            tag: 'Kartu 3 dari 6 • Jenis Kartu',
+            title: 'Bedanya Call SIM, Data SIM & e-SIM',
+            speech: 'Kartu tiga. Bedanya Call SIM, Data SIM, dan e-SIM. Pertama, Call SIM adalah kartu untuk internet ditambah nomor telepon Jepang. Cocok untuk yang mau magang atau kerja karena butuh buka rekening bank dan daftar alamat. Kedua, Data SIM adalah kartu untuk internet saja, tidak punya nomor telepon, tapi bisa diubah ke Call SIM gratis lewat website MyPage. Ketiga, e-SIM adalah kartu digital tanpa fisik, jadi tidak dikirim pakai amplop. Sedangkan paket SIM fisik wajib diselipi Kartu QR panduan atur HP. Baik Call SIM maupun Data SIM sama-sama bisa hotspot.',
+            html:
+              '<p class="lead" style="margin-bottom:14px;">Ada 3 istilah jenis kartu yang wajib kamu hafal artinya. Pilihan kuotanya ada <strong>3GB, 20GB, 50GB, sampai 100GB</strong>:</p>' +
+              '<div class="big-point"><span class="bp-emoji">📞</span><div class="bp-body"><strong>Call SIM = Internet + Nomor Telepon Jepang</strong><p>Paling cocok untuk siswa magang &amp; pekerja jangka panjang. Nomor Jepangnya penting untuk <strong>buka rekening bank</strong> dan <strong>daftar alamat rumah</strong>.</p></div></div>' +
+              '<div class="big-point"><span class="bp-emoji">🌐</span><div class="bp-body"><strong>Data SIM = Internet Saja (Tanpa Nomor Telepon)</strong><p>Hanya untuk internetan (tidak bisa telepon/SMS biasa). Kalau nanti di Jepang butuh nomor telepon, bisa <strong>ubah ke Call SIM GRATIS</strong> lewat website MyPage (dikirim SIM fisik baru 2–3 hari).</p></div></div>' +
+              '<div class="big-point"><span class="bp-emoji">📱</span><div class="bp-body"><strong>e-SIM = Kartu Digital (Tanpa Fisik)</strong><p>Dipasang langsung di HP pakai kode QR digital, jadi <strong>TIDAK dikirim pakai amplop fisik</strong>. Ingat: e-SIM yang sudah aktif <strong>jangan dihapus sembarangan</strong>!</p></div></div>' +
+              '<div class="callout-box green"><strong>📦 Penting:</strong> Paket <strong>SIM Fisik</strong> wajib diselipi <strong>Kartu QR Panduan Atur HP &amp; WA CS</strong> di dalam amplopnya. Baik Call SIM maupun Data SIM sama-sama <strong>bisa Hotspot</strong>!</div>'
+          };
+        }
+
+        if (idx === 3) {
+          var isId = state.uiDoc === 'id';
+          return {
+            tag: 'Kartu 4 dari 6 • Syarat Foto Daftar',
+            title: 'Foto Apa Saja untuk Daftar Kartu?',
+            speech: 'Kartu empat. Syarat foto daftar berbeda antara yang masih di Indonesia dan yang sudah di Jepang. Kalau masih di Indonesia, wajib foto KTP, foto Paspor halaman identitas, dan email aktif. Kalau sudah di Jepang, wajib foto Zairyu Card atau KTP orang asing di Jepang bagian depan dan belakang, ditambah email aktif. Semua foto harus jelas tidak buram, dan datanya wajib dijaga rahasia.',
+            html:
+              '<p class="lead" style="margin-bottom:10px;">Syarat fotonya beda tergantung posisi pembeli sekarang. Klik tombol di bawah untuk lihat bedanya:</p>' +
+              '<div class="choice-tabs">' +
+                '<button type="button" class="c-tab ' + (isId ? 'active' : '') + '" data-dbtn="id">🇮🇩 Masih di Indonesia</button>' +
+                '<button type="button" class="c-tab ' + (!isId ? 'active' : '') + '" data-dbtn="jp">🇯🇵 Sudah di Jepang</button>' +
+              '</div>' +
+              (isId
+                ? '<div class="big-point"><span class="bp-emoji">🪪</span><div class="bp-body"><strong>1. Foto KTP</strong><p>Harus jelas terbaca semua tulisannya, tidak terpotong.</p></div></div>' +
+                  '<div class="big-point"><span class="bp-emoji">📘</span><div class="bp-body"><strong>2. Foto Paspor (Halaman Foto)</strong><p>Foto di tempat terang tanpa lampu kilat (flash) biar tidak silau.</p></div></div>' +
+                  '<div class="big-point"><span class="bp-emoji">📧</span><div class="bp-body"><strong>3. Alamat Email Aktif</strong><p>Email harus benar (jangan salah ketik huruf) karena dipakai untuk akun JP Smart.</p></div></div>'
+                : '<div class="big-point"><span class="bp-emoji">🪪</span><div class="bp-body"><strong>1. Foto Zairyu Card (Depan &amp; Belakang)</strong><p>Zairyu Card adalah <strong>KTP khusus orang asing</strong> di Jepang. Wajib foto sisi depan dan belakang dengan jelas.</p></div></div>' +
+                  '<div class="big-point"><span class="bp-emoji">📧</span><div class="bp-body"><strong>2. Alamat Email Aktif</strong><p>Email harus benar dan aktif untuk menerima info pendaftaran dan tagihan.</p></div></div>') +
+              '<div class="callout-box red"><strong>🔒 Jaga Rahasia Data:</strong> Foto KTP, Paspor, dan Zairyu Card adalah data pribadi rahasia. <strong>Dilarang</strong> disebar atau diunggah ke media sosial!</div>'
+          };
+        }
+
+        if (idx === 4) {
+          return {
+            tag: 'Kartu 5 dari 6 • Harga & Aturan Bayar',
+            title: 'Aturan ¥3.300, Bayar Otomatis & 3 Biaya Layanan',
+            speech: 'Kartu lima. Aturan harga tiga ribu tiga ratus yen dan tiga biaya layanan. Pembayaran awal tiga ribu tiga ratus yen sudah gratis internet dua bulan pertama, yaitu bulan satu dan bulan dua. Baru di bulan tiga mulai bayar bulanan jika ingin lanjut, atau boleh berhenti gratis tanpa denda saat tagihan bulan tiga keluar. Ini wajib dijelaskan jujur sebelum pembeli transfer. Untuk bayar otomatis pakai Visa atau Mastercard di MyPage, nama kartu wajib ditulis huruf besar semua tanpa spasi ditambah tiga angka belakang kartu. Uang ditarik tanggal dua puluh lima sampai tiga puluh, jadi diingatkan tanggal dua puluh sampai dua puluh empat. Terakhir, hafalkan tiga biaya: pindah e-SIM ke HP baru seribu seratus yen pakai kode EID dan Wi-Fi lancar; ubah Data SIM ke Call SIM gratis; ganti SIM fisik rusak atau hilang tiga ribu tiga ratus yen.',
+            html:
+              '<p class="lead" style="margin-bottom:10px;">Bagian ini paling sering bikin pembeli salah paham. <strong>Wajib dijelaskan jujur sebelum pembeli transfer!</strong></p>' +
+              '<div class="month-grid">' +
+                '<div class="month-card"><span class="badge green">Bulan ke-1</span><div class="m-big">GRATIS</div><p>Sudah termasuk bayar awal <strong>¥3.300</strong>.</p></div>' +
+                '<div class="month-card"><span class="badge green">Bulan ke-2</span><div class="m-big">GRATIS</div><p>Masih termasuk bayar awal <strong>¥3.300</strong>.</p></div>' +
+                '<div class="month-card pick"><span class="badge amber">Bulan ke-3</span><div class="m-big">PILIH SENDIRI</div><p>Mau lanjut? Bayar bulanan. Tidak lanjut? <strong>Berhenti GRATIS</strong> tanpa denda!</p></div>' +
+              '</div>' +
+              '<div class="callout-box blue" style="margin-bottom:14px;">' +
+                '<strong>💳 Bayar Otomatis (Autodebit) di Website MyPage:</strong><br/>' +
+                '• Kalau pakai kartu Visa / Mastercard: tulis nama <strong>HURUF BESAR SEMUA tanpa spasi</strong> (contoh: <code>BUDISANTOSO</code>) + <strong>3 angka di belakang kartu</strong>.<br/>' +
+                '• Uang ditarik otomatis tiap <strong>tanggal 25–30</strong>, jadi tim CS mengingatkan jaga saldo tiap <strong>tanggal 20–24</strong>.' +
+              '</div>' +
+              '<h3>Hafalkan 3 Biaya Layanan Ini:</h3>' +
+              '<div class="fee-grid">' +
+                '<div class="fee-tile"><strong>📱 Pindah e-SIM ke HP Baru</strong><div class="fee-price">¥1.100</div><p>Ajukan di MyPage pakai <strong>kode EID HP baru</strong> + harus pakai <strong>Wi-Fi lancar</strong>. QR email lama tidak bisa dipakai ulang!</p></div>' +
+                '<div class="fee-tile"><strong>⬆️ Ubah Data SIM → Call SIM</strong><div class="fee-price free">GRATIS</div><p>Ajukan lewat MyPage, lalu dikirim <strong>SIM fisik baru</strong> dalam 2–3 hari.</p></div>' +
+                '<div class="fee-tile"><strong>💳 Ganti SIM Fisik Rusak / Hilang</strong><div class="fee-price">¥3.300</div><p>Urusi lewat WA Pusat CoeNova (<strong>+81 70-4351-7679</strong>) + foto Zairyu Card.</p></div>' +
+              '</div>'
+          };
+        }
+
+        return {
+          tag: 'Kartu 6 dari 6 • Masalah Umum & Titip LPK',
+          title: '3 Kejadian Lapangan yang Wajib Kamu Tahu',
+          speech: 'Kartu enam. Tiga kejadian lapangan yang wajib kamu tahu. Pertama, kalau nomor Jepang baru muncul akun LINE orang lain, itu wajar karena nomor lama dipakai ulang resmi oleh Docomo. Caranya klik Bukan, itu bukan saya atau hubungi CS LINE. Kedua, kalau HP Android buatan China seperti Xiaomi atau Oppo sinyal 4G sudah penuh tapi internet dan SMS tidak jalan, kirim panduan atur internet APN khusus Android China dan panduan SMS IMS, suruh restart HP satu kali, lalu cek foto layarnya dulu. Ketiga, untuk kartu yang dititipkan di LPK, batas waktunya enam puluh hari per nomor seri. Saat LPK klik Lapor Terjual itu baru perkiraan; komisi resmi siap cair setelah kartu selesai didaftarkan atau berstatus Diregistrasi.',
+          html:
+            '<p class="lead" style="margin-bottom:14px;">Ini kartu terakhir sebelum tes! Hafalkan 3 hal penting yang sering terjadi sehari-hari:</p>' +
+            '<div class="big-point"><span class="bp-emoji">💬</span><div class="bp-body"><strong>1. Nomor Jepang Muncul Akun LINE Orang Lain?</strong><p>Itu <strong>bukan kartu bekas salah kirim</strong>. Di Jepang, nomor lama memang dipakai ulang resmi oleh Docomo. Solusinya: klik <strong>"Bukan, itu bukan saya"</strong> saat daftar LINE, atau hubungi bantuan CS LINE.</p></div></div>' +
+            '<div class="big-point"><span class="bp-emoji">📶</span><div class="bp-body"><strong>2. HP Android China (Xiaomi/Oppo) 4G Penuh tapi Internet/SMS Mati?</strong><p>Jangan langsung suruh ganti kartu! Kirim panduan atur internet (<strong>APN</strong>) khusus Android China + panduan SMS (<strong>IMS</strong>) → suruh <strong>restart HP 1x</strong> → minta <strong>foto layar HP</strong> dulu.</p></div></div>' +
+            '<div class="big-point"><span class="bp-emoji">🏫</span><div class="bp-body"><strong>3. Kartu Titipan di LPK &amp; Kapan Komisi Cair?</strong><p>Setiap kartu dicatat per nomor seri (batas titip standar <strong>60 hari</strong>). Saat LPK klik <em>"Lapor Terjual"</em> itu baru perkiraan. Komisi baru <strong>sah &amp; siap cair</strong> setelah kartu selesai didaftarkan tim JPS (status <strong>Diregistrasi</strong>).</p></div></div>' +
+            '<div class="callout-box green"><strong>🎉 Mantap!</strong> Kamu sudah sampai di kartu terakhir. Kalau sudah paham semuanya, klik tombol merah di bawah untuk mulai Tes 15 Soal!</div>'
+        };
+      }
+
+      function renderStep1() {
+        var totalSlides = 6;
+        var idx = Math.max(0, Math.min(totalSlides - 1, state.slideIdx));
+        state.slideIdx = idx;
+        state.visitedSlides[idx] = true;
+        var visitedCount = Object.keys(state.visitedSlides).length;
+        var pct = Math.round(((idx + 1) / totalSlides) * 100);
+        var sl = getSlideContent(idx);
+
+        byId('appRoot').innerHTML =
+          '<div class="slide-prog-wrap">' +
+            '<div class="slide-prog-top">' +
+              '<span class="badge red">' + esc(sl.tag) + '</span>' +
+              '<button type="button" class="btn-voice" id="btnReadSlide" data-idle="🔊 Bacakan Materi Ini">🔊 Bacakan Materi Ini</button>' +
+            '</div>' +
+            '<div class="prog-track"><div class="prog-fill ' + (idx === totalSlides - 1 ? 'full' : '') + '" style="width:' + pct + '%"></div></div>' +
+            '<div class="dot-row">' +
+              [0, 1, 2, 3, 4, 5].map(function (n) {
+                var cls = n === idx ? 'active' : (state.visitedSlides[n] ? 'done' : '');
+                return '<button type="button" class="s-dot ' + cls + '" data-gslide="' + n + '">' + (state.visitedSlides[n] && n !== idx ? '✓ ' : '') + (n + 1) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+
+          '<article class="card">' +
+            '<h1>' + esc(sl.title) + '</h1>' +
+            sl.html +
+            '<div class="slide-nav">' +
+              '<button type="button" class="btn btn-outline" id="btnPrevSlide">' + (idx === 0 ? '← Ubah Data Diri' : '← Kartu Sebelumnya') + '</button>' +
+              (idx < totalSlides - 1
+                ? '<button type="button" class="btn btn-red" id="btnNextSlide">Saya Paham, Lanjut →</button>'
+                : '<button type="button" class="btn btn-green" id="btnStartQuizIntro">🚀 Mulai Tes 15 Soal →</button>') +
+            '</div>' +
+          '</article>';
+
+        onId('btnReadSlide', 'click', function () { toggleSpeech(sl.speech, this); });
+
+        document.querySelectorAll('[data-vbtn]').forEach(function (b) {
+          b.addEventListener('click', function () { state.uiVoice = this.getAttribute('data-vbtn'); saveSession(); renderStep1(); });
+        });
+        document.querySelectorAll('[data-dbtn]').forEach(function (b) {
+          b.addEventListener('click', function () { state.uiDoc = this.getAttribute('data-dbtn'); saveSession(); renderStep1(); });
+        });
+        document.querySelectorAll('[data-gslide]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var target = Number(this.getAttribute('data-gslide'));
+            if (target <= idx || state.visitedSlides[target] || target === visitedCount) {
+              state.slideIdx = target;
+              saveSession();
+              render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              showToast('Baca urut satu per satu ya biar gampang paham 😊');
+            }
+          });
+        });
+
+        onId('btnPrevSlide', 'click', function () {
+          if (idx === 0) state.step = 0;
+          else state.slideIdx = idx - 1;
+          saveSession(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        onId('btnNextSlide', 'click', function () {
+          state.slideIdx = idx + 1;
+          state.visitedSlides[state.slideIdx] = true;
+          saveSession(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        onId('btnStartQuizIntro', 'click', function () {
+          state.exam = buildExam();
+          state.step = 2;
+          saveSession(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      /* =====================================================================
+         LANGKAH 3: TES 15 SOAL (SULIT TAPI BAHASA SEDERHANA + BISA DIBACAKAN)
+         ===================================================================== */
+      function renderStep2() {
+        if (!state.exam || !state.exam.questions || !state.exam.questions.length) state.exam = buildExam();
+        var ex = state.exam;
+
+        if (ex.phase === 'brief') {
+          stopTimer();
+          byId('appRoot').innerHTML =
+            '<div class="card card-hero" style="text-align:center;">' +
+              '<span class="badge red" style="margin-bottom:10px;">📝 Tes Pemahaman</span>' +
+              '<h1>Siap Jawab 15 Soal?</h1>' +
+              '<p class="lead" style="margin-bottom:16px;">Soalnya memakai bahasa sehari-hari, tapi jawabannya <strong>mirip-mirip dan menjebak</strong>. Baca pelan-pelan dan teliti ya!</p>' +
+              '<div class="journey-grid" style="margin-bottom:18px;">' +
+                '<div class="j-box"><span class="j-icon">🔢</span><strong>15 Soal</strong><span>Pilihan A, B, C, atau D</span></div>' +
+                '<div class="j-box"><span class="j-icon">⏱️</span><strong>20 Menit</strong><span>Waktu cukup untuk baca tenang</span></div>' +
+                '<div class="j-box"><span class="j-icon">🎯</span><strong>Lulus 80%</strong><span>Minimal 12 soal benar</span></div>' +
+              '</div>' +
+              '<div class="callout-box amber" style="text-align:left;margin-bottom:20px;">' +
+                '<strong>💡 Tips Supaya Lulus:</strong><br/>' +
+                '• Kalau capek membaca, klik tombol <strong>🔊 Bacakan Soal</strong>.<br/>' +
+                '• Urutan soal dan pilihan A–D diacak otomatis.<br/>' +
+                '• Usahakan jangan pindah-pindah tab selama tes berlangsung.' +
+              '</div>' +
+              '<div class="slide-nav" style="border:none;padding-top:0;margin-top:0;">' +
+                '<button type="button" class="btn btn-outline" id="btnBackCards">← Baca Materi Lagi</button>' +
+                '<button type="button" class="btn btn-red" id="btnGoActiveExam">Mulai Tes Sekarang →</button>' +
+              '</div>' +
+            '</div>';
+
+          onId('btnBackCards', 'click', function () { state.step = 1; saveSession(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          onId('btnGoActiveExam', 'click', function () {
+            ex.phase = 'active';
+            saveSession();
+            renderStep2();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          return;
+        }
+
+        var q = ex.questions[ex.curIdx];
+        var dm = dimName(q.dim);
+        var letters = ['A', 'B', 'C', 'D'];
+        var answeredCnt = ex.questions.filter(function (x) { return x.chosen !== null && x.chosen !== undefined; }).length;
+        var isLast = ex.curIdx >= ex.questions.length - 1;
+
+        var speechText = 'Soal nomor ' + (ex.curIdx + 1) + '. ' + q.q + '. ' +
+          'Pilihan A: ' + q.opts[0] + '. ' +
+          'Pilihan B: ' + q.opts[1] + '. ' +
+          'Pilihan C: ' + q.opts[2] + '. ' +
+          'Pilihan D: ' + q.opts[3] + '.';
+
+        byId('appRoot').innerHTML =
+          '<div class="exam-bar">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<strong style="font-size:1rem;">Soal ' + (ex.curIdx + 1) + ' dari ' + ex.questions.length + '</strong>' +
+              '<span class="badge ' + dm.cls + '">' + esc(dm.lbl) + '</span>' +
+            '</div>' +
+            '<div class="timer-pill ' + (ex.remainingSec <= 60 ? 'danger' : (ex.remainingSec <= 180 ? 'warn' : '')) + '" id="examTimer">⏱ ' + fmtClock(ex.remainingSec) + '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span class="badge green">' + answeredCnt + ' / 15 Sudah Dijawab</span>' +
+              '<button type="button" class="btn-voice" id="btnReadQ" data-idle="🔊 Bacakan Soal">🔊 Bacakan Soal</button>' +
+            '</div>' +
+            '<div class="q-title">' + esc(q.q) + '</div>' +
+            '<div class="opt-stack">' +
+              q.opts.map(function (txt, oi) {
+                var sel = q.chosen === oi;
+                return '<button type="button" class="opt-card ' + (sel ? 'selected' : '') + '" data-opt="' + oi + '">' +
+                  '<span class="opt-ltr">' + letters[oi] + '</span>' +
+                  '<span>' + esc(txt) + '</span>' +
+                '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="slide-nav">' +
+              '<button type="button" class="btn btn-outline" id="btnPrevQ" ' + (ex.curIdx === 0 ? 'disabled style="opacity:.4;"' : '') + '>← Soal Sebelumnya</button>' +
+              (!isLast
+                ? '<button type="button" class="btn btn-red" id="btnNextQ">Soal Berikutnya →</button>'
+                : '<button type="button" class="btn btn-green" id="btnDoneExam">✓ Selesai &amp; Lihat Nilai</button>') +
+            '</div>' +
+          '</div>' +
+
+          '<details class="num-drawer">' +
+            '<summary>🔢 Lihat Daftar Nomor Soal (' + answeredCnt + '/15 sudah dijawab)</summary>' +
+            '<div class="num-grid">' +
+              ex.questions.map(function (it, i) {
+                var cls = i === ex.curIdx ? 'current' : (it.chosen !== null && it.chosen !== undefined ? 'answered' : '');
+                return '<button type="button" class="num-btn ' + cls + '" data-qnum="' + i + '">' + (i + 1) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<button type="button" class="btn btn-outline" id="btnFinishDrawer" style="width:100%;margin-top:12px;">Kunci Semua &amp; Lihat Nilai Sekarang</button>' +
+          '</details>';
+
+        if (!timerInt) startTimer();
+
+        onId('btnReadQ', 'click', function () { toggleSpeech(speechText, this); });
+
+        document.querySelectorAll('[data-opt]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            q.chosen = Number(this.getAttribute('data-opt'));
+            saveSession();
+            renderStep2();
+          });
+        });
+        document.querySelectorAll('[data-qnum]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            stopSpeech();
+            ex.curIdx = Number(this.getAttribute('data-qnum'));
+            saveSession();
+            renderStep2();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+        onId('btnPrevQ', 'click', function () {
+          if (ex.curIdx > 0) { stopSpeech(); ex.curIdx--; saveSession(); renderStep2(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        });
+        onId('btnNextQ', 'click', function () {
+          if (ex.curIdx < ex.questions.length - 1) { stopSpeech(); ex.curIdx++; saveSession(); renderStep2(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        });
+
+        var askFinish = function () {
+          var belum = ex.questions.filter(function (x) { return x.chosen === null || x.chosen === undefined; }).length;
+          var msg = belum > 0
+            ? ('Masih ada ' + belum + ' soal yang belum kamu jawab. Yakin mau langsung lihat nilai sekarang?')
+            : 'Semua 15 soal sudah kamu jawab! Yakin mau kunci jawaban dan lihat nilaimu sekarang?';
+          if (!confirm(msg)) return;
+          finalizeExam();
+        };
+        onId('btnDoneExam', 'click', askFinish);
+        onId('btnFinishDrawer', 'click', askFinish);
+      }
+
+      function finalizeExam() {
+        stopTimer();
+        stopSpeech();
+        var ex = state.exam;
+        var dims = {
+          brand: { label: '1. Cara Jaga Nama Baik JP Smart', cls: 'red', correct: 0, total: 0 },
+          produk: { label: '2. Jenis Kartu & Syarat Foto', cls: 'blue', correct: 0, total: 0 },
+          skema: { label: '3. Harga ¥3.300 & Aturan Penting', cls: 'amber', correct: 0, total: 0 }
+        };
+        var wrongs = [];
+
+        ex.questions.forEach(function (q, idx) {
+          var d = dims[q.dim] || dims.brand;
+          d.total++;
+          if (q.chosen === q.ans) {
+            d.correct++;
+          } else {
+            wrongs.push({
+              num: idx + 1,
+              dimLabel: d.label,
+              question: q.q,
+              chosenText: (q.chosen !== null && q.chosen !== undefined) ? q.opts[q.chosen] : '(Belum dijawab)',
+              exp: q.exp
+            });
+          }
+        });
+
+        ['brand', 'produk', 'skema'].forEach(function (k) {
+          dims[k].pct = dims[k].total ? Math.round((dims[k].correct / dims[k].total) * 100) : 0;
+        });
+
+        var totC = dims.brand.correct + dims.produk.correct + dims.skema.correct;
+        var totQ = ex.questions.length;
+        var score = totQ ? Math.round((totC / totQ) * 100) : 0;
+        var passed = score >= PASS_MIN;
+
+        var advice = [];
+        if (dims.brand.pct < 80) advice.push('baca lagi Kartu 1 & 2 (cara ngobrol sopan & jaga nama baik)');
+        if (dims.produk.pct < 80) advice.push('baca lagi Kartu 3 & 4 (beda Call SIM, Data SIM, e-SIM & syarat foto)');
+        if (dims.skema.pct < 80) advice.push('baca lagi Kartu 5 & 6 (harga ¥3.300, Autodebit, 3 biaya layanan & titip LPK)');
+
+        var summaryNote = advice.length
+          ? ('Supaya makin paham, kamu bisa ' + advice.join('; ') + '.')
+          : 'Hebat! Kamu sudah paham semua dasar JP Smart dengan sangat baik dan siap bekerja.';
+
+        state.result = {
+          completedAt: new Date().toLocaleString('id-ID'),
+          dateIso: new Date().toISOString().slice(0, 10),
+          score: score,
+          totalCorrect: totC,
+          totalQ: totQ,
+          passed: passed,
+          spentSec: ex.spentSec || 0,
+          tabSwitches: ex.tabSwitches || 0,
+          dims: dims,
+          wrongs: wrongs,
+          summaryNote: summaryNote,
+          savedOnbId: ''
+        };
+
+        state.step = 3;
+        saveSession();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        syncResultToServer();
+      }
+
+      function syncResultToServer() {
+        var r = state.result;
+        if (!r || (state.exam && state.exam.savedToServer)) return;
+        showLoader('Menyimpan Nilai Kamu', 'Mengirim hasil ke catatan kantor JP Smart...');
+        var payload = {
+          action: 'submitOnboarding',
+          data: {
+            staff_name: state.name,
+            role_id: 'onboarding_umum',
+            role_name: 'Onboarding Umum (Brand & Produk)',
+            score: r.score,
+            passed: r.passed,
+            score_pengetahuan: r.dims.brand.pct,
+            score_penalaran: r.dims.produk.pct,
+            score_psikotes: r.dims.skema.pct,
+            correct_pengetahuan: r.dims.brand.correct,
+            total_pengetahuan: r.dims.brand.total,
+            correct_penalaran: r.dims.produk.correct,
+            total_penalaran: r.dims.produk.total,
+            correct_psikotes: r.dims.skema.correct,
+            total_psikotes: r.dims.skema.total,
+            time_spent_sec: r.spentSec,
+            detail: {
+              type: 'onboarding_umum_simple_v2',
+              whatsapp: state.wa,
+              whatsapp_normalized: normalizeWa(state.wa),
+              social_media: formatSosmed(),
+              summary_note: r.summaryNote,
+              tab_switches: r.tabSwitches
+            }
+          }
+        };
+
+        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+          .then(function (resp) { return resp.json(); })
+          .then(function (json) {
+            if (json && json.status === 'ok') {
+              if (state.exam) state.exam.savedToServer = true;
+              r.savedOnbId = json.onb_id || 'TERSIMPAN';
+              saveSession();
+              finishLoader('Nilai tersimpan!');
+              var el = byId('syncBadge');
+              if (el) { el.className = 'badge green'; el.textContent = '✓ Nilai sudah masuk ke Admin (' + r.savedOnbId + ')'; }
+              showToast('Nilai kamu berhasil tersimpan ✓');
+            } else {
+              throw new Error('Gagal');
+            }
+          })
+          .catch(function () {
+            finishLoader('Selesai!');
+            var el = byId('syncBadge');
+            if (el) { el.className = 'badge amber'; el.textContent = 'ℹ Tersimpan di HP ini — klik Kirim WA atau Simpan PDF'; }
+          });
+      }
+
+      /* =====================================================================
+         LANGKAH 4: HASIL NILAI & SERTIFIKAT
+         ===================================================================== */
+      function buildWaText(r) {
+        return [
+          '*HASIL BELAJAR JP SMART (ONBOARDING UMUM)*',
+          '• Nama: ' + state.name,
+          '• Nomor WA: ' + state.wa,
+          '• Sosmed: ' + formatSosmed(),
+          '• Hasil: *' + (r.passed ? 'LULUS' : 'BELUM LULUS') + '*',
+          '• Nilai Akhir: *' + r.score + '%* (Benar ' + r.totalCorrect + ' dari ' + r.totalQ + ' soal)',
+          '• Rincian:',
+          '  1. Cara Jaga Nama Baik: ' + r.dims.brand.pct + '% (' + r.dims.brand.correct + '/' + r.dims.brand.total + ')',
+          '  2. Jenis Kartu & Foto: ' + r.dims.produk.pct + '% (' + r.dims.produk.correct + '/' + r.dims.produk.total + ')',
+          '  3. Harga ¥3.300 & Aturan: ' + r.dims.skema.pct + '% (' + r.dims.skema.correct + '/' + r.dims.skema.total + ')',
+          '• Lama Mengerjakan: ' + fmtDur(r.spentSec),
+          '• Nomor Hasil: ' + (r.savedOnbId || 'Lokal')
+        ].join('\n');
+      }
+
+      function renderStep3() {
+        var r = state.result;
+        if (!r) { state.step = 0; render(); return; }
+        var dimList = [r.dims.brand, r.dims.produk, r.dims.skema];
+        var waTxt = buildWaText(r);
+
+        byId('appRoot').innerHTML =
+          '<div class="res-hero ' + (r.passed ? '' : 'fail') + '">' +
+            '<span class="badge ' + (r.passed ? 'green' : 'red') + '" style="font-size:.9rem;padding:6px 16px;">' + (r.passed ? '🎉 SELAMAT! KAMU LULUS' : '💪 BELUM LULUS — YUK COBA LAGI') + '</span>' +
+            '<div class="res-score">' + r.score + '%</div>' +
+            '<div style="font-size:1.05rem;font-weight:800;">' + esc(state.name) + ' • ' + esc(state.wa) + '</div>' +
+            (state.socHandle ? '<div style="font-size:.86rem;color:var(--muted);">Sosmed: ' + esc(formatSosmed()) + '</div>' : '') +
+            '<p class="lead" style="margin-top:6px;">Benar <strong>' + r.totalCorrect + ' dari ' + r.totalQ + ' soal</strong> • Waktu: <strong>' + fmtDur(r.spentSec) + '</strong></p>' +
+            '<div style="margin-top:10px;"><span id="syncBadge" class="badge ' + (r.savedOnbId ? 'green' : 'gray') + '">' + (r.savedOnbId ? ('✓ Nilai sudah masuk ke Admin (' + esc(r.savedOnbId) + ')') : 'Sedang menyimpan nilai ke Admin...') + '</span></div>' +
+          '</div>' +
+
+          '<div class="dim-stack">' +
+            dimList.map(function (d) {
+              var ok = d.pct >= 80;
+              return '<div class="dim-row">' +
+                '<div class="dim-top"><span>' + esc(d.label) + '</span><span class="badge ' + (ok ? 'green' : 'amber') + '">' + d.pct + '% (' + d.correct + '/' + d.total + ' benar)</span></div>' +
+                '<div class="prog-track"><div class="prog-fill ' + (ok ? 'full' : '') + '" style="width:' + d.pct + '%"></div></div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+
+          '<div class="card">' +
+            '<h3>💬 Pesan untuk Kamu</h3>' +
+            '<p class="lead" style="margin-top:4px;color:var(--text);">' + esc(r.summaryNote) + '</p>' +
+            (r.tabSwitches ? '<p style="font-size:.82rem;color:var(--muted);margin-top:8px;">Catatan: kamu sempat pindah tab/layar sebanyak <strong>' + r.tabSwitches + ' kali</strong> saat mengerjakan tes.</p>' : '') +
+          '</div>' +
+
+          (r.wrongs.length ? (
+            '<div class="card">' +
+              '<details open>' +
+                '<summary style="cursor:pointer;font-weight:800;font-size:1rem;color:var(--red-dark);">📘 Lihat Penjelasan Soal yang Masih Salah (' + r.wrongs.length + ' Soal)</summary>' +
+                '<div style="margin-top:14px;">' +
+                  r.wrongs.map(function (w) {
+                    return '<div class="wrong-card">' +
+                      '<div style="margin-bottom:6px;"><span class="badge red">Soal #' + w.num + '</span></div>' +
+                      '<div style="font-weight:800;margin-bottom:6px;">' + esc(w.question) + '</div>' +
+                      '<div style="color:var(--red-dark);margin-bottom:7px;"><strong>❌ Jawaban kamu tadi:</strong> ' + esc(w.chosenText) + '</div>' +
+                      '<div style="background:var(--green-soft);color:#14532D;padding:10px 12px;border-radius:11px;"><strong>✅ Penjelasan yang benar:</strong> ' + esc(w.exp) + '</div>' +
+                    '</div>';
+                  }).join('') +
+                '</div>' +
+              '</details>' +
+            '</div>'
+          ) : '<div class="callout-box green" style="margin-bottom:16px;"><strong>🏆 Luar Biasa! Benar Semua 15 dari 15 Soal!</strong> Kamu benar-benar sudah paham luar dalam tentang JP Smart.</div>') +
+
+          '<div class="action-stack">' +
+            '<button type="button" class="btn btn-outline" id="btnPrintPdf">🖨️ Simpan / Cetak Sertifikat (PDF)</button>' +
+            '<a class="btn btn-green" href="https://wa.me/?text=' + encodeURIComponent(waTxt) + '" target="_blank" rel="noopener">📲 Kirim Nilai ke WhatsApp</a>' +
+          '</div>' +
+          '<div class="action-stack">' +
+            '<button type="button" class="btn btn-outline" id="btnReRead">📚 Baca 6 Kartu Materi Lagi</button>' +
+            '<button type="button" class="btn btn-red" id="btnRetake">🔄 Coba Tes Lagi (Soal Diacak Baru)</button>' +
+          '</div>';
+
+        onId('btnReRead', 'click', function () {
+          state.slideIdx = 0;
+          state.step = 1;
+          saveSession(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        onId('btnRetake', 'click', function () {
+          if (!confirm('Mau coba tes lagi dari soal nomor 1 dengan urutan baru?')) return;
+          state.exam = buildExam();
+          state.result = null;
+          state.step = 2;
+          saveSession(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        onId('btnPrintPdf', 'click', function () {
+          byId('printCertArea').innerHTML =
+            '<div class="cert-frame">' +
+              '<div class="cert-head"><img src="' + LOGO_URL + '" style="height:36px;" alt="Logo JP Smart" /><div style="text-align:right;"><strong style="color:#D91E2A;font-size:1.05rem;">' + (r.passed ? 'SERTIFIKAT KELULUSAN BELAJAR JP SMART' : 'LAPORAN NILAI BELAJAR JP SMART') + '</strong><div style="font-size:.78rem;color:#64748B;">Onboarding Umum Brand &amp; Produk • ' + esc(r.dateIso) + '</div></div></div>' +
+              '<div style="text-align:center;margin:14px 0 18px;">' +
+                '<div style="font-size:.86rem;color:#64748B;">Diberikan kepada:</div>' +
+                '<div style="font-size:1.65rem;font-weight:800;margin:4px 0;">' + esc(state.name) + '</div>' +
+                '<div style="font-size:.88rem;color:#475569;">WhatsApp: <strong>' + esc(state.wa) + '</strong>' + (state.socHandle ? (' &nbsp;|&nbsp; Sosmed: <strong>' + esc(formatSosmed()) + '</strong>') : '') + '</div>' +
+                '<div style="margin-top:10px;font-size:1.12rem;font-weight:800;color:' + (r.passed ? '#15803D' : '#D91E2A') + ';">Status: ' + (r.passed ? 'LULUS' : 'BELUM LULUS') + ' • Nilai: ' + r.score + '% (' + r.totalCorrect + '/' + r.totalQ + ' Benar)</div>' +
+              '</div>' +
+              '<table class="cert-table"><thead><tr><th>Bagian Materi</th><th>Benar / Total</th><th>Nilai</th></tr></thead><tbody>' +
+                dimList.map(function (d) { return '<tr><td><strong>' + esc(d.label) + '</strong></td><td>' + d.correct + ' / ' + d.total + ' soal</td><td><strong>' + d.pct + '%</strong></td></tr>'; }).join('') +
+              '</tbody></table>' +
+              '<div style="font-size:.84rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:11px 13px;margin-top:10px;"><strong>Catatan:</strong> ' + esc(r.summaryNote) + '</div>' +
+              '<div style="display:flex;justify-content:space-between;margin-top:26px;font-size:.8rem;color:#64748B;"><div>ID Hasil: <strong>' + esc(r.savedOnbId || 'Lokal') + '</strong><br/>Selesai: ' + esc(r.completedAt) + ' (' + fmtDur(r.spentSec) + ')</div><div style="text-align:right;">Terverifikasi Sistem<br/><strong>JP Smart Indonesia (JPS)</strong></div></div>' +
+            '</div>';
+          setTimeout(function () { window.print(); }, 120);
+        });
+      }
+
+      /* ===== FOCUS TRACKING ===== */
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden' && state.step === 2 && state.exam && state.exam.phase === 'active') {
+          state.exam.tabSwitches = (state.exam.tabSwitches || 0) + 1;
+          saveSession();
+        } else if (document.visibilityState === 'visible' && state.step === 2 && state.exam && state.exam.phase === 'active' && state.exam.tabSwitches > 0) {
+          showToast('⚠ Tetap fokus di halaman tes ya (pindah tab tercatat ' + state.exam.tabSwitches + 'x).');
+        }
+      });
+
+      /* ===== START ===== */
+      showLoader('Menyiapkan Halaman Belajar', 'Sebentar ya, materi JP Smart sedang dibuka...');
+      restoreSession();
+      setTimeout(function () {
+        render();
+        finishLoader('Siap belajar!');
+      }, 380);
+    })();
+  </script>
+</body>
+</html>
