@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPS Admin — Dashboard BD v2.13</title>
+  <title>JPS Admin — Dashboard BD v2.14</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -327,6 +327,10 @@
     .imp-item-row .field-select { padding: 6px 8px; font-size: .75rem; border-radius: 8px; }
     .imp-item-row .field-input { padding: 6px 9px; font-size: .79rem; border-radius: 8px; }
     .imp-src-tag { font-size: .67rem; color: var(--muted); margin-top: 3px; }
+    .imp-sc-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; margin-bottom: 7px; }
+    .imp-sc-meta .field-input { padding: 6px 9px; font-size: .76rem; border-radius: 8px; }
+    .imp-sc-body { width: 100%; min-height: 82px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: #FCFDFE; font-family: inherit; font-size: .79rem; line-height: 1.5; resize: vertical; outline: none; }
+    .imp-sc-body:focus { border-color: var(--red); background: #fff; }
     @media (max-width: 680px) { .imp-item-row { grid-template-columns: 24px 1fr; } .imp-item-row .imp-cat-wrap { grid-column: 2; } .imp-item-row .imp-txt-wrap { grid-column: 2; } }
     .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .modal-head h3 { font-size: .96rem; font-weight: 800; }
@@ -3394,13 +3398,14 @@
         var scripts = (appData.scripts || []).filter(function (s) { return s.role_id === selectedRoleFilter; });
         var area = byId('mainArea');
         area.innerHTML =
-          '<div class="page-head"><div><h2>Kelola Kumpulan Script</h2><p>Gunakan <code>[kurung siku]</code> untuk bagian yang diganti tim. Script <strong>Customer Service</strong> otomatis muncul di <strong>Internship</strong>.</p></div><button type="button" class="btn-primary" id="btnNewSc">+ Tambah Script</button></div>' +
+          '<div class="page-head"><div><h2>Kelola Kumpulan Script</h2><p>Gunakan <code>[kurung siku]</code> untuk bagian yang diganti tim. Script <strong>Customer Service</strong> otomatis muncul di <strong>Internship</strong>.</p></div><div class="head-actions"><button type="button" class="btn-green" id="btnImportSc">📥 Import Script (Word / Excel)</button><button type="button" class="btn-primary" id="btnNewSc">+ Tambah Script</button></div></div>' +
           '<div class="role-pills">' + roles.map(function (r) { return '<button type="button" class="role-pill ' + (r.role_id === selectedRoleFilter ? 'active' : '') + '" data-pr="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name) + '</button>'; }).join('') + '</div>' +
           (scripts.length ? scripts.map(function (sc) {
             return '<div class="item-card"><div class="item-card-top"><div style="max-width:740px;"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px;"><span class="pill red">' + escapeHtml(sc.category) + '</span><span class="pill gray">' + escapeHtml(sc.timing || '-') + '</span><span class="pill gray">#' + sc.sort_order + '</span></div><h4>' + escapeHtml(sc.title) + '</h4><p class="sub" style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">' + escapeHtml(sc.content) + '</p></div><div class="item-actions"><button type="button" class="btn-secondary btn-sm" data-esc="' + escapeHtml(sc.id) + '">Edit</button><button type="button" class="btn-danger btn-sm" data-dsc="' + escapeHtml(sc.id) + '">Hapus</button></div></div></div>';
           }).join('') : '<div class="empty-state">Belum ada script di role ini.</div>');
 
         area.querySelectorAll('[data-pr]').forEach(function (b) { b.addEventListener('click', function () { selectedRoleFilter = this.getAttribute('data-pr'); renderScripts(); }); });
+        onId('btnImportSc', 'click', function () { openImportScriptModal(); });
         onId('btnNewSc', 'click', function () { openScriptModal(null); });
         area.querySelectorAll('[data-esc]').forEach(function (b) { b.addEventListener('click', function () { var t = findScript(this.getAttribute('data-esc')); if (t) openScriptModal(t); }); });
         area.querySelectorAll('[data-dsc]').forEach(function (b) {
@@ -3427,6 +3432,687 @@
           postAdmin({ action: 'saveScript', changeNote: byId('mcChg').value.trim() || 'Update script', data: { id: ed ? sc.id : '', role_id: byId('mcRole').value, category: byId('mcCat').value.trim() || 'Umum', title: ttl, timing: byId('mcTim').value.trim(), tone: byId('mcTon').value.trim(), content: cntTxt, note: byId('mcNot').value.trim(), sort_order: Number(byId('mcOrd').value) || 1, status: 'active' } }, 'Menyimpan Script')
             .then(function () { showToast('Script disimpan ✓'); renderScripts(); }).catch(function () {});
         });
+      }
+
+
+      /* =====================================================================
+         7B. IMPORT SCRIPT DARI WORD (.DOCX) & EXCEL (.XLSX / .CSV) — 100% LOKAL
+         ===================================================================== */
+      function downloadScriptTemplateXlsx() {
+        downloadXlsx('Template_Import_Script_JPS.xlsx', [
+          {
+            name: 'Template Script',
+            widths: [8, 22, 28, 22, 20, 48, 30],
+            currencyCols: [],
+            rows: [
+              ['Urutan', 'Kategori', 'Judul Script', 'Timing', 'Gaya Bahasa', 'Isi Pesan Script', 'Catatan Pemakaian'],
+              [
+                1,
+                '1. Prospek Awal',
+                'Sapaan Edukatif Pertama ke PIC LPK',
+                'Kontak Pertama',
+                'Sopan & Edukatif',
+                'Halo Bapak/Ibu [Nama PIC] dari [Nama LPK] 👋\n\nPerkenalkan saya [Nama Sales] dari JP Smart SIM (JPS). Kami ingin berbagi edukasi singkat terkait persiapan komunikasi & internet siswa saat mendarat di Jepang.\n\nApakah berkenan kami kirimkan materi ringkasnya?',
+                'Jangan kirim harga di pesan pertama; tunggu respon PIC dulu.'
+              ],
+              [
+                2,
+                '2. Follow Up',
+                'Follow Up Jadwal Pegang HP Siswa',
+                'H+2 / Jadwal HP',
+                'Santai & Akrab (Kak)',
+                'Halo Kak [Nama Siswa] 👋\n\nSemoga persiapan keberangkatan ke Jepang lancar ya Kak! Kalau mau dibantu siapkan kartu SIM Jepang (jaringan Docomo) biar mendarat langsung online, boleh info rencana tanggal terbangnya ya Kak 😊',
+                'Kirim hanya di jadwal pegang HP secara personal & berjeda.'
+              ]
+            ]
+          }
+        ], 'Template Excel Script (.xlsx) berhasil diunduh ✓');
+      }
+
+      function classifyScriptCol(colText) {
+        var t = String(colText || '').toLowerCase().replace(/[^a-z0-9\s\/&]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!t) return null;
+        if (/^(no|nomor|#)$/.test(t)) return 'no';
+        if (/(urutan|order|sort)/.test(t)) return 'sort_order';
+        if (/(kategori|category|grup|group|bagian|kelompok|tahap|jenis)/.test(t)) return 'category';
+        if (/(judul|title|nama script|nama skrip|topik|skenario|kasus|pertanyaan|subject|subjek)/.test(t)) return 'title';
+        if (/(timing|waktu|kapan|jadwal|kondisi|trigger|saat|momen)/.test(t)) return 'timing';
+        if (/(gaya bahasa|gaya|tone|nada|bahasa|style)/.test(t)) return 'tone';
+        if (/(isi|pesan|script|skrip|teks|chat|jawaban|balasan|content|message|body|template)/.test(t)) return 'content';
+        if (/(catatan|note|notes|tips|keterangan|panduan|lampiran)/.test(t)) return 'note';
+        return null;
+      }
+
+      function matchScriptMetaLine(line) {
+        var m = /^([A-Za-z\s\/&]{2,26})\s*:\s*(.*)$/.exec(String(line || '').trim());
+        if (!m) return null;
+        var k = m[1].toLowerCase().replace(/\s+/g, ' ').trim();
+        var v = m[2].trim();
+        if (/^(kategori|category|bagian|grup)$/.test(k)) return { field: 'category', value: v };
+        if (/^(judul|judul script|title|nama script|skenario|topik)$/.test(k)) return { field: 'title', value: v };
+        if (/^(timing|waktu|kapan|jadwal|kondisi|saat)$/.test(k)) return { field: 'timing', value: v };
+        if (/^(gaya bahasa|gaya|tone|nada|bahasa)$/.test(k)) return { field: 'tone', value: v };
+        if (/^(catatan|catatan pemakaian|note|notes|tips|keterangan)$/.test(k)) return { field: 'note', value: v };
+        if (/^(isi|isi pesan|isi script|pesan|script|skrip|template|balasan|chat)$/.test(k)) return { field: 'content', value: v };
+        return null;
+      }
+
+      function detectScriptsFromTableGrid(rows, sourcePrefix, defaultCat) {
+        if (!rows || !rows.length) return null;
+        var bestHdrIdx = -1, bestScore = 0, bestMap = {};
+        var scanLimit = Math.min(12, rows.length);
+
+        for (var r = 0; r < scanLimit; r++) {
+          var cols = rows[r] || [], score = 0, cMap = {};
+          for (var c = 0; c < cols.length; c++) {
+            var role = classifyScriptCol(cols[c]);
+            if (role && cMap[role] === undefined) {
+              cMap[role] = c;
+              score += (role === 'no' ? 0.5 : (role === 'content' || role === 'title' ? 2.5 : 1.2));
+            }
+          }
+          if (score > bestScore) { bestScore = score; bestHdrIdx = r; bestMap = cMap; }
+        }
+
+        // Pola 1: Tabel Script Terstruktur dengan header dikenali
+        if (bestHdrIdx !== -1 && (bestMap.content !== undefined || bestMap.title !== undefined) && bestScore >= 2.5) {
+          var hdrRow = rows[bestHdrIdx];
+          // Jika kolom content belum ketemu, ambil kolom teks terpanjang yang bukan kolom metadata
+          if (bestMap.content === undefined) {
+            var used = {};
+            Object.keys(bestMap).forEach(function (k) { used[bestMap[k]] = true; });
+            var bestCol = -1, bestAvgLen = 0;
+            for (var col = 0; col < hdrRow.length; col++) {
+              if (used[col]) continue;
+              var sumLen = 0, cntLen = 0;
+              for (var rr = bestHdrIdx + 1; rr < Math.min(rows.length, bestHdrIdx + 20); rr++) {
+                var cellV = String((rows[rr] && rows[rr][col]) || '').trim();
+                if (cellV) { sumLen += cellV.length; cntLen++; }
+              }
+              var avgL = cntLen ? (sumLen / cntLen) : 0;
+              if (avgL > bestAvgLen) { bestAvgLen = avgL; bestCol = col; }
+            }
+            if (bestCol !== -1) bestMap.content = bestCol;
+          }
+
+          var scripts = [], lastCat = defaultCat || 'Umum';
+          var colLabels = Object.keys(bestMap).filter(function (k) { return k !== 'no'; }).map(function (k) { return hdrRow[bestMap[k]] || k; });
+
+          for (var i = bestHdrIdx + 1; i < rows.length; i++) {
+            var row = rows[i] || [];
+            if (!row.some(Boolean)) continue;
+            var catVal = bestMap.category !== undefined ? String(row[bestMap.category] || '').trim() : '';
+            if (catVal) lastCat = catVal;
+            var titleVal = bestMap.title !== undefined ? String(row[bestMap.title] || '').trim() : '';
+            var contentVal = bestMap.content !== undefined ? String(row[bestMap.content] || '').trim() : '';
+            var timingVal = bestMap.timing !== undefined ? String(row[bestMap.timing] || '').trim() : '';
+            var toneVal = bestMap.tone !== undefined ? String(row[bestMap.tone] || '').trim() : '';
+            var noteVal = bestMap.note !== undefined ? String(row[bestMap.note] || '').trim() : '';
+            var ordRaw = bestMap.sort_order !== undefined ? row[bestMap.sort_order] : (bestMap.no !== undefined ? row[bestMap.no] : '');
+            var ordNum = parseInt(String(ordRaw || '').replace(/\D/g, ''), 10) || (scripts.length + 1);
+
+            if (!titleVal && !contentVal) continue;
+            // Jika hanya ada judul di baris ini tanpa isi (baris pemisah kategori), simpan sebagai lastCat
+            if (titleVal && !contentVal && !timingVal && !noteVal && titleVal.length <= 50) {
+              lastCat = titleVal;
+              continue;
+            }
+            // Jika baris lanjutan (judul kosong tapi ada isi), gabungkan ke script sebelumnya bila sangat pendek atau buat baru
+            if (!titleVal && contentVal) {
+              var firstLine = contentVal.split(/\r?\n/)[0] || '';
+              titleVal = firstLine.length > 55 ? (firstLine.slice(0, 52) + '...') : (firstLine || ('Script #' + (scripts.length + 1)));
+            }
+            scripts.push({
+              checked: true,
+              sort_order: ordNum,
+              category: lastCat || defaultCat || 'Umum',
+              title: titleVal,
+              timing: timingVal,
+              tone: toneVal || 'Santai & Akrab (Kak)',
+              content: contentVal,
+              note: noteVal,
+              source: sourcePrefix + ' • Baris ' + (i + 1)
+            });
+          }
+
+          if (scripts.length) {
+            return {
+              detectedFormat: 'Tabel Script Terstruktur (' + sourcePrefix + ' • Header Baris ' + (bestHdrIdx + 1) + ': ' + colLabels.join(', ') + ')',
+              scripts: scripts
+            };
+          }
+        }
+
+        // Pola 2: Fallback tabel 2-3 kolom tanpa header jelas (Judul | Isi [| Catatan])
+        var fbScripts = [];
+        for (var r2 = 0; r2 < rows.length; r2++) {
+          var ne = (rows[r2] || []).map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+          if (ne.length < 2) continue;
+          // Lewati nomor urut di kolom pertama jika ada
+          var startC = (/^\d+[\.\)]?$/.test(ne[0]) && ne.length >= 3) ? 1 : 0;
+          var tCol = ne[startC], cCol = ne[startC + 1] || '', nCol = ne[startC + 2] || '';
+          if (classifyScriptCol(tCol) && classifyScriptCol(cCol)) continue; // skip header row
+          if (tCol && cCol) {
+            fbScripts.push({
+              checked: true,
+              sort_order: fbScripts.length + 1,
+              category: defaultCat || 'Umum',
+              title: tCol.length > 90 ? (tCol.slice(0, 87) + '...') : tCol,
+              timing: '',
+              tone: 'Santai & Akrab (Kak)',
+              content: cCol,
+              note: nCol,
+              source: sourcePrefix + ' • Baris ' + (r2 + 1)
+            });
+          }
+        }
+        if (fbScripts.length) {
+          return {
+            detectedFormat: 'Tabel 2+ Kolom Otomatis (' + sourcePrefix + ' • ' + fbScripts.length + ' script)',
+            scripts: fbScripts
+          };
+        }
+
+        // Pola 3: Fallback ke parser blok paragraf
+        var pseudo = [];
+        rows.forEach(function (row, idx) {
+          var line = (row || []).map(function (x) { return String(x || '').trim(); }).filter(Boolean).join('\n');
+          if (line) pseudo.push({ type: 'p', idx: idx + 1, text: line, headingLvl: 0, isBold: false, isList: false, source: sourcePrefix + ' • Baris ' + (idx + 1) });
+        });
+        return detectScriptsFromBlocks(pseudo, sourcePrefix, defaultCat);
+      }
+
+      function isLikelyScriptTitleBlock(blk) {
+        var t = String(blk.text || '').trim();
+        if (!t || t.indexOf('\n') !== -1 || t.length > 105) return false;
+        if (matchScriptMetaLine(t)) return false;
+        if (blk.headingLvl >= 2) return true;
+        if (/^(script|skrip|template|skenario|kasus|pesan)\s*\d*\s*[:\-–—\.]/i.test(t)) return true;
+        if (/^\[\s*\d+\s*[\.\)]?\s*[^\]]+\]$/.test(t)) return true;
+        if (blk.isBold && !blk.isList && t.length >= 4 && t.length <= 85 && !/[?!]$/.test(t) && !/^halo\b/i.test(t)) return true;
+        return false;
+      }
+
+      function isLikelyScriptCategoryBlock(blk) {
+        var t = String(blk.text || '').trim();
+        if (!t || t.indexOf('\n') !== -1 || t.length > 75) return false;
+        if (blk.headingLvl === 1) return true;
+        if (/^(kategori|bagian|bab|grup)\s*\d*\s*[:\-–—\.]/i.test(t)) return true;
+        if (/^【.+】$/.test(t)) return true;
+        return false;
+      }
+
+      function detectScriptsFromBlocks(blocks, sourcePrefix, defaultCat) {
+        var scripts = [];
+        var curCat = defaultCat || 'Umum';
+        var curScript = null;
+        var tableCount = 0;
+
+        function pushCurrent() {
+          if (!curScript) return;
+          curScript.content = curScript.contentLines.join('\n').trim();
+          delete curScript.contentLines;
+          if (curScript.content || curScript.title) {
+            if (!curScript.title) {
+              var fl = (curScript.content.split(/\r?\n/)[0] || '').trim();
+              curScript.title = fl.length > 55 ? (fl.slice(0, 52) + '...') : (fl || ('Script #' + (scripts.length + 1)));
+            }
+            if (curScript.content) {
+              curScript.sort_order = scripts.length + 1;
+              scripts.push(curScript);
+            }
+          }
+          curScript = null;
+        }
+
+        function startScript(title, src) {
+          pushCurrent();
+          curScript = {
+            checked: true,
+            sort_order: scripts.length + 1,
+            category: curCat || defaultCat || 'Umum',
+            title: String(title || '').trim(),
+            timing: '',
+            tone: 'Santai & Akrab (Kak)',
+            content: '',
+            contentLines: [],
+            note: '',
+            source: src || sourcePrefix
+          };
+        }
+
+        blocks.forEach(function (blk) {
+          if (blk.type === 'tbl') {
+            pushCurrent();
+            tableCount++;
+            var tblRes = detectScriptsFromTableGrid(blk.rows, sourcePrefix + ' • Tabel #' + blk.idx, curCat);
+            if (tblRes && tblRes.scripts && tblRes.scripts.length) {
+              tblRes.scripts.forEach(function (sc) {
+                sc.sort_order = scripts.length + 1;
+                scripts.push(sc);
+              });
+            }
+            return;
+          }
+
+          var text = String(blk.text || '').trim();
+          var srcLabel = blk.source || (sourcePrefix + ' • Paragraf ' + (blk.idx || ''));
+          if (!text) return;
+
+          // Pemisah eksplisit antar script (--- atau ===)
+          if (/^[\-=_]{3,}$/.test(text)) {
+            pushCurrent();
+            return;
+          }
+
+          // Cek baris metadata (Kategori:, Judul:, Timing:, Gaya Bahasa:, Catatan:, Isi:)
+          var meta = matchScriptMetaLine(text);
+          if (meta) {
+            if (meta.field === 'category') {
+              if (curScript && curScript.contentLines.length) pushCurrent();
+              if (meta.value) {
+                curCat = meta.value;
+                if (curScript) curScript.category = curCat;
+              }
+              return;
+            }
+            if (meta.field === 'title') {
+              startScript(meta.value, srcLabel);
+              return;
+            }
+            if (!curScript) startScript('', srcLabel);
+            if (meta.field === 'timing') { curScript.timing = meta.value; return; }
+            if (meta.field === 'tone') { curScript.tone = meta.value; return; }
+            if (meta.field === 'note') { curScript.note = curScript.note ? (curScript.note + ' ' + meta.value) : meta.value; return; }
+            if (meta.field === 'content') { if (meta.value) curScript.contentLines.push(meta.value); return; }
+          }
+
+          if (isLikelyScriptCategoryBlock(blk)) {
+            pushCurrent();
+            curCat = text.replace(/^(?:kategori|bagian|bab|grup)\s*\d*\s*[:\-–—\.]\s*/i, '').replace(/^[【\[]|[】\]]$/g, '').trim() || curCat;
+            return;
+          }
+
+          if (isLikelyScriptTitleBlock(blk)) {
+            var cleanTtl = text.replace(/^(?:script|skrip|template)\s*\d*\s*[:\-–—\.]\s*/i, '').trim();
+            startScript(cleanTtl, srcLabel);
+            return;
+          }
+
+          if (!curScript) startScript('', srcLabel);
+          curScript.contentLines.push(text);
+        });
+
+        pushCurrent();
+
+        return {
+          detectedFormat: sourcePrefix + ' (' + scripts.length + ' script' + (tableCount ? ', ' + tableCount + ' tabel' : '') + ' terdeteksi otomatis)',
+          scripts: scripts
+        };
+      }
+
+      /* ---- MODAL IMPORT SCRIPT INTERAKTIF + KONFIRMASI CHECKLIST ---- */
+      var impScState = null;
+
+      function openImportScriptModal() {
+        var roles = appData.roles || [];
+        var defRole = selectedRoleFilter || (roles[0] ? roles[0].role_id : '');
+        var roleScripts = (appData.scripts || []).filter(function (s) { return s.role_id === defRole; });
+
+        impScState = {
+          roleId: defRole,
+          categoryOverride: '',
+          categoryMode: 'fallback', // 'fallback' | 'force'
+          startOrder: roleScripts.length + 1,
+          duplicateMode: 'add', // 'add' | 'overwrite'
+          fileName: '',
+          parsedRaw: null,
+          sheetIdx: 0,
+          detectedFormat: '',
+          scripts: []
+        };
+
+        openModal('📥 Import Script dari Word (.docx) atau Excel (.xlsx / .csv)', '<div id="impScRoot"></div>', '<div id="impScFootInner" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%;"></div>');
+        var mc = document.querySelector('#editorModal .modal-card');
+        if (mc) mc.classList.add('wide');
+        renderImportScriptModal();
+      }
+
+      function applyParsedToImpScState() {
+        if (!impScState || !impScState.parsedRaw) return;
+        var defCat = String(impScState.categoryOverride || '').trim() || 'Umum';
+        var res = null;
+        if (impScState.parsedRaw.kind === 'excel') {
+          var sh = impScState.parsedRaw.sheets[impScState.sheetIdx] || impScState.parsedRaw.sheets[0];
+          res = detectScriptsFromTableGrid(sh.rows, 'Sheet "' + sh.name + '"', defCat);
+        } else {
+          res = detectScriptsFromBlocks(impScState.parsedRaw.blocks, 'Word', defCat);
+        }
+        impScState.detectedFormat = (res && res.detectedFormat) ? res.detectedFormat : 'Terbaca otomatis';
+        impScState.scripts = (res && res.scripts) ? res.scripts : [];
+        var baseOrd = Math.max(1, Number(impScState.startOrder) || 1);
+        impScState.scripts.forEach(function (sc, i) {
+          sc.sort_order = baseOrd + i;
+          if (impScState.categoryMode === 'force' && impScState.categoryOverride.trim()) {
+            sc.category = impScState.categoryOverride.trim();
+          } else if ((!sc.category || sc.category === 'Umum') && impScState.categoryOverride.trim()) {
+            sc.category = impScState.categoryOverride.trim();
+          }
+        });
+      }
+
+      function findExistingScriptByTitle(roleId, title) {
+        var norm = String(title || '').trim().toLowerCase();
+        if (!norm) return null;
+        var list = appData.scripts || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].role_id === roleId && String(list[i].title || '').trim().toLowerCase() === norm) return list[i];
+        }
+        return null;
+      }
+
+      function countCheckedImportScripts() {
+        var cnt = 0, updCnt = 0;
+        if (!impScState || !impScState.scripts) return { count: 0, updates: 0 };
+        impScState.scripts.forEach(function (sc) {
+          if (sc.checked && String(sc.title || '').trim() && String(sc.content || '').trim()) {
+            cnt++;
+            if (impScState.duplicateMode === 'overwrite' && findExistingScriptByTitle(impScState.roleId, sc.title)) updCnt++;
+          }
+        });
+        return { count: cnt, updates: updCnt };
+      }
+
+      function updateImportScriptFooter() {
+        var c = countCheckedImportScripts();
+        var btn = byId('btnRunImportSc');
+        if (btn) {
+          btn.disabled = c.count === 0;
+          btn.style.opacity = btn.disabled ? '.5' : '1';
+          btn.textContent = '✓ Impor ' + c.count + ' Script Terpilih' + (c.updates ? (' (' + c.updates + ' update)') : '');
+        }
+      }
+
+      function renderImportScriptModal() {
+        var roles = appData.roles || [];
+        var roleScripts = (appData.scripts || []).filter(function (s) { return s.role_id === impScState.roleId; });
+        var existingCats = [];
+        roleScripts.forEach(function (s) {
+          var c = String(s.category || '').trim();
+          if (c && existingCats.indexOf(c) === -1) existingCats.push(c);
+        });
+
+        var sheetSelHtml = '';
+        if (impScState.parsedRaw && impScState.parsedRaw.kind === 'excel' && impScState.parsedRaw.sheets.length > 1) {
+          sheetSelHtml =
+            '<div class="field-group"><label class="field-label">Pilih Sheet Excel yang Dibaca</label><select id="impScSheetSel" class="field-select">' +
+            impScState.parsedRaw.sheets.map(function (sh, i) {
+              return '<option value="' + i + '" ' + (i === impScState.sheetIdx ? 'selected' : '') + '>' + escapeHtml(sh.name) + ' (' + sh.rows.length + ' baris)</option>';
+            }).join('') + '</select></div>';
+        }
+
+        var previewHtml = '';
+        if (impScState.fileName) {
+          if (!impScState.scripts.length) {
+            previewHtml = '<div class="empty-state">Tidak ditemukan script yang bisa diimpor dari file <strong>' + escapeHtml(impScState.fileName) + '</strong>. Coba pilih sheet lain atau unduh Template Excel Script.</div>';
+          } else {
+            previewHtml =
+              '<div class="imp-summary-bar">' +
+                '<div><strong>✓ File terbaca: ' + escapeHtml(impScState.fileName) + '</strong><div style="font-size:.73rem;">Lokasi &amp; pola: ' + escapeHtml(impScState.detectedFormat) + '</div></div>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnImpScCheckAll">✓ Centang Semua</button>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnImpScUncheckAll">☐ Batal Semua</button>' +
+                '</div>' +
+              '</div>' +
+              '<div style="margin-bottom:9px;"><strong style="font-size:.82rem;">Konfirmasi Script yang Akan Diimpor (' + impScState.scripts.length + ' terbaca — centang &amp; koreksi bila perlu):</strong></div>' +
+              '<div style="max-height:370px;overflow-y:auto;padding-right:3px;">' +
+                impScState.scripts.map(function (sc, idx) {
+                  var matchedOld = impScState.duplicateMode === 'overwrite' ? findExistingScriptByTitle(impScState.roleId, sc.title) : null;
+                  return '<div class="imp-stage-card ' + (sc.checked ? '' : 'unchecked') + '">' +
+                    '<div class="imp-stage-head">' +
+                      '<input type="checkbox" class="imp-sc-cb" data-i="' + idx + '" ' + (sc.checked ? 'checked' : '') + ' style="accent-color:var(--red);width:17px;height:17px;cursor:pointer;" />' +
+                      '<input type="number" min="1" class="field-input imp-sc-ord" data-i="' + idx + '" value="' + sc.sort_order + '" style="width:64px;padding:5px 8px;font-weight:800;" title="Urutan" />' +
+                      '<input type="text" class="field-input imp-sc-ttl" data-i="' + idx + '" value="' + escapeHtml(sc.title) + '" style="flex:1;min-width:190px;padding:6px 10px;font-weight:700;" placeholder="Judul Script *" />' +
+                      (matchedOld ? '<span class="pill amber" title="Akan memperbarui script lama dengan judul sama">♻ Update</span>' : '<span class="pill green">+ Baru</span>') +
+                    '</div>' +
+                    '<div class="imp-sc-meta">' +
+                      '<input type="text" class="field-input imp-sc-cat" data-i="' + idx + '" list="impScCatList" value="' + escapeHtml(sc.category) + '" placeholder="Kategori (mis: Follow Up)" />' +
+                      '<input type="text" class="field-input imp-sc-tim" data-i="' + idx + '" value="' + escapeHtml(sc.timing) + '" placeholder="Timing (mis: H+3)" />' +
+                      '<input type="text" class="field-input imp-sc-ton" data-i="' + idx + '" value="' + escapeHtml(sc.tone) + '" placeholder="Gaya Bahasa" />' +
+                    '</div>' +
+                    '<textarea class="imp-sc-body" data-i="' + idx + '" placeholder="Isi pesan script *">' + escapeHtml(sc.content) + '</textarea>' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;">' +
+                      '<input type="text" class="field-input imp-sc-not" data-i="' + idx + '" value="' + escapeHtml(sc.note) + '" style="flex:1;min-width:180px;padding:5px 9px;font-size:.75rem;" placeholder="Catatan pemakaian (opsional)..." />' +
+                      '<span class="imp-src-tag" style="margin:0;">📍 ' + escapeHtml(sc.source || '') + '</span>' +
+                    '</div>' +
+                  '</div>';
+                }).join('') +
+              '</div>';
+          }
+        }
+
+        byId('impScRoot').innerHTML =
+          '<datalist id="impScCatList">' + existingCats.map(function (c) { return '<option value="' + escapeHtml(c) + '"></option>'; }).join('') + '</datalist>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">1. Bagian / Role Tujuan *</label><select id="impScRoleSel" class="field-select">' +
+              roles.map(function (r) { return '<option value="' + escapeHtml(r.role_id) + '" ' + (impScState.roleId === r.role_id ? 'selected' : '') + '>' + escapeHtml(r.role_name) + '</option>'; }).join('') +
+            '</select>' + (impScState.roleId === 'cs' ? '<div class="field-hint">Script <strong>Customer Service</strong> otomatis muncul juga di <strong>Internship</strong>.</div>' : '') + '</div>' +
+            '<div><label class="field-label">2. Kategori Tujuan (Opsional)</label><input type="text" id="impScCatOv" list="impScCatList" class="field-input" value="' + escapeHtml(impScState.categoryOverride) + '" placeholder="Kosongkan = ikut kategori di file" />' +
+              '<div class="field-hint" style="margin-top:4px;"><label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="impScCatForce" ' + (impScState.categoryMode === 'force' ? 'checked' : '') + ' style="accent-color:var(--red);" /><span>Samakan kategori semua script ke kolom ini</span></label></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Mulai dari Nomor Urut *</label><input type="number" min="1" id="impScStartOrd" class="field-input" value="' + impScState.startOrder + '" /><div class="field-hint">Script yang sudah ada di role ini: <strong>' + roleScripts.length + ' script</strong>.</div></div>' +
+            '<div><label class="field-label">Jika Judul Script Sama Sudah Ada</label><select id="impScDupMode" class="field-select">' +
+              '<option value="add" ' + (impScState.duplicateMode === 'add' ? 'selected' : '') + '>Tetap tambahkan sebagai script baru (Aman)</option>' +
+              '<option value="overwrite" ' + (impScState.duplicateMode === 'overwrite' ? 'selected' : '') + '>Timpa / perbarui script lama yang judulnya sama</option>' +
+            '</select></div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">' +
+            '<label class="field-label" style="margin:0;">3. Unggah File Word (.docx) atau Excel (.xlsx / .csv) *</label>' +
+            '<button type="button" class="btn-secondary btn-sm" id="btnDlScTpl">⬇ Unduh Template Excel Script</button>' +
+          '</div>' +
+          '<div class="imp-dropzone" id="impScDropzone">' +
+            '<input type="file" id="impScFileInp" accept=".docx,.xlsx,.csv,.txt" style="display:none;" />' +
+            '<strong>' + (impScState.fileName ? ('📄 ' + escapeHtml(impScState.fileName) + ' (Klik untuk ganti file)') : '📂 Klik atau tarik file Word (.docx) / Excel (.xlsx, .csv) ke sini') + '</strong>' +
+            '<span>Otomatis mendeteksi Kategori, Judul Script, Timing, Gaya Bahasa, Isi Pesan (termasuk [variabel]), &amp; Catatan.</span>' +
+          '</div>' +
+          sheetSelHtml +
+          previewHtml;
+
+        byId('impScFootInner').innerHTML =
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button>' +
+          '<button type="button" class="btn-primary" id="btnRunImportSc" disabled style="opacity:.5;">✓ Impor Script Terpilih</button>';
+
+        updateImportScriptFooter();
+
+        onId('impScRoleSel', 'change', function () {
+          impScState.roleId = this.value;
+          var rs = (appData.scripts || []).filter(function (s) { return s.role_id === impScState.roleId; });
+          impScState.startOrder = rs.length + 1;
+          impScState.scripts.forEach(function (sc, i) { sc.sort_order = impScState.startOrder + i; });
+          renderImportScriptModal();
+        });
+        onId('impScCatOv', 'input', function () {
+          impScState.categoryOverride = this.value;
+          if (impScState.categoryMode === 'force' && this.value.trim()) {
+            impScState.scripts.forEach(function (sc) { sc.category = impScState.categoryOverride.trim(); });
+            document.querySelectorAll('.imp-sc-cat').forEach(function (inp) { inp.value = impScState.categoryOverride.trim(); });
+          }
+        });
+        onId('impScCatForce', 'change', function () {
+          impScState.categoryMode = this.checked ? 'force' : 'fallback';
+          if (impScState.parsedRaw) { applyParsedToImpScState(); renderImportScriptModal(); }
+        });
+        onId('impScStartOrd', 'input', function () {
+          impScState.startOrder = Math.max(1, Number(this.value) || 1);
+          impScState.scripts.forEach(function (sc, i) { sc.sort_order = impScState.startOrder + i; });
+          document.querySelectorAll('.imp-sc-ord').forEach(function (inp) {
+            var idx = Number(inp.getAttribute('data-i'));
+            if (impScState.scripts[idx]) inp.value = impScState.scripts[idx].sort_order;
+          });
+        });
+        onId('impScDupMode', 'change', function () {
+          impScState.duplicateMode = this.value;
+          renderImportScriptModal();
+        });
+        onId('impScSheetSel', 'change', function () {
+          impScState.sheetIdx = Number(this.value) || 0;
+          applyParsedToImpScState();
+          renderImportScriptModal();
+        });
+        onId('btnDlScTpl', 'click', downloadScriptTemplateXlsx);
+
+        var dz = byId('impScDropzone'), fi = byId('impScFileInp');
+        if (dz && fi) {
+          dz.addEventListener('click', function () { fi.click(); });
+          dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('dragover'); });
+          dz.addEventListener('dragleave', function () { dz.classList.remove('dragover'); });
+          dz.addEventListener('drop', function (e) {
+            e.preventDefault(); dz.classList.remove('dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleScriptImportFile(e.dataTransfer.files[0]);
+          });
+          fi.addEventListener('change', function () {
+            if (this.files && this.files[0]) handleScriptImportFile(this.files[0]);
+          });
+        }
+
+        onId('btnImpScCheckAll', 'click', function () {
+          impScState.scripts.forEach(function (sc) { sc.checked = true; });
+          renderImportScriptModal();
+        });
+        onId('btnImpScUncheckAll', 'click', function () {
+          impScState.scripts.forEach(function (sc) { sc.checked = false; });
+          renderImportScriptModal();
+        });
+        document.querySelectorAll('.imp-sc-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var idx = Number(this.getAttribute('data-i'));
+            impScState.scripts[idx].checked = this.checked;
+            this.closest('.imp-stage-card').classList.toggle('unchecked', !this.checked);
+            updateImportScriptFooter();
+          });
+        });
+        document.querySelectorAll('.imp-sc-ord').forEach(function (inp) {
+          inp.addEventListener('input', function () { impScState.scripts[Number(this.getAttribute('data-i'))].sort_order = Math.max(1, Number(this.value) || 1); });
+        });
+        document.querySelectorAll('.imp-sc-ttl').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            impScState.scripts[Number(this.getAttribute('data-i'))].title = this.value;
+            updateImportScriptFooter();
+          });
+        });
+        document.querySelectorAll('.imp-sc-cat').forEach(function (inp) {
+          inp.addEventListener('input', function () { impScState.scripts[Number(this.getAttribute('data-i'))].category = this.value; });
+        });
+        document.querySelectorAll('.imp-sc-tim').forEach(function (inp) {
+          inp.addEventListener('input', function () { impScState.scripts[Number(this.getAttribute('data-i'))].timing = this.value; });
+        });
+        document.querySelectorAll('.imp-sc-ton').forEach(function (inp) {
+          inp.addEventListener('input', function () { impScState.scripts[Number(this.getAttribute('data-i'))].tone = this.value; });
+        });
+        document.querySelectorAll('.imp-sc-body').forEach(function (ta) {
+          ta.addEventListener('input', function () {
+            impScState.scripts[Number(this.getAttribute('data-i'))].content = this.value;
+            updateImportScriptFooter();
+          });
+        });
+        document.querySelectorAll('.imp-sc-not').forEach(function (inp) {
+          inp.addEventListener('input', function () { impScState.scripts[Number(this.getAttribute('data-i'))].note = this.value; });
+        });
+
+        onId('btnRunImportSc', 'click', executeScriptImport);
+      }
+
+      function handleScriptImportFile(file) {
+        var name = String(file.name || ''), ext = name.split('.').pop().toLowerCase();
+        if (ext === 'doc' || ext === 'xls') {
+          showToast('Format lama .' + ext + ' belum didukung. Simpan ulang sebagai .docx atau .xlsx di Word/Excel ya.');
+          return;
+        }
+        if (['docx', 'xlsx', 'csv', 'txt'].indexOf(ext) === -1) {
+          showToast('Format file harus Word (.docx), Excel (.xlsx / .csv), atau Teks (.txt).');
+          return;
+        }
+        showLoader('Membaca & Mencocokkan Script', 'Menganalisis struktur file "' + name + '"...');
+        var reader = new FileReader();
+        reader.onerror = function () { finishLoader('Gagal baca file'); showToast('Gagal membaca file dari perangkat.'); };
+        reader.onload = function (ev) {
+          var p;
+          if (ext === 'docx') p = parseDocxFile(ev.target.result);
+          else if (ext === 'xlsx') p = parseXlsxFile(ev.target.result);
+          else if (ext === 'csv') p = Promise.resolve(parseCsvText(ev.target.result));
+          else {
+            var lines = String(ev.target.result || '').split(/\r?\n/).map(function (ln, idx) {
+              return { type: 'p', idx: idx + 1, text: ln.trim(), headingLvl: 0, isBold: false, isList: false };
+            }).filter(function (x) { return !!x.text; });
+            p = Promise.resolve({ kind: 'word', blocks: lines });
+          }
+
+          p.then(function (parsed) {
+            impScState.fileName = name;
+            impScState.parsedRaw = parsed;
+            impScState.sheetIdx = 0;
+            applyParsedToImpScState();
+            finishLoader('File berhasil dibaca!');
+            renderImportScriptModal();
+            var c = countCheckedImportScripts();
+            showToast('Terbaca ' + c.count + ' script — silakan konfirmasi centang sebelum impor ✓');
+          }).catch(function (err) {
+            finishLoader('Gagal membaca file');
+            showToast(err.message || 'Gagal membaca isi file.');
+          });
+        };
+        if (ext === 'docx' || ext === 'xlsx') reader.readAsArrayBuffer(file);
+        else reader.readAsText(file, 'UTF-8');
+      }
+
+      function executeScriptImport() {
+        var roleId = impScState.roleId;
+        var payloads = [];
+        impScState.scripts.forEach(function (sc) {
+          if (!sc.checked) return;
+          var ttl = String(sc.title || '').trim();
+          var cnt = String(sc.content || '').trim();
+          if (!ttl || !cnt) return;
+          var existing = impScState.duplicateMode === 'overwrite' ? findExistingScriptByTitle(roleId, ttl) : null;
+          var cat = String(sc.category || '').trim() || String(impScState.categoryOverride || '').trim() || 'Umum';
+          payloads.push({
+            changeNote: (existing ? 'Update import script "' : 'Import script baru "') + ttl + '" dari ' + impScState.fileName,
+            data: {
+              id: existing ? existing.id : '',
+              role_id: roleId,
+              category: cat,
+              title: ttl,
+              timing: String(sc.timing || '').trim(),
+              tone: String(sc.tone || '').trim() || 'Santai & Akrab (Kak)',
+              content: cnt,
+              note: String(sc.note || '').trim(),
+              sort_order: Math.max(1, Number(sc.sort_order) || 1),
+              status: 'active'
+            }
+          });
+        });
+
+        if (!payloads.length) {
+          showToast('Centang minimal 1 script yang memiliki Judul & Isi Pesan.');
+          return;
+        }
+
+        closeModal();
+        selectedRoleFilter = roleId;
+
+        var seq = Promise.resolve();
+        payloads.forEach(function (pl, idx) {
+          seq = seq.then(function () {
+            return postAdmin({ action: 'saveScript', changeNote: pl.changeNote, data: pl.data },
+              'Mengimpor Script (' + (idx + 1) + ' / ' + payloads.length + ')');
+          });
+        });
+        seq.then(function () {
+          showToast('Berhasil mengimpor ' + payloads.length + ' script dari file ✓');
+          renderScripts();
+        }).catch(function () {});
       }
 
       /* =====================================================================
