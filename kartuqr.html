@@ -352,6 +352,29 @@
     .size-sm .android-prep { font-size: 4.4pt; line-height: 1.15; padding: 0.5mm 1.2mm; margin-bottom: 0.6mm; }
     .size-sm .android-save { font-size: 4.2pt; margin-top: 0.35mm; }
 
+
+    /* ===== Kartu Download Aplikasi JPS (2 QR: App Store & Play Store) ===== */
+    .insert-card.theme-app::before { background: var(--blue); }
+    .theme-app .c-badge { background: var(--blue); }
+    .app-body { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .app-title { font-weight: 800; color: #0F172A; line-height: 1.15; }
+    .app-sub { color: #475569; font-weight: 600; }
+    .app-qrs { display: flex; justify-content: center; }
+    .qr-box.ios { border-color: #0F172A; background: #F8FAFC; }
+    .qr-box.ios .qr-lbl { color: #0F172A; }
+    .size-md .app-body { gap: 1mm; }
+    .size-md .app-title { font-size: 7.6pt; }
+    .size-md .app-sub { font-size: 5.6pt; margin-bottom: 0.8mm; }
+    .size-md .app-qrs { gap: 5mm; }
+    .size-md .app-qrs .qr-canvas-wrap { width: 25mm; height: 25mm; }
+    .size-md .app-qrs .qr-lbl { font-size: 5.3pt; }
+    .size-sm .app-body { gap: 0.7mm; }
+    .size-sm .app-title { font-size: 6.2pt; }
+    .size-sm .app-sub { font-size: 4.7pt; margin-bottom: 0.5mm; }
+    .size-sm .app-qrs { gap: 4mm; }
+    .size-sm .app-qrs .qr-canvas-wrap { width: 19mm; height: 19mm; }
+    .size-sm .app-qrs .qr-lbl { font-size: 4.4pt; }
+
     /* Tabel Mini Kolom APN Android */
     .apn-grid {
       display: grid;
@@ -387,7 +410,7 @@
     .qr-lbl { font-weight: 800; color: var(--red-dark); line-height: 1.1; letter-spacing: 0.02em; }
     .qr-box.cs .qr-lbl { color: #15803D; }
 
-    /* 1 QR Besar Kanan (Menu 4 - iPhone) */
+    /* 1 QR Besar Kanan (Menu 5 - iPhone) */
     .iphone-qr-box {
       width: 100%;
       border: 0.45mm solid #0F172A;
@@ -489,9 +512,10 @@
 
       <nav class="menu-tabs" id="menuTabs">
         <button type="button" class="menu-tab active" data-menu="main">1. Kartu Utama (2 QR)</button>
-        <button type="button" class="menu-tab" data-menu="androidNon">2. Android Non-China<span class="mt-sub">Samsung, Asus, dll</span></button>
-        <button type="button" class="menu-tab" data-menu="androidCn">3. Android China<span class="mt-sub">Xiaomi, Redmi, OPPO, dll</span></button>
-        <button type="button" class="menu-tab" data-menu="iphone">4. Setting APN iPhone</button>
+        <button type="button" class="menu-tab" data-menu="app">2. Download Aplikasi JPS<span class="mt-sub">App Store &amp; Play Store</span></button>
+        <button type="button" class="menu-tab" data-menu="androidNon">3. Android Non-China<span class="mt-sub">Samsung, Asus, dll</span></button>
+        <button type="button" class="menu-tab" data-menu="androidCn">4. Android China<span class="mt-sub">Xiaomi, Redmi, OPPO, dll</span></button>
+        <button type="button" class="menu-tab" data-menu="iphone">5. Setting APN iPhone</button>
       </nav>
     </div>
   </header>
@@ -546,7 +570,7 @@
       var STORAGE_KEY = 'jps_qr_card_cfg_v3';
       var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
       var DEFAULTS = {
-        activeMenu: 'main', // 'main' | 'androidNon' | 'androidCn' | 'iphone'
+        activeMenu: 'main', // 'main' | 'app' | 'androidNon' | 'androidCn' | 'iphone'
         videoUrl: 'https://jpsmart.net/apn',
         waNumber: '6281385294467',
         waDisplay: '+62 813-8529-4467',
@@ -554,6 +578,9 @@
         printMode: 'single',
         androidNonMode: 'single', // 'single' | 'duplex'
         androidCnMode: 'single',  // 'single' | 'duplex'
+        appStoreUrl: 'https://apps.apple.com/id/app/jp-smart-sim/id1474192708?l=id',
+        playStoreUrl: 'https://play.google.com/store/apps/details?id=jp.jpmob.app&pcampaignid=web_share',
+        appMode: 'single',        // 'single' | 'duplex' (belakang: Kartu Utama)
         showCuts: true,
         iphoneQrDataUrl: '',
         iphoneQrCaption: 'jpmob.jp'
@@ -636,7 +663,7 @@
               : '<span class="upload-placeholder-txt">Belum ada<br/>QR iPhone</span>') +
           '</div>' +
           '<div style="font-size:0.74rem;font-weight:700;color:' + (has ? '#166534' : 'var(--text)') + ';">' +
-            (has ? '✓ QR Profil iPhone Siap Cetak' : (compact ? 'Upload QR Profil iPhone (untuk Menu 4)' : 'Unggah Gambar QR Profil iPhone')) +
+            (has ? '✓ QR Profil iPhone Siap Cetak' : (compact ? 'Upload QR Profil iPhone (untuk Menu 5)' : 'Unggah Gambar QR Profil iPhone')) +
           '</div>' +
           '<div class="upload-actions">' +
             '<button type="button" class="file-label-btn" id="btnPickIphoneQr">' + (has ? 'Ganti Gambar QR' : '⬆ Upload Gambar QR') + '</button>' +
@@ -676,21 +703,49 @@
               '<select id="selMode" class="fs">' +
                 '<option value="single" ' + (cfg.printMode === 'single' ? 'selected' : '') + '>1 Sisi Saja (Paling Praktis)</option>' +
                 '<option value="duplex" ' + (cfg.printMode === 'duplex' ? 'selected' : '') + '>2 Sisi Bolak-Balik (Hal 2: Ringkasan &amp; Info ¥3.300)</option>' +
+                '<option value="app" ' + (cfg.printMode === 'app' ? 'selected' : '') + '>Bolak-Balik dengan Kartu Download Aplikasi (Hal 2: QR App Store &amp; Play Store)</option>' +
               '</select>' +
             '</div>' +
             '<div class="sec-divider">' +
-              '<label class="fl">Pintasan Upload QR Profil iPhone (Menu 4)</label>' +
+              '<label class="fl">Pintasan Upload QR Profil iPhone (Menu 5)</label>' +
               buildIphoneUploadWidgetHtml(true) +
             '</div>';
 
           var selM = byId('selMode');
           if (selM) selM.addEventListener('change', function () { readInputs(); renderSheets(); });
+        } else if (cfg.activeMenu === 'app') {
+          box.innerHTML =
+            '<h2>Menu 2: Kartu Download Aplikasi JPS</h2>' +
+            '<p class="sub">Dua QR di satu kartu: App Store untuk iPhone dan Play Store untuk Android. QR otomatis dibuat ulang dari link.</p>' +
+            '<div class="fg">' +
+              '<label class="fl" for="inpAppStore">Link App Store (iPhone) *</label>' +
+              '<input type="text" id="inpAppStore" class="fi" value="' + escapeHtml(cfg.appStoreUrl) + '" placeholder="https://apps.apple.com/..." />' +
+            '</div>' +
+            '<div class="fg">' +
+              '<label class="fl" for="inpPlayStore">Link Play Store (Android) *</label>' +
+              '<input type="text" id="inpPlayStore" class="fi" value="' + escapeHtml(cfg.playStoreUrl) + '" placeholder="https://play.google.com/..." />' +
+              '<div class="fh">Kolom dikosongkan akan kembali ke link resmi bawaan.</div>' +
+            '</div>' +
+            '<div class="fg">' +
+              '<label class="fl" for="selAppMode">Mode Cetak</label>' +
+              '<select id="selAppMode" class="fs">' +
+                '<option value="single" ' + (cfg.appMode === 'single' ? 'selected' : '') + '>1 Sisi Saja (Download Aplikasi)</option>' +
+                '<option value="duplex" ' + (cfg.appMode === 'duplex' ? 'selected' : '') + '>Bolak-Balik: depan Download Aplikasi, belakang Kartu Utama (2 QR)</option>' +
+              '</select>' +
+              '<div class="fh">Untuk kebalikannya (depan Kartu Utama, belakang Download Aplikasi), pilih mode di Menu 1.</div>' +
+            '</div>';
+          ['inpAppStore', 'inpPlayStore'].forEach(function (id) {
+            var el = byId(id);
+            if (el) el.addEventListener('change', function () { readInputs(); renderSheets(); });
+          });
+          var selP = byId('selAppMode');
+          if (selP) selP.addEventListener('change', function () { readInputs(); renderSheets(); });
         } else if (isAndroidMenu()) {
           var isCn = cfg.activeMenu === 'androidCn';
           var own = isCn ? 'China' : 'Non-China', other = isCn ? 'Non-China' : 'China';
           var curMode = isCn ? cfg.androidCnMode : cfg.androidNonMode;
           box.innerHTML =
-            '<h2>Menu ' + (isCn ? '3' : '2') + ': Kartu APN Android ' + own + '</h2>' +
+            '<h2>Menu ' + (isCn ? '4' : '3') + ': Kartu APN Android ' + own + '</h2>' +
             '<p class="sub">' + (isCn ? 'Xiaomi, Redmi, OPPO, dan HP Android merek China lainnya.' : 'Samsung, Asus, dan HP Android selain merek China.') + ' Langkah 1 sampai 8 plus data APN jpsmart / jpsim.me.</p>' +
             '<div class="fg">' +
               '<label class="fl" for="selAndroidMode">Mode Cetak</label>' +
@@ -708,7 +763,7 @@
           if (selA) selA.addEventListener('change', function () { readInputs(); renderSheets(); });
         } else {
           box.innerHTML =
-            '<h2>Menu 4: Kartu Setting APN iPhone</h2>' +
+            '<h2>Menu 5: Kartu Setting APN iPhone</h2>' +
             '<p class="sub">Panduan instal profil konfigurasi NEW JP MOBILE + kotak QR di samping kanan kartu.</p>' +
             '<div class="fg">' +
               '<label class="fl">Gambar QR Profil iPhone (Tampil di Kanan Kartu) *</label>' +
@@ -721,7 +776,7 @@
             '</div>';
         }
 
-        // Bind tombol upload & hapus QR iPhone (muncul di Menu 1 & Menu 4)
+        // Bind tombol upload & hapus QR iPhone (muncul di Menu 1 & Menu 5)
         var pickBtn = byId('btnPickIphoneQr');
         if (pickBtn) pickBtn.addEventListener('click', function () { byId('hiddenIphoneQrInput').click(); });
         var clrBtn = byId('btnClearIphoneQr');
@@ -738,6 +793,9 @@
         if (byId('inpVideo')) cfg.videoUrl = byId('inpVideo').value.trim() || DEFAULTS.videoUrl;
         if (byId('inpWa')) cfg.waNumber = byId('inpWa').value.trim() || DEFAULTS.waNumber;
         if (byId('selMode')) cfg.printMode = byId('selMode').value;
+        if (byId('inpAppStore')) cfg.appStoreUrl = byId('inpAppStore').value.trim() || DEFAULTS.appStoreUrl;
+        if (byId('inpPlayStore')) cfg.playStoreUrl = byId('inpPlayStore').value.trim() || DEFAULTS.playStoreUrl;
+        if (byId('selAppMode')) cfg.appMode = byId('selAppMode').value;
         if (byId('selAndroidMode')) cfg[cfg.activeMenu === 'androidCn' ? 'androidCnMode' : 'androidNonMode'] = byId('selAndroidMode').value;
         if (byId('inpIphoneCap')) cfg.iphoneQrCaption = byId('inpIphoneCap').value.trim() || 'jpmob.jp';
         cfg.waDisplay = byId('inpWaDisplay').value.trim() || ('+' + normalizeWa(cfg.waNumber));
@@ -814,6 +872,34 @@
             '</div>' +
           '</div>' +
           '<div class="b-note"><strong>Info Program ¥3.300:</strong> Gratis 2 bulan pertama sesuai kuota pilihan. Tagihan baru terbit di <strong>bulan ke-3</strong> jika lanjut kontrak, atau bebas <strong>stop kontrak GRATIS</strong> via WA Resmi CS (' + escapeHtml(cfg.waDisplay) + ') saat reminder bulan ke-3 diterima.</div>' +
+        '</article>';
+      }
+
+      /* ===== TEMPLATE: KARTU DOWNLOAD APLIKASI JPS (2 QR) ===== */
+      function generateAppQrs(cb) {
+        generateSimpleQr(cfg.appStoreUrl, '#0F172A', function (ios) {
+          generateSimpleQr(cfg.playStoreUrl, '#166534', function (play) { cb(ios, play); });
+        });
+      }
+      function buildAppCard(iosSrc, playSrc) {
+        return '<article class="insert-card theme-app">' +
+          '<div class="c-head">' +
+            '<img src="' + LOGO_URL + '" alt="JPS" class="c-logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
+            '<span class="c-logo-txt">JP SMART SIM</span>' +
+            '<span class="c-badge">Download Aplikasi</span>' +
+          '</div>' +
+          '<div class="c-body app-body">' +
+            '<div class="app-title">Unduh Aplikasi JP SMART SIM</div>' +
+            '<div class="app-sub">Scan QR sesuai jenis HP kamu</div>' +
+            '<div class="app-qrs">' +
+              '<div class="qr-box ios"><div class="qr-canvas-wrap"><img src="' + iosSrc + '" alt="QR App Store" /></div><div class="qr-lbl">IPHONE • APP STORE</div></div>' +
+              '<div class="qr-box cs"><div class="qr-canvas-wrap"><img src="' + playSrc + '" alt="QR Play Store" /></div><div class="qr-lbl">ANDROID • PLAY STORE</div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="c-foot">' +
+            '<span>Aplikasi resmi JP SMART SIM</span>' +
+            '<span>Bantuan WA CS: <strong>' + escapeHtml(cfg.waDisplay) + '</strong></span>' +
+          '</div>' +
         '</article>';
       }
 
@@ -923,6 +1009,28 @@
         var sizeLabel = cfg.cardSize === 'sm' ? '10 Kartu • 90 × 55 mm' : '8 Kartu • 96 × 68 mm';
         var cutsCls = cfg.showCuts ? 'show-cuts' : '';
 
+        if (cfg.activeMenu === 'app') {
+          generateAppQrs(function (qIos, qPlay) {
+            var frontsP = '';
+            for (var q = 0; q < count; q++) frontsP += buildAppCard(qIos, qPlay);
+            var htmlP =
+              '<div class="preview-label"><span>' + (cfg.appMode === 'duplex' ? 'Sisi Depan — ' : '') + 'Kartu Download Aplikasi JPS (' + sizeLabel + ')</span><span>Kertas A4 Portrait</span></div>' +
+              '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + frontsP + '</div></div>';
+            if (cfg.appMode !== 'duplex') { byId('previewArea').innerHTML = htmlP; return; }
+            generateSimpleQr(cfg.videoUrl, '#991B1B', function (qVid) {
+              generateSimpleQr(buildSimpleWaLink(), '#000000', function (qCs) {
+                var backsP = '';
+                for (var r = 0; r < count; r++) backsP += buildMainCard(qVid, qCs);
+                htmlP +=
+                  '<div class="preview-label"><span>Sisi Belakang — Kartu Utama (2 QR)</span><span>Kertas A4 Portrait</span></div>' +
+                  '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + backsP + '</div></div>';
+                byId('previewArea').innerHTML = htmlP;
+              });
+            });
+          });
+          return;
+        }
+
         if (isAndroidMenu()) {
           var isCn = cfg.activeMenu === 'androidCn';
           var own = isCn ? 'cn' : 'non', other = isCn ? 'non' : 'cn';
@@ -967,6 +1075,17 @@
               html +=
                 '<div class="preview-label"><span>Kartu Utama — Sisi Belakang (Opsional Bolak-Balik)</span><span>Kertas A4 Portrait</span></div>' +
                 '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + backs + '</div></div>';
+            }
+            if (cfg.printMode === 'app') {
+              generateAppQrs(function (aIos, aPlay) {
+                var backsApp = '';
+                for (var k = 0; k < count; k++) backsApp += buildAppCard(aIos, aPlay);
+                html +=
+                  '<div class="preview-label"><span>Kartu Utama — Sisi Belakang: Download Aplikasi JPS</span><span>Kertas A4 Portrait</span></div>' +
+                  '<div class="a4-sheet"><div class="cards-grid ' + sizeCls + ' ' + cutsCls + '">' + backsApp + '</div></div>';
+                byId('previewArea').innerHTML = html;
+              });
+              return;
             }
             byId('previewArea').innerHTML = html;
           });
