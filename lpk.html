@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JPS — Portal Mitra LPK MOU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D91E2A; --red-dark: #B51621; --red-soft: #FEF2F2; --red-border: #FECACA;
+      --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+      --green: #16A34A; --green-dark: #15803D; --green-soft: #F0FDF4; --green-border: #BBF7D0;
+      --blue: #2563EB; --blue-soft: #EFF6FF; --blue-border: #BFDBFE;
+      --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
+      --topbar-h: 62px; --sidebar-w: 260px;
+      --shadow-sm: 0 1px 3px rgba(15,23,42,.05);
+      --shadow-md: 0 12px 28px -10px rgba(15,23,42,.12);
+      --ease: .22s cubic-bezier(.22,1,.36,1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.56;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+
+    /* ===== LOADER ===== */
+    #loaderOverlay {
+      position: fixed; inset: 0; background: rgba(255,255,255,.96); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+    #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ring-wrap { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .ring-svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 7; }
+    .ring-progress { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 295.31; stroke-dashoffset: 295.31; transition: stroke-dashoffset .2s ease; }
+    .ring-percent { position: absolute; font-size: 1.24rem; font-weight: 800; }
+    .loader-title { font-size: .92rem; font-weight: 700; margin-bottom: 2px; }
+    .loader-status { font-size: .78rem; color: var(--muted); }
+
+    /* ===== LOGIN GATE (KODE AKSES LPK) ===== */
+    #loginGate {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+      background: radial-gradient(circle at top right, #FEF2F2 0%, #F8FAFC 52%, #FFFFFF 100%);
+    }
+    #loginGate.hidden { display: none; }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 32px 26px 26px; box-shadow: 0 22px 50px -18px rgba(15,23,42,.14); text-align: center;
+    }
+    .login-logo { height: 38px; width: auto; object-fit: contain; margin: 0 auto 14px; display: block; }
+    .login-logo-fb {
+      width: 46px; height: 46px; border-radius: 13px; background: var(--red); color: #fff;
+      font-weight: 800; display: none; align-items: center; justify-content: center; margin: 0 auto 14px;
+    }
+    .login-badge {
+      display: inline-block; padding: 4px 11px; border-radius: 99px;
+      background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border);
+      font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .login-card h1 { font-size: 1.32rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -.02em; }
+    .login-card p.lead { font-size: .83rem; color: var(--muted); margin-bottom: 20px; }
+    .login-fg { text-align: left; margin-bottom: 11px; }
+    .login-fg label { display: block; font-size: .76rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .login-input {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--bg); font-family: inherit; font-size: .9rem; font-weight: 600;
+      outline: none; color: var(--text); transition: var(--ease);
+    }
+    .login-input:focus { border-color: var(--red); background: #fff; box-shadow: 0 0 0 4px rgba(217,30,42,.1); }
+    .pw-wrap { position: relative; }
+    .pw-wrap .login-input { padding-right: 44px; }
+    .pw-eye {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: var(--muted); cursor: pointer;
+      width: 30px; height: 30px; border-radius: 8px; font-size: .85rem; display: flex; align-items: center; justify-content: center;
+    }
+    .pw-eye:hover { background: #E2E8F0; color: var(--text); }
+    .forgot-row { display: flex; justify-content: flex-end; margin: -4px 0 10px; }
+    .forgot-link {
+      border: none; background: none; color: var(--red); font-family: inherit;
+      font-size: .77rem; font-weight: 700; cursor: pointer; padding: 2px 4px;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+    .acct-badge-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
+      border: 1px solid var(--blue-border); background: var(--blue-soft); color: var(--blue);
+      font-family: inherit; font-size: .71rem; font-weight: 700; cursor: pointer;
+    }
+    .acct-badge-btn:hover { background: var(--blue); color: #fff; }
+    .login-err { font-size: .78rem; color: var(--red); font-weight: 600; min-height: 20px; margin-bottom: 10px; line-height: 1.4; }
+    .login-help {
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid #F1F5F9;
+      font-size: .77rem; color: var(--muted); line-height: 1.5;
+    }
+    .login-help a { color: var(--green-dark); font-weight: 800; text-decoration: none; }
+    .login-help a:hover { text-decoration: underline; }
+
+    /* ===== PORTAL SHELL ===== */
+    #portalShell { display: none; min-height: 100vh; }
+    #portalShell.active { display: block; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 200; height: var(--topbar-h);
+      background: rgba(255,255,255,.96); border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      height: 100%; max-width: 1320px; margin: 0 auto; padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hamburger-btn {
+      display: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .hamburger-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .brand-logo { height: 30px; width: auto; object-fit: contain; display: block; flex-shrink: 0; }
+    .brand-fb { width: 34px; height: 34px; border-radius: 9px; background: var(--red); color: #fff; font-weight: 800; font-size: .82rem; display: none; align-items: center; justify-content: center; flex-shrink: 0; }
+    .portal-tag { padding: 3px 9px; border-radius: 7px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); font-size: .72rem; font-weight: 800; white-space: nowrap; }
+    .tb-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: .78rem; font-weight: 700; cursor: pointer; transition: var(--ease); text-decoration: none; white-space: nowrap;
+    }
+    .icon-btn:hover { border-color: var(--red-border); color: var(--red); background: var(--red-soft); }
+    .icon-btn.wa { background: var(--green); border-color: var(--green); color: #fff; }
+    .icon-btn.wa:hover { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+    .icon-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ===== SIDEBAR LAYOUT (STICKY DESKTOP & HAMBURGER DRAWER MOBILE) ===== */
+    .lpk-layout { max-width: 1320px; margin: 0 auto; display: flex; align-items: flex-start; min-height: calc(100vh - var(--topbar-h)); }
+    .lpk-sidebar {
+      width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h)); background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 16px 13px; overflow-y: auto; z-index: 150;
+    }
+    .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 240; }
+    .sb-backdrop.open { display: block; }
+    .sb-mobile-head { display: none; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .sb-close { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-weight: 800; }
+
+    .sb-partner-box {
+      padding: 13px 14px; border-radius: 14px; background: var(--red-soft); border: 1px solid var(--red-border);
+      margin-bottom: 15px;
+    }
+    .sb-partner-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .sb-partner-kicker { font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--red); }
+    .sb-partner-name { font-size: .94rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .sb-partner-meta { font-size: .72rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .sb-partner-rate {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--red-border);
+      display: flex; align-items: baseline; justify-content: space-between; font-size: .72rem;
+    }
+    .sb-partner-rate strong { color: var(--green-dark); font-size: .8rem; }
+
+    .sb-nav-label { font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 0 8px; margin-bottom: 6px; }
+    .sb-nav { display: flex; flex-direction: column; gap: 4px; }
+    .sb-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-family: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+      text-align: left; text-decoration: none; transition: var(--ease);
+    }
+    .sb-item-left { display: flex; align-items: center; gap: 10px; }
+    .sb-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .sb-item:hover { background: var(--bg); color: var(--text); }
+    .sb-item.active { background: var(--red); color: #fff; box-shadow: 0 8px 18px -6px rgba(217,30,42,.45); }
+    .sb-badge { font-size: .69rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .sb-item.active .sb-badge { background: rgba(255,255,255,.22); color: #fff; border-color: transparent; }
+
+    .sb-footer { padding-top: 13px; margin-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .sb-logout-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 12px; border-radius: 11px; border: 1px solid var(--red-border);
+      background: var(--red-soft); color: var(--red-dark); font-family: inherit;
+      font-size: .8rem; font-weight: 700; cursor: pointer; transition: var(--ease);
+    }
+    .sb-logout-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .wrap { flex: 1; min-width: 0; padding: 20px 24px 72px; }
+
+    /* ===== WELCOME BANNER SAMBUTAN ===== */
+    .welcome-hero {
+      background: linear-gradient(135deg, #D91E2A 0%, #B51621 55%, #991B1B 100%);
+      color: #FFFFFF; border-radius: 20px; padding: 22px 24px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+      box-shadow: 0 14px 32px -12px rgba(217,30,42,.42); position: relative; overflow: hidden;
+    }
+    .welcome-hero::after {
+      content: ""; position: absolute; right: -42px; top: -42px; width: 170px; height: 170px;
+      border-radius: 50%; background: rgba(255,255,255,.08); pointer-events: none;
+    }
+    .wh-left { position: relative; z-index: 1; max-width: 680px; }
+    .wh-date {
+      display: inline-flex; align-items: center; gap: 6px; font-size: .7rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .07em; color: #FFE4E6;
+      background: rgba(255,255,255,.14); padding: 4px 10px; border-radius: 99px; margin-bottom: 8px;
+    }
+    .wh-left h1 { font-size: 1.42rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: 6px; line-height: 1.25; }
+    .wh-quote { font-size: .84rem; color: rgba(255,255,255,.92); line-height: 1.55; }
+    .wh-right { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .wh-rate-pill {
+      background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28);
+      backdrop-filter: blur(6px); border-radius: 14px; padding: 11px 15px; text-align: right; min-width: 190px;
+    }
+    .wh-rate-pill .lbl { font-size: .68rem; font-weight: 700; color: #FFE4E6; text-transform: uppercase; letter-spacing: .05em; }
+    .wh-rate-pill .val { font-size: 1.12rem; font-weight: 800; color: #FFFFFF; margin-top: 2px; }
+    .wh-rate-pill .sub { font-size: .7rem; color: rgba(255,255,255,.85); }
+
+    /* ===== ALERT BANNERS ===== */
+    .alert-banner {
+      border-radius: 15px; padding: 13px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      border: 1px solid var(--red-border); background: var(--red-soft); color: #7F1D1D;
+    }
+    .alert-banner.warn { border-color: var(--amber-border); background: var(--amber-soft); color: #78350F; }
+    .alert-banner strong { display: block; font-size: .86rem; font-weight: 800; }
+    .alert-banner span { font-size: .79rem; }
+    .alert-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    /* ===== PENCAPAIAN KOMISI WIDGET ===== */
+    .comm-ach-card {
+      background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 58%, #EFF6FF 100%);
+      border: 1.5px solid var(--green-border); border-radius: 18px;
+      padding: 16px 20px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .comm-ach-top {
+      display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .comm-ach-kicker {
+      font-size: .69rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--green-dark);
+    }
+    .comm-ach-total { font-size: 1.55rem; font-weight: 800; color: #14532D; letter-spacing: -.03em; line-height: 1.15; margin-top: 2px; }
+    .comm-ach-sub { font-size: .77rem; color: var(--muted); margin-top: 2px; }
+    .comm-ach-month {
+      background: var(--surface); border: 1px solid var(--green-border); border-radius: 12px;
+      padding: 9px 14px; text-align: right; min-width: 195px;
+    }
+    .comm-ach-month .lbl { font-size: .68rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .comm-ach-month .val { font-size: 1.08rem; font-weight: 800; color: var(--blue); }
+    .comm-ach-month .sub { font-size: .7rem; color: var(--muted); }
+    .comm-bar-track {
+      height: 11px; width: 100%; background: #E2E8F0; border-radius: 99px;
+      overflow: hidden; display: flex; margin-bottom: 10px;
+    }
+    .comm-bar-seg { height: 100%; transition: width .45s ease; }
+    .comm-bar-seg.paid { background: #16A34A; }
+    .comm-bar-seg.ready { background: #2563EB; }
+    .comm-bar-seg.pending { background: #F59E0B; }
+    .comm-ach-legend {
+      display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .76rem; color: var(--text);
+    }
+    .comm-leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .comm-leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    @media (max-width: 720px) { .comm-ach-month { text-align: left; width: 100%; } }
+
+    /* ===== KPI GRID ===== */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 11px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-card.alert { border-color: var(--red-border); background: #FFFDFD; }
+    .kpi-card.success { border-color: var(--green-border); background: #FAFFFC; }
+    .kpi-card.info { border-color: var(--blue-border); background: #FAFCFF; }
+    .kpi-label { font-size: .73rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .kpi-val { font-size: 1.32rem; font-weight: 800; letter-spacing: -.02em; }
+    .kpi-val span { font-size: .74rem; font-weight: 700; color: var(--muted); margin-left: 4px; }
+    .kpi-val.money { font-size: 1.15rem; color: var(--green-dark); }
+    .kpi-sub { font-size: .72rem; color: var(--muted); margin-top: 3px; }
+
+    /* ===== SUB TABS ===== */
+    .tab-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+    .sub-tabs { display: inline-flex; flex-wrap: wrap; background: #EAECEF; padding: 4px; border-radius: 13px; gap: 4px; }
+    .sub-tab {
+      border: none; background: transparent; padding: 9px 15px; border-radius: 10px;
+      font-family: inherit; font-size: .81rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: var(--ease);
+    }
+    .sub-tab.active { background: var(--surface); color: var(--red); box-shadow: var(--shadow-sm); }
+
+    /* ===== CARDS & CONTROLS ===== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .card-head h2, .card-head h3 { font-size: .96rem; font-weight: 800; }
+    .card-head p { font-size: .78rem; color: var(--muted); }
+    .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 17px; border-radius: 11px; border: none; background: var(--red); color: #fff;
+      font-family: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 18px -6px rgba(217,30,42,.42); text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-green {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 11px; border: none; background: var(--green); color: #fff;
+      font-family: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: .78rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .btn-sm { padding: 6px 10px; font-size: .74rem; border-radius: 8px; }
+
+    .filter-bar { display: grid; grid-template-columns: 1.6fr 1fr; gap: 9px; margin-bottom: 12px; }
+    .field-input, .field-select, .field-textarea {
+      width: 100%; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); font-family: inherit; font-size: .83rem; color: var(--text); outline: none;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(217,30,42,.09); }
+    .field-textarea { min-height: 78px; resize: vertical; }
+    .field-label { display: block; font-size: .78rem; font-weight: 700; margin-bottom: 5px; }
+    .field-group { margin-bottom: 12px; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 11px; margin-bottom: 12px; }
+
+    .bulk-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: var(--red-soft); border: 1px solid var(--red-border); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 12px; font-size: .8rem; color: var(--red-dark);
+    }
+
+    /* ===== TABLES & PILLS ===== */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    th {
+      text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--muted); padding: 9px 10px; border-bottom: 1.5px solid var(--border);
+      background: #FCFDFE; white-space: nowrap;
+    }
+    td { padding: 10px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    tr:hover td { background: #FAFCFF; }
+
+    .pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
+    .pill.red { background: var(--red-soft); color: var(--red); }
+    .pill.green { background: var(--green-soft); color: var(--green-dark); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.blue { background: var(--blue-soft); color: var(--blue); }
+    .pill.gray { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .01em; }
+
+    /* ===== COMMISSION FLOW ===== */
+    .comm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-bottom: 16px; }
+    .comm-step-card {
+      border: 1px solid var(--border); border-radius: 15px; padding: 15px 16px; background: var(--surface);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .comm-step-card.pending { border-color: var(--amber-border); background: var(--amber-soft); }
+    .comm-step-card.ready { border-color: var(--blue-border); background: var(--blue-soft); }
+    .comm-step-card.paid { border-color: var(--green-border); background: var(--green-soft); }
+    .comm-step-card .st-kicker { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .comm-step-card .st-val { font-size: 1.2rem; font-weight: 800; }
+    .comm-step-card.pending .st-val { color: #92400E; }
+    .comm-step-card.ready .st-val { color: #1E40AF; }
+    .comm-step-card.paid .st-val { color: #166534; }
+    .comm-step-card .st-desc { font-size: .74rem; color: var(--muted); }
+
+    .bank-box {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 13px 16px; border-radius: 13px; background: var(--bg); border: 1px solid var(--border);
+      font-size: .82rem;
+    }
+
+    /* ===== GUIDE / DOC TIPS ===== */
+    .tip-box {
+      background: var(--blue-soft); border: 1px solid var(--blue-border); color: #1E3A8A;
+      border-radius: 12px; padding: 11px 13px; font-size: .78rem; line-height: 1.5; margin-bottom: 13px;
+    }
+    .tip-box strong { display: block; margin-bottom: 3px; }
+    .video-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 8px;
+      font-size: .82rem;
+    }
+
+    .footer-note {
+      margin-top: 22px; text-align: center; font-size: .76rem; color: var(--muted);
+      padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .footer-note a { color: var(--green-dark); font-weight: 700; text-decoration: none; }
+
+    /* ===== MODAL & TOAST ===== */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 600; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border-radius: 20px; width: 100%; max-width: 680px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 52px rgba(15,23,42,.25); }
+    .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-head h3 { font-size: .96rem; font-weight: 800; }
+    .modal-close { border: 1px solid var(--border); background: var(--bg); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; color: var(--text); font-weight: 800; transition: var(--ease); }
+    .modal-close:hover { background: var(--red); border-color: var(--red); color: #fff; }
+    .modal-body { padding: 16px 20px; overflow-y: auto; }
+    .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: #FCFDFE; }
+
+    .serial-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .serial-chip {
+      padding: 4px 9px; border-radius: 8px; background: var(--red-soft); border: 1px solid var(--red-border);
+      color: var(--red-dark); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem; font-weight: 800;
+    }
+
+    .confirm-stock-box {
+      background: #FFFBEB; border: 1.5px solid var(--amber-border); border-radius: 13px;
+      padding: 13px 15px; margin-bottom: 12px;
+    }
+    .confirm-stock-box h4 { font-size: .85rem; font-weight: 800; color: #92400E; margin-bottom: 8px; }
+    .confirm-stock-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .confirm-stock-cell {
+      background: #FFFFFF; border: 1px solid var(--amber-border); border-radius: 10px; padding: 9px 10px; text-align: center;
+    }
+    .confirm-stock-cell .lbl { font-size: .68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .confirm-stock-cell .num { font-size: 1.15rem; font-weight: 800; color: var(--text); margin: 2px 0; }
+    .confirm-stock-cell .rem { font-size: .68rem; color: var(--muted); }
+    .usage-input-box {
+      background: var(--blue-soft); border: 1px solid var(--blue-border); border-radius: 12px;
+      padding: 11px 13px; margin-bottom: 12px;
+    }
+    .usage-input-box h4 { font-size: .8rem; font-weight: 800; color: var(--blue); margin-bottom: 8px; }
+    .buyer-list-wrap { display: flex; flex-direction: column; gap: 9px; max-height: 290px; overflow-y: auto; padding-right: 2px; margin-bottom: 12px; }
+    .buyer-item-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .buyer-item-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed var(--border);
+    }
+    .buyer-item-num {
+      display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 800; color: var(--red-dark);
+    }
+    .buyer-item-meta { font-size: .71rem; color: var(--muted); font-weight: 600; }
+    .confirm-buyer-table { width: 100%; border-collapse: collapse; font-size: .77rem; margin-top: 6px; }
+    .confirm-buyer-table th { background: #F1F5F9; padding: 6px 8px; font-size: .68rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .confirm-buyer-table td { padding: 6px 8px; border-bottom: 1px solid #EEF2F6; }
+    @media (max-width: 640px) { .confirm-stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .wa-preview {
+      background: #F0FDF4; border: 1px solid var(--green-border); border-radius: 12px;
+      padding: 12px 14px; font-size: .8rem; white-space: pre-wrap; color: #14532D; line-height: 1.52; margin-top: 10px;
+    }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: .8rem; font-weight: 600; opacity: 0; pointer-events: none; z-index: 3000; transition: all .25s ease; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty-state { text-align: center; padding: 30px 16px; background: var(--surface); border: 1px dashed var(--border); border-radius: 15px; color: var(--muted); font-size: .83rem; }
+
+    /* ===== PRINT DOCUMENT (SURAT SERAH TERIMA / BUKTI CAIR) ===== */
+    #printArea { display: none; }
+    .receipt-doc { font-size: .8rem; color: #0F172A; line-height: 1.5; }
+    .rc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2.5px solid var(--red); padding-bottom: 12px; margin-bottom: 14px; }
+    .rc-head img { height: 34px; width: auto; object-fit: contain; }
+    .rc-title { text-align: right; }
+    .rc-title h2 { font-size: 1rem; font-weight: 800; color: var(--red); }
+    .rc-title p { font-size: .75rem; color: var(--muted); font-weight: 700; }
+    .rc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; margin-bottom: 14px; font-size: .78rem; }
+    .rc-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: .78rem; }
+    .rc-table th { background: var(--red); color: #fff; padding: 7px 10px; border: 1px solid var(--red); font-size: .72rem; }
+    .rc-table td { padding: 6px 10px; border: 1px solid var(--border); }
+    .rc-terms { background: var(--red-soft); border: 1px solid var(--red-border); border-radius: 10px; padding: 10px 12px; font-size: .74rem; color: #7F1D1D; margin-bottom: 16px; }
+    .rc-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: center; font-size: .78rem; margin-top: 10px; }
+    .rc-sign-space { height: 54px; }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff !important; }
+      #loaderOverlay, #loginGate, #portalShell, #lpkModal, #toast { display: none !important; }
+      #printArea { display: block !important; padding: 14mm; }
+    }
+
+    @media (max-width: 900px) {
+      .hamburger-btn { display: inline-flex; }
+      .lpk-sidebar {
+        position: fixed; top: 0; left: 0; height: 100vh; width: 276px; max-width: 84vw;
+        z-index: 260; transform: translateX(-105%); transition: transform .26s ease;
+        box-shadow: 16px 0 40px rgba(15,23,42,.22);
+      }
+      .lpk-sidebar.drawer-open { transform: translateX(0); }
+      .sb-mobile-head { display: flex; }
+      .wrap { padding: 16px 14px 66px; }
+    }
+    @media (max-width: 820px) {
+      .filter-bar, .comm-steps, .rc-meta { grid-template-columns: 1fr; }
+      .wh-right { align-items: flex-start; width: 100%; }
+      .wh-rate-pill { text-align: left; width: 100%; }
+    }
+    @media (max-width: 600px) {
+      .portal-tag, .icon-btn span.lbl { display: none; }
+      .wrap { padding: 14px 12px 60px; }
+      .welcome-hero { padding: 18px 16px; }
+      .wh-left h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loaderOverlay" class="hidden" role="status" aria-live="polite">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="47"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
+      </svg>
+      <div class="ring-percent" id="ringPercent">0%</div>
+    </div>
+    <div class="loader-title" id="loaderTitle">Memuat Portal Mitra LPK</div>
+    <div class="loader-status" id="loaderStatus">Menghubungkan ke sistem JPS...</div>
+  </div>
+
+  <!-- LOGIN GATE: USERNAME (NAMA LPK) & PASSWORD -->
+  <section id="loginGate">
+    <div class="login-card">
+      <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" class="login-logo" onerror="this.style.display='none';document.getElementById('loginLogoFb').style.display='flex';" />
+      <div id="loginLogoFb" class="login-logo-fb">JPS</div>
+      <span class="login-badge">Portal Mitra LPK / SO MOU</span>
+      <h1>Masuk Portal Mitra JPS</h1>
+      <p class="lead">Login menggunakan <strong>Username</strong> (default: Nama LPK terdaftar) dan <strong>Password</strong> dari Admin / Sales JP Smart SIM.</p>
+      <form id="loginForm">
+        <div class="login-fg">
+          <label for="loginUsername">Username / Nama LPK</label>
+          <input type="text" id="loginUsername" class="login-input" placeholder="Contoh: LPK Minori" autocomplete="username" required />
+        </div>
+        <div class="login-fg">
+          <label for="loginPassword">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" class="login-input" placeholder="Masukkan password..." autocomplete="current-password" required />
+            <button type="button" class="pw-eye" id="btnToggleLoginPw" title="Tampilkan / sembunyikan password">👁️</button>
+          </div>
+        </div>
+        <div class="forgot-row">
+          <button type="button" class="forgot-link" id="btnOpenForgot">Lupa Password? Reset via Email</button>
+        </div>
+        <div class="login-err" id="loginErr"></div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:12px;">Masuk Portal LPK</button>
+      </form>
+      <div class="login-help">
+        Belum punya akun atau email belum terdaftar?<br/>
+        Hubungi WA Resmi CS JPS: <a href="https://wa.me/6281385294467" target="_blank" rel="noopener">+62 813-8529-4467</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTAL SHELL -->
+  <div id="portalShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="tb-left">
+          <button type="button" class="hamburger-btn" id="btnHamburger" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" class="brand-logo" onerror="this.style.display='none';document.getElementById('brandFb').style.display='flex';" />
+          <div id="brandFb" class="brand-fb">JPS</div>
+          <span class="portal-tag">Portal Mitra LPK</span>
+        </div>
+
+        <div class="tb-actions">
+          <button type="button" class="icon-btn" id="btnRefresh" title="Refresh Data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><polyline points="21 3 21 8 16 8"></polyline></svg>
+            <span class="lbl">Refresh</span>
+          </button>
+          <a href="https://wa.me/6281385294467" target="_blank" rel="noopener" class="icon-btn wa" id="btnTopWa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            <span class="lbl">WA CS</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="sb-backdrop" id="sbBackdrop"></div>
+    <div class="lpk-layout">
+      <!-- SIDEBAR KIRI (MEMBEKU DI DESKTOP, HAMBURGER DRAWER DI HP) -->
+      <aside class="lpk-sidebar" id="lpkSidebar">
+        <div>
+          <div class="sb-mobile-head">
+            <strong style="font-size:.9rem;">Menu Portal LPK</strong>
+            <button type="button" class="sb-close" id="btnCloseDrawer">✕</button>
+          </div>
+          <div class="sb-partner-box">
+            <div class="sb-partner-top">
+              <span class="sb-partner-kicker">Mitra Terdaftar</span>
+              <span class="pill green" id="sbMouPill" style="padding:2px 7px;font-size:.64rem;">MOU Aktif</span>
+            </div>
+            <div class="sb-partner-name" id="sbPartnerName">Mitra LPK</div>
+            <div class="sb-partner-meta" id="sbPartnerMeta">PIC: -</div>
+            <div class="sb-partner-rate">
+              <span style="color:var(--muted);font-weight:700;">Komisi / Kartu:</span>
+              <strong id="sbPartnerRate">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="sb-nav-label">Menu Utama</div>
+          <nav class="sb-nav" id="lpkSbNav">
+            <button type="button" class="sb-item active" data-sbtab="cards">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg><span>Stok Kartu</span></span>
+              <span class="sb-badge" id="sbBadgeCards">0</span>
+            </button>
+            <button type="button" class="sb-item" data-sbtab="commission">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span>Komisi &amp; Pencairan</span></span>
+              <span class="sb-badge" id="sbBadgeComm">0</span>
+            </button>
+            <button type="button" class="sb-item" data-sbtab="handover">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>Surat Serah Terima</span></span>
+              <span class="sb-badge" id="sbBadgeHo">0</span>
+            </button>
+            <button type="button" class="sb-item" data-sbtab="guide">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>Panduan Siswa</span></span>
+              <span class="sb-badge">3 Video</span>
+            </button>
+          </nav>
+
+          <div class="sb-nav-label" style="margin-top:14px;">Pengaturan</div>
+          <nav class="sb-nav">
+            <button type="button" class="sb-item" id="btnAccount">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Akun &amp; Rekening</span></span>
+              <span class="sb-badge">⚙️</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sb-footer">
+          <button type="button" class="sb-logout-btn" id="btnLogout">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="wrap" id="portalMain"></main>
+    </div>
+  </div>
+
+  <!-- MODAL UNIVERSAL -->
+  <div class="modal-backdrop" id="lpkModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">Info</h3>
+        <button type="button" class="modal-close" id="btnModalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <!-- PRINT AREA -->
+  <div id="printArea"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
+      var CS_PHONE_DIGITS = '6281385294467';
+      var CS_PHONE_DISPLAY = '+62 813-8529-4467';
+      var SESSION_KEY = 'jps_lpk_session_v2';
+
+      var APN_VIDEOS = [
+        { label: 'Android Non-Cina (Samsung, Sony, dll)', url: 'https://www.instagram.com/reel/DOuvcLHk0st/?igsh=MTFkOWFnNjAzMTZybA==' },
+        { label: 'Android Buatan Cina (Xiaomi, Oppo, Vivo, Realme)', url: 'https://www.instagram.com/reel/DOuwJtKEzmu/?igsh=NjFwMHU0aG12NHBj' },
+        { label: 'iPhone (iOS)', url: 'https://www.instagram.com/reel/DOutxC8k4-t/?igsh=MWRwZ25keHh5cng0aA==' }
+      ];
+
+      var sessionCreds = loadSessionCreds();
+      function loadSessionCreds() {
+        try {
+          var raw = sessionStorage.getItem(SESSION_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.username && parsed.password) return parsed;
+          }
+        } catch (e) {}
+        return null;
+      }
+      function saveSessionCreds(username, password) {
+        sessionCreds = { username: username, password: password };
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionCreds)); } catch (e) {}
+      }
+      function clearSessionCreds() {
+        sessionCreds = null;
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+      }
+
+      var portalData = null;
+      var activeTab = 'cards'; // 'cards' | 'handover' | 'commission'
+      var searchText = '';
+      var statusFilter = 'Semua';
+      var selectedSerials = {};
+
+      function byId(id) { return document.getElementById(id); }
+      function onId(id, ev, fn) { var el = byId(id); if (el) el.addEventListener(ev, fn); }
+
+      /* ===== LOADER ===== */
+      var CIRC = 2 * Math.PI * 47, lTimer = null, curPct = 0;
+      function setLoader(p, st, ttl) {
+        curPct = Math.min(100, Math.max(0, Math.round(p)));
+        byId('ringProgress').style.strokeDashoffset = CIRC - (curPct / 100) * CIRC;
+        byId('ringPercent').textContent = curPct + '%';
+        if (st) byId('loaderStatus').textContent = st;
+        if (ttl) byId('loaderTitle').textContent = ttl;
+      }
+      function showLoader(ttl, st) {
+        clearInterval(lTimer);
+        byId('loaderOverlay').classList.remove('hidden');
+        setLoader(14, st || 'Menghubungkan...', ttl || 'Memuat Portal Mitra LPK');
+        lTimer = setInterval(function () {
+          if (curPct < 52) setLoader(curPct + 8);
+          else if (curPct < 88) setLoader(curPct + 4);
+        }, 120);
+      }
+      function finishLoader(st, cb) {
+        clearInterval(lTimer);
+        setLoader(100, st || 'Siap!');
+        setTimeout(function () {
+          byId('loaderOverlay').classList.add('hidden');
+          if (typeof cb === 'function') cb();
+        }, 220);
+      }
+
+      /* ===== API ===== */
+      function fetchPortalData(username, password, isLoginAttempt, showRefreshedToast) {
+        showLoader(isLoginAttempt ? 'Memverifikasi Akun LPK' : 'Memperbarui Data LPK', 'Menghubungkan ke server JP Smart SIM...');
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getLpkPortalData', username: username, password: password })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (json && json.status === 'unauthorized') {
+              finishLoader('Login ditolak');
+              handleUnauthorized((json && json.message) || 'Username atau Password salah, atau akun LPK sedang nonaktif.', isLoginAttempt);
+              return null;
+            }
+            if (!json || json.status !== 'ok' || !json.portal) {
+              var msg = (json && json.message) || 'Gagal memuat data portal LPK. Pastikan backend Apps Script sudah diperbarui.';
+              finishLoader('Gagal memuat');
+              if (isLoginAttempt) byId('loginErr').textContent = msg;
+              else showToast(msg);
+              return null;
+            }
+            var finalUser = (json.portal.partner && json.portal.partner.username) ? json.portal.partner.username : username;
+            saveSessionCreds(finalUser, password);
+            portalData = json.portal;
+            byId('loginGate').classList.add('hidden');
+            byId('portalShell').classList.add('active');
+            byId('loginErr').textContent = '';
+            renderPortal();
+            finishLoader('Data siap!');
+            if (showRefreshedToast) showToast('Data stok & komisi diperbarui ✓');
+            return json.portal;
+          })
+          .catch(function () {
+            finishLoader('Koneksi gagal');
+            var errMsg = 'Gagal terhubung ke server JPS. Cek koneksi internet kamu lalu coba lagi.';
+            if (isLoginAttempt) byId('loginErr').textContent = errMsg;
+            else showToast(errMsg);
+            return null;
+          });
+      }
+
+      function handleUnauthorized(msg, stayOnLogin) {
+        clearSessionCreds();
+        portalData = null;
+        selectedSerials = {};
+        closeDrawer();
+        byId('portalShell').classList.remove('active');
+        byId('loginGate').classList.remove('hidden');
+        byId('loginErr').textContent = msg;
+        if (!stayOnLogin) showToast(msg);
+      }
+
+      function submitSoldReport(items, notes, usedPkg, usedBuku, usedAmp) {
+        if (!sessionCreds) return Promise.reject(new Error('unauthorized'));
+        var serials = (items || []).map(function (it) { return String(it.serial_no); });
+        showLoader('Mengirim Laporan Terjual', 'Menyimpan data pembeli per nomor seri & pemakaian stok...');
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'lpkReportCardSold',
+            username: sessionCreds.username,
+            password: sessionCreds.password,
+            data: {
+              serial_nos: serials,
+              items: items,
+              notes: notes,
+              used_packaging: Math.max(0, Math.round(Number(usedPkg) || 0)),
+              used_buku: Math.max(0, Math.round(Number(usedBuku) || 0)),
+              used_amplop: Math.max(0, Math.round(Number(usedAmp) || 0))
+            }
+          })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (json && json.status === 'unauthorized') {
+              finishLoader('Sesi berakhir');
+              handleUnauthorized((json && json.message) || 'Sesi tidak valid, silakan masuk ulang.', false);
+              throw new Error('unauthorized');
+            }
+            if (!json || json.status !== 'ok') {
+              throw new Error((json && json.message) || 'Gagal menyimpan laporan terjual.');
+            }
+            if (json.portal) {
+              portalData = json.portal;
+            }
+            finishLoader('Laporan tersimpan!');
+            return json;
+          })
+          .catch(function (err) {
+            finishLoader('Gagal menyimpan');
+            if (err.message !== 'unauthorized') showToast(err.message);
+            throw err;
+          });
+      }
+
+      function postPortalSimple(payload, ttl, st) {
+        showLoader(ttl || 'Memproses', st || 'Menghubungkan ke server JP Smart SIM...');
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            finishLoader('Selesai');
+            return json;
+          })
+          .catch(function (err) {
+            finishLoader('Koneksi gagal');
+            showToast('Gagal terhubung ke server JPS. Cek koneksi internet.');
+            throw err;
+          });
+      }
+
+      /* ===== LOGIN, LOGOUT & SHOW/HIDE PASSWORD ===== */
+      onId('btnToggleLoginPw', 'click', function () {
+        var inp = byId('loginPassword');
+        if (!inp) return;
+        var isPw = inp.type === 'password';
+        inp.type = isPw ? 'text' : 'password';
+        this.textContent = isPw ? '🙈' : '👁️';
+      });
+
+      onId('loginForm', 'submit', function (e) {
+        e.preventDefault();
+        var u = byId('loginUsername').value.trim();
+        var pw = byId('loginPassword').value.trim();
+        byId('loginErr').textContent = '';
+        if (!u || !pw) {
+          byId('loginErr').textContent = 'Username dan Password wajib diisi.';
+          return;
+        }
+        fetchPortalData(u, pw, true, false);
+      });
+
+      onId('btnLogout', 'click', function () {
+        if (!confirm('Keluar dari Portal Mitra LPK?')) return;
+        clearSessionCreds(); portalData = null; selectedSerials = {};
+        byId('portalShell').classList.remove('active');
+        byId('loginGate').classList.remove('hidden');
+        byId('loginPassword').value = '';
+        byId('loginErr').textContent = '';
+      });
+
+      /* ===== MODAL LUPA PASSWORD (RESET VIA EMAIL) ===== */
+      function openForgotPasswordModal(step, preEmail, preUser) {
+        var curStep = step || 1;
+        if (curStep === 1) {
+          openModal(
+            '🔑 Lupa Password — Reset via Email',
+            '<p style="font-size:.82rem;color:var(--muted);margin-bottom:12px;">Masukkan <strong>Email LPK</strong> yang terdaftar pada akun Anda. Sistem akan mengirimkan <strong>Kode Reset 6 digit</strong> ke email tersebut (berlaku 30 menit).</p>' +
+            '<div class="field-group"><label class="field-label" for="fpEmail">Email LPK Terdaftar *</label><input type="email" id="fpEmail" class="field-input" value="' + escapeHtml(preEmail || '') + '" placeholder="contoh@lpk.com" /></div>' +
+            '<div class="field-group" id="fpUserWrap" style="display:' + (preUser ? 'block' : 'none') + ';"><label class="field-label" for="fpUser">Username / Nama LPK (Jika email dipakai lebih dari 1 akun)</label><input type="text" id="fpUser" class="field-input" value="' + escapeHtml(preUser || '') + '" placeholder="Contoh: LPK Minori" /></div>' +
+            '<div id="fpErr" style="font-size:.78rem;color:var(--red);font-weight:600;min-height:18px;margin-bottom:6px;"></div>' +
+            '<div style="font-size:.76rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
+              '<span>Email belum didaftarkan? Hubungi <a href="https://wa.me/' + CS_PHONE_DIGITS + '" target="_blank" rel="noopener" style="color:var(--green-dark);font-weight:700;">WA CS JPS</a>.</span>' +
+              '<button type="button" class="forgot-link" id="btnHaveOtp">Sudah punya kode reset? →</button>' +
+            '</div>',
+            '<button type="button" class="btn-secondary" onclick="window.jpsLpkCloseModal()">Batal</button>' +
+            '<button type="button" class="btn-primary" id="btnSendResetOtp">📧 Kirim Kode Reset</button>'
+          );
+
+          onId('btnHaveOtp', 'click', function () {
+            openForgotPasswordModal(2, byId('fpEmail').value.trim(), byId('fpUser') ? byId('fpUser').value.trim() : '');
+          });
+
+          onId('btnSendResetOtp', 'click', function () {
+            var email = byId('fpEmail').value.trim().toLowerCase();
+            var uOpt = byId('fpUser') ? byId('fpUser').value.trim() : '';
+            byId('fpErr').textContent = '';
+            if (!email) { byId('fpErr').textContent = 'Masukkan alamat email terlebih dahulu.'; return; }
+
+            postPortalSimple({
+              action: 'lpkRequestPasswordReset',
+              data: { email: email, username: uOpt }
+            }, 'Mengirim Kode Reset', 'Mengecek email & mengirim OTP 6 digit...').then(function (res) {
+              if (res && res.status === 'need_username') {
+                byId('fpUserWrap').style.display = 'block';
+                byId('fpErr').textContent = res.message;
+                return;
+              }
+              if (!res || res.status !== 'ok') {
+                byId('fpErr').textContent = (res && res.message) || 'Gagal mengirim kode reset.';
+                return;
+              }
+              showToast('Kode reset 6 digit dikirim ke email ✓');
+              openForgotPasswordModal(2, email, res.username || uOpt);
+            }).catch(function () {});
+          });
+        } else {
+          openModal(
+            '🔑 Masukkan Kode Reset & Password Baru',
+            '<div class="tip-box" style="margin-bottom:12px;"><strong>📧 Cek Kotak Masuk atau Folder Spam Email Anda</strong>' +
+              'Masukkan <strong>Kode Reset 6 digit</strong> yang dikirim ke <strong>' + escapeHtml(preEmail || 'email terdaftar') + '</strong>' + (preUser ? (' (Username: <strong>' + escapeHtml(preUser) + '</strong>)') : '') + '. Kode berlaku 30 menit.' +
+            '</div>' +
+            '<div class="field-grid">' +
+              '<div><label class="field-label" for="fpEmail2">Email Terdaftar *</label><input type="email" id="fpEmail2" class="field-input" value="' + escapeHtml(preEmail || '') + '" /></div>' +
+              '<div><label class="field-label" for="fpOtp">Kode Reset (6 Digit) *</label><input type="text" id="fpOtp" class="field-input mono" maxlength="6" placeholder="123456" /></div>' +
+            '</div>' +
+            '<div class="field-grid">' +
+              '<div><label class="field-label" for="fpNewPw">Password Baru (min. 6 karakter) *</label><input type="password" id="fpNewPw" class="field-input" placeholder="Password baru..." /></div>' +
+              '<div><label class="field-label" for="fpNewPw2">Konfirmasi Password Baru *</label><input type="password" id="fpNewPw2" class="field-input" placeholder="Ulangi password baru..." /></div>' +
+            '</div>' +
+            '<div id="fpErr2" style="font-size:.78rem;color:var(--red);font-weight:600;min-height:18px;"></div>',
+            '<button type="button" class="btn-secondary" id="btnBackFp1">← Minta Kode Lagi</button>' +
+            '<button type="button" class="btn-green" id="btnConfirmResetPw">✓ Simpan Password Baru</button>'
+          );
+
+          onId('btnBackFp1', 'click', function () {
+            openForgotPasswordModal(1, byId('fpEmail2').value.trim(), preUser || '');
+          });
+
+          onId('btnConfirmResetPw', 'click', function () {
+            var email = byId('fpEmail2').value.trim().toLowerCase();
+            var otp = byId('fpOtp').value.trim();
+            var pw1 = byId('fpNewPw').value.trim();
+            var pw2 = byId('fpNewPw2').value.trim();
+            byId('fpErr2').textContent = '';
+
+            if (!email || !otp) { byId('fpErr2').textContent = 'Email dan Kode Reset 6 digit wajib diisi.'; return; }
+            if (pw1.length < 6) { byId('fpErr2').textContent = 'Password baru minimal 6 karakter.'; return; }
+            if (pw1 !== pw2) { byId('fpErr2').textContent = 'Konfirmasi password baru tidak sama.'; return; }
+
+            postPortalSimple({
+              action: 'lpkConfirmPasswordReset',
+              data: { email: email, username: preUser || '', reset_code: otp, new_password: pw1 }
+            }, 'Menyimpan Password Baru', 'Memverifikasi kode reset...').then(function (res) {
+              if (!res || res.status !== 'ok') {
+                byId('fpErr2').textContent = (res && res.message) || 'Gagal mereset password.';
+                return;
+              }
+              closeModal();
+              if (res.username && byId('loginUsername')) byId('loginUsername').value = res.username;
+              if (byId('loginPassword')) byId('loginPassword').value = '';
+              showToast(res.message || 'Password berhasil diubah! Silakan login ✓');
+            }).catch(function () {});
+          });
+        }
+      }
+
+      function parseBankInfoParts(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return { bank: '', norek: '', holder: '' };
+        var m = /^([^-\|]+?)\s*[-\|]\s*([0-9\s\.\-]+?)\s*(?:a\.?n\.?\s*[:\-]?\s*(.+))?$/i.exec(s);
+        if (m) return { bank: m[1].trim(), norek: m[2].trim(), holder: (m[3] || '').trim() };
+        var m2 = /^([A-Za-z0-9\s]+?)\s+([0-9]{6,})\s*(?:a\.?n\.?\s*[:\-]?\s*(.+))?$/i.exec(s);
+        if (m2) return { bank: m2[1].trim(), norek: m2[2].trim(), holder: (m2[3] || '').trim() };
+        return { bank: '', norek: s, holder: '' };
+      }
+
+      /* ===== MODAL PENGATURAN PROFIL & AKUN (USERNAME, EMAIL, REKENING KOMISI & PASSWORD) ===== */
+      function openAccountModal() {
+        if (!portalData || !sessionCreds) return;
+        var p = portalData.partner || {};
+        var bk = parseBankInfoParts(p.bank_info || '');
+        openModal(
+          '⚙️ Pengaturan Profil & Akun Mitra LPK',
+          '<p style="font-size:.81rem;color:var(--muted);margin-bottom:12px;">Ubah <strong>Username</strong>, <strong>Email pemulihan</strong>, <strong>Nomor Rekening Pencairan Komisi</strong>, dan <strong>Password</strong> Anda di sini.</p>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label" for="acUser">Username Login *</label><input type="text" id="acUser" class="field-input" value="' + escapeHtml(p.username || sessionCreds.username || p.lpk_name || '') + '" placeholder="Minimal 3 karakter" /></div>' +
+            '<div><label class="field-label" for="acEmail">Email Pemulihan (Lupa Password)</label><input type="email" id="acEmail" class="field-input" value="' + escapeHtml(p.email || '') + '" placeholder="admin@lpkanda.com" /></div>' +
+          '</div>' +
+          '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:12px;padding:11px 13px;margin-bottom:12px;">' +
+            '<div style="font-size:.79rem;font-weight:800;color:#166534;margin-bottom:8px;">🏦 Rekening Pencairan Komisi LPK</div>' +
+            '<div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:4px;">' +
+              '<div><label class="field-label" for="acBankName">Nama Bank</label><input type="text" id="acBankName" class="field-input" value="' + escapeHtml(bk.bank) + '" placeholder="BCA / BRI / Mandiri / BNI" /></div>' +
+              '<div><label class="field-label" for="acBankNo">Nomor Rekening</label><input type="text" id="acBankNo" class="field-input mono" value="' + escapeHtml(bk.norek) + '" placeholder="1234567890" /></div>' +
+              '<div><label class="field-label" for="acBankHolder">Atas Nama (a.n.)</label><input type="text" id="acBankHolder" class="field-input" value="' + escapeHtml(bk.holder) + '" placeholder="Nama pemilik rekening" /></div>' +
+            '</div>' +
+            '<div style="font-size:.7rem;color:#166534;">Rekening ini otomatis muncul di data pengajuan komisi ke bagian Akunting JP Smart SIM.</div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label" for="acCurPw">Password Saat Ini (Wajib untuk konfirmasi) *</label><input type="password" id="acCurPw" class="field-input" placeholder="Masukkan password Anda saat ini" /></div>' +
+          '<div style="border-top:1px dashed var(--border);margin:12px 0 10px;padding-top:10px;font-size:.76rem;color:var(--muted);font-weight:700;">Ubah Password (Kosongkan jika tidak ingin mengganti password):</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label" for="acNewPw">Password Baru (min. 6 karakter)</label><input type="password" id="acNewPw" class="field-input" placeholder="Opsional..." /></div>' +
+            '<div><label class="field-label" for="acNewPw2">Konfirmasi Password Baru</label><input type="password" id="acNewPw2" class="field-input" placeholder="Ulangi password baru..." /></div>' +
+          '</div>' +
+          '<div id="acErr" style="font-size:.78rem;color:var(--red);font-weight:600;min-height:18px;"></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsLpkCloseModal()">Batal</button>' +
+          '<button type="button" class="btn-primary" id="btnSaveAccount">✓ Simpan Profil &amp; Akun</button>'
+        );
+
+        onId('btnSaveAccount', 'click', function () {
+          var newU = byId('acUser').value.trim();
+          var newEm = byId('acEmail').value.trim().toLowerCase();
+          var bName = byId('acBankName').value.trim();
+          var bNo = byId('acBankNo').value.trim();
+          var bHolder = byId('acBankHolder').value.trim();
+          var curPw = byId('acCurPw').value.trim();
+          var newPw = byId('acNewPw').value.trim();
+          var newPw2 = byId('acNewPw2').value.trim();
+          byId('acErr').textContent = '';
+
+          if (newU.length < 3) { byId('acErr').textContent = 'Username minimal 3 karakter.'; return; }
+          if (!curPw) { byId('acErr').textContent = 'Masukkan Password Saat Ini untuk menyimpan perubahan.'; return; }
+          if (newPw && newPw.length < 6) { byId('acErr').textContent = 'Password baru minimal 6 karakter.'; return; }
+          if (newPw && newPw !== newPw2) { byId('acErr').textContent = 'Konfirmasi password baru tidak cocok.'; return; }
+
+          var formattedBank = '';
+          if (bName || bNo || bHolder) {
+            formattedBank = [bName, bNo].filter(Boolean).join(' - ') + (bHolder ? (' a.n. ' + bHolder) : '');
+          }
+
+          postPortalSimple({
+            action: 'lpkUpdateCredentials',
+            username: sessionCreds.username,
+            password: curPw,
+            data: { new_username: newU, new_email: newEm, new_bank_info: formattedBank, new_password: newPw }
+          }, 'Menyimpan Profil', 'Memperbarui Profil, Rekening & Akun...').then(function (res) {
+            if (!res || res.status !== 'ok') {
+              byId('acErr').textContent = (res && res.message) || 'Gagal menyimpan pengaturan profil.';
+              return;
+            }
+            saveSessionCreds(res.username || newU, res.password || (newPw || curPw));
+            if (res.portal) portalData = res.portal;
+            closeModal();
+            renderPortal();
+            showToast('Profil, Rekening Komisi & Akun berhasil diperbarui ✓');
+          }).catch(function () {});
+        });
+      }
+
+      /* ===== RENDER UTAMA ===== */
+      function renderPortal() {
+        if (!portalData) return;
+        var p = portalData.partner || {};
+        var cards = portalData.cards || [];
+        var payouts = portalData.payouts || [];
+        var today = normDate(portalData.today_iso || new Date().toISOString().slice(0, 10));
+
+        // Hitung statistik lokal & pencapaian komisi LPK (termasuk bulan ini)
+        var dititip = 0, overdue = 0, dueSoon = 0, terjual = 0, sah = 0;
+        var commPending = 0, commReady = 0, commPaid = 0;
+        var commThisMonth = 0, sahThisMonth = 0;
+        var effRate = Number(p.effective_commission || (portalData.settings && portalData.settings.default_lpk_commission) || 0);
+        var monthPrefix = today.slice(0, 7);
+        var monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var monthIdx = Math.max(0, Math.min(11, Number(today.slice(5, 7)) - 1));
+        var curMonShort = monthNamesShort[monthIdx] + ' ' + today.slice(0, 4);
+
+        cards.forEach(function (c) {
+          var st = c.status || '';
+          var due = normDate(c.due_date);
+          var diff = due ? daysBetween(today, due) : null;
+          var amt = Number(c.commission_amount || effRate || 0);
+
+          if (st === 'Dititip') {
+            dititip++;
+            if (diff !== null && diff < 0) overdue++;
+            else if (diff !== null && diff <= 14) dueSoon++;
+          } else if (st === 'Terjual') {
+            terjual++;
+            commPending += amt;
+          } else if (st === 'Diregistrasi' || st === 'Aktif') {
+            sah++;
+            var cardAmt = Number(c.commission_amount || effRate || 0);
+            if (c.payout_id) commPaid += cardAmt;
+            else commReady += cardAmt;
+            var regTxt = String(c.registered_at || c.sold_at || '');
+            if (regTxt.indexOf(monthPrefix) !== -1 || regTxt.indexOf(curMonShort) !== -1) {
+              sahThisMonth++;
+              commThisMonth += cardAmt;
+            }
+          }
+        });
+        var commTotalSah = commReady + commPaid;
+        var commGrandAll = commTotalSah + commPending;
+        var pctPaid = commGrandAll > 0 ? Math.round((commPaid / commGrandAll) * 100) : 0;
+        var pctReady = commGrandAll > 0 ? Math.round((commReady / commGrandAll) * 100) : 0;
+        var pctPend = commGrandAll > 0 ? Math.max(0, 100 - pctPaid - pctReady) : 0;
+
+        // Grouping surat serah terima
+        var handoverMap = {};
+        cards.forEach(function (c) {
+          if (!c.handover_ref) return;
+          var ref = String(c.handover_ref);
+          if (!handoverMap[ref]) {
+            handoverMap[ref] = {
+              ref: ref,
+              consigned_at: normDate(c.consigned_at),
+              due_date: normDate(c.due_date),
+              cards: []
+            };
+          }
+          handoverMap[ref].cards.push(c);
+        });
+        var handovers = Object.keys(handoverMap).map(function (k) { return handoverMap[k]; })
+          .sort(function (a, b) { return String(b.consigned_at).localeCompare(String(a.consigned_at)); });
+
+        var mouCls = p.mou_status === 'Aktif' ? 'green' : (p.mou_status === 'Nonaktif' ? 'red' : 'amber');
+        var alertHtml = '';
+        if (overdue > 0) {
+          alertHtml +=
+            '<div class="alert-banner">' +
+              '<div><strong>⚠ Perhatian: Ada ' + overdue + ' kartu melewati batas waktu titip!</strong><span>Mohon segera konfirmasi status penjualan atau pengembalian kartu ke tim CS JPS.</span></div>' +
+              '<div class="alert-actions">' +
+                '<button type="button" class="btn-primary btn-sm" id="btnFilterOverdue">Lihat Kartu Lewat Tenggat</button>' +
+                '<a class="btn-secondary btn-sm" target="_blank" rel="noopener" href="' + buildSimpleWaUrl('Halo CS JP Smart SIM, kami dari ' + (p.lpk_name || 'Mitra LPK') + ' ingin konfirmasi ' + overdue + ' kartu titipan yang sudah melewati jatuh tempo.') + '">Konfirmasi via WA CS</a>' +
+              '</div>' +
+            '</div>';
+        } else if (dueSoon > 0) {
+          alertHtml +=
+            '<div class="alert-banner warn">' +
+              '<div><strong>⏳ Pengingat: ' + dueSoon + ' kartu akan jatuh tempo dalam ≤14 hari</strong><span>Laporkan segera bila sudah terjual ke siswa agar komisi langsung diproses CS.</span></div>' +
+              '<div class="alert-actions"><button type="button" class="btn-secondary btn-sm" id="btnFilterDueSoon">Lihat Daftar</button></div>' +
+            '</div>';
+        }
+
+        if (!p.email || !p.bank_info) {
+          var missParts = [];
+          if (!p.bank_info) missParts.push('Nomor Rekening Pencairan Komisi');
+          if (!p.email) missParts.push('Email Pemulihan (Lupa Password)');
+          alertHtml +=
+            '<div class="alert-banner warn">' +
+              '<div><strong>⚙️ Lengkapi Profil Anda: ' + missParts.join(' &amp; ') + '</strong><span>Isi langsung di menu <strong>Profil &amp; Akun</strong> agar pencairan komisi &amp; keamanan akun berjalan lancar.</span></div>' +
+              '<div class="alert-actions"><button type="button" class="btn-secondary btn-sm" id="btnBannerAccount">⚙️ Lengkapi Profil Sekarang</button></div>' +
+            '</div>';
+        }
+
+        // Sinkronkan identitas mitra & badge menu di Sidebar
+        var sbName = byId('sbPartnerName'); if (sbName) sbName.textContent = p.lpk_name || 'Mitra LPK';
+        var sbMeta = byId('sbPartnerMeta'); if (sbMeta) sbMeta.textContent = 'PIC: ' + (p.pic_name || '-') + (p.city ? ' • ' + p.city : '');
+        var sbRate = byId('sbPartnerRate'); if (sbRate) sbRate.textContent = formatRp(effRate);
+        var sbMou = byId('sbMouPill');
+        if (sbMou) {
+          sbMou.className = 'pill ' + mouCls;
+          sbMou.textContent = 'MOU ' + (p.mou_status || 'Aktif');
+        }
+        if (byId('sbBadgeCards')) byId('sbBadgeCards').textContent = cards.length;
+        if (byId('sbBadgeComm')) byId('sbBadgeComm').textContent = payouts.length;
+        if (byId('sbBadgeHo')) byId('sbBadgeHo').textContent = handovers.length;
+        document.querySelectorAll('#lpkSbNav .sb-item[data-sbtab]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-sbtab') === activeTab);
+        });
+
+        // Link topbar WA CS membawa identitas LPK
+        byId('btnTopWa').href = buildSimpleWaUrl('Halo CS JP Smart SIM, saya PIC dari ' + (p.lpk_name || 'Mitra LPK') + ' (' + (p.pic_name || '-') + ').');
+
+        var greet = getGreetingInfo();
+        var greetTarget = p.lpk_name || 'Mitra LPK';
+        var picGreet = p.pic_name ? ('Halo Bapak/Ibu ' + escapeHtml(p.pic_name) + '! ') : '';
+
+        var commAchHtml =
+          '<section class="comm-ach-card">' +
+            '<div class="comm-ach-top">' +
+              '<div>' +
+                '<div class="comm-ach-kicker">🏆 Pencapaian Perolehan Komisi Mitra LPK</div>' +
+                '<div class="comm-ach-total">' + formatRp(commTotalSah) + '</div>' +
+                '<div class="comm-ach-sub">Total komisi sah dari <strong>' + sah + ' kartu Diregistrasi/Aktif</strong>' + (terjual > 0 ? (' • + estimasi ' + formatRp(commPending) + ' (' + terjual + ' kartu menunggu registrasi)') : '') + '</div>' +
+              '</div>' +
+              '<div class="comm-ach-month">' +
+                '<div class="lbl">Perolehan Bulan Ini (' + escapeHtml(curMonShort) + ')</div>' +
+                '<div class="val">' + formatRp(commThisMonth) + '</div>' +
+                '<div class="sub">' + sahThisMonth + ' kartu sah bulan ini</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="comm-bar-track">' +
+              '<div class="comm-bar-seg paid" style="width:' + pctPaid + '%;" title="Sudah Cair: ' + formatRp(commPaid) + '"></div>' +
+              '<div class="comm-bar-seg ready" style="width:' + pctReady + '%;" title="Siap Cair: ' + formatRp(commReady) + '"></div>' +
+              '<div class="comm-bar-seg pending" style="width:' + pctPend + '%;" title="Estimasi Menunggu Registrasi: ' + formatRp(commPending) + '"></div>' +
+            '</div>' +
+            '<div class="comm-ach-legend">' +
+              '<span class="comm-leg-item"><span class="comm-leg-dot" style="background:#16A34A;"></span>Sudah Cair: <strong>' + formatRp(commPaid) + '</strong></span>' +
+              '<span class="comm-leg-item"><span class="comm-leg-dot" style="background:#2563EB;"></span>Siap Cair: <strong>' + formatRp(commReady) + '</strong></span>' +
+              '<span class="comm-leg-item"><span class="comm-leg-dot" style="background:#F59E0B;"></span>Menunggu Registrasi: <strong>' + formatRp(commPending) + '</strong></span>' +
+            '</div>' +
+          '</section>';
+
+        var kpiCardsHtml =
+          '<section class="kpi-grid">' +
+            '<div class="kpi-card ' + (overdue > 0 ? 'alert' : '') + '"><div class="kpi-label">Stok Kartu SIM di LPK</div><div class="kpi-val">' + dititip + '<span>kartu</span></div><div class="kpi-sub">' + (overdue > 0 ? '<strong style="color:var(--red);">' + overdue + ' lewat tenggat</strong>' : (dueSoon > 0 ? dueSoon + ' mendekati tenggat' : 'Siap ditawarkan ke siswa')) + '</div></div>' +
+            '<div class="kpi-card info"><div class="kpi-label">Stok Packaging, Buku &amp; Amplop</div><div class="kpi-val" style="font-size:1.12rem;">' + Number(p.packaging_qty || 0) + '<span>pkg</span> • ' + Number(p.buku_qty || 0) + '<span>buku</span> • ' + Number(p.amplop_qty || 0) + '<span>amp</span></div><div class="kpi-sub">Otomatis berkurang saat konfirmasi penjualan</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Terjual (Tunggu Registrasi)</div><div class="kpi-val">' + terjual + '<span>kartu</span></div><div class="kpi-sub">Sah: ' + sah + ' kartu • Est: ' + formatRp(commPending) + '</div></div>' +
+            '<div class="kpi-card success"><div class="kpi-label">Komisi Siap Cair</div><div class="kpi-val money">' + formatRp(commReady) + '</div><div class="kpi-sub">Sudah cair: ' + formatRp(commPaid) + '</div></div>' +
+          '</section>';
+
+        var main = byId('portalMain');
+        main.innerHTML =
+          '<section class="welcome-hero">' +
+            '<div class="wh-left">' +
+              '<div class="wh-date">' + escapeHtml(greet.dateLabel) + '</div>' +
+              '<h1>' + escapeHtml(greet.greeting) + ', ' + escapeHtml(greetTarget) + ' ' + greet.icon + '</h1>' +
+              '<p class="wh-quote">' + picGreet + escapeHtml(greet.quote) + '</p>' +
+            '</div>' +
+            '<div class="wh-right">' +
+              '<div class="wh-rate-pill">' +
+                '<div class="lbl">Tarif Komisi Mitra</div>' +
+                '<div class="val">' + formatRp(effRate) + ' <small style="font-size:.7rem;font-weight:700;opacity:.85;">/ kartu</small></div>' +
+                '<div class="sub">Sah setelah status <strong>Diregistrasi</strong></div>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+
+          alertHtml +
+
+          ((activeTab === 'cards' || activeTab === 'commission') ? commAchHtml : '') +
+          (activeTab === 'cards' ? kpiCardsHtml : '') +
+
+          '<div id="tabBody"></div>' +
+
+          '<div class="footer-note">' +
+            'Butuh bantuan registrasi, revisi dokumen, atau perpanjangan tenggat? Hubungi WA Resmi CS JPS: ' +
+            '<a href="https://wa.me/' + CS_PHONE_DIGITS + '" target="_blank" rel="noopener">' + CS_PHONE_DISPLAY + '</a> • ' +
+            'Portal ini sinkron otomatis dengan sistem internal JP Smart SIM.' +
+          '</div>';
+
+        onId('btnBannerAccount', 'click', openAccountModal);
+        onId('btnFilterOverdue', 'click', function () {
+          activeTab = 'cards'; statusFilter = 'Overdue'; renderPortal();
+        });
+        onId('btnFilterDueSoon', 'click', function () {
+          activeTab = 'cards'; statusFilter = 'DueSoon'; renderPortal();
+        });
+
+        if (activeTab === 'cards') renderCardsTab(cards, effRate, today);
+        else if (activeTab === 'handover') renderHandoverTab(handovers, today);
+        else if (activeTab === 'guide') renderGuideTab();
+        else renderCommissionTab(p, payouts, commPending, commReady, commPaid, effRate);
+      }
+
+      /* ===== TAB 1: STOK KARTU TITIPAN ===== */
+      function renderCardsTab(cards, effRate, today) {
+        var box = byId('tabBody');
+        box.innerHTML =
+          '<div class="card">' +
+            '<div class="card-head">' +
+              '<div><h2>Daftar Kartu SIM Titipan</h2><p>Centang kartu berstatus <strong>Dititip</strong> jika ingin melaporkan penjualan lebih dari 1 kartu sekaligus.</p></div>' +
+              '<div class="head-actions">' +
+                '<button type="button" class="btn-secondary btn-sm" id="btnExpCardsCsv">⬇ Export CSV</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="filter-bar">' +
+              '<input type="search" id="lpkSearchInp" class="field-input" placeholder="Cari nomor seri, nama pembeli, jenis kartu, kuota, atau no. surat..." value="' + escapeHtml(searchText) + '" />' +
+              '<select id="lpkStatusSel" class="field-select">' +
+                [
+                  ['Semua', 'Semua Status'],
+                  ['Dititip', 'Dititip (Tersedia)'],
+                  ['Overdue', '⚠ Lewat Jatuh Tempo (Overdue)'],
+                  ['DueSoon', '⏳ Jatuh Tempo ≤ 14 Hari'],
+                  ['Terjual', 'Terjual (Tunggu Registrasi)'],
+                  ['Diregistrasi', 'Diregistrasi (Komisi Sah)'],
+                  ['Aktif', 'Aktif'],
+                  ['Dikembalikan', 'Dikembalikan'],
+                  ['Hilang', 'Hilang']
+                ].map(function (pair) {
+                  return '<option value="' + pair[0] + '" ' + (statusFilter === pair[0] ? 'selected' : '') + '>' + pair[1] + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            '<div id="lpkBulkWrap"></div>' +
+            '<div id="lpkCardsTableWrap"></div>' +
+          '</div>';
+
+        onId('lpkSearchInp', 'input', function () {
+          searchText = this.value;
+          updateCardsTable(cards, effRate, today);
+        });
+        onId('lpkStatusSel', 'change', function () {
+          statusFilter = this.value;
+          updateCardsTable(cards, effRate, today);
+        });
+        onId('btnExpCardsCsv', 'click', function () {
+          var filtered = getFilteredCards(cards, today);
+          if (!filtered.length) { showToast('Tidak ada data kartu untuk di-export.'); return; }
+          downloadCsv(
+            'Stok_LPK_' + safeFileName(portalData.partner.lpk_name || 'Mitra') + '_' + today + '.csv',
+            ['Nomor Seri', 'Jenis Kartu', 'Kuota', 'Status', 'Tgl Titip', 'Jatuh Tempo', 'No. Serah Terima', 'Pembeli', 'WA Pembeli', 'Tgl Lapor Terjual', 'Tgl Diregistrasi', 'Komisi (Rp)', 'ID Pencairan', 'Catatan'],
+            filtered.map(function (c) {
+              return [c.serial_no, c.card_type, c.quota, c.status, normDate(c.consigned_at), normDate(c.due_date), c.handover_ref, c.buyer_name, c.buyer_phone, c.sold_at, c.registered_at, c.commission_amount, c.payout_id, c.notes];
+            })
+          );
+        });
+
+        updateCardsTable(cards, effRate, today);
+      }
+
+      function getFilteredCards(cards, today) {
+        var q = searchText.trim().toLowerCase();
+        return cards.filter(function (c) {
+          var due = normDate(c.due_date);
+          var diff = due ? daysBetween(today, due) : null;
+          if (statusFilter === 'Overdue') {
+            if (!(c.status === 'Dititip' && diff !== null && diff < 0)) return false;
+          } else if (statusFilter === 'DueSoon') {
+            if (!(c.status === 'Dititip' && diff !== null && diff >= 0 && diff <= 14)) return false;
+          } else if (statusFilter !== 'Semua' && c.status !== statusFilter) {
+            return false;
+          }
+          if (q) {
+            var hay = [c.serial_no, c.card_type, c.quota, c.status, c.handover_ref, c.buyer_name, c.buyer_phone, c.notes, c.payout_id].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateCardsTable(cards, effRate, today) {
+        var filtered = getFilteredCards(cards, today);
+        var cardMap = {};
+        cards.forEach(function (c) { cardMap[String(c.serial_no)] = c; });
+
+        // Bersihkan seleksi kartu yang bukan 'Dititip'
+        var selKeys = Object.keys(selectedSerials).filter(function (k) {
+          return selectedSerials[k] && cardMap[k] && cardMap[k].status === 'Dititip';
+        });
+
+        var bulkWrap = byId('lpkBulkWrap');
+        if (selKeys.length > 0) {
+          bulkWrap.innerHTML =
+            '<div class="bulk-bar">' +
+              '<strong>' + selKeys.length + ' kartu Dititip dipilih</strong>' +
+              '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn-primary btn-sm" id="btnBulkSold">📝 Lapor Terjual (' + selKeys.length + ' Kartu)</button>' +
+                '<button type="button" class="btn-secondary btn-sm" id="btnBulkClear">Batal Pilih</button>' +
+              '</div>' +
+            '</div>';
+          onId('btnBulkSold', 'click', function () { openReportSoldModal(selKeys); });
+          onId('btnBulkClear', 'click', function () { selectedSerials = {}; updateCardsTable(cards, effRate, today); });
+        } else {
+          bulkWrap.innerHTML = '';
+        }
+
+        var wrap = byId('lpkCardsTableWrap');
+        if (!filtered.length) {
+          wrap.innerHTML = '<div class="empty-state">Tidak ada kartu yang cocok dengan filter saat ini.</div>';
+          return;
+        }
+
+        var dititipInFiltered = filtered.filter(function (c) { return c.status === 'Dititip'; });
+        var allChecked = dititipInFiltered.length > 0 && dititipInFiltered.every(function (c) { return !!selectedSerials[String(c.serial_no)]; });
+
+        wrap.innerHTML =
+          '<div class="table-wrap"><table><thead><tr>' +
+            '<th style="width:32px;"><input type="checkbox" id="chkAllDititip" ' + (dititipInFiltered.length ? '' : 'disabled') + ' ' + (allChecked ? 'checked' : '') + ' title="Pilih semua kartu Dititip" /></th>' +
+            '<th>Nomor Seri</th><th>Kartu</th><th>Status</th><th>Tenggat Titip</th><th>Pembeli / Catatan</th><th>Komisi</th><th>Aksi</th>' +
+          '</tr></thead><tbody>' +
+          filtered.map(function (c) {
+            var ser = String(c.serial_no);
+            var due = normDate(c.due_date);
+            var diff = due ? daysBetween(today, due) : null;
+            var isOverdue = c.status === 'Dititip' && diff !== null && diff < 0;
+            var isDueSoon = c.status === 'Dititip' && diff !== null && diff >= 0 && diff <= 14;
+
+            var dueHtml = '<span style="color:var(--muted);">-</span>';
+            if (due) {
+              var note = '';
+              if (c.status === 'Dititip') {
+                if (diff < 0) note = '<div style="font-size:.7rem;color:var(--red);font-weight:800;">Lewat ' + Math.abs(diff) + ' hari</div>';
+                else if (diff === 0) note = '<div style="font-size:.7rem;color:var(--red);font-weight:800;">Jatuh tempo hari ini</div>';
+                else if (diff <= 14) note = '<div style="font-size:.7rem;color:var(--amber);font-weight:800;">Sisa ' + diff + ' hari</div>';
+                else note = '<div style="font-size:.7rem;color:var(--muted);">Sisa ' + diff + ' hari</div>';
+              }
+              dueHtml = '<strong>' + escapeHtml(due) + '</strong>' + note +
+                (c.handover_ref ? '<div style="margin-top:2px;"><button type="button" class="btn-secondary btn-sm" style="padding:2px 7px;font-size:.67rem;" data-showho="' + escapeHtml(c.handover_ref) + '">📄 ' + escapeHtml(c.handover_ref) + '</button></div>' : '');
+            }
+
+            var buyerHtml = (c.buyer_name
+              ? '<strong>' + escapeHtml(c.buyer_name) + '</strong>' + (c.buyer_phone ? '<div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(c.buyer_phone) + '</div>' : '')
+              : '') +
+              (c.notes ? '<div style="font-size:.71rem;color:var(--muted);max-width:190px;white-space:normal;">' + escapeHtml(c.notes) + '</div>' : (!c.buyer_name ? '<span style="color:var(--muted);">-</span>' : ''));
+
+            var commHtml = '<span style="color:var(--muted);">-</span>';
+            if (c.status === 'Terjual') {
+              commHtml = '<strong>' + formatRp(c.commission_amount || effRate) + '</strong><div><span class="pill amber">Tunggu Registrasi</span></div>';
+            } else if (c.status === 'Diregistrasi' || c.status === 'Aktif') {
+              commHtml = '<strong>' + formatRp(c.commission_amount || 0) + '</strong><div>' +
+                (c.payout_id ? '<span class="pill green">✓ Cair (' + escapeHtml(c.payout_id) + ')</span>' : '<span class="pill blue">Siap Cair</span>') + '</div>';
+            }
+
+            var actHtml = '-';
+            if (c.status === 'Dititip') {
+              actHtml = '<button type="button" class="btn-primary btn-sm" data-soldone="' + escapeHtml(ser) + '">Lapor Terjual</button>';
+            } else if (c.status === 'Terjual') {
+              actHtml = '<a class="btn-green btn-sm" target="_blank" rel="noopener" href="' + escapeHtml(buildSoldWaUrl([c], [{ serial_no: c.serial_no, buyer_name: c.buyer_name, buyer_phone: c.buyer_phone }], c.notes)) + '">WA CS</a>';
+            }
+
+            return '<tr>' +
+              '<td>' + (c.status === 'Dititip' ? '<input type="checkbox" class="lpk-chk" value="' + escapeHtml(ser) + '" ' + (selectedSerials[ser] ? 'checked' : '') + ' />' : '') + '</td>' +
+              '<td class="mono">' + escapeHtml(ser) + '</td>' +
+              '<td><strong>' + escapeHtml(c.card_type || '-') + '</strong><div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(c.quota || '-') + '</div></td>' +
+              '<td>' + statusPill(c.status, isOverdue, isDueSoon) + '</td>' +
+              '<td>' + dueHtml + '</td>' +
+              '<td>' + buyerHtml + '</td>' +
+              '<td>' + commHtml + '</td>' +
+              '<td>' + actHtml + '</td>' +
+            '</tr>';
+          }).join('') +
+          '</tbody></table></div>';
+
+        var chkAll = byId('chkAllDititip');
+        if (chkAll) {
+          chkAll.addEventListener('change', function () {
+            var ck = this.checked;
+            dititipInFiltered.forEach(function (c) {
+              var k = String(c.serial_no);
+              if (ck) selectedSerials[k] = true; else delete selectedSerials[k];
+            });
+            updateCardsTable(cards, effRate, today);
+          });
+        }
+        wrap.querySelectorAll('.lpk-chk').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            if (this.checked) selectedSerials[this.value] = true; else delete selectedSerials[this.value];
+            updateCardsTable(cards, effRate, today);
+          });
+        });
+        wrap.querySelectorAll('[data-soldone]').forEach(function (b) {
+          b.addEventListener('click', function () { openReportSoldModal([this.getAttribute('data-soldone')]); });
+        });
+        wrap.querySelectorAll('[data-showho]').forEach(function (b) {
+          b.addEventListener('click', function () { openHandoverModal(this.getAttribute('data-showho')); });
+        });
+      }
+
+      /* ===== TAB 2: SURAT SERAH TERIMA ===== */
+      function renderHandoverTab(handovers, today) {
+        var box = byId('tabBody');
+        if (!handovers.length) {
+          box.innerHTML = '<div class="empty-state">Belum ada dokumen Surat Serah Terima yang tercatat.</div>';
+          return;
+        }
+        box.innerHTML =
+          '<div class="card"><div class="card-head"><div><h2>Arsip Surat Serah Terima (' + handovers.length + ')</h2><p>Klik <strong>Lihat &amp; Cetak</strong> untuk mengunduh PDF atau memeriksa daftar nomor seri tiap batch penitipan.</p></div></div>' +
+            '<div class="table-wrap"><table><thead><tr><th>No. Surat</th><th>Tgl Serah Terima</th><th>Batas Evaluasi</th><th>Total Kartu</th><th>Sisa Dititip</th><th>Aksi</th></tr></thead><tbody>' +
+            handovers.map(function (h) {
+              var rem = h.cards.filter(function (c) { return c.status === 'Dititip'; }).length;
+              var diff = h.due_date ? daysBetween(today, h.due_date) : null;
+              var overdue = rem > 0 && diff !== null && diff < 0;
+              return '<tr>' +
+                '<td class="mono">' + escapeHtml(h.ref) + '</td>' +
+                '<td>' + escapeHtml(h.consigned_at || '-') + '</td>' +
+                '<td>' + escapeHtml(h.due_date || '-') + (overdue ? ' <span class="pill red">Lewat Tenggat</span>' : '') + '</td>' +
+                '<td><strong>' + h.cards.length + ' pcs</strong></td>' +
+                '<td><span class="pill ' + (rem > 0 ? 'amber' : 'green') + '">' + (rem > 0 ? rem + ' dititip' : 'Selesai') + '</span></td>' +
+                '<td><button type="button" class="btn-secondary btn-sm" data-viewho="' + escapeHtml(h.ref) + '">🖨️ Lihat &amp; Cetak</button></td>' +
+              '</tr>';
+            }).join('') +
+            '</tbody></table></div>' +
+          '</div>';
+
+        box.querySelectorAll('[data-viewho]').forEach(function (b) {
+          b.addEventListener('click', function () { openHandoverModal(this.getAttribute('data-viewho')); });
+        });
+      }
+
+      /* ===== TAB 3: KOMISI & PENCAIRAN ===== */
+      function renderCommissionTab(p, payouts, commPending, commReady, commPaid, effRate) {
+        var box = byId('tabBody');
+        box.innerHTML =
+          '<div class="comm-steps">' +
+            '<div class="comm-step-card pending"><span class="st-kicker">1. Estimasi (Terjual)</span><div class="st-val">' + formatRp(commPending) + '</div><span class="st-desc">Menunggu CS/Intern menyelesaikan registrasi kartu.</span></div>' +
+            '<div class="comm-step-card ready"><span class="st-kicker">2. Siap Dicairkan</span><div class="st-val">' + formatRp(commReady) + '</div><span class="st-desc">Kartu sudah berstatus Diregistrasi / Aktif &amp; sah cair.</span></div>' +
+            '<div class="comm-step-card paid"><span class="st-kicker">3. Total Sudah Cair</span><div class="st-val">' + formatRp(commPaid) + '</div><span class="st-desc">Sudah ditransfer / dibayarkan oleh tim JPS.</span></div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Rekening Pencairan Komisi Terdaftar</h3><p>Anda dapat mengisi atau memperbarui nomor rekening pencairan langsung di Pengaturan Profil.</p></div></div>' +
+            '<div class="bank-box">' +
+              '<div><strong>' + escapeHtml(p.bank_info || 'Belum ada nomor rekening terdaftar') + '</strong><div style="font-size:.74rem;color:var(--muted);">Tarif efektif saat ini: ' + formatRp(effRate) + ' / kartu sah</div></div>' +
+              '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn-primary btn-sm" id="btnEditBankFromComm">✏️ Ubah Rekening di Profil</button>' +
+                '<a class="btn-secondary btn-sm" target="_blank" rel="noopener" href="' + escapeHtml(buildSimpleWaUrl('Halo CS JP Smart SIM, kami dari ' + (p.lpk_name || 'Mitra LPK') + ' ingin konfirmasi rekening pencairan komisi: ' + (p.bank_info || '-'))) + '">Konfirmasi via WA CS</a>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Riwayat Pencairan Komisi (' + payouts.length + ')</h3><p>Klik <strong>Bukti / Cetak</strong> untuk melihat daftar nomor seri tiap pembayaran.</p></div>' +
+              '<button type="button" class="btn-secondary btn-sm" id="btnExpPayCsv">⬇ Export CSV</button>' +
+            '</div>' +
+            (payouts.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>ID &amp; Tanggal</th><th>Jumlah Kartu</th><th>Total Cair</th><th>Metode &amp; Catatan</th><th>Aksi</th></tr></thead><tbody>' +
+              payouts.map(function (py) {
+                return '<tr>' +
+                  '<td><strong class="mono">' + escapeHtml(py.payout_id) + '</strong><div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(py.paid_at || normDate(py.date_iso)) + '</div></td>' +
+                  '<td><span class="pill gray">' + py.card_count + ' kartu</span></td>' +
+                  '<td><strong style="color:var(--green-dark);">' + formatRp(py.total_amount || 0) + '</strong></td>' +
+                  '<td style="font-size:.77rem;">' + escapeHtml(py.payment_method || '-') + (py.reference_note ? '<div style="color:var(--muted);">' + escapeHtml(py.reference_note) + '</div>' : '') + '</td>' +
+                  '<td><button type="button" class="btn-secondary btn-sm" data-payrc="' + escapeHtml(py.payout_id) + '">🖨️ Bukti</button></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada riwayat pencairan komisi.</div>') +
+          '</div>';
+
+        onId('btnEditBankFromComm', 'click', openAccountModal);
+        box.querySelectorAll('[data-payrc]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-payrc');
+            var py = payouts.filter(function (x) { return String(x.payout_id) === String(id); })[0];
+            if (py) openPayoutReceiptModal(py);
+          });
+        });
+        onId('btnExpPayCsv', 'click', function () {
+          if (!payouts.length) { showToast('Belum ada data pencairan.'); return; }
+          downloadCsv(
+            'Riwayat_Komisi_' + safeFileName(p.lpk_name || 'LPK') + '_' + (portalData.today_iso || '') + '.csv',
+            ['Payout ID', 'Tanggal', 'Jumlah Kartu', 'Total (Rp)', 'Metode', 'Catatan / Ref', 'Nomor Seri'],
+            payouts.map(function (py) { return [py.payout_id, normDate(py.date_iso), py.card_count, py.total_amount, py.payment_method, py.reference_note, safeJson(py.serials_json, []).join('; ')]; })
+          );
+        });
+      }
+
+      /* ===== MODAL LAPOR KARTU TERJUAL (PER NOMOR SERI + POPUP KONFIRMASI STOK) ===== */
+      function openReportSoldModal(serials, prevDraft) {
+        var cards = (portalData.cards || []).filter(function (c) { return serials.indexOf(String(c.serial_no)) !== -1 && c.status === 'Dititip'; });
+        if (!cards.length) { showToast('Tidak ada kartu berstatus Dititip yang dipilih.'); return; }
+        var isMulti = cards.length > 1;
+        var p = portalData.partner || {};
+        var availPkg = Math.max(0, Number(p.packaging_qty) || 0);
+        var availBuku = Math.max(0, Number(p.buku_qty) || 0);
+        var availAmp = Math.max(0, Number(p.amplop_qty) || 0);
+        var draft = prevDraft || {
+          buyers: {}, bNotes: '',
+          usedPkg: availPkg > 0 ? Math.min(cards.length, availPkg) : cards.length,
+          usedBuku: availBuku > 0 ? Math.min(cards.length, availBuku) : cards.length,
+          usedAmp: availAmp > 0 ? Math.min(cards.length, availAmp) : cards.length
+        };
+        if (!draft.buyers) draft.buyers = {};
+
+        var buyerRowsHtml = cards.map(function (c, idx) {
+          var ser = String(c.serial_no);
+          var prev = draft.buyers[ser] || { buyer_name: '', buyer_phone: '' };
+          return '<div class="buyer-item-card">' +
+            '<div class="buyer-item-head">' +
+              '<span class="buyer-item-num"><span>#' + (idx + 1) + '</span> <span class="serial-chip" style="padding:2px 8px;">' + escapeHtml(ser) + '</span></span>' +
+              '<span class="buyer-item-meta">' + escapeHtml((c.card_type || '-') + (c.quota ? ' • ' + c.quota : '')) + '</span>' +
+            '</div>' +
+            '<div class="field-grid" style="margin-bottom:0;">' +
+              '<div><label class="field-label" for="rsName_' + idx + '">Nama Lengkap Siswa / Pembeli *</label><input id="rsName_' + idx + '" data-bser="' + escapeHtml(ser) + '" class="field-input rs-bname" value="' + escapeHtml(prev.buyer_name || '') + '" placeholder="Sesuai KTP / Paspor" /></div>' +
+              '<div><label class="field-label" for="rsPhone_' + idx + '">No. WA Siswa / Pembeli *</label><input id="rsPhone_' + idx + '" data-bser="' + escapeHtml(ser) + '" class="field-input rs-bphone" value="' + escapeHtml(prev.buyer_phone || '') + '" placeholder="08..." /></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        openModal(
+          isMulti ? 'Lapor ' + cards.length + ' Kartu Terjual (Isi Data per Nomor Seri)' : 'Lapor Kartu Terjual — ' + cards[0].serial_no,
+          '<div class="usage-input-box">' +
+            '<h4>📦 Pemakaian Stok untuk Transaksi Ini</h4>' +
+            '<div class="field-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0;">' +
+              '<div><label class="field-label">Stok Kartu SIM</label><input type="text" class="field-input" value="' + cards.length + ' kartu" readonly style="background:#F1F5F9;font-weight:800;" /></div>' +
+              '<div><label class="field-label" for="rsUsedPkg">Packaging Terpakai *</label><input type="number" min="0" id="rsUsedPkg" class="field-input" value="' + escapeHtml(String(draft.usedPkg)) + '" /><div style="font-size:.69rem;color:var(--muted);margin-top:3px;">Stok di LPK: <strong>' + availPkg + ' pcs</strong></div></div>' +
+              '<div><label class="field-label" for="rsUsedBuku">Buku Panduan Terpakai *</label><input type="number" min="0" id="rsUsedBuku" class="field-input" value="' + escapeHtml(String(draft.usedBuku)) + '" /><div style="font-size:.69rem;color:var(--muted);margin-top:3px;">Stok di LPK: <strong>' + availBuku + ' pcs</strong></div></div>' +
+              '<div><label class="field-label" for="rsUsedAmp">Amplop Terpakai *</label><input type="number" min="0" id="rsUsedAmp" class="field-input" value="' + escapeHtml(String(draft.usedAmp)) + '" /><div style="font-size:.69rem;color:var(--muted);margin-top:3px;">Stok di LPK: <strong>' + availAmp + ' pcs</strong></div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="field-group" style="margin-bottom:6px;">' +
+            '<label class="field-label" style="margin-bottom:6px;">👤 Data Pembeli Masing-Masing Kartu (' + cards.length + ' Nomor Seri) *' + (isMulti ? ' <span style="font-weight:500;color:var(--muted);font-size:.73rem;">— agar tim CS/Intern tahu registrasi &amp; WA follow up dokumen tiap kartu</span>' : '') + '</label>' +
+            '<div class="buyer-list-wrap">' + buyerRowsHtml + '</div>' +
+          '</div>' +
+          '<div class="tip-box"><strong>📌 Jangan lupa kirim foto dokumen siswa ke WA CS setelah konfirmasi:</strong>' +
+            '• Posisi Indonesia: <strong>KTP + Paspor (hal. identitas) + Email aktif</strong><br/>' +
+            '• Posisi Jepang: <strong>Zairyu Card (depan &amp; belakang) + Email aktif</strong>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label" for="rsNotes">Catatan Tambahan (Opsional)</label><textarea id="rsNotes" class="field-textarea" placeholder="Misal: Jadwal keberangkatan tgl 15 Jan, email siswa ...">' + escapeHtml(draft.bNotes) + '</textarea></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsLpkCloseModal()">Batal</button>' +
+          '<button type="button" class="btn-primary" id="btnNextConfirmSold">Lanjut Konfirmasi Pemakaian Stok →</button>'
+        );
+
+        onId('btnNextConfirmSold', 'click', function () {
+          var items = [];
+          var buyersMap = {};
+          for (var i = 0; i < cards.length; i++) {
+            var ser = String(cards[i].serial_no);
+            var nEl = byId('rsName_' + i);
+            var pEl = byId('rsPhone_' + i);
+            var bName = nEl ? nEl.value.trim() : '';
+            var bPhone = pEl ? pEl.value.trim() : '';
+            buyersMap[ser] = { buyer_name: bName, buyer_phone: bPhone };
+            if (!bName) {
+              showToast('Nama siswa untuk kartu #' + (i + 1) + ' (' + ser + ') wajib diisi.');
+              if (nEl) nEl.focus();
+              return;
+            }
+            if (!bPhone) {
+              showToast('No. WA siswa untuk kartu #' + (i + 1) + ' (' + ser + ') wajib diisi.');
+              if (pEl) pEl.focus();
+              return;
+            }
+            items.push({ serial_no: ser, buyer_name: bName, buyer_phone: bPhone });
+          }
+          var bNotes = byId('rsNotes').value.trim();
+          var pkgRaw = byId('rsUsedPkg').value.trim();
+          var bukuRaw = byId('rsUsedBuku').value.trim();
+          var ampRaw = byId('rsUsedAmp').value.trim();
+          if (pkgRaw === '' || bukuRaw === '' || ampRaw === '' || Number(pkgRaw) < 0 || Number(bukuRaw) < 0 || Number(ampRaw) < 0) {
+            showToast('Isi jumlah pemakaian Packaging, Buku Panduan & Amplop (angka 0 atau lebih).');
+            return;
+          }
+          var usedPkg = Math.max(0, Math.round(Number(pkgRaw) || 0));
+          var usedBuku = Math.max(0, Math.round(Number(bukuRaw) || 0));
+          var usedAmp = Math.max(0, Math.round(Number(ampRaw) || 0));
+          openConfirmSoldStockModal(cards, { items: items, buyers: buyersMap, bNotes: bNotes, usedPkg: usedPkg, usedBuku: usedBuku, usedAmp: usedAmp });
+        });
+      }
+
+      /* ===== POPUP KONFIRMASI PEMAKAIAN STOK & PEMBELI PER SERI SEBELUM SIMPAN ===== */
+      function openConfirmSoldStockModal(cards, draft) {
+        var p = portalData.partner || {};
+        var availSim = (portalData.cards || []).filter(function (c) { return c.status === 'Dititip'; }).length;
+        var availPkg = Math.max(0, Number(p.packaging_qty) || 0);
+        var availBuku = Math.max(0, Number(p.buku_qty) || 0);
+        var availAmp = Math.max(0, Number(p.amplop_qty) || 0);
+        var remSim = Math.max(0, availSim - cards.length);
+        var remPkg = Math.max(0, availPkg - draft.usedPkg);
+        var remBuku = Math.max(0, availBuku - draft.usedBuku);
+        var remAmp = Math.max(0, availAmp - draft.usedAmp);
+        var warnOver = (draft.usedPkg > availPkg || draft.usedBuku > availBuku || draft.usedAmp > availAmp);
+
+        openModal(
+          '⚠️ Konfirmasi Pemakaian Stok & Data Pembeli',
+          '<p style="font-size:.83rem;margin-bottom:11px;">Mohon pastikan kembali jumlah <strong>Kartu SIM, Packaging, Buku Panduan, dan Amplop</strong> serta pasangan <strong>Nomor Seri → Nama &amp; WA Siswa</strong> sebelum disimpan:</p>' +
+          '<div class="confirm-stock-box">' +
+            '<h4>Rincian Stok yang Akan Dipotong:</h4>' +
+            '<div class="confirm-stock-grid">' +
+              '<div class="confirm-stock-cell"><div class="lbl">Stok Kartu SIM</div><div class="num">' + cards.length + ' kartu</div><div class="rem">Sisa: ' + availSim + ' → <strong>' + remSim + '</strong></div></div>' +
+              '<div class="confirm-stock-cell"><div class="lbl">Packaging</div><div class="num">' + draft.usedPkg + ' pcs</div><div class="rem">Sisa: ' + availPkg + ' → <strong>' + remPkg + '</strong></div></div>' +
+              '<div class="confirm-stock-cell"><div class="lbl">Buku Panduan</div><div class="num">' + draft.usedBuku + ' pcs</div><div class="rem">Sisa: ' + availBuku + ' → <strong>' + remBuku + '</strong></div></div>' +
+              '<div class="confirm-stock-cell"><div class="lbl">Amplop</div><div class="num">' + draft.usedAmp + ' pcs</div><div class="rem">Sisa: ' + availAmp + ' → <strong>' + remAmp + '</strong></div></div>' +
+            '</div>' +
+            (warnOver ? '<div style="margin-top:8px;font-size:.74rem;color:#B91C1C;font-weight:700;">Catatan: Jumlah pemakaian melebihi catatan stok perlengkapan LPK saat ini; sisa stok di sistem akan dicatat menjadi 0 pcs.</div>' : '') +
+          '</div>' +
+          '<div style="background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:10px 12px;font-size:.79rem;">' +
+            '<strong>Rincian Kartu &amp; Pembeli (' + draft.items.length + '):</strong>' +
+            '<div class="table-wrap" style="max-height:200px;overflow-y:auto;">' +
+              '<table class="confirm-buyer-table"><thead><tr><th style="width:30px;">#</th><th>Nomor Seri</th><th>Nama Siswa / Pembeli</th><th>No. WA</th></tr></thead><tbody>' +
+                draft.items.map(function (it, i) {
+                  return '<tr><td>' + (i + 1) + '</td><td class="mono">' + escapeHtml(it.serial_no) + '</td><td><strong>' + escapeHtml(it.buyer_name) + '</strong></td><td>' + escapeHtml(it.buyer_phone) + '</td></tr>';
+                }).join('') +
+              '</tbody></table>' +
+            '</div>' +
+            (draft.bNotes ? '<div style="margin-top:7px;"><strong>Catatan:</strong> ' + escapeHtml(draft.bNotes) + '</div>' : '') +
+          '</div>',
+          '<button type="button" class="btn-secondary" id="btnBackSoldForm">← Ubah Isian</button>' +
+          '<button type="button" class="btn-green" id="btnConfirmSaveSold">✓ Ya, Konfirmasi &amp; Simpan</button>'
+        );
+
+        onId('btnBackSoldForm', 'click', function () {
+          var sList = cards.map(function (c) { return String(c.serial_no); });
+          openReportSoldModal(sList, draft);
+        });
+
+        onId('btnConfirmSaveSold', 'click', function () {
+          closeModal();
+          submitSoldReport(draft.items, draft.bNotes, draft.usedPkg, draft.usedBuku, draft.usedAmp)
+            .then(function (res) {
+              selectedSerials = {};
+              if (res && res.portal) renderPortal();
+              else if (sessionCreds) fetchPortalData(sessionCreds.username, sessionCreds.password, false, false);
+              openSoldSuccessModal(cards, draft.items, draft.bNotes, draft.usedPkg, draft.usedBuku, draft.usedAmp);
+            })
+            .catch(function () {});
+        });
+      }
+
+      function openSoldSuccessModal(cards, items, bNotes, usedPkg, usedBuku, usedAmp) {
+        var waMsg = buildSoldWaMessage(cards, items, bNotes, usedPkg, usedBuku, usedAmp);
+        var waUrl = 'https://wa.me/' + CS_PHONE_DIGITS + '?text=' + encodeURIComponent(waMsg);
+
+        openModal(
+          '✓ Laporan Terjual & Pemakaian Stok Dicatat!',
+          '<p style="font-size:.84rem;margin-bottom:8px;">Status <strong>' + cards.length + ' kartu</strong> (masing-masing beserta nama &amp; WA pembeli) berubah menjadi <strong>Terjual (Tunggu Registrasi)</strong> dan pemakaian <strong>' + (usedPkg || 0) + ' Packaging, ' + (usedBuku || 0) + ' Buku Panduan &amp; ' + (usedAmp || 0) + ' Amplop</strong> sudah diperbarui. Klik tombol hijau untuk mengirim laporan + foto dokumen siswa ke WA Resmi CS JPS.</p>' +
+          '<div class="wa-preview">' + escapeHtml(waMsg) + '</div>',
+          '<button type="button" class="btn-secondary" id="btnCopyWaMsg">Salin Pesan</button>' +
+          '<a class="btn-green" href="' + escapeHtml(waUrl) + '" target="_blank" rel="noopener">📲 Kirim ke WA CS (' + CS_PHONE_DISPLAY + ')</a>' +
+          '<button type="button" class="btn-primary" onclick="window.jpsLpkCloseModal()">Selesai</button>'
+        );
+        onId('btnCopyWaMsg', 'click', function () { copyText(waMsg, 'Pesan konfirmasi disalin ✓'); });
+      }
+
+      /* ===== MODAL SURAT SERAH TERIMA & BUKTI CAIR ===== */
+      function openHandoverModal(ref) {
+        var cards = (portalData.cards || []).filter(function (c) { return String(c.handover_ref) === String(ref); });
+        if (!cards.length) { showToast('Data surat serah terima tidak ditemukan.'); return; }
+        var p = portalData.partner || {};
+        var first = cards[0];
+        var docHtml =
+          '<div class="receipt-doc">' +
+            '<div class="rc-head"><img src="' + LOGO_URL + '" alt="Logo JPS" /><div class="rc-title"><h2>SURAT SERAH TERIMA KARTU TITIP</h2><p>No. Ref: ' + escapeHtml(ref) + '</p></div></div>' +
+            '<div class="rc-meta">' +
+              '<div><strong>Mitra LPK / SO:</strong> ' + escapeHtml(p.lpk_name || '-') + '</div><div><strong>Tanggal Serah:</strong> ' + escapeHtml(normDate(first.consigned_at) || '-') + '</div>' +
+              '<div><strong>PIC Penerima:</strong> ' + escapeHtml(p.pic_name || '-') + '</div><div><strong>Batas Evaluasi:</strong> <span style="color:#D91E2A;font-weight:800;">' + escapeHtml(normDate(first.due_date) || '-') + '</span></div>' +
+              '<div><strong>Kota / Wilayah:</strong> ' + escapeHtml(p.city || '-') + '</div><div><strong>Jumlah Kartu:</strong> ' + cards.length + ' pcs</div>' +
+            '</div>' +
+            '<table class="rc-table"><thead><tr><th style="width:42px;">No</th><th>Nomor Seri</th><th>Jenis</th><th>Kuota</th><th>Status</th></tr></thead><tbody>' +
+              cards.map(function (c, i) {
+                return '<tr><td>' + (i + 1) + '</td><td class="mono">' + escapeHtml(c.serial_no) + '</td><td>' + escapeHtml(c.card_type || '-') + '</td><td>' + escapeHtml(c.quota || '-') + '</td><td>' + escapeHtml(c.status || '-') + '</td></tr>';
+              }).join('') +
+            '</tbody></table>' +
+            '<div class="rc-terms"><strong>Ketentuan Penitipan Kartu JP Smart SIM:</strong><br/>' +
+              '1. LPK melaporkan kartu terjual melalui Portal Mitra LPK &amp; mengirim foto dokumen siswa ke WA CS JPS (' + CS_PHONE_DISPLAY + ').<br/>' +
+              '2. Komisi sah dan masuk hitungan pencairan setelah kartu berstatus <strong>Diregistrasi</strong>.<br/>' +
+              '3. Kartu belum terjual hingga batas evaluasi wajib dikonfirmasi atau dikembalikan sesuai nomor seri.' +
+            '</div>' +
+            '<div class="rc-signs">' +
+              '<div><div>Diserahkan oleh,</div><strong>JP Smart Indonesia (JPS)</strong><div class="rc-sign-space"></div><div>( ________________________ )</div></div>' +
+              '<div><div>Diterima oleh,</div><strong>' + escapeHtml(p.lpk_name || '-') + '</strong><div class="rc-sign-space"></div><div>( ' + escapeHtml(p.pic_name || '________________________') + ' )</div></div>' +
+            '</div>' +
+          '</div>';
+
+        openModal('Surat Serah Terima — ' + ref, docHtml,
+          '<button type="button" class="btn-secondary" onclick="window.jpsLpkCloseModal()">Tutup</button><button type="button" class="btn-primary" id="btnPrintDoc">🖨️ Cetak / Simpan PDF</button>');
+        onId('btnPrintDoc', 'click', function () {
+          byId('printArea').innerHTML = docHtml;
+          setTimeout(function () { window.print(); }, 120);
+        });
+      }
+
+      function openPayoutReceiptModal(py) {
+        var p = portalData.partner || {};
+        var serials = safeJson(py.serials_json, []);
+        var docHtml =
+          '<div class="receipt-doc">' +
+            '<div class="rc-head"><img src="' + LOGO_URL + '" alt="Logo JPS" /><div class="rc-title"><h2>BUKTI PENCAIRAN KOMISI MITRA</h2><p>No. Payout: ' + escapeHtml(py.payout_id) + '</p></div></div>' +
+            '<div class="rc-meta">' +
+              '<div><strong>Mitra LPK / SO:</strong> ' + escapeHtml(py.lpk_name || p.lpk_name || '-') + '</div><div><strong>Tanggal Cair:</strong> ' + escapeHtml(py.paid_at || normDate(py.date_iso)) + '</div>' +
+              '<div><strong>Jumlah Kartu:</strong> ' + py.card_count + ' kartu sah</div><div><strong>Total Dicairkan:</strong> <span style="color:#15803D;font-weight:800;">' + formatRp(py.total_amount || 0) + '</span></div>' +
+              '<div><strong>Metode:</strong> ' + escapeHtml(py.payment_method || '-') + '</div><div><strong>Catatan / Ref:</strong> ' + escapeHtml(py.reference_note || '-') + '</div>' +
+            '</div>' +
+            '<table class="rc-table"><thead><tr><th style="width:45px;">No</th><th>Nomor Seri Kartu Tercakup</th></tr></thead><tbody>' +
+              serials.map(function (s, idx) { return '<tr><td>' + (idx + 1) + '</td><td class="mono">' + escapeHtml(s) + '</td></tr>'; }).join('') +
+            '</tbody></table>' +
+          '</div>';
+
+        openModal('Bukti Pencairan — ' + py.payout_id, docHtml,
+          '<button type="button" class="btn-secondary" onclick="window.jpsLpkCloseModal()">Tutup</button><button type="button" class="btn-primary" id="btnPrintDoc">🖨️ Cetak / Simpan PDF</button>');
+        onId('btnPrintDoc', 'click', function () {
+          byId('printArea').innerHTML = docHtml;
+          setTimeout(function () { window.print(); }, 120);
+        });
+      }
+
+      /* ===== TAB 4: PANDUAN SISWA (HALAMAN LENGKAP DI SIDEBAR) ===== */
+      function renderGuideTab() {
+        var box = byId('tabBody');
+        box.innerHTML =
+          '<div class="card">' +
+            '<div class="card-head">' +
+              '<div><h2>Panduan Registrasi Dokumen &amp; Video Setting APN Siswa</h2><p>Bagikan panduan ini ke siswa yang baru membeli kartu JP Smart SIM agar proses aktivasi di Jepang berjalan lancar.</p></div>' +
+              '<button type="button" class="btn-primary btn-sm" id="btnCopyAllVidTab">📋 Salin Semua Link Video</button>' +
+            '</div>' +
+            '<div class="tip-box"><strong>📌 Syarat Foto Dokumen Agar Cepat Disetujui Pusat:</strong>' +
+              '• Posisi Indonesia: <strong>KTP + Paspor (hal. identitas) + Email aktif</strong>.<br/>' +
+              '• Posisi Jepang: <strong>Zairyu Card (depan &amp; belakang) + Email aktif</strong>.<br/>' +
+              '• Foto lurus dari atas, tidak terpotong, tidak blur, dan bebas pantulan cahaya lampu.' +
+            '</div>' +
+            '<h3 style="font-size:.88rem;font-weight:800;margin-bottom:10px;">🎬 3 Video Resmi Setting APN untuk Siswa:</h3>' +
+            APN_VIDEOS.map(function (v, idx) {
+              return '<div class="video-row"><div><strong>' + (idx + 1) + '. ' + escapeHtml(v.label) + '</strong></div>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn-secondary btn-sm" data-cpvidtab="' + escapeHtml(v.url) + '">Salin Link</button>' +
+                  '<a class="btn-primary btn-sm" href="' + escapeHtml(v.url) + '" target="_blank" rel="noopener">Tonton Video ↗</a>' +
+                '</div></div>';
+            }).join('') +
+          '</div>';
+
+        box.querySelectorAll('[data-cpvidtab]').forEach(function (b) {
+          b.addEventListener('click', function () { copyText(this.getAttribute('data-cpvidtab'), 'Link video disalin ✓'); });
+        });
+        onId('btnCopyAllVidTab', 'click', function () {
+          var txt = 'Panduan Video Setting APN JP Smart SIM:\n' + APN_VIDEOS.map(function (v, i) { return (i + 1) + '. ' + v.label + ': ' + v.url; }).join('\n') + '\n\nJika masih terkendala, chat WA Resmi CS JPS: ' + CS_PHONE_DISPLAY;
+          copyText(txt, 'Semua link video disalin ✓');
+        });
+      }
+
+      function getGreetingInfo() {
+        var now = new Date();
+        var hr = now.getHours();
+        var days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        var months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        var dateLabel = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+        if (hr >= 4 && hr < 11) {
+          return {
+            greeting: 'Selamat Pagi',
+            icon: '☀️',
+            dateLabel: dateLabel,
+            quote: 'Awali hari dengan semangat! Pantau stok kartu titipan, laporkan penjualan siswa, dan cek perolehan komisi Anda dengan mudah di sini.'
+          };
+        }
+        if (hr >= 11 && hr < 15) {
+          return {
+            greeting: 'Selamat Siang',
+            icon: '🌤️',
+            dateLabel: dateLabel,
+            quote: 'Semoga aktivitas hari ini berjalan lancar dan penuh berkah. Pastikan setiap kartu terjual segera dilaporkan agar registrasi siswa makin cepat.'
+          };
+        }
+        if (hr >= 15 && hr < 18) {
+          return {
+            greeting: 'Selamat Sore',
+            icon: '🌇',
+            dateLabel: dateLabel,
+            quote: 'Terima kasih atas kerja sama hebat hari ini! Yuk cek kembali status penjualan kartu siswa dan pencapaian komisi mitra Anda.'
+          };
+        }
+        return {
+          greeting: 'Selamat Malam',
+          icon: '🌙',
+          dateLabel: dateLabel,
+          quote: 'Selamat beristirahat atau menyiapkan agenda besok. Semua catatan stok kartu dan perolehan komisi Anda selalu tersinkronisasi otomatis.'
+        };
+      }
+
+      function openDrawer() {
+        var sb = byId('lpkSidebar'), bd = byId('sbBackdrop');
+        if (sb) sb.classList.add('drawer-open');
+        if (bd) bd.classList.add('open');
+      }
+      function closeDrawer() {
+        var sb = byId('lpkSidebar'), bd = byId('sbBackdrop');
+        if (sb) sb.classList.remove('drawer-open');
+        if (bd) bd.classList.remove('open');
+      }
+
+      /* ===== MODAL PANDUAN SISWA (3 VIDEO APN & FOTO DOKUMEN) ===== */
+      function openGuideModal() {
+        var html =
+          '<div class="tip-box"><strong>Syarat Foto Dokumen Agar Cepat Disetujui Pusat:</strong>' +
+            '• Posisi Indonesia: KTP + Paspor (hal. identitas) + Email aktif.<br/>' +
+            '• Posisi Jepang: Zairyu Card (depan &amp; belakang) + Email aktif.<br/>' +
+            '• Foto lurus dari atas, tidak terpotong, tidak blur, dan bebas pantulan lampu.' +
+          '</div>' +
+          '<h4 style="font-size:.86rem;font-weight:800;margin-bottom:8px;">3 Video Resmi Setting APN untuk Siswa:</h4>' +
+          APN_VIDEOS.map(function (v) {
+            return '<div class="video-row"><strong>' + escapeHtml(v.label) + '</strong>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" class="btn-secondary btn-sm" data-cpvid="' + escapeHtml(v.url) + '">Salin Link</button>' +
+                '<a class="btn-primary btn-sm" href="' + escapeHtml(v.url) + '" target="_blank" rel="noopener">Tonton ↗</a>' +
+              '</div></div>';
+          }).join('');
+
+        openModal('Panduan Registrasi &amp; Video APN Siswa', html,
+          '<button type="button" class="btn-secondary" id="btnCopyAllVid">Salin Semua Link Video</button>' +
+          '<button type="button" class="btn-primary" onclick="window.jpsLpkCloseModal()">Tutup</button>');
+
+        byId('modalBody').querySelectorAll('[data-cpvid]').forEach(function (b) {
+          b.addEventListener('click', function () { copyText(this.getAttribute('data-cpvid'), 'Link video disalin ✓'); });
+        });
+        onId('btnCopyAllVid', 'click', function () {
+          var txt = 'Panduan Video Setting APN JP Smart SIM:\n' + APN_VIDEOS.map(function (v, i) { return (i + 1) + '. ' + v.label + ': ' + v.url; }).join('\n') + '\n\nJika masih terkendala, chat WA Resmi CS JPS: ' + CS_PHONE_DISPLAY;
+          copyText(txt, 'Semua link video disalin ✓');
+        });
+      }
+
+      /* ===== HELPERS ===== */
+      function buildSoldWaMessage(cards, items, bNotes, usedPkg, usedBuku, usedAmp) {
+        var p = portalData && portalData.partner ? portalData.partner : {};
+        var itemMap = {};
+        if (Array.isArray(items)) {
+          items.forEach(function (it) { itemMap[String(it.serial_no)] = it; });
+        }
+        var hasStockInfo = (usedPkg !== undefined || usedBuku !== undefined || usedAmp !== undefined);
+        var lines = [
+          'Halo Tim CS JP Smart SIM, laporan kartu terjual dari Mitra LPK:',
+          '',
+          '• Mitra LPK: ' + (p.lpk_name || '-'),
+          '• PIC LPK: ' + (p.pic_name || '-')
+        ];
+        if (hasStockInfo) {
+          lines.push('• Pemakaian Stok: ' + cards.length + ' Kartu SIM, ' + (usedPkg || 0) + ' Packaging, ' + (usedBuku || 0) + ' Buku Panduan, ' + (usedAmp || 0) + ' Amplop');
+        } else {
+          lines.push('• Jumlah Kartu: ' + cards.length + ' Kartu SIM');
+        }
+        lines.push('• Rincian Nomor Seri & Pembeli:');
+        cards.forEach(function (c, idx) {
+          var it = itemMap[String(c.serial_no)] || {};
+          var nm = it.buyer_name || c.buyer_name || '-';
+          var ph = it.buyer_phone || c.buyer_phone || '-';
+          lines.push('  ' + (idx + 1) + '. ' + c.serial_no + ' (' + (c.card_type || '-') + ' ' + (c.quota || '') + ')');
+          lines.push('     Nama: ' + nm + ' | WA: ' + ph);
+        });
+        if (bNotes) lines.push('• Catatan: ' + bNotes);
+        lines.push('');
+        lines.push('Foto dokumen siswa (KTP+Paspor/Zairyu Card + Email) saya kirimkan setelah pesan ini ya. Terima kasih 🙏');
+        return lines.join('\n');
+      }
+      function buildSoldWaUrl(cards, items, bNotes) {
+        return 'https://wa.me/' + CS_PHONE_DIGITS + '?text=' + encodeURIComponent(buildSoldWaMessage(cards, items, bNotes));
+      }
+      function buildSimpleWaUrl(text) {
+        return 'https://wa.me/' + CS_PHONE_DIGITS + '?text=' + encodeURIComponent(text || 'Halo CS JP Smart SIM');
+      }
+
+      function statusPill(st, isOverdue, isDueSoon) {
+        if (isOverdue) return '<span class="pill red">⚠ Overdue</span>';
+        if (isDueSoon) return '<span class="pill amber">⏳ Dititip (≤14 hr)</span>';
+        var map = {
+          'Dititip': 'amber',
+          'Terjual': 'blue',
+          'Diregistrasi': 'green',
+          'Aktif': 'green',
+          'Dikembalikan': 'gray',
+          'Hilang': 'red'
+        };
+        return '<span class="pill ' + (map[st] || 'gray') + '">' + escapeHtml(st || '-') + '</span>';
+      }
+
+      function daysBetween(isoFrom, isoTo) {
+        var a = parseIsoUtc(isoFrom), b = parseIsoUtc(isoTo);
+        if (a === null || b === null) return null;
+        return Math.round((b - a) / 86400000);
+      }
+      function parseIsoUtc(iso) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+        if (!m) return null;
+        return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+      function normDate(v) { return String(v || '').replace(/^'/, '').slice(0, 10); }
+      function formatRp(num) { return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID'); }
+      function safeFileName(s) { return String(s || 'file').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_|_$/g, ''); }
+      function safeJson(s, fb) { if (Array.isArray(s)) return s; try { return JSON.parse(s); } catch (e) { return fb; } }
+      function escapeHtml(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+      function copyText(txt, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { showToast(msg || 'Disalin ✓'); }).catch(function () { fallbackCopy(txt, msg); });
+        } else fallbackCopy(txt, msg);
+      }
+      function fallbackCopy(txt, msg) {
+        var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(msg || 'Disalin ✓'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      function downloadCsv(filename, headers, rows) {
+        var csv = [headers].concat(rows).map(function (row) {
+          return row.map(function (v) { return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File CSV diunduh ✓');
+      }
+
+      function openModal(ttl, body, foot) {
+        byId('modalTitle').textContent = ttl;
+        byId('modalBody').innerHTML = body;
+        byId('modalFoot').innerHTML = foot || '';
+        byId('lpkModal').classList.add('open');
+      }
+      function closeModal() { byId('lpkModal').classList.remove('open'); }
+      window.jpsLpkCloseModal = closeModal;
+
+      var toastTmr = null;
+      function showToast(m) {
+        var el = byId('toast');
+        el.textContent = m; el.classList.add('show');
+        clearTimeout(toastTmr);
+        toastTmr = setTimeout(function () { el.classList.remove('show'); }, 2700);
+      }
+
+      onId('btnOpenForgot', 'click', function () { openForgotPasswordModal(1, '', byId('loginUsername') ? byId('loginUsername').value.trim() : ''); });
+      onId('btnHamburger', 'click', openDrawer);
+      onId('btnCloseDrawer', 'click', closeDrawer);
+      onId('sbBackdrop', 'click', closeDrawer);
+      document.querySelectorAll('#lpkSbNav .sb-item[data-sbtab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          activeTab = this.getAttribute('data-sbtab');
+          closeDrawer();
+          renderPortal();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      onId('btnAccount', 'click', function () { closeDrawer(); openAccountModal(); });
+      onId('btnRefresh', 'click', function () { if (sessionCreds) fetchPortalData(sessionCreds.username, sessionCreds.password, false, true); });
+      onId('btnModalClose', 'click', closeModal);
+      // Popup hanya ditutup via tombol X / tombol aksi (klik di luar popup tidak menutup modal)
+
+      // Auto-login jika sesi masih aktif di tab ini
+      if (sessionCreds && sessionCreds.username && sessionCreds.password) {
+        fetchPortalData(sessionCreds.username, sessionCreds.password, false, false);
+      }
+    })();
+  </script>
+</body>
+</html>
