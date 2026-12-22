@@ -327,9 +327,13 @@
     (function () {
       'use strict';
 
-      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      // TEMPEL URL WEB APP (.../exec) DARI APPS SCRIPT BARU (Code_Onboarding_Umum.txt) DI BAWAH INI:
+      var API_URL = 'https://script.google.com/macros/s/AKfycby9Bz9gAefqE5gHynxPQ6MmgGSTJTtjuGhNm9PxV3lyuwiz5Y8Dy2GNJwVOnJxvvfnKSg/exec';
       var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
-      var SESSION_KEY = 'jps_onboarding_umum_simple_v2';
+      var SESSION_KEY = 'jps_onboarding_umum_simple_v3';
+      function isApiReady() {
+        return typeof API_URL === 'string' && API_URL.indexOf('https://script.google.com/macros/s/') === 0;
+      }
       var PASS_MIN = 80; // Minimal 12 dari 15 benar
       var EXAM_SECONDS = 20 * 60;
 
@@ -554,6 +558,7 @@
 
       var state = {
         step: 0, // 0: Isi Data, 1: 6 Kartu Belajar, 2: Tes 15 Soal, 3: Hasil Nilai
+        participantId: '',
         name: '',
         wa: '',
         socPlat: 'Instagram',
@@ -821,10 +826,47 @@
           state.wa = wa;
           state.socPlat = byId('inPlat').value;
           state.socHandle = String(byId('inSoc').value || '').trim();
-          state.step = 1;
           saveSession();
-          render();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          var goNext = function () {
+            state.step = 1;
+            saveSession();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+
+          if (!isApiReady()) {
+            goNext();
+            return;
+          }
+
+          showLoader('Menyimpan Data Diri', 'Mencatat nama & WA kamu sebelum mulai belajar...');
+          fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'registerParticipant',
+              data: {
+                participant_id: state.participantId || '',
+                nama_lengkap: state.name,
+                no_wa: state.wa,
+                platform_sosmed: state.socPlat,
+                akun_sosmed: state.socHandle
+              }
+            })
+          })
+            .then(function (resp) { return resp.json(); })
+            .then(function (json) {
+              if (json && json.status === 'ok' && json.participant_id) {
+                state.participantId = json.participant_id;
+                saveSession();
+              }
+              finishLoader('Data tercatat! Yuk belajar!', goNext);
+            })
+            .catch(function () {
+              // Tetap lanjut belajar walau sinyal sedang lemah (nanti otomatis tercatat saat selesai tes)
+              finishLoader('Lanjut belajar...', goNext);
+            });
         });
       }
 
@@ -1051,6 +1093,16 @@
           onId('btnGoActiveExam', 'click', function () {
             ex.phase = 'active';
             saveSession();
+            if (isApiReady() && state.participantId) {
+              fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'updateProgress',
+                  data: { participant_id: state.participantId, status_progres: 'Sedang Mengerjakan Tes' }
+                })
+              }).catch(function () {});
+            }
             renderStep2();
             startTimer();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1222,33 +1274,29 @@
       function syncResultToServer() {
         var r = state.result;
         if (!r || (state.exam && state.exam.savedToServer)) return;
-        showLoader('Menyimpan Nilai Kamu', 'Mengirim hasil ke catatan kantor JP Smart...');
+        if (!isApiReady()) {
+          var elWait = byId('syncBadge');
+          if (elWait) { elWait.className = 'badge amber'; elWait.textContent = 'ℹ URL Apps Script belum dipasang — klik Kirim WA atau Simpan PDF'; }
+          return;
+        }
+        showLoader('Menyimpan Nilai Kamu', 'Mengirim hasil ke Spreadsheet Onboarding Umum...');
         var payload = {
-          action: 'submitOnboarding',
+          action: 'submitResult',
           data: {
-            staff_name: state.name,
-            role_id: 'onboarding_umum',
-            role_name: 'Onboarding Umum (Brand & Produk)',
-            score: r.score,
+            participant_id: state.participantId || '',
+            nama_lengkap: state.name,
+            no_wa: state.wa,
+            platform_sosmed: state.socPlat,
+            akun_sosmed: state.socHandle,
             passed: r.passed,
-            score_pengetahuan: r.dims.brand.pct,
-            score_penalaran: r.dims.produk.pct,
-            score_psikotes: r.dims.skema.pct,
-            correct_pengetahuan: r.dims.brand.correct,
-            total_pengetahuan: r.dims.brand.total,
-            correct_penalaran: r.dims.produk.correct,
-            total_penalaran: r.dims.produk.total,
-            correct_psikotes: r.dims.skema.correct,
-            total_psikotes: r.dims.skema.total,
-            time_spent_sec: r.spentSec,
-            detail: {
-              type: 'onboarding_umum_simple_v2',
-              whatsapp: state.wa,
-              whatsapp_normalized: normalizeWa(state.wa),
-              social_media: formatSosmed(),
-              summary_note: r.summaryNote,
-              tab_switches: r.tabSwitches
-            }
+            skor_akhir: r.score,
+            benar_total: r.totalCorrect + '/' + r.totalQ,
+            skor_nama_baik: r.dims.brand.pct,
+            skor_jenis_kartu: r.dims.produk.pct,
+            skor_harga_aturan: r.dims.skema.pct,
+            durasi_tes: fmtDur(r.spentSec),
+            pindah_tab: r.tabSwitches || 0,
+            catatan_evaluasi: r.summaryNote
           }
         };
 
@@ -1257,20 +1305,25 @@
           .then(function (json) {
             if (json && json.status === 'ok') {
               if (state.exam) state.exam.savedToServer = true;
-              r.savedOnbId = json.onb_id || 'TERSIMPAN';
+              if (json.participant_id) state.participantId = json.participant_id;
+              r.savedOnbId = json.participant_id || state.participantId || 'TERSIMPAN';
               saveSession();
               finishLoader('Nilai tersimpan!');
               var el = byId('syncBadge');
-              if (el) { el.className = 'badge green'; el.textContent = '✓ Nilai sudah masuk ke Admin (' + r.savedOnbId + ')'; }
-              showToast('Nilai kamu berhasil tersimpan ✓');
+              if (el) { el.className = 'badge green'; el.textContent = '✓ Data & nilai sudah masuk ke Spreadsheet (' + r.savedOnbId + ')'; }
+              var btnR = byId('btnRetrySync');
+              if (btnR) btnR.style.display = 'none';
+              showToast('Data & nilai berhasil masuk ke Spreadsheet ✓');
             } else {
-              throw new Error('Gagal');
+              throw new Error((json && json.message) || 'Gagal');
             }
           })
           .catch(function () {
             finishLoader('Selesai!');
             var el = byId('syncBadge');
-            if (el) { el.className = 'badge amber'; el.textContent = 'ℹ Tersimpan di HP ini — klik Kirim WA atau Simpan PDF'; }
+            if (el) { el.className = 'badge amber'; el.textContent = '⚠ Sinyal terputus — klik Kirim Ulang atau Kirim WA'; }
+            var btnR = byId('btnRetrySync');
+            if (btnR) btnR.style.display = 'inline-flex';
           });
       }
 
@@ -1307,7 +1360,7 @@
             '<div style="font-size:1.05rem;font-weight:800;">' + esc(state.name) + ' • ' + esc(state.wa) + '</div>' +
             (state.socHandle ? '<div style="font-size:.86rem;color:var(--muted);">Sosmed: ' + esc(formatSosmed()) + '</div>' : '') +
             '<p class="lead" style="margin-top:6px;">Benar <strong>' + r.totalCorrect + ' dari ' + r.totalQ + ' soal</strong> • Waktu: <strong>' + fmtDur(r.spentSec) + '</strong></p>' +
-            '<div style="margin-top:10px;"><span id="syncBadge" class="badge ' + (r.savedOnbId ? 'green' : 'gray') + '">' + (r.savedOnbId ? ('✓ Nilai sudah masuk ke Admin (' + esc(r.savedOnbId) + ')') : 'Sedang menyimpan nilai ke Admin...') + '</span></div>' +
+            '<div style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;"><span id="syncBadge" class="badge ' + (r.savedOnbId ? 'green' : 'gray') + '">' + (r.savedOnbId ? ('✓ Data &amp; nilai sudah masuk ke Spreadsheet (' + esc(r.savedOnbId) + ')') : 'Sedang menyimpan ke Spreadsheet...') + '</span><button type="button" id="btnRetrySync" class="btn btn-outline" style="display:none;min-height:36px;padding:4px 12px;font-size:.8rem;">↻ Kirim Ulang</button></div>' +
           '</div>' +
 
           '<div class="dim-stack">' +
@@ -1353,6 +1406,7 @@
             '<button type="button" class="btn btn-red" id="btnRetake">🔄 Coba Tes Lagi (Soal Diacak Baru)</button>' +
           '</div>';
 
+        onId('btnRetrySync', 'click', syncResultToServer);
         onId('btnReRead', 'click', function () {
           state.slideIdx = 0;
           state.step = 1;
