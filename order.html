@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#D91E2A" />
+  <title>Siap Terhubung di Jepang dari Indonesia — JP Smart SIM</title>
+  <link rel="icon" href="https://marketingexata.github.io/asetfoto/logojps.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D91E2A; --red-dark: #B51621; --red-soft: #FEF2F2; --red-border: #FECACA;
+      --green: #16A34A; --green-dark: #15803D; --green-soft: #F0FDF4; --green-border: #BBF7D0;
+      --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+      --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
+      --ease: .22s cubic-bezier(.22,1,.36,1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, #FEF2F2 0%, #F8FAFC 45%, #FFFFFF 100%);
+      color: var(--text); line-height: 1.58; -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+
+    /* ===== LOADER PERSENTASE ===== */
+    #loaderOverlay {
+      position: fixed; inset: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(5px); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity .24s ease, visibility .24s ease;
+    }
+    #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ring-wrap { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .ring-svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 7; }
+    .ring-progress { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 295.31; stroke-dashoffset: 295.31; transition: stroke-dashoffset .2s ease; }
+    .ring-percent { position: absolute; font-size: 1.2rem; font-weight: 800; }
+    .loader-title { font-size: .92rem; font-weight: 800; margin-bottom: 2px; }
+    .loader-status { font-size: .78rem; color: var(--muted); }
+
+    .wrap { max-width: 650px; margin: 0 auto; padding: 22px 16px 68px; }
+    .hero {
+      background: linear-gradient(155deg, #FFFFFF 0%, #FFF5F5 58%, #FEF2F2 100%);
+      border: 1.5px solid var(--red-border); border-radius: 24px; padding: 24px 22px 20px;
+      margin-bottom: 16px; text-align: center; box-shadow: 0 14px 32px -16px rgba(217,30,42,.22);
+    }
+    .logo { height: 38px; width: auto; object-fit: contain; display: block; margin: 0 auto 12px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 13px; border-radius: 99px;
+      font-size: .72rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
+      background: var(--red); color: #fff; box-shadow: 0 6px 14px -6px rgba(217,30,42,.55);
+    }
+    .pill.soft { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); box-shadow: none; text-transform: none; }
+    .pill.green { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); box-shadow: none; text-transform: none; }
+    .hero h1 { font-size: 1.48rem; font-weight: 800; line-height: 1.25; margin: 11px 0 7px; letter-spacing: -.022em; color: var(--text); }
+    .hero h1 span { color: var(--red); }
+    .hero p { font-size: .86rem; color: var(--muted); max-width: 520px; margin: 0 auto; }
+
+    .promo-banner {
+      margin-top: 15px; border-radius: 16px; padding: 13px 15px;
+      background: linear-gradient(135deg, #D91E2A 0%, #B51621 100%); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; text-align: left;
+    }
+    .promo-banner-main strong { display: block; font-size: .96rem; font-weight: 800; letter-spacing: -.01em; }
+    .promo-banner-main span { font-size: .76rem; opacity: .92; }
+    .promo-chip {
+      padding: 6px 12px; border-radius: 11px; background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.32); font-size: .82rem; font-weight: 800; white-space: nowrap;
+    }
+
+    .benefit-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 12px; text-align: left; }
+    .b-box { background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 10px 11px; font-size: .74rem; color: var(--muted); }
+    .b-box strong { display: block; color: var(--text); font-size: .79rem; margin-bottom: 2px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 22px 22px; box-shadow: 0 8px 24px -12px rgba(15,23,42,.08);
+    }
+    .ref-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--green-soft); border: 1.5px solid var(--green-border); border-radius: 14px;
+      padding: 12px 15px; margin-bottom: 16px; font-size: .82rem; color: #14532D;
+    }
+    .ref-banner.warn { background: var(--amber-soft); border-color: var(--amber-border); color: #78350F; }
+    .ref-code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 4px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--green-border);
+      font-weight: 800; font-size: .86rem; color: var(--green-dark);
+    }
+
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .fg { margin-bottom: 13px; }
+    label { display: block; font-size: .8rem; font-weight: 700; margin-bottom: 5px; }
+    .hint { font-size: .72rem; color: var(--muted); margin-top: 3px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface); font-family: inherit; font-size: .88rem; color: var(--text); outline: none; transition: var(--ease);
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--red); box-shadow: 0 0 0 4px rgba(217,30,42,.09); }
+    input[readonly] { background: var(--bg); font-weight: 800; color: var(--green-dark); }
+    textarea { min-height: 72px; resize: vertical; }
+
+    .promo-note {
+      background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--red);
+      border-radius: 12px; padding: 11px 13px; font-size: .78rem; color: var(--muted); margin: 14px 0 16px;
+    }
+    .promo-note strong { color: var(--text); }
+
+    .btn {
+      width: 100%; padding: 13px 20px; border-radius: 13px; border: none; background: var(--red); color: #fff;
+      font-family: inherit; font-size: .92rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 22px -8px rgba(217,30,42,.48); transition: var(--ease);
+    }
+    .btn:hover:not(:disabled) { background: var(--red-dark); transform: translateY(-1px); }
+    .btn:disabled { opacity: .52; cursor: wait; box-shadow: none; }
+
+    .err-box {
+      background: var(--red-soft); border: 1px solid var(--red-border); color: var(--red-dark);
+      border-radius: 12px; padding: 10px 13px; font-size: .81rem; font-weight: 700; margin-bottom: 12px; display: none;
+    }
+    .success-box { text-align: center; padding: 14px 4px; }
+    .success-icon {
+      width: 64px; height: 64px; border-radius: 50%; background: var(--green-soft); color: var(--green);
+      border: 2px solid var(--green-border); display: grid; place-items: center; font-size: 1.8rem; margin: 0 auto 12px;
+    }
+    .order-id-pill {
+      display: inline-block; padding: 7px 16px; border-radius: 12px; background: var(--bg);
+      border: 1.5px dashed var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1rem; font-weight: 800; color: var(--red); margin: 10px 0 14px;
+    }
+    .summary-list {
+      text-align: left; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 15px; font-size: .82rem; margin-bottom: 16px;
+    }
+    .summary-list div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid #EEF2F6; }
+    .summary-list div:last-child { border-bottom: none; }
+
+    @media (max-width: 600px) {
+      .grid2, .benefit-row { grid-template-columns: 1fr; }
+      .card, .hero { padding: 18px 16px; }
+      .hero h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER PERSENTASE -->
+  <div id="loaderOverlay" class="hidden" role="status" aria-live="polite">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="47"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
+      </svg>
+      <div class="ring-percent" id="ringPercent">0%</div>
+    </div>
+    <div class="loader-title" id="loaderTitle">Memproses Formulir</div>
+    <div class="loader-status" id="loaderStatus">Menghubungkan ke server JP Smart SIM...</div>
+  </div>
+
+  <main class="wrap">
+    <section class="hero">
+      <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JP Smart SIM" class="logo" onerror="this.style.display='none'" />
+      <span class="pill">🇯🇵 Partner Koneksi Indonesia — Jepang</span>
+      <h1>Siap Terhubung di Jepang <span>Sejak dari Indonesia</span></h1>
+      <p>Jual rasa siap, bukan cuma kartu SIM. Pengajuan dan persiapan koneksi <strong>JP Smart SIM</strong> (jaringan <strong>NTT Docomo</strong>) dapat dibantu tim lokal berbahasa Indonesia sebelum keberangkatan, lengkap dengan pengecekan tipe HP dan area tujuan.</p>
+
+      <div class="promo-banner">
+        <div class="promo-banner-main">
+          <strong>🎁 Campaign Indonesia: Biaya Awal Terencana ¥3.300</strong>
+          <span>Promo gratis biaya paket internet 2 bulan (50GB/bulan pada paket yang disetujui) • Dibantu CS Bahasa Indonesia</span>
+        </div>
+        <div class="promo-chip">50GB / Bulan</div>
+      </div>
+
+      <div class="benefit-row">
+        <div class="b-box"><strong>✈️ Siap dari Indonesia</strong>Konsultasi, pengecekan HP &amp; registrasi dibantu sebelum berangkat sesuai jadwal paket.</div>
+        <div class="b-box"><strong>📶 Jaringan NTT Docomo</strong>Rekam jejak cakupan nasional &amp; daerah yang kuat; tim kami bantu cek peta area tujuanmu.</div>
+        <div class="b-box"><strong>🇮🇩 CS Bahasa Indonesia</strong>Transparan sejak awal — rincian biaya tertulis dijelaskan sebelum pembayaran.</div>
+      </div>
+    </section>
+
+    <section class="card" id="formCard">
+      <div id="refBanner" class="ref-banner" style="display:none;"></div>
+      <div id="errBox" class="err-box"></div>
+
+      <form id="orderForm" novalidate>
+        <div class="fg" id="refInputWrap">
+          <label for="fRef">Kode Referral Afiliator (Opsional)</label>
+          <input id="fRef" type="text" autocapitalize="characters" maxlength="20" placeholder="Kosongkan jika tidak memakai kode referral" />
+          <div class="hint" id="refHint">Jika membuka link dari afiliator, kode otomatis terisi dan terkunci.</div>
+        </div>
+
+        <div class="grid2">
+          <div class="fg">
+            <label for="fName">Nama Lengkap (Sesuai KTP / Paspor) *</label>
+            <input id="fName" type="text" required placeholder="Contoh: Budi Santoso" />
+          </div>
+          <div class="fg">
+            <label for="fPhone">Nomor WhatsApp Aktif *</label>
+            <input id="fPhone" type="tel" required placeholder="Contoh: 081234567890" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="fg">
+            <label for="fEmail">Alamat Email Aktif *</label>
+            <input id="fEmail" type="email" required placeholder="nama@email.com" />
+          </div>
+          <div class="fg">
+            <label for="fLoc">Posisi Kamu Saat Ini *</label>
+            <select id="fLoc">
+              <option value="Masih di Indonesia">🇮🇩 Masih di Indonesia (Syarat: KTP + Paspor)</option>
+              <option value="Sudah di Jepang">🇯🇵 Sudah di Jepang (Syarat: Zairyu Card)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="fg">
+            <label for="fProd">Pilihan Jenis Kartu *</label>
+            <select id="fProd">
+              <option value="Call SIM (Fisik)">CALL SIM Fisik (Internet + Nomor Jepang 070/080/090)</option>
+              <option value="Data SIM (Fisik)">DATA SIM Fisik (Fokus Internet / WA &amp; LINE)</option>
+              <option value="e-SIM Call">e-SIM Call (Digital + Nomor Jepang)</option>
+              <option value="e-SIM Data">e-SIM Data (Digital Internet Saja)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label for="fQuota">Paket Kuota *</label>
+            <select id="fQuota">
+              <option value="50GB" selected>50GB / Bulan — Campaign Indonesia (Utama)</option>
+              <option value="20GB">20GB / Bulan</option>
+              <option value="100GB">100GB / Bulan</option>
+              <option value="3GB">3GB / Bulan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="fg">
+            <label for="fDep">Rencana Tanggal Berangkat / Aktivasi</label>
+            <input id="fDep" type="date" />
+          </div>
+          <div class="fg">
+            <label for="fDeviceCity">Tipe HP &amp; Kota Tujuan di Jepang (Opsional)</label>
+            <input id="fDeviceCity" type="text" placeholder="Contoh: iPhone 13 / Aichi (untuk cek kompatibilitas &amp; area)" />
+          </div>
+        </div>
+
+        <div class="fg">
+          <label for="fNote">Catatan / Nama LPK (Opsional)</label>
+          <input id="fNote" type="text" placeholder="Contoh: Berangkat dari LPK ... / tanya CALL SIM vs DATA SIM / MNP" />
+        </div>
+
+        <div class="promo-note">
+          <strong>Info Transparan Campaign &amp; Privasi:</strong><br/>
+          • <strong>Biaya &amp; Promo:</strong> Campaign Indonesia memiliki biaya awal <strong>¥3.300</strong> dengan promo <strong>gratis biaya paket internet 2 bulan (50GB/bulan)</strong> pada paket yang memenuhi syarat. Biaya panggilan suara/SMS (untuk CALL SIM), biaya tambahan, dan tarif reguler mulai bulan ke-3 (atau opsi berhenti sesuai ketentuan) akan dikirimkan secara <strong>tertulis</strong> oleh tim Sales sebelum pembayaran.<br/>
+          • <strong>Cakupan &amp; Perangkat:</strong> Kualitas sinyal bergantung pada lokasi, bangunan, dan kompatibilitas HP (bebas SIM lock); tim kami akan bantu cek peta area NTT Docomo dan tipe HP kamu.<br/>
+          • <strong>Usia &amp; Privasi:</strong> Peserta di bawah 18 tahun wajib melibatkan orang tua/wali sesuai ketentuan resmi. Pengiriman dokumen identitas hanya dilakukan lewat kanal resmi untuk verifikasi registrasi — <strong>jangan pernah membagikan kode OTP atau password akun apa pun</strong>.
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn">Daftar &amp; Konsultasi Paket Sekarang →</button>
+      </form>
+    </section>
+
+    <section class="card" id="successCard" style="display:none;"></section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      var $ = function (id) { return document.getElementById(id); };
+      var esc = function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+
+      var lockedRef = '';
+      var lockedAffName = '';
+      var picContact = '+62 813-8529-4467';
+
+      /* ===== LOADER ===== */
+      var CIRC = 2 * Math.PI * 47, lTimer = null, curPct = 0;
+      function setLoader(p, st, ttl) {
+        curPct = Math.min(100, Math.max(0, Math.round(p)));
+        $('ringProgress').style.strokeDashoffset = CIRC - (curPct / 100) * CIRC;
+        $('ringPercent').textContent = curPct + '%';
+        if (st) $('loaderStatus').textContent = st;
+        if (ttl) $('loaderTitle').textContent = ttl;
+      }
+      function showLoader(ttl, st) {
+        clearInterval(lTimer);
+        $('loaderOverlay').classList.remove('hidden');
+        setLoader(18, st || 'Menghubungkan...', ttl || 'Memproses');
+        lTimer = setInterval(function () { if (curPct < 60) setLoader(curPct + 9); else if (curPct < 88) setLoader(curPct + 3); }, 100);
+      }
+      function finishLoader(st) {
+        clearInterval(lTimer);
+        setLoader(100, st || 'Selesai!');
+        setTimeout(function () { $('loaderOverlay').classList.add('hidden'); }, 220);
+      }
+
+      function showErr(msg) {
+        var b = $('errBox');
+        b.textContent = msg || '';
+        b.style.display = msg ? 'block' : 'none';
+      }
+
+      /* ===== READ ?ref= FROM URL & VERIFY ===== */
+      function initRef() {
+        var params = new URLSearchParams(window.location.search || '');
+        var urlRef = (params.get('ref') || params.get('kode') || '').trim().toUpperCase();
+        if (!urlRef) return;
+
+        showLoader('Memverifikasi Kode Referral', 'Mengecek kode ' + urlRef + '...');
+        fetch(API_URL + '?action=getOrderFormConfig&ref=' + encodeURIComponent(urlRef) + '&t=' + Date.now())
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            finishLoader('Siap!');
+            if (json && json.pic_contact) picContact = json.pic_contact;
+            var bn = $('refBanner');
+            if (json && json.status === 'ok' && json.ref_valid && json.affiliate) {
+              lockedRef = json.affiliate.ref_code;
+              lockedAffName = json.affiliate.name;
+              $('fRef').value = lockedRef;
+              $('fRef').readOnly = true;
+              $('refHint').textContent = 'Kode referral terkunci otomatis dari afiliator ' + lockedAffName + '.';
+              bn.className = 'ref-banner';
+              bn.innerHTML = '<div><strong>✓ Link Referral Terverifikasi</strong><div style="font-size:.76rem;">Direkomendasikan oleh: <strong>' + esc(lockedAffName) + '</strong></div></div><span class="ref-code-tag">' + esc(lockedRef) + '</span>';
+              bn.style.display = 'flex';
+            } else {
+              $('fRef').value = '';
+              bn.className = 'ref-banner warn';
+              bn.innerHTML = '<div><strong>⚠ Kode "' + esc(urlRef) + '" tidak aktif atau tidak ditemukan.</strong><div style="font-size:.76rem;">Kamu tetap bisa mendaftar &amp; berkonsultasi mengenai paket JP Smart SIM tanpa kode referral.</div></div>';
+              bn.style.display = 'flex';
+            }
+          })
+          .catch(function () {
+            finishLoader('Siap!');
+            lockedRef = urlRef;
+            $('fRef').value = urlRef;
+            $('fRef').readOnly = true;
+          });
+      }
+
+      $('orderForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        showErr('');
+
+        var name = $('fName').value.trim();
+        var phone = $('fPhone').value.trim();
+        var email = $('fEmail').value.trim();
+        var digits = phone.replace(/\D/g, '');
+        if (name.length < 2) { showErr('Mohon isi nama lengkap sesuai KTP/Paspor.'); $('fName').focus(); return; }
+        if (digits.length < 9 || digits.length > 15) { showErr('Nomor WhatsApp harus berisi 9–15 angka yang valid.'); $('fPhone').focus(); return; }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr('Mohon isi alamat email aktif yang benar.'); $('fEmail').focus(); return; }
+
+        var payload = {
+          action: 'submitAffiliateOrder',
+          data: {
+            ref_code: lockedRef || $('fRef').value.trim().toUpperCase(),
+            customer_name: name,
+            customer_phone: phone,
+            customer_email: email,
+            location_status: $('fLoc').value,
+            product_type: $('fProd').value,
+            quota: $('fQuota').value,
+            departure_date: $('fDep').value,
+            notes: [$('fDeviceCity') && $('fDeviceCity').value.trim() ? ('HP/Kota: ' + $('fDeviceCity').value.trim()) : '', $('fNote').value.trim()].filter(Boolean).join(' | ')
+          }
+        };
+
+        $('btnSubmit').disabled = true;
+        showLoader('Mengirim Pendaftaran', 'Mencatat data konsultasi kamu ke tim Sales JP Smart...');
+
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            finishLoader('Terkirim!');
+            $('btnSubmit').disabled = false;
+            if (!json || json.status !== 'ok') {
+              showErr((json && json.message) || 'Pendaftaran gagal disimpan. Coba lagi.');
+              return;
+            }
+            var pic = json.pic_contact || picContact;
+            $('formCard').style.display = 'none';
+            $('successCard').style.display = 'block';
+            $('successCard').innerHTML =
+              '<div class="success-box">' +
+                '<div class="success-icon">✓</div>' +
+                '<span class="pill green">Pendaftaran Berhasil Tercatat</span>' +
+                '<h2 style="font-size:1.28rem;margin:10px 0 4px;">Terima Kasih, ' + esc(name) + '!</h2>' +
+                '<p style="font-size:.86rem;color:var(--muted);">Data pendaftaran &amp; konsultasi <strong>JP Smart SIM</strong> kamu sudah masuk ke tim Sales Resmi kami. Kami akan segera menghubungi WhatsApp kamu untuk cek kompatibilitas HP, peta area Docomo, dan mengirimkan rincian biaya tertulis.</p>' +
+                '<div class="order-id-pill">ID Pesanan: ' + esc(json.lead_id) + '</div>' +
+                '<div class="summary-list">' +
+                  '<div><span>Program</span><strong style="color:var(--red);">Campaign Indonesia • Biaya Awal ¥3.300 (S&amp;K)</strong></div>' +
+                  '<div><span>WhatsApp</span><strong>' + esc(phone) + '</strong></div>' +
+                  '<div><span>Email</span><strong>' + esc(email) + '</strong></div>' +
+                  '<div><span>Posisi</span><strong>' + esc(payload.data.location_status) + '</strong></div>' +
+                  '<div><span>Pilihan Kartu</span><strong>' + esc(payload.data.product_type + ' • ' + payload.data.quota) + '</strong></div>' +
+                  (json.ref_code ? '<div><span>Kode Referral</span><strong style="color:var(--green-dark);">' + esc(json.ref_code + (json.aff_name ? ' (' + json.aff_name + ')' : '')) + '</strong></div>' : '') +
+                '</div>' +
+                '<p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;">Siapkan foto <strong>' + (payload.data.location_status === 'Sudah di Jepang' ? 'Zairyu Card depan-belakang' : 'KTP &amp; Paspor halaman identitas') + '</strong> saat diminta melalui kanal resmi setelah konfirmasi paket (jangan pernah kirim OTP/password). Butuh bantuan cepat? Hubungi CS Resmi: <strong>' + esc(pic) + '</strong>.</p>' +
+              '</div>';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          })
+          .catch(function (err) {
+            finishLoader('Gagal kirim');
+            $('btnSubmit').disabled = false;
+            showErr('Koneksi bermasalah (' + err.message + '). Periksa internet lalu coba lagi.');
+          });
+      });
+
+      initRef();
+    })();
+  </script>
+</body>
+</html>
