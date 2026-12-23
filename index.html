@@ -595,7 +595,7 @@
               <span class="sb-badge" id="badgeScript">0</span>
             </button>
             <button type="button" class="sb-item" data-tab="lpk_mou" id="sbBtnLpkMou" style="display:none;">
-              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Mitra LPK MOU</span></span>
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>LPK / SO Saya</span></span>
               <span class="sb-badge" id="badgeLpkMou">0</span>
             </button>
             <button type="button" class="sb-item" data-tab="affiliates" id="sbBtnAff" style="display:none;">
@@ -726,7 +726,7 @@
       var AFF_PORTAL_URL = 'https://marketingexata.github.io/jpsmartops/afiliator.html';
       var ORDER_FORM_URL = 'https://marketingexata.github.io/jpsmartops/order.html';
       var CS_PHONE = '+62 813-8529-4467';
-      var CACHE_KEY = 'jps_ws_cache_v2160';
+      var CACHE_KEY = 'jps_ws_cache_v2170';
       var MEMBER_KEY = 'jps_selected_member_v21';
       var DRAFT_PREFIX = 'jps_daily_draft_v23_';
       var TOUR_KEY = 'jps_tour_done_v23';
@@ -763,6 +763,7 @@
       var regSearch = '';
       var regStatFilter = 'Semua';
       var lpkSearch = '';
+      var lpkStageFilter = 'Semua';
       var affSubTab = 'leads';
       var affSearch = '';
       var affLeadStatFilter = 'Semua';
@@ -785,6 +786,53 @@
 
       function isSalesRole(rid) { return rid === 'sales_lpk' || rid === 'sales_individu'; }
       function isStockRole(rid) { return rid === 'cs' || rid === 'internship' || rid === 'stok_titip'; }
+
+      function isMinePic(assignedSales) {
+        var me = String(selectedMember || '').trim().toLowerCase();
+        var pic = String(assignedSales || '').trim().toLowerCase();
+        return !!(me && pic && pic === me);
+      }
+      function getSalesTeamNames() {
+        var names = [];
+        (appData.team || []).forEach(function (m) {
+          var rolesStr = String(m.allowed_roles || m.primary_role || '').toLowerCase();
+          if (rolesStr.indexOf('sales') !== -1 && m.name && names.indexOf(m.name) === -1) names.push(m.name);
+        });
+        if (selectedMember && names.indexOf(selectedMember) === -1) names.unshift(selectedMember);
+        return names;
+      }
+      function getMyAffiliates() {
+        return (appData.affiliates_team || []).filter(function (a) { return isMinePic(a.assigned_sales); });
+      }
+      function getMyAffiliateLeads() {
+        var myAffs = getMyAffiliates();
+        var myIdMap = {}, myCodeMap = {};
+        myAffs.forEach(function (a) {
+          if (a.aff_id) myIdMap[String(a.aff_id)] = true;
+          if (a.ref_code) myCodeMap[String(a.ref_code).toUpperCase()] = true;
+        });
+        return (appData.affiliate_leads_team || []).filter(function (l) {
+          if (l.aff_id && myIdMap[String(l.aff_id)]) return true;
+          if (l.ref_code && myCodeMap[String(l.ref_code).toUpperCase()]) return true;
+          if (!l.aff_id && !l.ref_code) return true; // Leads organik tanpa referral tetap bisa di-follow up
+          if (l.handled_by && isMinePic(l.handled_by)) return true;
+          return false;
+        });
+      }
+      function getMyAffiliateContents() {
+        var myAffs = getMyAffiliates();
+        var myIdMap = {}, myCodeMap = {};
+        myAffs.forEach(function (a) {
+          if (a.aff_id) myIdMap[String(a.aff_id)] = true;
+          if (a.ref_code) myCodeMap[String(a.ref_code).toUpperCase()] = true;
+        });
+        return (appData.affiliate_contents_team || []).filter(function (c) {
+          return (c.aff_id && myIdMap[String(c.aff_id)]) || (c.ref_code && myCodeMap[String(c.ref_code).toUpperCase()]);
+        });
+      }
+      function getMyLpks() {
+        return (appData.lpk_partners_team || []).filter(function (p) { return isMinePic(p.assigned_sales); });
+      }
 
       function isBdAccount(m) {
         if (!m) return false;
@@ -1169,7 +1217,7 @@
                 : '<a href="#regQueuePanel" class="btn-primary btn-sm">Lihat Antrean ↓</a>') +
             '</div>';
         }
-        var affLeadsAll = appData.affiliate_leads_team || [];
+        var affLeadsAll = getMyAffiliateLeads();
         var affNewLeads = affLeadsAll.filter(function (l) { return String(l.status || 'Baru') === 'Baru'; });
         var affNotifHtml = '';
         if (isSalesRole(activeRoleId) && affNewLeads.length > 0) {
@@ -1208,14 +1256,14 @@
         byId('badgeSop').textContent = roleSops.length;
         byId('badgeToday').textContent = st.pct + '%';
         byId('badgeScript').textContent = roleScripts.length;
-        byId('badgeLpkMou').textContent = (appData.lpk_partners_team || []).length;
+        byId('badgeLpkMou').textContent = getMyLpks().length;
         var affBadge = byId('badgeAff');
         if (affBadge) {
           if (affNewLeads.length > 0) {
             affBadge.textContent = '🔔 ' + affNewLeads.length;
             affBadge.classList.add('alert-dot');
           } else {
-            affBadge.textContent = (appData.affiliates_team || []).length;
+            affBadge.textContent = getMyAffiliates().length;
             affBadge.classList.remove('alert-dot');
           }
         }
@@ -1364,19 +1412,19 @@
         });
       }
 
-      /* ===== TAB KHUSUS SALES: JARINGAN AFILIATOR & LEADS REFERRAL ===== */
+      /* ===== TAB KHUSUS SALES: AFILIATOR & LEADS SAYA (STRICT PIC 1.B) ===== */
       function renderTabAffiliates(role) {
-        var affs = appData.affiliates_team || [];
-        var leads = appData.affiliate_leads_team || [];
-        var contents = appData.affiliate_contents_team || [];
-        var stats = appData.affiliate_stats_team || {};
+        var affs = getMyAffiliates();
+        var leads = getMyAffiliateLeads();
+        var contents = getMyAffiliateContents();
         var baruCnt = leads.filter(function (l) { return String(l.status || 'Baru') === 'Baru'; }).length;
+        var lunasCnt = leads.filter(function (l) { return String(l.status || '') === 'Lunas / Sah'; }).length;
         var pendCnt = contents.filter(function (c) { return String(c.status || 'Menunggu') === 'Menunggu'; }).length;
 
         var el = byId('wsContent');
         el.innerHTML =
           '<div class="ws-page-head">' +
-            '<div><h2>Jaringan Afiliator &amp; Leads Referral</h2><p>Daftarkan afiliator baru (kode referral + PIN otomatis + pesan WA siap kirim), tindak lanjuti leads dari <code>order.html</code>, dan cek konten tayang.</p></div>' +
+            '<div><h2>Afiliator &amp; Leads Saya — PIC: ' + escapeHtml(selectedMember) + '</h2><p>Menampilkan khusus afiliator yang kamu handle (sistem otomatis mencegah duplikat dengan Sales lain). Daftarkan prospek atau afiliator baru + pesan WA siap kirim.</p></div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
               '<a class="btn-secondary btn-sm" href="' + ORDER_FORM_URL + '" target="_blank" rel="noopener">↗ Form Order</a>' +
               '<a class="btn-secondary btn-sm" href="' + AFF_PORTAL_URL + '" target="_blank" rel="noopener">↗ Portal Afiliator</a>' +
@@ -1385,15 +1433,15 @@
           '</div>' +
 
           '<div class="kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">' +
-            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Total Afiliator</div><div style="font-size:1.3rem;font-weight:800;">' + affs.length + ' <span style="font-size:.75rem;color:var(--red);">orang</span></div></div>' +
+            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Afiliator Saya</div><div style="font-size:1.3rem;font-weight:800;">' + affs.length + ' <span style="font-size:.75rem;color:var(--red);">orang</span></div></div>' +
             '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Leads Baru (Belum FU)</div><div style="font-size:1.3rem;font-weight:800;color:' + (baruCnt ? 'var(--red)' : 'var(--text)') + ';">' + baruCnt + ' <span style="font-size:.75rem;color:var(--muted);">/ ' + leads.length + '</span></div></div>' +
-            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Pesanan Lunas / Sah</div><div style="font-size:1.3rem;font-weight:800;color:var(--green);">' + (stats.leads_lunas || 0) + ' <span style="font-size:.75rem;color:var(--muted);">order</span></div></div>' +
+            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Pesanan Lunas / Sah</div><div style="font-size:1.3rem;font-weight:800;color:var(--green);">' + lunasCnt + ' <span style="font-size:.75rem;color:var(--muted);">order</span></div></div>' +
             '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Konten Menunggu Cek</div><div style="font-size:1.3rem;font-weight:800;">' + pendCnt + ' <span style="font-size:.75rem;color:var(--muted);">konten</span></div></div>' +
           '</div>' +
 
           '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">' +
             '<button type="button" class="btn-sm ' + (affSubTab === 'leads' ? 'btn-primary' : 'btn-secondary') + '" data-ast="leads">📥 Antrean Leads (' + leads.length + ')' + (baruCnt ? ' • 🔔 ' + baruCnt : '') + '</button>' +
-            '<button type="button" class="btn-sm ' + (affSubTab === 'affiliates' ? 'btn-primary' : 'btn-secondary') + '" data-ast="affiliates">🤝 Daftar Afiliator (' + affs.length + ')</button>' +
+            '<button type="button" class="btn-sm ' + (affSubTab === 'affiliates' ? 'btn-primary' : 'btn-secondary') + '" data-ast="affiliates">🤝 Afiliator Saya (' + affs.length + ')</button>' +
             '<button type="button" class="btn-sm ' + (affSubTab === 'contents' ? 'btn-primary' : 'btn-secondary') + '" data-ast="contents">🎬 Konten Tayang (' + contents.length + ')</button>' +
           '</div>' +
           '<div id="wsAffSubArea"></div>';
@@ -1447,7 +1495,7 @@
                 '</tr>';
               }).join('') +
               '</tbody></table></div>'
-            ) : '<div class="empty-state">Belum ada leads yang cocok dengan filter ini. Bagikan link <code>order.html?ref=KODE</code> melalui afiliator.</div>') +
+            ) : '<div class="empty-state">Belum ada leads dari afiliator kamu. Bagikan link <code>order.html?ref=KODE</code> melalui afiliatormu.</div>') +
           '</div>';
 
         onId('wsAffLeadSearch', 'input', function () { affSearch = this.value; renderWsAffLeads(leads); });
@@ -1498,7 +1546,7 @@
         var q = affSearch.trim().toLowerCase();
         var filtered = affs.filter(function (a) {
           if (!q) return true;
-          return [a.name, a.ref_code, a.phone, a.email, a.social_handle, a.assigned_sales, a.funnel_status].join(' ').toLowerCase().indexOf(q) !== -1;
+          return [a.name, a.ref_code, a.phone, a.email, a.social_handle, a.funnel_status].join(' ').toLowerCase().indexOf(q) !== -1;
         });
 
         var box = byId('wsAffSubArea');
@@ -1517,7 +1565,7 @@
                 return '<tr>' +
                   '<td><strong>' + escapeHtml(a.name) + '</strong>' +
                     '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml((a.phone || '-') + (a.social_handle ? ' • ' + a.social_handle : '')) + '</div>' +
-                    (a.assigned_sales ? '<div style="font-size:.69rem;color:var(--muted);">PIC: ' + escapeHtml(a.assigned_sales) + '</div>' : '') +
+                    '<div style="font-size:.69rem;color:var(--green-dark);font-weight:700;">PIC: ' + escapeHtml(a.assigned_sales || selectedMember) + '</div>' +
                   '</td>' +
                   '<td>' +
                     '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
@@ -1527,7 +1575,7 @@
                     pinHtml +
                   '</td>' +
                   '<td><select class="field-select ws-aff-funnel" data-affid="' + escapeHtml(a.aff_id) + '" style="padding:5px 8px;font-size:.74rem;min-width:128px;">' +
-                    ['Baru', 'Setuju ikut', 'Konten tayang'].map(function (f) {
+                    ['Prospek', 'Baru', 'Setuju ikut', 'Konten tayang'].map(function (f) {
                       return '<option value="' + f + '" ' + (a.funnel_status === f ? 'selected' : '') + '>' + f + '</option>';
                     }).join('') +
                   '</select></td>' +
@@ -1536,7 +1584,7 @@
                 '</tr>';
               }).join('') +
               '</tbody></table></div>'
-            ) : '<div class="empty-state">Belum ada afiliator terdaftar. Klik <strong>+ Tambah Afiliator</strong> untuk mendaftarkan afiliator baru.</div>') +
+            ) : '<div class="empty-state">Belum ada afiliator atas PIC <strong>' + escapeHtml(selectedMember) + '</strong>. Klik <strong>+ Tambah Afiliator</strong> untuk mencatat afiliator yang sedang kamu handle.</div>') +
           '</div>';
 
         onId('wsAffSearchInp', 'input', function () { affSearch = this.value; renderWsAffList(affs); });
@@ -1586,7 +1634,7 @@
                 '</tr>';
               }).join('') +
               '</tbody></table></div>'
-            ) : '<div class="empty-state">Belum ada konten tayang yang disetor afiliator.</div>') +
+            ) : '<div class="empty-state">Belum ada konten tayang dari afiliatormu.</div>') +
           '</div>';
 
         box.querySelectorAll('[data-wsrevc]').forEach(function (b) {
@@ -1619,13 +1667,20 @@
       }
 
       function openSalesAddAffModal() {
-        var existingAffs = appData.affiliates_team || [];
+        var allAffs = appData.affiliates_team || [];
+        var salesNames = getSalesTeamNames();
         var defPin = generateRandomAffPin();
         openActionModal(
-          '+ Daftarkan Afiliator Baru',
+          '+ Daftarkan Afiliator Baru / Di-Handle',
           '<div class="field-grid">' +
             '<div><label class="field-label">Nama Afiliator *</label><input id="saName" class="field-input" placeholder="Contoh: Raka Pratama" /></div>' +
             '<div><label class="field-label">No. WA Afiliator *</label><input id="saPhone" class="field-input" placeholder="08..." /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">PIC Sales Penanggung Jawab *</label><select id="saPicSales" class="field-select">' +
+              salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (nm === selectedMember ? 'selected' : '') + '>' + escapeHtml(nm) + '</option>'; }).join('') +
+            '</select><div class="field-hint">Terkunci ke PIC ini. Hanya Admin BD yang bisa memindahkan PIC.</div></div>' +
+            '<div><label class="field-label">Status Kerja Sama</label><select id="saFunnel" class="field-select"><option value="Setuju ikut" selected>Setuju ikut (Aktif)</option><option value="Prospek">Prospek / Sedang Di-Handle</option><option value="Baru">Baru</option><option value="Konten tayang">Konten tayang</option></select></div>' +
           '</div>' +
           '<div class="field-grid">' +
             '<div><label class="field-label">Email Afiliator (Untuk Lupa PIN)</label><input type="email" id="saEmail" class="field-input" placeholder="nama@email.com (opsional)" /></div>' +
@@ -1638,20 +1693,17 @@
             '</div>' +
             '<div><label class="field-label">PIN Default (6 Digit)</label>' +
               '<div style="display:flex;gap:6px;"><input id="saPin" class="field-input mono" maxlength="6" value="' + defPin + '" placeholder="6 angka otomatis" /><button type="button" class="btn-secondary btn-sm" id="btnGenSaPin" style="white-space:nowrap;">🎲 Acak</button></div>' +
-              '<div class="field-hint">Otomatis 6 angka; nanti dapat diubah sendiri oleh afiliator di dashboardnya.</div>' +
+              '<div class="field-hint">Otomatis 6 angka; dapat diubah sendiri oleh afiliator di dashboardnya.</div>' +
             '</div>' +
           '</div>' +
-          '<div class="field-grid">' +
-            '<div><label class="field-label">Status Kerja Sama</label><select id="saFunnel" class="field-select"><option value="Setuju ikut" selected>Setuju ikut</option><option value="Baru">Baru</option><option value="Konten tayang">Konten tayang</option></select></div>' +
-            '<div><label class="field-label">Catatan (Opsional)</label><input id="saNote" class="field-input" placeholder="Contoh: Kreator TikTok area Osaka" /></div>' +
-          '</div>',
+          '<div class="field-group"><label class="field-label">Catatan (Opsional)</label><input id="saNote" class="field-input" placeholder="Contoh: Kreator TikTok area Osaka, sedang negosiasi" /></div>',
           '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveSalesAff">Simpan &amp; Buat Pesan WA</button>'
         );
 
         onId('btnGenSaCode', 'click', function () {
           var nm = byId('saName').value.trim();
           if (!nm) { showToast('Isi Nama Afiliator dulu agar kode bisa di-generate dari namanya.'); byId('saName').focus(); return; }
-          byId('saCode').value = generateRefCodeFromName(nm, existingAffs);
+          byId('saCode').value = generateRefCodeFromName(nm, allAffs);
           showToast('Kode referral dibuat otomatis ✓');
         });
         onId('btnGenSaPin', 'click', function () {
@@ -1664,9 +1716,10 @@
           if (!name) { showToast('Nama afiliator wajib diisi.'); byId('saName').focus(); return; }
           if (!phone) { showToast('Nomor WA afiliator wajib diisi.'); byId('saPhone').focus(); return; }
           var code = byId('saCode').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-          if (!code) code = generateRefCodeFromName(name, existingAffs);
+          if (!code) code = generateRefCodeFromName(name, allAffs);
           var pin = byId('saPin').value.trim();
           if (pin && !/^\d{6}$/.test(pin)) { showToast('PIN harus 6 digit angka (atau klik Acak).'); return; }
+          var picSales = byId('saPicSales').value || selectedMember;
           var email = byId('saEmail').value.trim().toLowerCase();
           var soc = byId('saSoc').value.trim();
           var funnel = byId('saFunnel').value;
@@ -1679,9 +1732,9 @@
             role_id: activeRoleId,
             data: {
               name: name, phone: phone, email: email, social_handle: soc,
-              ref_code: code, pin: pin, funnel_status: funnel, notes: note
+              ref_code: code, pin: pin, funnel_status: funnel, assigned_sales: picSales, notes: note
             }
-          }, 'Mendaftarkan Afiliator Baru').then(function (res) {
+          }, 'Mendaftarkan Afiliator').then(function (res) {
             affSubTab = 'affiliates';
             renderWorkspace();
             var aObj = res.affiliate || {
@@ -1693,69 +1746,283 @@
         });
       }
 
-      /* ===== TAB KHUSUS SALES: MITRA LPK MOU + COPY PESAN WA ===== */
+      /* ===== TAB KHUSUS SALES: LPK / SO SAYA (STRICT PIC 1.B + AUTO PRESENTASI 2.1) ===== */
       function renderTabLpkMou(role) {
-        var list = appData.lpk_partners_team || [];
+        var myList = getMyLpks();
+        var prospekCnt = myList.filter(function (p) { return p.mou_status === 'Prospek' || p.mou_status === 'Sudah Presentasi'; }).length;
+        var mouCnt = myList.filter(function (p) { return p.mou_status === 'Aktif' || p.mou_status === 'Proses'; }).length;
+
         var q = lpkSearch.trim().toLowerCase();
-        var filtered = list.filter(function (p) {
+        var filtered = myList.filter(function (p) {
+          var st = String(p.mou_status || 'Aktif');
+          if (lpkStageFilter === 'prospek' && st !== 'Prospek' && st !== 'Sudah Presentasi') return false;
+          if (lpkStageFilter === 'mou' && st !== 'Aktif' && st !== 'Proses') return false;
           if (!q) return true;
           var searchableCode = (p.password_changed || !p.access_code) ? '' : p.access_code;
-          return [p.lpk_name, p.username, p.email, p.city, p.pic_name, p.pic_phone, searchableCode, p.mou_status].join(' ').toLowerCase().indexOf(q) !== -1;
+          return [p.lpk_name, p.username, p.email, p.city, p.pic_name, p.pic_phone, searchableCode, st, p.presentation_mode, p.notes].join(' ').toLowerCase().indexOf(q) !== -1;
         });
 
         var el = byId('wsContent');
         el.innerHTML =
           '<div class="ws-page-head">' +
-            '<div><h2>Mitra LPK / SO MOU (' + list.length + ')</h2><p>Daftarkan LPK yang sudah MOU beserta Password Default &amp; Emailnya. Password yang sudah diganti sendiri oleh LPK otomatis disembunyikan demi privasi.</p></div>' +
-            '<button type="button" class="btn-primary" id="btnSalesAddLpk">+ Daftarkan LPK MOU</button>' +
+            '<div><h2>LPK / SO Saya — PIC: ' + escapeHtml(selectedMember) + ' (' + myList.length + ')</h2><p>Menampilkan khusus LPK/SO yang kamu handle (termasuk hasil presentasi otomatis dari Pekerjaan Hari Ini). Sistem mencegah duplikat dengan Sales lain.</p></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-secondary" id="btnSalesAddProspek">+ Catat LPK di-Handle</button>' +
+              '<button type="button" class="btn-primary" id="btnSalesAddLpk">+ Daftarkan LPK MOU</button>' +
+            '</div>' +
           '</div>' +
+
+          '<div class="kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">' +
+            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Total LPK / SO Saya</div><div style="font-size:1.3rem;font-weight:800;">' + myList.length + ' <span style="font-size:.75rem;color:var(--red);">LPK</span></div></div>' +
+            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Prospek / Sudah Presentasi</div><div style="font-size:1.3rem;font-weight:800;color:var(--amber);">' + prospekCnt + ' <span style="font-size:.75rem;color:var(--muted);">LPK</span></div></div>' +
+            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">MOU Aktif / Proses</div><div style="font-size:1.3rem;font-weight:800;color:var(--green);">' + mouCnt + ' <span style="font-size:.75rem;color:var(--muted);">LPK</span></div></div>' +
+          '</div>' +
+
+          '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;">' +
+            '<button type="button" class="btn-sm ' + (lpkStageFilter === 'Semua' ? 'btn-primary' : 'btn-secondary') + '" data-lpkf="Semua">Semua (' + myList.length + ')</button>' +
+            '<button type="button" class="btn-sm ' + (lpkStageFilter === 'prospek' ? 'btn-primary' : 'btn-secondary') + '" data-lpkf="prospek">🎯 Prospek / Presentasi (' + prospekCnt + ')</button>' +
+            '<button type="button" class="btn-sm ' + (lpkStageFilter === 'mou' ? 'btn-primary' : 'btn-secondary') + '" data-lpkf="mou">🤝 MOU Aktif / Proses (' + mouCnt + ')</button>' +
+          '</div>' +
+
           '<div class="panel-box">' +
             '<div class="search-row" style="margin-bottom:12px;">' +
-              '<div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="search" id="lpkSearchInp" class="search-input" value="' + escapeHtml(lpkSearch) + '" placeholder="Cari nama LPK, username, email, kota, atau PIC..." /></div>' +
+              '<div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="search" id="lpkSearchInp" class="search-input" value="' + escapeHtml(lpkSearch) + '" placeholder="Cari nama LPK, kota, PIC LPK, status, atau catatan..." /></div>' +
             '</div>' +
             (filtered.length ? (
-              '<div class="table-wrap"><table><thead><tr><th>Mitra LPK &amp; Kota</th><th>PIC &amp; No. WA</th><th>Akun Login LPK</th><th>Status MOU</th><th>Pesan Undangan WA</th></tr></thead><tbody>' +
+              '<div class="table-wrap"><table><thead><tr><th>LPK / SO &amp; Presentasi</th><th>PIC LPK &amp; No. WA</th><th>Status &amp; Portal LPK</th><th>Aksi</th></tr></thead><tbody>' +
               filtered.map(function (p) {
+                var st = String(p.mou_status || 'Aktif');
+                var isPreMou = (st === 'Prospek' || st === 'Sudah Presentasi');
+                var pillCls = st === 'Aktif' ? 'green' : (st === 'Sudah Presentasi' ? 'blue' : (st === 'Proses' ? 'amber' : 'gray'));
                 var uname = p.username || p.lpk_name || '-';
                 var isPassChanged = !!(p.password_changed || !p.access_code);
-                var passCellHtml = isPassChanged
-                  ? '<div style="margin-top:4px;"><span class="pill green" style="font-size:.69rem;" title="Password sudah diganti oleh LPK — hanya Admin yang dapat melihat">🔒 Sudah diganti LPK</span></div>'
-                  : '<div style="margin-top:3px;"><button type="button" class="code-chip" data-cpcode="' + escapeHtml(p.access_code) + '" title="Salin Password Default">🔑 ' + escapeHtml(p.access_code) + ' 📋</button></div>';
+                var portalHtml = '';
+                if (isPreMou) {
+                  portalHtml = '<div style="font-size:.71rem;color:var(--muted);margin-top:4px;">Akun portal otomatis dibuat saat klik <strong>Aktifkan MOU</strong>.</div>';
+                } else {
+                  portalHtml = '<div style="font-size:.72rem;margin-top:4px;">User: <strong class="mono">' + escapeHtml(uname) + '</strong></div>' +
+                    (isPassChanged
+                      ? '<div style="margin-top:3px;"><span class="pill green" style="font-size:.67rem;">🔒 Password diganti LPK</span></div>'
+                      : '<div style="margin-top:3px;"><button type="button" class="code-chip" data-cpcode="' + escapeHtml(p.access_code) + '" title="Salin Password Default">🔑 ' + escapeHtml(p.access_code) + ' 📋</button></div>');
+                }
                 return '<tr>' +
-                  '<td><strong>' + escapeHtml(p.lpk_name) + '</strong>' + (p.city ? '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(p.city) + '</div>' : '') + '</td>' +
-                  '<td>' + escapeHtml(p.pic_name || '-') + (p.pic_phone ? '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(p.pic_phone) + '</div>' : '') + '</td>' +
-                  '<td style="font-size:.73rem;line-height:1.45;"><div>User: <strong class="mono">' + escapeHtml(uname) + '</strong></div>' +
-                    passCellHtml +
-                    (p.email ? '<div style="font-size:.69rem;color:var(--muted);margin-top:2px;">📧 ' + escapeHtml(p.email) + '</div>' : '') +
+                  '<td><strong>' + escapeHtml(p.lpk_name) + '</strong>' +
+                    (p.city ? '<div style="font-size:.72rem;color:var(--muted);">📍 ' + escapeHtml(p.city) + '</div>' : '') +
+                    (p.presentation_mode ? '<div style="margin-top:3px;"><span class="pill ' + (p.presentation_mode.indexOf('Offline') !== -1 ? 'red' : 'blue') + '" style="font-size:.66rem;">Presentasi: ' + escapeHtml(p.presentation_mode) + (p.presentation_date ? ' • ' + escapeHtml(p.presentation_date) : '') + '</span></div>' : '') +
+                    (p.notes ? '<div style="font-size:.7rem;color:var(--muted);margin-top:2px;">' + escapeHtml(p.notes) + '</div>' : '') +
                   '</td>' +
-                  '<td><span class="pill ' + (p.mou_status === 'Aktif' ? 'green' : 'amber') + '">' + escapeHtml(p.mou_status || 'Aktif') + '</span></td>' +
-                  '<td><button type="button" class="btn-green btn-sm" data-openwa="' + escapeHtml(p.lpk_id) + '">📋 Copy Pesan WA</button></td>' +
+                  '<td>' + escapeHtml(p.pic_name || '-') + (p.pic_phone ? '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(p.pic_phone) + '</div>' : '') +
+                    (p.email ? '<div style="font-size:.69rem;color:var(--muted);">📧 ' + escapeHtml(p.email) + '</div>' : '') +
+                  '</td>' +
+                  '<td><span class="pill ' + pillCls + '">' + escapeHtml(st) + '</span>' + portalHtml + '</td>' +
+                  '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                    (isPreMou
+                      ? '<button type="button" class="btn-green btn-sm" data-actmou="' + escapeHtml(p.lpk_id) + '">✓ Aktifkan MOU</button><button type="button" class="btn-secondary btn-sm" data-edhandle="' + escapeHtml(p.lpk_id) + '">Edit</button>'
+                      : '<button type="button" class="btn-green btn-sm" data-openwa="' + escapeHtml(p.lpk_id) + '">📋 Pesan WA</button><button type="button" class="btn-secondary btn-sm" data-edhandle="' + escapeHtml(p.lpk_id) + '">Edit</button>') +
+                  '</div></td>' +
                 '</tr>';
               }).join('') +
               '</tbody></table></div>'
-            ) : '<div class="empty-state">Belum ada Mitra LPK yang cocok. Klik <strong>+ Daftarkan LPK MOU</strong> untuk menambahkan.</div>') +
+            ) : '<div class="empty-state">Belum ada LPK/SO di daftar PIC <strong>' + escapeHtml(selectedMember) + '</strong>. Klik <strong>+ Catat LPK di-Handle</strong> atau submit presentasi di menu <strong>Pekerjaan Hari Ini</strong>.</div>') +
           '</div>';
 
+        onId('btnSalesAddProspek', 'click', openSalesAddLpkProspectModal);
         onId('btnSalesAddLpk', 'click', openSalesAddLpkModal);
+        el.querySelectorAll('[data-lpkf]').forEach(function (b) {
+          b.addEventListener('click', function () { lpkStageFilter = this.getAttribute('data-lpkf'); renderTabLpkMou(role); });
+        });
         onId('lpkSearchInp', 'input', function () { lpkSearch = this.value; renderTabLpkMou(role); var i = byId('lpkSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
         el.querySelectorAll('[data-cpcode]').forEach(function (b) {
           b.addEventListener('click', function () { var c = this.getAttribute('data-cpcode'); copyPlain(c, 'Password "' + c + '" disalin ✓'); });
         });
         el.querySelectorAll('[data-openwa]').forEach(function (b) {
           b.addEventListener('click', function () {
-            var id = this.getAttribute('data-openwa');
-            var p = list.filter(function (x) { return String(x.lpk_id) === String(id); })[0];
+            var p = myList.filter(function (x) { return String(x.lpk_id) === String(b.getAttribute('data-openwa')); })[0];
             if (p) openLpkWaInviteModal(p, false);
+          });
+        });
+        el.querySelectorAll('[data-actmou]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var p = myList.filter(function (x) { return String(x.lpk_id) === String(b.getAttribute('data-actmou')); })[0];
+            if (p) openSalesActivateMouModal(p);
+          });
+        });
+        el.querySelectorAll('[data-edhandle]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var p = myList.filter(function (x) { return String(x.lpk_id) === String(b.getAttribute('data-edhandle')); })[0];
+            if (p) openSalesEditLpkHandleModal(p);
           });
         });
       }
 
+      function openSalesAddLpkProspectModal() {
+        var salesNames = getSalesTeamNames();
+        openActionModal(
+          '+ Catat LPK / SO yang Sedang Di-Handle',
+          '<div style="background:var(--blue-soft);border:1px solid var(--blue-border);border-radius:11px;padding:10px 13px;font-size:.79rem;color:#1E3A8A;margin-bottom:12px;">' +
+            'Catat LPK/SO yang sedang kamu prospek atau sudah dipresentasikan agar terkunci ke PIC Sales-mu. Jika nanti deal MOU, tinggal klik <strong>✓ Aktifkan MOU</strong>.' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Nama LPK / SO *</label><input id="prpName" class="field-input" placeholder="Contoh: LPK Sakura Jaya" /></div>' +
+            '<div><label class="field-label">Kota / Wilayah</label><input id="prpCity" class="field-input" placeholder="Contoh: Bekasi / Indramayu" /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">PIC Sales Penanggung Jawab *</label><select id="prpPicSales" class="field-select">' +
+              salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (nm === selectedMember ? 'selected' : '') + '>' + escapeHtml(nm) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">Status Saat Ini *</label><select id="prpStat" class="field-select"><option value="Sudah Presentasi" selected>Sudah Presentasi</option><option value="Prospek">Prospek / Pendekatan</option></select></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Metode Presentasi</label><select id="prpMode" class="field-select"><option value="">Belum Presentasi</option><option value="Online">Online (Zoom)</option><option value="Offline" selected>Offline (Langsung)</option><option value="Online & Offline">Online &amp; Offline</option></select></div>' +
+            '<div><label class="field-label">Tanggal Presentasi (Opsional)</label><input type="date" id="prpDate" class="field-input" value="' + getTodayIso() + '" /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Nama PIC LPK (Opsional)</label><input id="prpPicLpk" class="field-input" placeholder="Nama pengurus LPK" /></div>' +
+            '<div><label class="field-label">No. WA PIC LPK (Opsional)</label><input id="prpPhone" class="field-input" placeholder="08..." /></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Catatan Progres (Opsional)</label><textarea id="prpNote" class="field-textarea" style="min-height:60px;" placeholder="Contoh: Menunggu konfirmasi jadwal MOU pekan depan"></textarea></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-primary" id="btnSavePrpLpk">Simpan ke Daftar LPK Saya</button>'
+        );
+
+        onId('btnSavePrpLpk', 'click', function () {
+          var name = byId('prpName').value.trim();
+          if (!name) { showToast('Nama LPK / SO wajib diisi.'); byId('prpName').focus(); return; }
+          var picSales = byId('prpPicSales').value || selectedMember;
+          var stat = byId('prpStat').value;
+          var mode = byId('prpMode').value;
+          var pDate = byId('prpDate').value;
+          var city = byId('prpCity').value.trim();
+          var picLpk = byId('prpPicLpk').value.trim();
+          var phone = byId('prpPhone').value.trim();
+          var note = byId('prpNote').value.trim();
+          closeActionModal();
+
+          postApi({
+            action: 'teamAddLpkPartner',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: {
+              lpk_name: name, city: city, pic_name: picLpk, pic_phone: phone,
+              mou_status: stat, assigned_sales: picSales,
+              presentation_mode: mode, presentation_date: mode ? pDate : '', notes: note
+            }
+          }, 'Mencatat LPK / SO di-Handle').then(function () {
+            showToast('LPK "' + name + '" tercatat di PIC ' + picSales + ' ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+      }
+
+      function openSalesEditLpkHandleModal(p) {
+        var st = String(p.mou_status || 'Prospek');
+        var isAktif = st === 'Aktif';
+        openActionModal(
+          'Edit Data LPK — ' + p.lpk_name,
+          '<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:.78rem;margin-bottom:12px;">' +
+            '<strong>PIC Sales:</strong> ' + escapeHtml(p.assigned_sales || selectedMember) + ' <span class="pill gray" style="margin-left:5px;">🔒 Pindah PIC hanya di Admin BD</span>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Kota / Wilayah</label><input id="ehCity" class="field-input" value="' + escapeHtml(p.city || '') + '" /></div>' +
+            '<div><label class="field-label">Status Pipeline</label><select id="ehStat" class="field-select" ' + (isAktif ? 'disabled' : '') + '>' +
+              ['Prospek', 'Sudah Presentasi', 'Proses', 'Aktif'].map(function (s) {
+                return '<option value="' + s + '" ' + (st === s ? 'selected' : '') + '>' + s + '</option>';
+              }).join('') +
+            '</select></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Nama PIC LPK</label><input id="ehPic" class="field-input" value="' + escapeHtml(p.pic_name || '') + '" /></div>' +
+            '<div><label class="field-label">No. WA PIC LPK</label><input id="ehPhone" class="field-input" value="' + escapeHtml(p.pic_phone || '') + '" /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Mode Presentasi</label><select id="ehMode" class="field-select">' +
+              ['', 'Online', 'Offline', 'Online & Offline'].map(function (m) {
+                return '<option value="' + m + '" ' + ((p.presentation_mode || '') === m ? 'selected' : '') + '>' + (m || 'Belum Presentasi') + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">Tanggal Presentasi</label><input type="date" id="ehDate" class="field-input" value="' + escapeHtml(p.presentation_date || '') + '" /></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Catatan Progres</label><textarea id="ehNote" class="field-textarea">' + escapeHtml(p.notes || '') + '</textarea></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveEh">Simpan Perubahan</button>'
+        );
+
+        onId('btnSaveEh', 'click', function () {
+          var payload = {
+            lpk_id: p.lpk_id,
+            city: byId('ehCity').value.trim(),
+            pic_name: byId('ehPic').value.trim(),
+            pic_phone: byId('ehPhone').value.trim(),
+            mou_status: isAktif ? 'Aktif' : byId('ehStat').value,
+            presentation_mode: byId('ehMode').value,
+            presentation_date: byId('ehDate').value,
+            notes: byId('ehNote').value.trim()
+          };
+          closeActionModal();
+          postApi({
+            action: 'teamUpdateLpkHandle',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: payload
+          }, 'Memperbarui Data LPK').then(function () {
+            showToast('Data LPK "' + p.lpk_name + '" diperbarui ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+      }
+
+      function openSalesActivateMouModal(p) {
+        openActionModal(
+          '✓ Aktifkan MOU & Akun Portal — ' + p.lpk_name,
+          '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:11px;padding:10px 13px;font-size:.79rem;color:#166534;margin-bottom:12px;">' +
+            'Status LPK <strong>' + escapeHtml(p.lpk_name) + '</strong> (PIC Sales: <strong>' + escapeHtml(p.assigned_sales || selectedMember) + '</strong>) akan diaktifkan menjadi <strong>MOU Aktif</strong> sekaligus membuat Username &amp; Password Portal Mitra LPK + pesan WA siap kirim.' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Nama PIC LPK *</label><input id="amPic" class="field-input" value="' + escapeHtml(p.pic_name || '') + '" placeholder="Nama pengurus LPK" /></div>' +
+            '<div><label class="field-label">No. WA PIC LPK *</label><input id="amPhone" class="field-input" value="' + escapeHtml(p.pic_phone || '') + '" placeholder="08..." /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Kota / Wilayah</label><input id="amCity" class="field-input" value="' + escapeHtml(p.city || '') + '" /></div>' +
+            '<div><label class="field-label">Email LPK (Untuk Lupa Password)</label><input type="email" id="amEmail" class="field-input" value="' + escapeHtml(p.email || '') + '" placeholder="admin@lpk.com" /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Password Default Portal</label><input id="amCode" class="field-input mono" placeholder="Kosongkan = generate otomatis" /></div>' +
+            '<div><label class="field-label">Status MOU</label><select id="amMou" class="field-select"><option value="Aktif" selected>MOU Aktif</option><option value="Proses">Proses MOU</option></select></div>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Rekening Pencairan LPK (Opsional)</label><input id="amBank" class="field-input" value="' + escapeHtml(p.bank_info || '') + '" placeholder="Contoh: BCA 1234567890 a.n LPK ..." /></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button><button type="button" class="btn-green" id="btnConfActMou">✓ Aktifkan MOU &amp; Buat Pesan WA</button>'
+        );
+
+        onId('btnConfActMou', 'click', function () {
+          var pic = byId('amPic').value.trim(), phone = byId('amPhone').value.trim();
+          if (!pic) { showToast('Nama PIC LPK wajib diisi.'); byId('amPic').focus(); return; }
+          var city = byId('amCity').value.trim(), email = byId('amEmail').value.trim().toLowerCase();
+          var code = byId('amCode').value.trim(), mou = byId('amMou').value, bank = byId('amBank').value.trim();
+          closeActionModal();
+          postApi({
+            action: 'teamActivateLpkMou',
+            member_name: selectedMember,
+            role_id: activeRoleId,
+            data: { lpk_id: p.lpk_id, lpk_name: p.lpk_name, pic_name: pic, pic_phone: phone, city: city, email: email, access_code: code, mou_status: mou, bank_info: bank }
+          }, 'Mengaktifkan MOU & Akun Portal LPK').then(function (res) {
+            renderWorkspace();
+            var pObj = res.partner || { lpk_name: p.lpk_name, username: res.username || p.lpk_name, email: email, pic_name: pic, pic_phone: phone, access_code: res.access_code };
+            openLpkWaInviteModal(pObj, true);
+          }).catch(function () {});
+        });
+      }
+
       function openSalesAddLpkModal() {
+        var salesNames = getSalesTeamNames();
         openActionModal(
           'Daftarkan Mitra LPK / SO MOU Baru',
           '<div class="field-grid">' +
             '<div><label class="field-label">Nama LPK / SO (Username Default) *</label><input id="slpName" class="field-input" placeholder="Contoh: LPK Minori" /></div>' +
             '<div><label class="field-label">Kota / Wilayah</label><input id="slpCity" class="field-input" placeholder="Contoh: Bekasi / Ponorogo" /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">PIC Sales Penanggung Jawab *</label><select id="slpPicSales" class="field-select">' +
+              salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (nm === selectedMember ? 'selected' : '') + '>' + escapeHtml(nm) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">Status MOU</label><select id="slpMou" class="field-select"><option value="Aktif" selected>MOU Aktif</option><option value="Proses">Proses MOU</option></select></div>' +
           '</div>' +
           '<div class="field-grid">' +
             '<div><label class="field-label">Nama PIC LPK *</label><input id="slpPic" class="field-input" placeholder="Nama penanggung jawab" /></div>' +
@@ -1766,7 +2033,7 @@
             '<div><label class="field-label">Password Default Mitra (Manual / Otomatis)</label><input id="slpCode" class="field-input mono" placeholder="Isi password atau kosongkan = otomatis" /><div class="field-hint">LPK bisa ubah username &amp; password sendiri setelah login.</div></div>' +
           '</div>' +
           '<div class="field-grid">' +
-            '<div><label class="field-label">Status MOU</label><select id="slpMou" class="field-select"><option value="Aktif" selected>MOU Aktif</option><option value="Proses">Proses MOU</option></select></div>' +
+            '<div><label class="field-label">Mode Presentasi Sebelumnya</label><select id="slpPresMode" class="field-select"><option value="">Langsung MOU</option><option value="Online">Online (Zoom)</option><option value="Offline">Offline (Langsung)</option><option value="Online & Offline">Online &amp; Offline</option></select></div>' +
             '<div><label class="field-label">Rekening Pencairan LPK (Opsional)</label><input id="slpBank" class="field-input" placeholder="Contoh: BCA 1234567890 a.n LPK ..." /></div>' +
           '</div>' +
           '<div class="field-group"><label class="field-label">Catatan (Opsional)</label><textarea id="slpNote" class="field-textarea" style="min-height:60px;" placeholder="Catatan tambahan MOU (tarif komisi khusus diatur BD di Admin)"></textarea></div>',
@@ -1778,11 +2045,13 @@
           var pic = byId('slpPic').value.trim();
           if (!name) { showToast('Nama LPK / SO wajib diisi.'); return; }
           if (!pic) { showToast('Nama PIC LPK wajib diisi.'); return; }
+          var picSales = byId('slpPicSales').value || selectedMember;
           var phone = byId('slpPhone').value.trim();
           var city = byId('slpCity').value.trim();
           var email = byId('slpEmail').value.trim().toLowerCase();
           var code = byId('slpCode').value.trim();
           var mou = byId('slpMou').value;
+          var presMode = byId('slpPresMode').value;
           var bank = byId('slpBank').value.trim();
           var note = byId('slpNote').value.trim();
           closeActionModal();
@@ -1793,7 +2062,9 @@
             role_id: activeRoleId,
             data: {
               lpk_name: name, username: name, email: email, city: city, pic_name: pic, pic_phone: phone,
-              access_code: code, mou_status: mou, bank_info: bank, notes: note
+              access_code: code, mou_status: mou, assigned_sales: picSales,
+              presentation_mode: presMode, presentation_date: presMode ? getTodayIso() : '',
+              bank_info: bank, notes: note
             }
           }, 'Mendaftarkan Mitra LPK MOU').then(function (res) {
             renderWorkspace();
@@ -2571,7 +2842,7 @@
 
         var salesHtml = isSales ? (
           '<div class="panel-box">' +
-            '<div class="panel-box-head with-body"><div><h3>3. Presentasi LPK / SO Hari Ini</h3><p>Catat jumlah &amp; nama LPK/SO yang dipresentasikan hari ini (Online / Offline).</p></div><span class="pill red">' + dailyDraft.presentations.length + ' LPK Hari Ini</span></div>' +
+            '<div class="panel-box-head with-body"><div><h3>3. Presentasi LPK / SO Hari Ini</h3><p>Catat LPK/SO yang dipresentasikan hari ini. <strong>Otomatis masuk ke menu LPK / SO Saya</strong> dengan PIC atas namamu (status: Sudah Presentasi).</p></div><span class="pill red">' + dailyDraft.presentations.length + ' LPK Hari Ini</span></div>' +
             '<div class="pres-add-grid"><input type="text" id="presLpkInput" class="field-input" placeholder="Nama LPK / SO..." /><select id="presModeInput" class="field-select"><option value="Online">Online (Zoom)</option><option value="Offline">Offline (Langsung)</option></select><button type="button" class="btn-secondary" id="btnAddPres">+ Tambah LPK</button></div>' +
             (dailyDraft.presentations.length ? dailyDraft.presentations.map(function (pr, i) {
               return '<div class="pres-item"><div class="pres-left"><span class="pill ' + (pr.mode === 'Offline' ? 'red' : 'amber') + '">' + escapeHtml(pr.mode) + '</span><strong>' + escapeHtml(pr.lpk) + '</strong></div><button type="button" class="del-btn-x" data-del-pres="' + i + '">✕</button></div>';
@@ -2745,7 +3016,27 @@
               fu_scripts: isSales ? fuList : [], renewal_count: isCs ? Number(dailyDraft.renewalCount) : '',
               renewal_names: isCs ? dailyDraft.renewalNames.trim() : '', general_note: dailyDraft.generalNote.trim()
             }
-          }, 'Menyimpan Laporan Harian').then(function () { showToast('Pekerjaan hari ini berhasil disubmit! 🎉'); renderWorkspace(); }).catch(function () {});
+          }, 'Menyimpan Laporan Harian').then(function (res) {
+            var sync = (res && res.lpk_sync) || {};
+            var added = sync.added || [], conflicts = sync.conflicts || [];
+            if (added.length && !conflicts.length) {
+              showToast('Laporan disubmit! ' + added.length + ' LPK otomatis masuk ke "LPK / SO Saya" ✓');
+            } else {
+              showToast('Pekerjaan hari ini berhasil disubmit! 🎉');
+            }
+            renderWorkspace();
+            if (conflicts.length) {
+              openActionModal(
+                '⚠️ Catatan PIC LPK (Anti-Tabrakan)',
+                '<p style="font-size:.83rem;margin-bottom:10px;">Laporan harianmu <strong>tetap tersimpan</strong>, namun LPK berikut tidak dipindahkan ke PIC-mu karena sudah di-handle Sales lain:</p>' +
+                '<ul style="padding-left:18px;font-size:.83rem;color:#7F1D1D;">' +
+                  conflicts.map(function (c) { return '<li><strong>' + escapeHtml(c.lpk_name) + '</strong> — saat ini PIC Sales: <strong>' + escapeHtml(c.pic_sales) + '</strong></li>'; }).join('') +
+                '</ul>' +
+                '<p style="font-size:.78rem;color:var(--muted);margin-top:10px;">Jika perlu pemindahan PIC Sales, koordinasikan dengan Admin BD.</p>',
+                '<button type="button" class="btn-primary" onclick="window.jpsCloseActionModal()">Mengerti</button>'
+              );
+            }
+          }).catch(function () {});
         });
       }
 
