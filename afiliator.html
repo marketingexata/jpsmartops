@@ -670,7 +670,7 @@
 
       function captionText() {
         if (!D) return '';
-        var tpl = D.caption_template || 'Daftar JP Smart SIM (NTT Docomo, aktivasi dari Indonesia) pakai kode {KODE}:\n{LINK}';
+        var tpl = D.caption_template || 'Persiapan koneksi ke Jepang lebih tenang bareng JP Smart SIM (jaringan NTT Docomo, pengajuan dibantu CS Bahasa Indonesia dari Indonesia). Info paket & campaign biaya awal ¥3.300 (S&K berlaku) pakai kode {KODE}:\n{LINK}';
         return tpl.replace(/\{KODE\}/g, D.profil.kode).replace(/\{LINK\}/g, D.link_form || '[link belum diatur]');
       }
 
@@ -759,7 +759,8 @@
         $('rules').innerHTML = [
           'Komisi sah dihitung dari pesanan yang pembayarannya sudah Lunas / Sah diverifikasi tim Sales &amp; Admin menggunakan kode referral kamu. Pendaftar yang belum lunas belum dihitung komisi.',
           'Kode referral terkunci otomatis saat audiens membuka link kamu. Jika satu nomor WhatsApp mendaftar dua kali, pendaftaran pertama yang berlaku.',
-          'Selalu sampaikan informasi JP Smart secara jujur: bayar awal ¥3.300 mencakup gratis 2 bulan pertama, bulan ke-3 mulai tagihan reguler jika lanjut atau bebas berhenti gratis (jangan menulis "gratis selamanya").',
+          '<strong>Patuhi Branding &amp; USP Playbook JP Smart:</strong> sampaikan fakta secara jujur — jaringan NTT Docomo (jangan menjamin sinyal di semua tempat), persiapan dibantu CS Bahasa Indonesia dari Indonesia (jangan tulis "pasti langsung aktif di Indonesia"), serta campaign biaya awal ¥3.300 &amp; gratis biaya paket internet 2 bulan (50GB/bln pada paket disetujui; biaya telepon/SMS &amp; tarif bulan ke-3 mengikuti ketentuan tertulis).',
+          '<strong>Hindari klaim terlarang:</strong> jangan menulis "hanya di JP Smart / satu-satunya", "gratis 2 bulan penuh / gratis selamanya / panggilan gratis / rollover 100GB", atau "2027 semua WNI wajib beli Voice SIM sebelum berangkat". Untuk audiens di bawah 18 tahun, arahkan untuk melibatkan orang tua/wali.',
           'Pastikan rekening pencairan di menu Tugas sudah diisi dengan benar agar pencairan komisi berjalan lancar.'
         ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
         $('pic').textContent = D.kontak_pic ? ('Ada pertanyaan? Hubungi PIC / CS JP Smart: ' + D.kontak_pic) : '';
