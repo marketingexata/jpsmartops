@@ -634,6 +634,65 @@
     .lp-item-box { border: 1.5px solid #334155; border-radius: 7px; padding: 6px 10px; font-size: .78rem; display: flex; justify-content: space-between; gap: 8px; }
     .lp-cut-hint { text-align: center; font-size: .64rem; color: #64748B; margin-top: 6px; letter-spacing: .04em; }
 
+    /* ===== LETTER PACK v3: INTERACTIVE CHECKLIST, AUTO-FURIGANA & DOWNLOAD PDF/JPG ===== */
+    .lp-chk-pill {
+      appearance: none; -webkit-appearance: none; font-family: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .lp-chk-pill:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15,23,42,.12); }
+    .lp-chk-pill:not(.pass):hover { background: #FEF2F2; border-color: #DC2626; color: #991B1B; }
+    .lp-chk-pill.pass:hover { background: #BBF7D0; }
+    .lp-val-tip { font-size: .71rem; color: #92400E; margin-top: 7px; font-weight: 600; }
+    .lp-val-bar.ok .lp-val-tip { color: #166534; }
+
+    .lp-kana-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+    .lp-kana-tools { display: inline-flex; align-items: center; gap: 5px; }
+    .lp-kana-badge { font-size: .64rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
+    .lp-kana-badge.manual { background: var(--bg); color: var(--muted); border-color: var(--border); }
+    .lp-kana-badge.kanji { background: var(--amber-soft); color: #92400E; border-color: var(--amber-border); }
+    .lp-auto-btn {
+      padding: 2px 8px; border-radius: 8px; border: 1px solid var(--blue-border); background: #fff;
+      color: var(--blue); font-family: inherit; font-size: .68rem; font-weight: 700; cursor: pointer;
+    }
+    .lp-auto-btn:hover { background: var(--blue); color: #fff; }
+
+    @keyframes lpJumpPulseErr {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,.0); }
+      25% { box-shadow: 0 0 0 5px rgba(220,38,38,.32); }
+      60% { box-shadow: 0 0 0 3px rgba(220,38,38,.18); }
+    }
+    @keyframes lpJumpPulseOk {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(22,163,74,.0); }
+      40% { box-shadow: 0 0 0 5px rgba(22,163,74,.25); }
+    }
+    .lp-field-jump-err {
+      border-color: #DC2626 !important;
+      background: #FFF7F7 !important;
+      animation: lpJumpPulseErr 1.1s ease-in-out 2;
+    }
+    .lp-field-jump-ok {
+      border-color: #16A34A !important;
+      animation: lpJumpPulseOk 1.1s ease 1;
+    }
+    .lp-jump-callout {
+      margin-top: 6px; padding: 6px 10px; border-radius: 9px;
+      background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B;
+      font-size: .73rem; font-weight: 700; line-height: 1.4;
+    }
+    .lp-dl-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .lp-dl-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--text); font-family: inherit; font-size: .79rem; font-weight: 800;
+      cursor: pointer; transition: var(--ease);
+    }
+    .lp-dl-btn.pdf { border-color: #FECACA; background: #FEF2F2; color: #B91C1C; }
+    .lp-dl-btn.pdf:hover:not(:disabled) { background: #DC2626; border-color: #DC2626; color: #fff; }
+    .lp-dl-btn.jpg { border-color: #BFDBFE; background: #EFF6FF; color: #1D4ED8; }
+    .lp-dl-btn.jpg:hover:not(:disabled) { background: #2563EB; border-color: #2563EB; color: #fff; }
+    .lp-dl-btn:disabled { opacity: .48; cursor: not-allowed; }
+
     #lpPrintSheet { display: none; }
     .lp-print-batch { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8mm; }
     .lp-print-single { width: 105mm; margin: 0 auto; }
@@ -975,6 +1034,9 @@
       var lpStatFilter = 'Semua';
       var lpSelectedIds = {};
       var lpEditId = '';
+      var lpKanaManual = false;
+      var lpKanaHasKanji = false;
+      var lpActiveJumpKey = '';
       var lpDraft = createEmptyLpDraft();
 
       var JP_PREFECTURES = [
@@ -1017,6 +1079,12 @@
         if (!lpDraft.sender_address && s.lp_sender_address) lpDraft.sender_address = s.lp_sender_address;
         if (!lpDraft.sender_name && s.lp_sender_name) lpDraft.sender_name = s.lp_sender_name;
         if (!lpDraft.sender_phone && s.lp_sender_phone) lpDraft.sender_phone = s.lp_sender_phone;
+        if (String(lpDraft.recip_name || '').trim() && !String(lpDraft.recip_kana || '').trim()) {
+          var initK = convertNameToKatakana(lpDraft.recip_name);
+          lpDraft.recip_kana = initK.kana;
+          lpKanaHasKanji = initK.hasKanji;
+          lpKanaManual = false;
+        }
       }
       function saveLpDraft() {
         try { localStorage.setItem(LP_DRAFT_KEY, JSON.stringify(lpDraft)); } catch (e) {}
@@ -2919,47 +2987,287 @@
         onId('regSimStat', 'change', function () { regStatFilter = this.value; renderTabRegistrasi(role); });
       }
 
-      /* ===== FITUR LETTER PACK JAPAN POST (SALES BUAT/CETAK & CS/INTERN STOK + KIRIM) ===== */
+      /* ===== FITUR LETTER PACK JAPAN POST v3 (AUTO-FURIGANA, JUMP CHECKLIST & UNDUH PDF/JPG) ===== */
       function fmtJpPostalInput(raw) {
         var d = String(raw || '').replace(/\D/g, '').slice(0, 7);
         return d.length > 3 ? (d.slice(0, 3) + '-' + d.slice(3)) : d;
       }
 
+      /* Konversi Otomatis Nama Penerima (Romaji / Hiragana) -> Katakana (Furigana) */
+      function convertNameToKatakana(raw) {
+        var text = String(raw || '').trim();
+        if (!text) return { kana: '', hasKanji: false };
+        var hasKanji = /[\u4E00-\u9FFF]/.test(text);
+
+        // 1. Konversi Hiragana -> Katakana (offset Unicode +0x60)
+        var s = '';
+        for (var hi = 0; hi < text.length; hi++) {
+          var code = text.charCodeAt(hi);
+          if (code >= 0x3041 && code <= 0x3096) s += String.fromCharCode(code + 0x60);
+          else s += text.charAt(hi);
+        }
+
+        // 2. Tabel Romaji / Nama Indonesia -> Katakana
+        var T3 = {
+          kya: 'キャ', kyu: 'キュ', kyo: 'キョ', gya: 'ギャ', gyu: 'ギュ', gyo: 'ギョ',
+          sha: 'シャ', shi: 'シ', shu: 'シュ', she: 'シェ', sho: 'ショ',
+          sya: 'シャ', syi: 'シ', syu: 'シュ', sye: 'シェ', syo: 'ショ',
+          cha: 'チャ', chi: 'チ', chu: 'チュ', che: 'チェ', cho: 'チョ',
+          cya: 'チャ', cyi: 'チ', cyu: 'チュ', cye: 'チェ', cyo: 'チョ',
+          tsu: 'ツ', tsa: 'ツァ', tsi: 'ツィ', tse: 'ツェ', tso: 'ツォ',
+          nya: 'ニャ', nyi: 'ニ', nyu: 'ニュ', nye: 'ニェ', nyo: 'ニョ',
+          hya: 'ヒャ', hyi: 'ヒ', hyu: 'ヒュ', hye: 'ヒェ', hyo: 'ヒョ',
+          bya: 'ビャ', byi: 'ビ', byu: 'ビュ', bye: 'ビェ', byo: 'ビョ',
+          pya: 'ピャ', pyi: 'ピ', pyu: 'ピュ', pye: 'ピェ', pyo: 'ピョ',
+          mya: 'ミャ', myi: 'ミ', myu: 'ミュ', mye: 'ミェ', myo: 'ミョ',
+          rya: 'リャ', ryi: 'リ', ryu: 'リュ', rye: 'リェ', ryo: 'リョ',
+          lya: 'リャ', lyi: 'リ', lyu: 'リュ', lye: 'リェ', lyo: 'リョ',
+          jya: 'ジャ', jyi: 'ジ', jyu: 'ジュ', jye: 'ジェ', jyo: 'ジョ',
+          dya: 'ディア', dyi: 'ディ', dyu: 'デュ', dye: 'ディエ', dyo: 'ディオ',
+          tya: 'ティア', tyi: 'ティ', tyu: 'ティウ', tye: 'ティエ', tyo: 'ティオ',
+          fya: 'フャ', fyu: 'フュ', fyo: 'フョ',
+          dwa: 'ドワ', dwi: 'ドウィ', dwu: 'ドゥ', dwe: 'ドウェ', dwo: 'ドウォ',
+          twa: 'トワ', twi: 'トウィ', twu: 'トゥ', twe: 'トウェ', two: 'トウォ',
+          kha: 'ハ', khi: 'ヒ', khu: 'フ', khe: 'ヘ', kho: 'ホ',
+          gha: 'ガ', ghi: 'ギ', ghu: 'グ', ghe: 'ゲ', gho: 'ゴ',
+          tha: 'タ', thi: 'ティ', thu: 'トゥ', the: 'テ', tho: 'ト',
+          dha: 'ダ', dhi: 'ディ', dhu: 'ドゥ', dhe: 'デ', dho: 'ド',
+          pha: 'ファ', phi: 'フィ', phu: 'フ', phe: 'フェ', pho: 'フォ',
+          dza: 'ザ', dzi: 'ジ', dzu: 'ズ', dze: 'ゼ', dzo: 'ゾ',
+          kwa: 'クワ', kwi: 'クウィ', kwe: 'クウェ', kwo: 'クウォ',
+          gwa: 'グワ', gwi: 'グウィ', gwe: 'グウェ', gwo: 'グウォ',
+          sch: 'シュ'
+        };
+        var T2 = {
+          ka: 'カ', ki: 'キ', ku: 'ク', ke: 'ケ', ko: 'コ',
+          ga: 'ガ', gi: 'ギ', gu: 'グ', ge: 'ゲ', go: 'ゴ',
+          sa: 'サ', si: 'シ', su: 'ス', se: 'セ', so: 'ソ',
+          za: 'ザ', zi: 'ジ', zu: 'ズ', ze: 'ゼ', zo: 'ゾ',
+          ta: 'タ', ti: 'ティ', tu: 'トゥ', te: 'テ', to: 'ト',
+          da: 'ダ', di: 'ディ', du: 'ドゥ', de: 'デ', do: 'ド',
+          na: 'ナ', ni: 'ニ', nu: 'ヌ', ne: 'ネ', no: 'ノ',
+          ha: 'ハ', hi: 'ヒ', hu: 'フ', he: 'ヘ', ho: 'ホ',
+          ba: 'バ', bi: 'ビ', bu: 'ブ', be: 'ベ', bo: 'ボ',
+          pa: 'パ', pi: 'ピ', pu: 'プ', pe: 'ペ', po: 'ポ',
+          ma: 'マ', mi: 'ミ', mu: 'ム', me: 'メ', mo: 'モ',
+          ya: 'ヤ', yi: 'イ', yu: 'ユ', ye: 'イェ', yo: 'ヨ',
+          ra: 'ラ', ri: 'リ', ru: 'ル', re: 'レ', ro: 'ロ',
+          la: 'ラ', li: 'リ', lu: 'ル', le: 'レ', lo: 'ロ',
+          wa: 'ワ', wi: 'ウィ', wu: 'ウ', we: 'ウェ', wo: 'ウォ',
+          fa: 'ファ', fi: 'フィ', fu: 'フ', fe: 'フェ', fo: 'フォ',
+          va: 'ヴァ', vi: 'ヴィ', vu: 'ヴ', ve: 'ヴェ', vo: 'ヴォ',
+          ja: 'ジャ', ji: 'ジ', ju: 'ジュ', je: 'ジェ', jo: 'ジョ',
+          ca: 'チャ', ci: 'チ', cu: 'チュ', ce: 'チェ', co: 'チョ',
+          qa: 'カ', qi: 'キ', qu: 'ク', qe: 'ケ', qo: 'コ',
+          xa: 'クサ', xi: 'クシ', xu: 'クス', xe: 'クセ', xo: 'クソ',
+          ky: 'キ', gy: 'ギ', sy: 'シ', sh: 'シュ', ch: 'チ',
+          ny: 'ニ', hy: 'ヒ', by: 'ビ', py: 'ピ', my: 'ミ',
+          ry: 'リ', ly: 'リ', jy: 'ジ', ty: 'ティ', dy: 'ディ',
+          ng: 'ン'
+        };
+        var T1 = {
+          a: 'ア', i: 'イ', u: 'ウ', e: 'エ', o: 'オ',
+          k: 'ク', g: 'グ', s: 'ス', z: 'ズ', t: 'ト', d: 'ド',
+          n: 'ン', h: 'フ', b: 'ブ', p: 'プ', m: 'ム', y: 'イ',
+          r: 'ル', l: 'ル', w: 'ウ', f: 'フ', v: 'ヴ', j: 'ジ',
+          c: 'ク', q: 'ク', x: 'クス'
+        };
+        var isVow = function (c) { return c === 'a' || c === 'i' || c === 'u' || c === 'e' || c === 'o'; };
+
+        var convWord = function (w) {
+          var lw = w.toLowerCase(), out = '', i = 0, n = lw.length;
+          while (i < n) {
+            var ch = lw.charAt(i), nx = i + 1 < n ? lw.charAt(i + 1) : '';
+            if (ch < 'a' || ch > 'z') { out += ch; i++; continue; }
+            if (lw.slice(i, i + 2) === 'ng' && i + 2 < n && isVow(lw.charAt(i + 2))) {
+              out += 'ン'; i++; continue;
+            }
+            if (nx && ch === nx && !isVow(ch) && ch !== 'n' && ch !== 'h' && ch !== 'w' && ch !== 'y') {
+              if (ch === 'm') {
+                if (i + 2 < n && lw.charAt(i + 2) === 'y') { i++; continue; }
+                out += 'ン'; i++; continue;
+              }
+              if (ch === 'r' || ch === 'l') { i++; continue; }
+              out += 'ッ'; i++; continue;
+            }
+            if (ch === 'm' && (nx === 'b' || nx === 'p')) { out += 'ン'; i++; continue; }
+            if (lw.slice(i, i + 2) === 'ck') { out += 'ッ'; i++; continue; }
+            if (ch === 'h' && i > 0 && isVow(lw.charAt(i - 1)) && i + 1 === n) { i++; continue; }
+            if (ch === 'h' && i > 0 && isVow(lw.charAt(i - 1)) && i + 1 < n && !isVow(nx) && nx !== 'y') {
+              out += 'フ'; i++; continue;
+            }
+            var s3 = lw.slice(i, i + 3);
+            if (i + 3 <= n && T3[s3]) { out += T3[s3]; i += 3; continue; }
+            var s2 = lw.slice(i, i + 2);
+            if (i + 2 <= n && T2[s2]) {
+              out += T2[s2]; i += 2;
+              if (i === n && n >= 4 && (s2 === 'ry' || s2 === 'ly' || s2 === 'my' || s2 === 'ny' || s2 === 'dy' || s2 === 'ty')) {
+                out += 'ー';
+              }
+              continue;
+            }
+            if (T1[ch]) { out += T1[ch]; i++; continue; }
+            out += ch; i++;
+          }
+          return out;
+        };
+
+        var converted = s.replace(/[A-Za-z]+/g, convWord).replace(/\s+/g, ' ').trim();
+        return { kana: converted, hasKanji: hasKanji };
+      }
+
       function validateLpDraftClient(d) {
         var s = appData.settings || {};
         var rPosD = String(d.recip_postal || '').replace(/\D/g, '');
+        var rPref = String(d.recip_pref || '').trim();
+        var rCity = String(d.recip_city || '').trim();
+        var rStreet = String(d.recip_street || '').trim();
+        var rBldg = String(d.recip_building || '').trim();
+        var rName = String(d.recip_name || '').trim();
+        var rKana = String(d.recip_kana || '').trim();
         var rTelD = String(d.recip_phone || '').replace(/\D/g, '');
-        var sPosD = String(d.sender_postal || s.lp_sender_postal || '').replace(/\D/g, '');
-        var sTelD = String(d.sender_phone || s.lp_sender_phone || '').replace(/\D/g, '');
+
+        var sPosVal = String(d.sender_postal || s.lp_sender_postal || '');
+        var sTelVal = String(d.sender_phone || s.lp_sender_phone || '');
+        var sPosD = sPosVal.replace(/\D/g, '');
+        var sTelD = sTelVal.replace(/\D/g, '');
         var sAddr = String(d.sender_address || s.lp_sender_address || '').trim();
         var sName = String(d.sender_name || s.lp_sender_name || '').trim();
+
         var item = String(d.item_desc || '').trim();
         var lowItem = item.toLowerCase();
         var itemVague = LP_VAGUE_WORDS.indexOf(lowItem) !== -1;
-        var itemBanned = false;
+        var itemBannedWord = '';
         for (var i = 0; i < LP_BANNED_WORDS.length; i++) {
           if (lowItem.indexOf(LP_BANNED_WORDS[i]) !== -1 && lowItem.indexOf('なし') === -1 && lowItem.indexOf('tanpa') === -1 && lowItem.indexOf('non') === -1) {
-            itemBanned = true; break;
+            itemBannedWord = LP_BANNED_WORDS[i]; break;
           }
         }
+        var itemBanned = !!itemBannedWord;
         var trackD = String(d.tracking_no || '').replace(/\D/g, '');
         var trackOk = !trackD || trackD.length === 12;
 
+        // Tentukan titik fokus & alasan spesifik Pengirim
+        var senderOk = sPosD.length === 7 && sAddr.length >= 5 && sName.length >= 2 && sTelD.length >= 10 && sTelD.length <= 11 && sTelD.charAt(0) === '0';
+        var senderTarget = 'lpSPostal', senderReason = 'Data pengirim Jepang belum lengkap.';
+        if (sPosD.length !== 7) { senderTarget = 'lpSPostal'; senderReason = 'Kode Pos Pengirim wajib tepat 7 digit angka (contoh: 430-0928).'; }
+        else if (sTelD.length < 10 || sTelD.length > 11 || sTelD.charAt(0) !== '0') { senderTarget = 'lpSPhone'; senderReason = 'No. Telp Pengirim Jepang wajib 10–11 digit diawali 0 (contoh: 053-XXX-XXXX).'; }
+        else if (sName.length < 2) { senderTarget = 'lpSName'; senderReason = 'Nama Pengirim / Kantor wajib diisi (minimal 2 karakter).'; }
+        else if (sAddr.length < 5) { senderTarget = 'lpSAddr'; senderReason = 'Alamat Lengkap Pengirim Jepang wajib diisi (minimal 5 karakter).'; }
+
+        // Tentukan titik fokus & alasan spesifik Cek Keamanan / Tracking
+        var safeOk = !!d.chkNoDanger && (d.envelope_type !== 'Biru' || !!d.chkThickness) && trackOk;
+        var safeTarget = 'lpChkDanger', safeReason = 'Centang konfirmasi bebas barang berbahaya terlebih dahulu.';
+        if (!d.chkNoDanger) { safeTarget = 'lpChkDanger'; safeReason = 'Wajib centang pernyataan bebas barang terlarang Japan Post.'; }
+        else if (d.envelope_type === 'Biru' && !d.chkThickness) { safeTarget = 'lpChkThick'; safeReason = 'Khusus amplop Biru (Light): wajib centang konfirmasi tebal paket ≤ 3 cm & berat ≤ 4 kg.'; }
+        else if (!trackOk) { safeTarget = 'lpTrack'; safeReason = 'Nomor Tracking baru ' + trackD.length + ' digit — harus tepat 12 digit angka (atau kosongkan dulu).'; }
+
         var checks = [
-          { key: 'postal', label: 'Kode Pos 7 Digit', ok: rPosD.length === 7 },
-          { key: 'pref', label: 'Prefektur', ok: !!String(d.recip_pref || '').trim() },
-          { key: 'city', label: 'Kota/Distrik', ok: String(d.recip_city || '').trim().length >= 2 },
-          { key: 'street', label: 'Blok & Angka', ok: String(d.recip_street || '').trim().length >= 2 && /\d/.test(String(d.recip_street || '')) },
-          { key: 'bldg', label: d.is_detached_house ? 'Rumah Tapak ✓' : 'Gedung & No.Kamar', ok: !!d.is_detached_house || String(d.recip_building || '').trim().length >= 2 },
-          { key: 'name', label: 'Nama Penerima', ok: String(d.recip_name || '').trim().length >= 2 },
-          { key: 'kana', label: 'Katakana/Furigana', ok: String(d.recip_kana || '').trim().length >= 2 },
-          { key: 'phone', label: 'HP Jepang (0...)', ok: rTelD.length >= 10 && rTelD.length <= 11 && rTelD.charAt(0) === '0' },
-          { key: 'item', label: itemBanned ? 'Isi Terlarang!' : (itemVague ? 'Isi Terlalu Umum' : 'Isi Barang Spesifik'), ok: item.length >= 4 && !itemVague && !itemBanned },
-          { key: 'sender', label: 'Pengirim Jepang', ok: sPosD.length === 7 && sAddr.length >= 5 && sName.length >= 2 && sTelD.length >= 10 && sTelD.length <= 11 && sTelD.charAt(0) === '0' },
-          { key: 'safe', label: 'Cek Bebas Bahaya', ok: !!d.chkNoDanger && (d.envelope_type !== 'Biru' || !!d.chkThickness) && trackOk }
+          {
+            key: 'postal', label: 'Kode Pos 7 Digit', ok: rPosD.length === 7, targetId: 'lpRPostal',
+            reason: rPosD.length === 0 ? 'Kode Pos Penerima belum diisi. Masukkan 7 digit angka (contoh: 160-0022).' : ('Kode Pos baru ' + rPosD.length + ' digit — wajib tepat 7 digit angka (contoh: 160-0022).')
+          },
+          {
+            key: 'pref', label: 'Prefektur', ok: !!rPref, targetId: 'lpRPref',
+            reason: 'Prefektur (都道府県) belum dipilih. Pilih salah satu dari 47 prefektur Jepang.'
+          },
+          {
+            key: 'city', label: 'Kota/Distrik', ok: rCity.length >= 2, targetId: 'lpRCity',
+            reason: 'Kota / Distrik / Ward (市区町村) belum diisi lengkap (contoh: 新宿区 / Shinjuku-ku).'
+          },
+          {
+            key: 'street', label: 'Blok & Angka', ok: rStreet.length >= 2 && /\d/.test(rStreet), targetId: 'lpRStreet',
+            reason: rStreet.length < 2 ? 'Alamat Blok & Nomor Rumah belum diisi (contoh: 新宿3-15-2).' : 'Alamat Blok wajib menyertakan angka nomor blok/rumah (contoh: 新宿3-15-2).'
+          },
+          {
+            key: 'bldg', label: d.is_detached_house ? 'Rumah Tapak ✓' : 'Gedung & No.Kamar', ok: !!d.is_detached_house || rBldg.length >= 2,
+            targetId: d.is_detached_house ? 'lpIsDetached' : 'lpRBldg',
+            reason: 'Nama Gedung/Apato & Nomor Kamar wajib diisi (contoh: サクラハイツ 203号室), atau centang "Rumah tapak".'
+          },
+          {
+            key: 'name', label: 'Nama Penerima', ok: rName.length >= 2, targetId: 'lpRName',
+            reason: 'Nama Penerima (お名前) minimal 2 karakter.'
+          },
+          {
+            key: 'kana', label: 'Katakana/Furigana', ok: rKana.length >= 2, targetId: 'lpRKana',
+            reason: 'Furigana / Katakana (フリガナ) belum diisi. Isi nama dulu agar otomatis terisi atau klik "🔄 Isi Otomatis".'
+          },
+          {
+            key: 'phone', label: 'HP Jepang (0...)', ok: rTelD.length >= 10 && rTelD.length <= 11 && rTelD.charAt(0) === '0', targetId: 'lpRPhone',
+            reason: rTelD.length === 0 ? 'No. HP Jepang Penerima belum diisi (contoh: 080-1234-5678).' : (rTelD.charAt(0) !== '0' ? 'No. HP Jepang wajib diawali angka 0 (bukan +62 / nomor Indonesia).' : ('No. HP Jepang baru ' + rTelD.length + ' digit — wajib 10–11 digit angka.'))
+          },
+          {
+            key: 'item', label: itemBanned ? 'Isi Terlarang!' : (itemVague ? 'Isi Terlalu Umum' : 'Isi Barang Spesifik'),
+            ok: item.length >= 4 && !itemVague && !itemBanned, targetId: 'lpItem',
+            reason: itemBanned ? ('Isi barang mengandung kata terlarang Japan Post ("' + itemBannedWord + '").') : (itemVague ? ('Isi barang "' + item + '" terlalu umum dan rawan ditolak Japan Post. Gunakan tombol contoh di bawah kolom.') : 'Deskripsi Isi Barang (品名) minimal 4 karakter dan harus spesifik.')
+          },
+          {
+            key: 'sender', label: 'Pengirim Jepang', ok: senderOk, targetId: senderTarget, openDetailsId: 'lpSenderDetails',
+            reason: senderReason
+          },
+          {
+            key: 'safe', label: 'Cek Bebas Bahaya', ok: safeOk, targetId: safeTarget,
+            reason: safeReason
+          }
         ];
         var passed = checks.filter(function (c) { return c.ok; }).length;
         return { checks: checks, passed: passed, total: checks.length, allOk: passed === checks.length };
+      }
+
+      function buildLpValBarInnerHtml(vNow) {
+        var pct = Math.round((vNow.passed / vNow.total) * 100);
+        return '<div class="lp-val-head"><span>' +
+            (vNow.allOk ? '✅ LOLOS STANDAR LETTER PACK JAPAN POST — Siap Cetak / Unduh!' : ('⚠️ Kelengkapan Standar Japan Post: ' + vNow.passed + ' / ' + vNow.total + ' Syarat Terpenuhi')) +
+          '</span><span>' + pct + '%</span></div>' +
+          '<div class="lp-chk-pills">' + vNow.checks.map(function (c) {
+            var tip = c.ok ? 'Sudah lengkap — klik untuk cek kolom' : ('Kurang/Salah: ' + c.reason + ' (klik untuk langsung menuju kolom)');
+            return '<button type="button" class="lp-chk-pill ' + (c.ok ? 'pass' : '') + '" data-lp-jump="' + escapeHtml(c.key) + '" title="' + escapeHtml(tip) + '">' + (c.ok ? '✓ ' : '✗ ') + escapeHtml(c.label) + '</button>';
+          }).join('') + '</div>' +
+          (!vNow.allOk ? '<div class="lp-val-tip">💡 Klik kotak bertanda silang (<strong>✗</strong>) di atas untuk langsung melompat ke kolom yang kurang / salah.</div>' : '');
+      }
+
+      function clearLpJumpCallout() {
+        document.querySelectorAll('.lp-jump-callout').forEach(function (el) { el.remove(); });
+        document.querySelectorAll('.lp-field-jump-err, .lp-field-jump-ok').forEach(function (el) {
+          el.classList.remove('lp-field-jump-err', 'lp-field-jump-ok');
+        });
+      }
+
+      function jumpToLpCheck(key) {
+        var vNow = validateLpDraftClient(lpDraft);
+        var item = vNow.checks.filter(function (c) { return c.key === key; })[0];
+        if (!item) return;
+        lpActiveJumpKey = item.ok ? '' : key;
+
+        if (item.openDetailsId) {
+          var det = byId(item.openDetailsId);
+          if (det) det.open = true;
+        }
+        var target = byId(item.targetId);
+        if (!target) return;
+
+        clearLpJumpCallout();
+        var highlightEl = (target.type === 'checkbox') ? (target.closest('label.check-chip') || target) : target;
+        highlightEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        void highlightEl.offsetWidth; // restart CSS animation
+
+        if (!item.ok) {
+          highlightEl.classList.add('lp-field-jump-err');
+          var callout = document.createElement('div');
+          callout.className = 'lp-jump-callout';
+          callout.setAttribute('data-lp-callout', key);
+          callout.textContent = '⚠️ ' + item.reason;
+          var anchorNode = (target.type === 'checkbox' && target.closest('label.check-chip')) ? target.closest('label.check-chip') : target;
+          if (anchorNode.parentNode) anchorNode.parentNode.insertBefore(callout, anchorNode.nextSibling);
+          showToast(item.label + ': ' + item.reason);
+        } else {
+          highlightEl.classList.add('lp-field-jump-ok');
+          showToast('✓ ' + item.label + ' sudah lengkap.');
+        }
+
+        setTimeout(function () {
+          try { if (!target.disabled) target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) {} }
+        }, 280);
       }
 
       function buildPostalBoxesHtml(postalStr, isSmall) {
@@ -3006,6 +3314,468 @@
           '<div class="lp-item-box"><span><strong>品名 (Isi):</strong> ' + escapeHtml(o.item_desc || '-') + '</span><span style="font-size:.68rem;color:#475569;white-space:nowrap;">電池なし・禁制品なし ✓</span></div>' +
           '<div class="lp-cut-hint">✂ ─── Potong sesuai garis putus-putus &amp; tempel rapi di kotak alamat Letter Pack ─── ✂</div>' +
         '</div>';
+      }
+
+      /* ===== RENDER LABEL LETTER PACK KE CANVAS (MENDUKUNG PENUH HURUF JEPANG / CJK) ===== */
+      function lpRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+      function lpWrapText(ctx, text, maxW, maxLines) {
+        var s = String(text || '');
+        var lines = [], cur = '';
+        for (var i = 0; i < s.length; i++) {
+          var ch = s.charAt(i);
+          if (ch === '\n') { lines.push(cur); cur = ''; continue; }
+          var test = cur + ch;
+          if (ctx.measureText(test).width > maxW && cur.length > 0) {
+            lines.push(cur);
+            cur = ch;
+            if (maxLines && lines.length >= maxLines - 1) {
+              var rest = s.slice(i);
+              while (rest.length > 0 && ctx.measureText(rest + '…').width > maxW) rest = rest.slice(0, -1);
+              lines.push(rest.length < s.slice(i).length ? (rest + '…') : rest);
+              return lines;
+            }
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+      function waitFontsBriefly() {
+        if (document.fonts && document.fonts.ready) {
+          return Promise.race([
+            document.fonts.ready.catch(function () {}),
+            new Promise(function (res) { setTimeout(res, 350); })
+          ]);
+        }
+        return Promise.resolve();
+      }
+      function lpSafeFilePart(s) {
+        return String(s || 'LABEL').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 28) || 'LABEL';
+      }
+      function lpDataUrlToBytes(dataUrl) {
+        var b64 = dataUrl.split(',')[1] || '';
+        var bin = atob(b64);
+        var u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return u8;
+      }
+
+      function renderLetterPackCanvas(o) {
+        var W = 1050, H = 1420; // Rasio tepat 105mm x 142mm
+        var cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext('2d');
+        var FONT = "'Plus Jakarta Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif";
+        var MONO = "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace";
+
+        var isBlue = String(o.envelope_type || '') === 'Biru';
+        var accent = isBlue ? '#2563EB' : '#DC2626';
+        var titleJp = isBlue ? 'レターパックライト (LIGHT • BIRU)' : 'レターパックプラス (PLUS • MERAH)';
+        var badgeJp = isBlue ? '郵便受箱投函 • 厚さ3cm以内' : '対面受取・受領印必要';
+        var prefClean = String(o.recip_pref || '').replace(/\s*\([^)]*\)/, '');
+        var addr1 = [prefClean, o.recip_city, o.recip_street].filter(Boolean).join(' ') || '（都道府県・市区町村・番地）';
+        var addr2 = o.is_detached_house ? '' : String(o.recip_building || '');
+        var s = appData.settings || {};
+        var sPos = o.sender_postal || s.lp_sender_postal || '';
+        var sAddr = o.sender_address || s.lp_sender_address || '-';
+        var sName = o.sender_name || s.lp_sender_name || '-';
+        var sTel = o.sender_phone || s.lp_sender_phone || '-';
+
+        // Background putih penuh
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // Border luar putus-putus panduan potong gunting
+        ctx.save();
+        lpRoundRect(ctx, 22, 22, W - 44, H - 44, 24);
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([16, 10]);
+        ctx.stroke();
+        ctx.restore();
+
+        // Header warna amplop
+        lpRoundRect(ctx, 56, 56, W - 112, 92, 16);
+        ctx.fillStyle = accent;
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 32px ' + FONT;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(titleJp, 82, 102);
+        ctx.font = '700 21px ' + FONT;
+        ctx.textAlign = 'right';
+        ctx.fillText(badgeJp, W - 82, 102);
+
+        // Kotak 1: PENERIMA (TO)
+        var rBoxY = 176, rBoxH = 620;
+        lpRoundRect(ctx, 56, rBoxY, W - 112, rBoxH, 18);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '800 22px ' + FONT;
+        ctx.textAlign = 'left';
+        ctx.fillText('お届け先 (PENERIMA / TO)', 88, rBoxY + 38);
+        ctx.textAlign = 'right';
+        ctx.fillText(String(o.lp_id || 'DRAFT'), W - 88, rBoxY + 38);
+
+        // Kode Pos 7 digit (kotak besar)
+        var px = 88, py = rBoxY + 72;
+        ctx.fillStyle = accent;
+        ctx.font = '900 48px ' + FONT;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('〒', px, py + 38);
+        px += 58;
+        var rDig = String(o.recip_postal || '').replace(/\D/g, '').padEnd(7, ' ');
+        for (var i = 0; i < 7; i++) {
+          if (i === 3) {
+            ctx.fillStyle = '#64748B';
+            ctx.font = '800 38px ' + FONT;
+            ctx.textAlign = 'center';
+            ctx.fillText('-', px + 15, py + 38);
+            px += 30;
+          }
+          lpRoundRect(ctx, px, py, 58, 76, 8);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '800 42px ' + MONO;
+          ctx.textAlign = 'center';
+          ctx.fillText(rDig.charAt(i).trim(), px + 29, py + 39);
+          px += 69;
+        }
+
+        // Alamat penerima
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 34px ' + FONT;
+        var curY = rBoxY + 180;
+        lpWrapText(ctx, addr1, W - 180, 3).forEach(function (ln) {
+          ctx.fillText(ln, 88, curY);
+          curY += 46;
+        });
+        if (addr2) {
+          ctx.font = '700 31px ' + FONT;
+          ctx.fillStyle = '#1E293B';
+          lpWrapText(ctx, addr2, W - 180, 2).forEach(function (ln) {
+            ctx.fillText(ln, 88, curY);
+            curY += 43;
+          });
+        }
+
+        // Garis tipis sebelum nama
+        var nBaseY = rBoxY + 412;
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 24px ' + FONT;
+        ctx.fillText(String(o.recip_kana || 'フリガナ'), 88, nBaseY - 34);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 46px ' + FONT;
+        var rNameDisp = String(o.recip_name || 'お名前');
+        var nameLines = lpWrapText(ctx, rNameDisp + '  様', W - 180, 2);
+        if (nameLines.length === 1) {
+          ctx.fillText(nameLines[0], 88, nBaseY);
+        } else {
+          ctx.font = '800 36px ' + FONT;
+          ctx.fillText(lpWrapText(ctx, rNameDisp, W - 250, 1)[0] + ' 様', 88, nBaseY + 6);
+        }
+
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(88, rBoxY + 482);
+        ctx.lineTo(W - 88, rBoxY + 482);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 32px ' + MONO;
+        ctx.fillText('TEL: ' + String(o.recip_phone || '080-XXXX-XXXX'), 88, rBoxY + 506);
+
+        // Kotak 2: PENGIRIM (FROM)
+        var sBoxY = 824, sBoxH = 310;
+        ctx.save();
+        lpRoundRect(ctx, 56, sBoxY, W - 112, sBoxH, 16);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fill();
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 8]);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '800 20px ' + FONT;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ご依頼主 (PENGIRIM / FROM)', 88, sBoxY + 34);
+        ctx.textAlign = 'right';
+        ctx.fillText(o.tracking_no ? ('追跡番号: ' + o.tracking_no) : '日本郵便 LETTER PACK', W - 88, sBoxY + 34);
+
+        var spx = 88, spy = sBoxY + 60;
+        ctx.fillStyle = accent;
+        ctx.font = '900 34px ' + FONT;
+        ctx.textAlign = 'left';
+        ctx.fillText('〒', spx, spy + 26);
+        spx += 42;
+        var sDig = String(sPos || '').replace(/\D/g, '').padEnd(7, ' ');
+        for (var j = 0; j < 7; j++) {
+          if (j === 3) {
+            ctx.fillStyle = '#64748B';
+            ctx.font = '800 28px ' + FONT;
+            ctx.textAlign = 'center';
+            ctx.fillText('-', spx + 11, spy + 26);
+            spx += 22;
+          }
+          lpRoundRect(ctx, spx, spy, 42, 52, 6);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '800 28px ' + MONO;
+          ctx.textAlign = 'center';
+          ctx.fillText(sDig.charAt(j).trim(), spx + 21, spy + 27);
+          spx += 50;
+        }
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '600 25px ' + FONT;
+        var sy = sBoxY + 130;
+        lpWrapText(ctx, sAddr, W - 180, 2).forEach(function (ln) {
+          ctx.fillText(ln, 88, sy);
+          sy += 34;
+        });
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 28px ' + FONT;
+        ctx.fillText(String(sName), 88, sBoxY + 218);
+        ctx.font = '700 24px ' + MONO;
+        ctx.fillStyle = '#334155';
+        ctx.fillText('TEL: ' + String(sTel), 88, sBoxY + 258);
+
+        // Kotak 3: ISI BARANG (品名)
+        var iBoxY = 1162, iBoxH = 148;
+        lpRoundRect(ctx, 56, iBoxY, W - 112, iBoxH, 16);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '800 20px ' + FONT;
+        ctx.textAlign = 'left';
+        ctx.fillText('品名 (ISI BARANG)', 88, iBoxY + 20);
+        ctx.fillStyle = '#15803D';
+        ctx.textAlign = 'right';
+        ctx.fillText('電池なし・禁制品なし ✓', W - 88, iBoxY + 20);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 29px ' + FONT;
+        ctx.textAlign = 'left';
+        var iy = iBoxY + 58;
+        lpWrapText(ctx, String(o.item_desc || '-'), W - 180, 2).forEach(function (ln) {
+          ctx.fillText(ln, 88, iy);
+          iy += 38;
+        });
+
+        // Catatan potong di bagian bawah
+        ctx.fillStyle = '#64748B';
+        ctx.font = '700 20px ' + FONT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✂ ── Potong sesuai garis putus-putus & tempel di kotak alamat Letter Pack ── ✂', W / 2, H - 62);
+
+        return cv;
+      }
+
+      /* ===== PURE-JS PDF 1.4 WRITER (MEMBUNGKUS JPEG HI-RES TANPA CDN) ===== */
+      function buildPdfFromJpegPages(pages) {
+        // pages: [{ images: [{ jpegBytes, imgW, imgH, xPt, yPt, wPt, hPt }], headerText }]
+        var A4_W = 595.28, A4_H = 841.89;
+        var enc = new TextEncoder();
+        var chunks = [];
+        var offsets = [0];
+        var cursor = 0;
+
+        var pushBytes = function (u8) { chunks.push(u8); cursor += u8.length; };
+        var pushStr = function (s) { pushBytes(enc.encode(s)); };
+
+        var objBodies = [];
+        var addObj = function (strOrParts) {
+          objBodies.push(strOrParts);
+          return objBodies.length; // 1-based obj id
+        };
+
+        var catalogId = addObj(''); // #1
+        var pagesId = addObj('');   // #2
+        var fontId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'); // #3
+        var pageIds = [];
+
+        pages.forEach(function (pg) {
+          var imgRefs = [];
+          var cmd = '';
+          if (pg.headerText) {
+            var safeHdr = String(pg.headerText).replace(/[^\x20-\x7E]/g, ' ').replace(/([\\()])/g, '\\$1');
+            cmd += '0.39 0.45 0.55 rg BT /F1 9 Tf 36 814 Td (' + safeHdr + ') Tj ET\n';
+          }
+          (pg.images || []).forEach(function (im, idx) {
+            var imName = '/Im' + idx;
+            var hdr = '<< /Type /XObject /Subtype /Image /Width ' + im.imgW + ' /Height ' + im.imgH +
+              ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.jpegBytes.length + ' >>\nstream\n';
+            var imObjId = addObj([enc.encode(hdr), im.jpegBytes, enc.encode('\nendstream')]);
+            imgRefs.push(imName + ' ' + imObjId + ' 0 R');
+            cmd += 'q ' + im.wPt.toFixed(2) + ' 0 0 ' + im.hPt.toFixed(2) + ' ' + im.xPt.toFixed(2) + ' ' + im.yPt.toFixed(2) + ' cm ' + imName + ' Do Q\n';
+          });
+          var cmdBytes = enc.encode(cmd);
+          var contentId = addObj([enc.encode('<< /Length ' + cmdBytes.length + ' >>\nstream\n'), cmdBytes, enc.encode('\nendstream')]);
+          var pageObj = '<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + A4_W.toFixed(2) + ' ' + A4_H.toFixed(2) + '] ' +
+            '/Resources << /Font << /F1 ' + fontId + ' 0 R >> /XObject << ' + imgRefs.join(' ') + ' >> >> /Contents ' + contentId + ' 0 R >>';
+          pageIds.push(addObj(pageObj));
+        });
+
+        objBodies[catalogId - 1] = '<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>';
+        objBodies[pagesId - 1] = '<< /Type /Pages /Kids [' + pageIds.map(function (id) { return id + ' 0 R'; }).join(' ') + '] /Count ' + pageIds.length + ' >>';
+
+        pushStr('%PDF-1.4\n');
+        pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+        for (var i = 0; i < objBodies.length; i++) {
+          offsets.push(cursor);
+          pushStr((i + 1) + ' 0 obj\n');
+          var body = objBodies[i];
+          if (typeof body === 'string') pushStr(body);
+          else body.forEach(pushBytes);
+          pushStr('\nendobj\n');
+        }
+        var xrefPos = cursor;
+        pushStr('xref\n0 ' + (objBodies.length + 1) + '\n');
+        pushStr('0000000000 65535 f \n');
+        for (var k = 1; k <= objBodies.length; k++) {
+          pushStr(String(offsets[k]).padStart(10, '0') + ' 00000 n \n');
+        }
+        pushStr('trailer\n<< /Size ' + (objBodies.length + 1) + ' /Root ' + catalogId + ' 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      }
+
+      function downloadLetterPackJpg(order) {
+        if (!order) return;
+        waitFontsBriefly().then(function () {
+          var cv = renderLetterPackCanvas(order);
+          var fname = 'LetterPack_' + (order.envelope_type || 'Merah') + '_' + lpSafeFilePart(order.lp_id || 'PREVIEW') + '_' + lpSafeFilePart(order.recip_name) + '.jpg';
+          if (cv.toBlob) {
+            cv.toBlob(function (blob) {
+              if (!blob) { showToast('Gagal membuat file JPG.'); return; }
+              triggerBlobDownload(blob, fname);
+              showToast('Gambar JPG alamat berhasil diunduh ✓');
+            }, 'image/jpeg', 0.95);
+          } else {
+            var u8 = lpDataUrlToBytes(cv.toDataURL('image/jpeg', 0.95));
+            triggerBlobDownload(new Blob([u8], { type: 'image/jpeg' }), fname);
+            showToast('Gambar JPG alamat berhasil diunduh ✓');
+          }
+        });
+      }
+
+      function downloadLetterPackPdf(orders, layoutMode) {
+        if (!orders || !orders.length) { showToast('Tidak ada label yang dipilih.'); return; }
+        waitFontsBriefly().then(function () {
+          var MM = 72 / 25.4; // 1 mm in PDF pt
+          var A4_W = 595.28, A4_H = 841.89;
+          var pages = [];
+
+          if (layoutMode === 'batch' || orders.length > 1) {
+            // 4 label per halaman A4 (grid 2 x 2)
+            var lwMm = 92, lhMm = 92 * (1420 / 1050); // ~124.4 mm
+            var gapX = (210 - lwMm * 2) / 3;
+            var gapY = (297 - 16 - lhMm * 2) / 3;
+            for (var p = 0; p < orders.length; p += 4) {
+              var slice = orders.slice(p, p + 4);
+              var imgs = slice.map(function (o, idx) {
+                var cv = renderLetterPackCanvas(o);
+                var jpegBytes = lpDataUrlToBytes(cv.toDataURL('image/jpeg', 0.92));
+                var col = idx % 2;
+                var row = Math.floor(idx / 2);
+                var xMm = gapX + col * (lwMm + gapX);
+                var yFromTopMm = 14 + gapY + row * (lhMm + gapY);
+                return {
+                  jpegBytes: jpegBytes,
+                  imgW: cv.width,
+                  imgH: cv.height,
+                  xPt: xMm * MM,
+                  yPt: A4_H - (yFromTopMm + lhMm) * MM,
+                  wPt: lwMm * MM,
+                  hPt: lhMm * MM
+                };
+              });
+              pages.push({
+                headerText: 'JP Smart SIM - Batch Label Letter Pack Japan Post (Print 100% Actual Size, Hal. ' + (Math.floor(p / 4) + 1) + ')',
+                images: imgs
+              });
+            }
+          } else {
+            var o0 = orders[0];
+            var cv0 = renderLetterPackCanvas(o0);
+            var jb0 = lpDataUrlToBytes(cv0.toDataURL('image/jpeg', 0.95));
+            var swMm = 112, shMm = 112 * (1420 / 1050); // ~151.47 mm
+            var x0Mm = (210 - swMm) / 2;
+            var y0FromTopMm = 26;
+            pages.push({
+              headerText: 'JP Smart SIM - Label Letter Pack ' + (o0.envelope_type || 'Merah') + ' [' + (o0.lp_id || 'PREVIEW') + '] (Print 100% Actual Size)',
+              images: [{
+                jpegBytes: jb0,
+                imgW: cv0.width,
+                imgH: cv0.height,
+                xPt: x0Mm * MM,
+                yPt: A4_H - (y0FromTopMm + shMm) * MM,
+                wPt: swMm * MM,
+                hPt: shMm * MM
+              }]
+            });
+          }
+
+          var pdfBlob = buildPdfFromJpegPages(pages);
+          var fname = orders.length > 1
+            ? ('LetterPack_Batch_' + orders.length + '_Label_' + getTodayIso() + '.pdf')
+            : ('LetterPack_' + (orders[0].envelope_type || 'Merah') + '_' + lpSafeFilePart(orders[0].lp_id || 'PREVIEW') + '_' + lpSafeFilePart(orders[0].recip_name) + '.pdf');
+          triggerBlobDownload(pdfBlob, fname);
+          showToast('File PDF alamat siap cetak berhasil diunduh ✓');
+        });
       }
 
       function executePrintLetterPack(orders, layoutMode) {
@@ -3090,10 +3860,7 @@
                 (lpEditId ? '<button type="button" class="btn-secondary btn-sm" id="btnLpCancelEdit">Batal Edit</button>' : '<button type="button" class="btn-secondary btn-sm" id="btnLpResetForm">Reset Form</button>') +
               '</div>' +
 
-              '<div class="lp-val-bar ' + (v.allOk ? 'ok' : '') + '" id="lpValBar">' +
-                '<div class="lp-val-head"><span>' + (v.allOk ? '✅ 100% LOLOS STANDAR LETTER PACK JAPAN POST — Siap Cetak!' : ('⚠️ Kelengkapan Standar Japan Post: ' + v.passed + ' / ' + v.total + ' Syarat Terpenuhi')) + '</span><span>' + Math.round((v.passed / v.total) * 100) + '%</span></div>' +
-                '<div class="lp-chk-pills">' + v.checks.map(function (c) { return '<span class="lp-chk-pill ' + (c.ok ? 'pass' : '') + '">' + (c.ok ? '✓ ' : '✗ ') + escapeHtml(c.label) + '</span>'; }).join('') + '</div>' +
-              '</div>' +
+              '<div class="lp-val-bar ' + (v.allOk ? 'ok' : '') + '" id="lpValBar">' + buildLpValBarInnerHtml(v) + '</div>' +
 
               '<label class="field-label">1. Pilih Jenis Amplop Letter Pack *</label>' +
               '<div class="lp-env-pick">' +
@@ -3121,7 +3888,7 @@
               '</div>' +
               '<div class="field-grid">' +
                 '<div><label class="field-label">Nama Penerima (お名前) *</label><input id="lpRName" class="field-input" placeholder="Contoh: BUDI SANTOSO / ブディ サントソ" value="' + escapeHtml(lpDraft.recip_name) + '" /></div>' +
-                '<div><label class="field-label">Furigana / Katakana (フリガナ) *</label><input id="lpRKana" class="field-input" placeholder="Contoh: ブディ サントソ" value="' + escapeHtml(lpDraft.recip_kana) + '" /><div class="field-hint">Bantu kurir Japan Post baca nama dengan tepat.</div></div>' +
+                '<div><div class="lp-kana-head"><label class="field-label" style="margin:0;">Furigana / Katakana (フリガナ) *</label><span class="lp-kana-tools"><span id="lpKanaStatus" class="lp-kana-badge ' + (lpKanaHasKanji ? 'kanji' : (lpKanaManual ? 'manual' : '')) + '">' + (lpKanaHasKanji ? 'Kanji — cek' : (lpKanaManual ? 'Manual' : 'Otomatis')) + '</span><button type="button" class="lp-auto-btn" id="btnLpAutoKana" title="Isi ulang Katakana otomatis dari Nama Penerima">🔄 Isi Otomatis</button></span></div><input id="lpRKana" class="field-input" placeholder="Otomatis terisi dari Nama Penerima..." value="' + escapeHtml(lpDraft.recip_kana) + '" /><div class="field-hint" id="lpKanaHint">' + (lpKanaHasKanji ? '⚠️ Nama mengandung Kanji — cek &amp; lengkapi bacaan Katakana secara manual.' : 'Otomatis terisi Katakana saat mengetik Nama Penerima (bisa diedit manual).') + '</div></div>' +
               '</div>' +
               '<div class="field-grid">' +
                 '<div><label class="field-label">No. HP / Telp Jepang Penerima (電話番号) *</label><input id="lpRPhone" class="field-input mono" placeholder="080-1234-5678" value="' + escapeHtml(lpDraft.recip_phone) + '" /><div class="field-hint">10–11 digit angka diawali 0 (bukan +62).</div></div>' +
@@ -3140,7 +3907,7 @@
                 (lpDraft.envelope_type === 'Biru' ? '<label class="check-chip" style="border-color:var(--blue-border);background:var(--blue-soft);"><input type="checkbox" id="lpChkThick" ' + (lpDraft.chkThickness ? 'checked' : '') + ' /><span><strong>Khusus Biru (Light):</strong> Tebal paket ≤ 3 cm &amp; berat ≤ 4 kg agar muat kotak pos.</span></label>' : '') +
               '</div>' +
 
-              '<details ' + (!hasDefSender ? 'open' : '') + ' style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);margin-bottom:12px;">' +
+              '<details id="lpSenderDetails" ' + (!hasDefSender ? 'open' : '') + ' style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);margin-bottom:12px;">' +
                 '<summary style="cursor:pointer;font-size:.78rem;font-weight:800;color:var(--text);">4. Data Pengirim Jepang (ご依頼主) — ' + (hasDefSender ? '✓ Terisi Otomatis dari Admin' : '⚠️ Belum Diatur di Admin, Isi Manual') + '</summary>' +
                 '<div class="field-grid" style="margin-top:10px;">' +
                   '<div><label class="field-label">Kode Pos Pengirim (7 Digit) *</label><input id="lpSPostal" class="field-input mono" maxlength="8" placeholder="430-0928" value="' + escapeHtml(lpDraft.sender_postal) + '" /></div>' +
@@ -3162,6 +3929,10 @@
               '<div class="panel-box">' +
                 '<div class="panel-box-head with-body"><div><h3>Live Preview Label Tempel</h3><p>Pastikan alamat &amp; kode pos 7 digit sudah rapi sebelum cetak.</p></div><span class="pill ' + (lpDraft.envelope_type === 'Biru' ? 'blue' : 'red') + '">' + (lpDraft.envelope_type === 'Biru' ? 'Biru • ¥' + (s.lp_price_blue || 430) : 'Merah • ¥' + (s.lp_price_red || 600)) + '</span></div>' +
                 '<div id="lpLivePreviewWrap">' + buildLetterPackLabelHtml(lpDraft) + '</div>' +
+                '<div class="lp-dl-row">' +
+                  '<button type="button" class="lp-dl-btn pdf" id="btnLpDlPdf" ' + (!v.allOk ? 'disabled title="Lengkapi 100% checklist standar dulu"' : '') + '>📄 Unduh PDF</button>' +
+                  '<button type="button" class="lp-dl-btn jpg" id="btnLpDlJpg" ' + (!v.allOk ? 'disabled title="Lengkapi 100% checklist standar dulu"' : '') + '>🖼️ Unduh JPG</button>' +
+                '</div>' +
                 '<div style="margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--blue-soft);border:1px solid var(--blue-border);font-size:.74rem;color:#1E3A8A;">' +
                   '<strong>💡 Tips Anti-Macet:</strong> Cetak di kertas HVS/stiker A4 lalu potong sesuai garis putus-putus dan tempel di kotak alamat amplop Letter Pack. Cetak ulang tidak akan memotong stok 2 kali!' +
                 '</div>' +
@@ -3175,9 +3946,17 @@
           var bar = byId('lpValBar');
           if (bar) {
             bar.className = 'lp-val-bar' + (vNow.allOk ? ' ok' : '');
-            bar.innerHTML =
-              '<div class="lp-val-head"><span>' + (vNow.allOk ? '✅ 100% LOLOS STANDAR LETTER PACK JAPAN POST — Siap Cetak!' : ('⚠️ Kelengkapan Standar Japan Post: ' + vNow.passed + ' / ' + vNow.total + ' Syarat Terpenuhi')) + '</span><span>' + Math.round((vNow.passed / vNow.total) * 100) + '%</span></div>' +
-              '<div class="lp-chk-pills">' + vNow.checks.map(function (c) { return '<span class="lp-chk-pill ' + (c.ok ? 'pass' : '') + '">' + (c.ok ? '✓ ' : '✗ ') + escapeHtml(c.label) + '</span>'; }).join('') + '</div>';
+            bar.innerHTML = buildLpValBarInnerHtml(vNow);
+          }
+          if (lpActiveJumpKey) {
+            var chk = vNow.checks.filter(function (c) { return c.key === lpActiveJumpKey; })[0];
+            if (chk && chk.ok) {
+              clearLpJumpCallout();
+              lpActiveJumpKey = '';
+            } else if (chk) {
+              var co = document.querySelector('[data-lp-callout="' + lpActiveJumpKey + '"]');
+              if (co) co.textContent = '⚠️ ' + chk.reason;
+            }
           }
           var pw = byId('lpLivePreviewWrap');
           if (pw) pw.innerHTML = buildLetterPackLabelHtml(lpDraft);
@@ -3188,6 +3967,47 @@
             btn.style.opacity = vNow.allOk ? '1' : '.5';
             btn.style.cursor = vNow.allOk ? 'pointer' : 'not-allowed';
           });
+          var bPdf = byId('btnLpDlPdf'), bJpg = byId('btnLpDlJpg');
+          [bPdf, bJpg].forEach(function (btn) {
+            if (!btn) return;
+            btn.disabled = !vNow.allOk;
+            btn.title = vNow.allOk ? '' : 'Lengkapi 100% checklist standar dulu';
+          });
+        };
+
+        // Event delegation klik checklist pill -> lompat ke kolom yang kurang / salah
+        onId('lpValBar', 'click', function (ev) {
+          var btn = ev.target && ev.target.closest ? ev.target.closest('[data-lp-jump]') : null;
+          if (!btn) return;
+          jumpToLpCheck(btn.getAttribute('data-lp-jump'));
+        });
+
+        var updateKanaUi = function (mode) {
+          var badge = byId('lpKanaStatus');
+          var hint = byId('lpKanaHint');
+          if (badge) {
+            badge.className = 'lp-kana-badge' + (mode === 'kanji' ? ' kanji' : (mode === 'manual' ? ' manual' : ''));
+            badge.textContent = mode === 'kanji' ? 'Kanji — cek' : (mode === 'manual' ? 'Manual' : 'Otomatis');
+          }
+          if (hint) {
+            hint.innerHTML = mode === 'kanji'
+              ? '⚠️ Nama mengandung Kanji — cek &amp; lengkapi bacaan Katakana secara manual.'
+              : (mode === 'manual'
+                ? 'Mode manual aktif. Klik <strong>🔄 Isi Otomatis</strong> bila ingin sinkron ulang dari Nama Penerima.'
+                : 'Otomatis terisi Katakana saat mengetik Nama Penerima (bisa diedit manual).');
+          }
+        };
+
+        var applyAutoKana = function (force) {
+          var res = convertNameToKatakana(lpDraft.recip_name);
+          lpKanaHasKanji = res.hasKanji;
+          if (force || !lpKanaManual) {
+            lpDraft.recip_kana = res.kana;
+            var kInp = byId('lpRKana');
+            if (kInp) kInp.value = res.kana;
+            if (!String(lpDraft.recip_name || '').trim()) lpKanaManual = false;
+            updateKanaUi(res.hasKanji ? 'kanji' : 'auto');
+          }
         };
 
         box.querySelectorAll('[data-lpenv]').forEach(function (b) {
@@ -3219,8 +4039,56 @@
         bindInp('lpRStreet', 'recip_street');
         bindInp('lpRBldg', 'recip_building');
         onId('lpIsDetached', 'change', function () { lpDraft.is_detached_house = this.checked; saveLpDraft(); renderWsLpCreateForm(role); });
-        bindInp('lpRName', 'recip_name');
-        bindInp('lpRKana', 'recip_kana');
+        onId('lpRName', 'input', function () {
+          lpDraft.recip_name = this.value;
+          if (!this.value.trim()) {
+            lpKanaManual = false;
+            lpKanaHasKanji = false;
+            lpDraft.recip_kana = '';
+            var kEmpty = byId('lpRKana');
+            if (kEmpty) kEmpty.value = '';
+            updateKanaUi('auto');
+          } else {
+            applyAutoKana(false);
+          }
+          refreshLive();
+        });
+        onId('lpRKana', 'input', function () {
+          lpDraft.recip_kana = this.value;
+          lpKanaManual = this.value.trim().length > 0;
+          lpKanaHasKanji = false;
+          updateKanaUi(lpKanaManual ? 'manual' : 'auto');
+          refreshLive();
+        });
+        onId('btnLpAutoKana', 'click', function () {
+          if (!String(lpDraft.recip_name || '').trim()) {
+            showToast('Isi Nama Penerima dulu ya!');
+            jumpToLpCheck('name');
+            return;
+          }
+          lpKanaManual = false;
+          applyAutoKana(true);
+          refreshLive();
+          showToast(lpKanaHasKanji ? 'Nama ada Kanji — cek & lengkapi Katakana manual ya.' : 'Furigana Katakana terisi otomatis ✓');
+        });
+        onId('btnLpDlPdf', 'click', function () {
+          var vNow = validateLpDraftClient(lpDraft);
+          if (!vNow.allOk) {
+            var firstBad = vNow.checks.filter(function (c) { return !c.ok; })[0];
+            if (firstBad) jumpToLpCheck(firstBad.key);
+            return;
+          }
+          downloadLetterPackPdf([Object.assign({}, lpDraft, { lp_id: lpEditId || 'PREVIEW' })], 'single');
+        });
+        onId('btnLpDlJpg', 'click', function () {
+          var vNow = validateLpDraftClient(lpDraft);
+          if (!vNow.allOk) {
+            var firstBad = vNow.checks.filter(function (c) { return !c.ok; })[0];
+            if (firstBad) jumpToLpCheck(firstBad.key);
+            return;
+          }
+          downloadLetterPackJpg(Object.assign({}, lpDraft, { lp_id: lpEditId || 'PREVIEW' }));
+        });
         bindInp('lpRPhone', 'recip_phone');
         bindInp('lpTrack', 'tracking_no');
         bindInp('lpItem', 'item_desc');
@@ -3234,6 +4102,7 @@
 
         onId('btnLpResetForm', 'click', function () {
           lpEditId = '';
+          lpKanaManual = false; lpKanaHasKanji = false; lpActiveJumpKey = '';
           lpDraft = createEmptyLpDraft();
           loadLpDraft();
           saveLpDraft();
@@ -3242,6 +4111,7 @@
         });
         onId('btnLpCancelEdit', 'click', function () {
           lpEditId = '';
+          lpKanaManual = false; lpKanaHasKanji = false; lpActiveJumpKey = '';
           lpDraft = createEmptyLpDraft();
           loadLpDraft();
           saveLpDraft();
@@ -3251,7 +4121,12 @@
 
         var submitLp = function (printNow) {
           var vNow = validateLpDraftClient(lpDraft);
-          if (!vNow.allOk) { showToast('Lengkapi semua kolom wajib standar Japan Post dulu ya!'); return; }
+          if (!vNow.allOk) {
+            var fb = vNow.checks.filter(function (c) { return !c.ok; })[0];
+            if (fb) jumpToLpCheck(fb.key);
+            else showToast('Lengkapi semua kolom wajib standar Japan Post dulu ya!');
+            return;
+          }
           var payload = {
             action: 'teamSaveLetterPack',
             member_name: selectedMember,
@@ -3262,6 +4137,7 @@
             .then(function (res) {
               var ord = res.order;
               lpEditId = '';
+              lpKanaManual = false; lpKanaHasKanji = false; lpActiveJumpKey = '';
               lpDraft = createEmptyLpDraft();
               try { localStorage.removeItem(LP_DRAFT_KEY); } catch (e) {}
               loadLpDraft();
@@ -3294,7 +4170,7 @@
         box.innerHTML =
           '<div class="panel-box">' +
             '<div class="panel-box-head with-body"><div><h3>' + (isStock ? 'Daftar Pengiriman Letter Pack Semua Sales' : 'Riwayat Label Letter Pack Saya') + ' (' + filtered.length + ')</h3><p>Cetak ulang label kapan saja tanpa memotong stok dua kali. Centang beberapa baris untuk Cetak Batch A4 (4 Label/Halaman).</p></div>' +
-            (selKeys.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-primary btn-sm" id="btnLpBatchPrint">🖨️ Cetak Batch A4 (' + selKeys.length + ' Label)</button><button type="button" class="btn-secondary btn-sm" id="btnLpClearSel">Batal Pilih</button></div>' : '') + '</div>' +
+            (selKeys.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-primary btn-sm" id="btnLpBatchPrint">🖨️ Cetak Batch (' + selKeys.length + ')</button><button type="button" class="btn-secondary btn-sm" id="btnLpBatchPdf" style="border-color:#FECACA;color:#B91C1C;background:#FEF2F2;">📄 Unduh Batch PDF (' + selKeys.length + ')</button><button type="button" class="btn-secondary btn-sm" id="btnLpClearSel">Batal Pilih</button></div>' : '') + '</div>' +
 
             '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
               '<div class="search-wrap" style="flex:1;min-width:200px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="search" id="lpSearchInp" class="search-input" value="' + escapeHtml(lpSearch) + '" placeholder="Cari penerima, kode pos, resi 12 digit, prefektur, sales..." /></div>' +
@@ -3318,6 +4194,8 @@
                   '<td><span class="pill ' + stCls + '">' + escapeHtml(o.status) + '</span><div style="font-size:.69rem;margin-top:3px;color:' + (o.stock_deducted ? 'var(--green-dark)' : 'var(--muted)') + ';">' + (o.stock_deducted ? '✓ Stok terpotong' : 'Belum potong stok') + '</div></td>' +
                   '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
                     '<button type="button" class="btn-primary btn-sm" data-lpprint="' + escapeHtml(o.lp_id) + '">🖨️ Cetak</button>' +
+                    '<button type="button" class="btn-secondary btn-sm" style="border-color:#FECACA;color:#B91C1C;background:#FEF2F2;" data-lppdf="' + escapeHtml(o.lp_id) + '" title="Unduh PDF">📄 PDF</button>' +
+                    '<button type="button" class="btn-secondary btn-sm" style="border-color:#BFDBFE;color:#1D4ED8;background:#EFF6FF;" data-lpjpg="' + escapeHtml(o.lp_id) + '" title="Unduh JPG">🖼️ JPG</button>' +
                     '<button type="button" class="btn-secondary btn-sm" data-lpupd="' + escapeHtml(o.lp_id) + '">Status/Resi</button>' +
                     (o.status !== 'Terkirim' ? '<button type="button" class="btn-secondary btn-sm" data-lpedit="' + escapeHtml(o.lp_id) + '">Edit</button>' : '') +
                   '</div></td>' +
@@ -3364,14 +4242,33 @@
         };
 
         onId('btnLpBatchPrint', 'click', function () { runPrintIds(selKeys, 'batch'); });
+        onId('btnLpBatchPdf', 'click', function () {
+          var batchOrders = selKeys.map(function (id) { return orderMap[id]; }).filter(Boolean);
+          downloadLetterPackPdf(batchOrders, 'batch');
+        });
         box.querySelectorAll('[data-lpprint]').forEach(function (b) {
           b.addEventListener('click', function () { runPrintIds([this.getAttribute('data-lpprint')], 'single'); });
+        });
+        box.querySelectorAll('[data-lppdf]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var o = orderMap[this.getAttribute('data-lppdf')];
+            if (o) downloadLetterPackPdf([o], 'single');
+          });
+        });
+        box.querySelectorAll('[data-lpjpg]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var o = orderMap[this.getAttribute('data-lpjpg')];
+            if (o) downloadLetterPackJpg(o);
+          });
         });
         box.querySelectorAll('[data-lpedit]').forEach(function (b) {
           b.addEventListener('click', function () {
             var o = orderMap[this.getAttribute('data-lpedit')];
             if (!o) return;
             lpEditId = o.lp_id;
+            lpKanaManual = !!String(o.recip_kana || '').trim();
+            lpKanaHasKanji = /[\u4E00-\u9FFF]/.test(String(o.recip_name || ''));
+            lpActiveJumpKey = '';
             lpDraft = Object.assign(createEmptyLpDraft(), o, { chkNoDanger: true, chkThickness: o.envelope_type === 'Biru' });
             saveLpDraft();
             lpSubTab = 'create';
