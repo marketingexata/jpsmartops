@@ -2,8 +2,16 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#D91E2A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="JPS Workspace" />
   <title>JPS Workspace</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="https://marketingexata.github.io/asetfoto/logojps.png" />
+  <link rel="apple-touch-icon" href="https://marketingexata.github.io/asetfoto/logojps.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -524,9 +532,52 @@
       .login-card { padding: 26px 18px 24px; }
       .member-pick-grid { gap: 9px; grid-auto-rows: minmax(62px, auto); }
     }
+    /* ===== PWA INSTALL & UPDATE UI ===== */
+    .pwa-install-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, #FEF2F2 100%);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--red-border); border-left: 5px solid var(--red);
+      border-radius: 15px; padding: 12px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    .pwa-install-banner.show { display: flex; }
+    .pwa-install-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 220px; }
+    .pwa-install-ico {
+      width: 38px; height: 38px; border-radius: 11px; background: var(--red); color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 6px 14px -6px rgba(217, 30, 42, 0.55);
+    }
+    .pwa-install-left h4 { font-size: 0.87rem; font-weight: 800; color: var(--text); margin-bottom: 1px; }
+    .pwa-install-left p { font-size: 0.76rem; color: var(--muted); }
+    .pwa-install-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pwa-sb-btn {
+      display: none; width: 100%; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 12px; margin-bottom: 8px; border-radius: 11px;
+      border: 1.5px solid var(--red-border); background: var(--red-soft); color: var(--red-dark);
+      font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: var(--ease);
+    }
+    .pwa-sb-btn.show { display: inline-flex; }
+    .pwa-sb-btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
+    .pwa-login-btn {
+      display: none; width: 100%; align-items: center; justify-content: center; gap: 7px;
+      margin-top: 16px; padding: 10px 14px; border-radius: 12px;
+      border: 1.5px dashed var(--red-border); background: var(--red-soft); color: var(--red-dark);
+      font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: var(--ease);
+    }
+    .pwa-login-btn.show { display: inline-flex; }
+    .pwa-login-btn:hover { border-style: solid; background: var(--red); border-color: var(--red); color: #fff; }
+    .pwa-update-bar {
+      display: none; position: fixed; bottom: 18px; right: 18px; z-index: 2500;
+      max-width: calc(100vw - 36px); align-items: center; gap: 10px; flex-wrap: wrap;
+      background: #0F172A; color: #fff; padding: 11px 15px; border-radius: 14px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.3); font-size: 0.8rem; font-weight: 600;
+    }
+    .pwa-update-bar.show { display: flex; }
+    .pwa-steps-ol { padding-left: 19px; font-size: 0.84rem; color: var(--text); display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+
     @media print {
       body { background: #fff; color: #000; font-size: 10.5pt; }
-      #loaderOverlay, #loginView, #appShell, .modal-backdrop, .toast, .tour-blocker, .tour-spotlight, .tour-tooltip { display: none !important; }
+      #loaderOverlay, #loginView, #appShell, .modal-backdrop, .toast, .tour-blocker, .tour-spotlight, .tour-tooltip, #pwaInstallBanner, #pwaUpdateBar { display: none !important; }
       #printSheet { display: block !important; }
       .p-header { border-bottom: 2px solid #D91E2A; padding-bottom: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
       .p-header h1 { font-size: 17pt; color: #D91E2A; }
@@ -563,6 +614,7 @@
       <div id="loginLogoFb" class="login-logo-fb">JPS</div>
       <h1>Masuk Sebagai</h1>
       <div class="member-pick-grid" id="memberPickList"></div>
+      <button type="button" class="pwa-login-btn" id="btnPwaInstallLogin">📲 Pasang JPS Workspace sebagai Aplikasi</button>
     </div>
   </section>
 
@@ -662,6 +714,10 @@
         </div>
 
         <div class="sb-footer">
+          <button type="button" class="pwa-sb-btn" id="btnPwaInstallSb">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Install Aplikasi</span>
+          </button>
           <div class="sb-user-row">
             <div><strong id="sbUserName">-</strong><span>Aktif saat ini</span></div>
             <button type="button" class="sb-switch-btn" id="btnSwitchUserSb">Ganti</button>
@@ -671,6 +727,21 @@
 
       <!-- KONTEN KANAN -->
       <main class="ws-main">
+        <div id="pwaInstallBanner" class="pwa-install-banner" role="region" aria-label="Pasang Aplikasi">
+          <div class="pwa-install-left">
+            <div class="pwa-install-ico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </div>
+            <div>
+              <h4>Pasang JPS Workspace di Perangkatmu</h4>
+              <p id="pwaBannerDesc">Akses 1-klik seperti aplikasi dari Layar Utama HP atau Desktop &amp; lebih cepat dibuka.</p>
+            </div>
+          </div>
+          <div class="pwa-install-actions">
+            <button type="button" class="btn-primary btn-sm" id="btnPwaInstallBanner">📲 Install Aplikasi</button>
+            <button type="button" class="btn-secondary btn-sm" id="btnPwaDismissBanner">Nanti</button>
+          </div>
+        </div>
         <div id="wsBannerWrap"></div>
 
         <!-- 2 BAR PENCAPAIAN BULAN INI -->
@@ -754,7 +825,21 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop" id="pwaHelpModal">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head"><h3 id="pwaHelpTitle">Pasang JPS Workspace di Layar Utama</h3><button type="button" class="modal-close" data-close="pwaHelpModal">✕</button></div>
+      <div class="modal-body" id="pwaHelpBody"></div>
+      <div class="modal-foot"><button type="button" class="btn-primary btn-sm" data-close="pwaHelpModal">Mengerti</button></div>
+    </div>
+  </div>
+
+  <div class="pwa-update-bar" id="pwaUpdateBar" role="status" aria-live="polite">
+    <span>✨ Versi terbaru JPS Workspace tersedia.</span>
+    <button type="button" class="btn-primary btn-sm" id="btnPwaReload">Muat Ulang</button>
+    <button type="button" class="btn-secondary btn-sm" id="btnPwaCloseUpd" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);">Tutup</button>
+  </div>
+
+    <div class="toast" id="toast"></div>
 
   <script>
     (function () {
@@ -3969,7 +4054,168 @@
       document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeModal(this.getAttribute('data-close')); }); });
       // Popup hanya ditutup via tombol X / tombol aksi (klik di luar popup tidak menutup modal)
 
-      fetchAllData(false);
+      /* ===== PWA: MANIFEST, SERVICE WORKER (./sw.js) & INSTALL APP ===== */
+      var PWA_DISMISS_KEY = 'jps_pwa_banner_dismiss_v1';
+      var deferredInstallPrompt = null;
+      var waitingSwWorker = null;
+      var swReloading = false;
+
+      function isPwaStandalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true ||
+          document.referrer.indexOf('android-app://') === 0;
+      }
+
+      function isIosSafari() {
+        var ua = window.navigator.userAgent || '';
+        var iOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var webkit = /WebKit/i.test(ua);
+        return iOS && webkit && !/CriOS|FxiOS|OPiOS|EdgiOS/i.test(ua);
+      }
+
+      function isBannerDismissedRecently() {
+        try {
+          var ts = Number(localStorage.getItem(PWA_DISMISS_KEY) || 0);
+          return ts > 0 && (Date.now() - ts) < (7 * 24 * 60 * 60 * 1000);
+        } catch (e) { return false; }
+      }
+
+      function refreshPwaInstallUi() {
+        var standalone = isPwaStandalone();
+        var ios = isIosSafari();
+        var canShow = !standalone && (!!deferredInstallPrompt || ios);
+        var showBanner = canShow && !isBannerDismissedRecently();
+
+        var bn = byId('pwaInstallBanner');
+        var sbBtn = byId('btnPwaInstallSb');
+        var lgBtn = byId('btnPwaInstallLogin');
+        var desc = byId('pwaBannerDesc');
+
+        if (desc && ios && !deferredInstallPrompt) {
+          desc.textContent = 'Di iPhone/iPad: klik tombol di kanan untuk melihat 3 langkah cepat simpan ke Layar Utama.';
+        }
+        if (bn) bn.classList.toggle('show', showBanner);
+        if (sbBtn) sbBtn.classList.toggle('show', canShow);
+        if (lgBtn) lgBtn.classList.toggle('show', canShow);
+      }
+
+      function triggerPwaInstall() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') {
+              showToast('JPS Workspace sedang dipasang di perangkatmu ✓');
+            }
+            deferredInstallPrompt = null;
+            refreshPwaInstallUi();
+          }).catch(function () {
+            deferredInstallPrompt = null;
+            refreshPwaInstallUi();
+          });
+          return;
+        }
+        var titleEl = byId('pwaHelpTitle');
+        var bodyEl = byId('pwaHelpBody');
+        if (isIosSafari()) {
+          if (titleEl) titleEl.textContent = 'Pasang di iPhone / iPad (Safari)';
+          if (bodyEl) {
+            bodyEl.innerHTML =
+              '<p style="font-size:.82rem;color:var(--muted);">Ikuti 3 langkah berikut agar <strong>JPS Workspace</strong> muncul seperti aplikasi di Layar Utama:</p>' +
+              '<ol class="pwa-steps-ol">' +
+                '<li>Ketuk tombol <strong>Bagikan (Share)</strong> <span style="font-weight:800;">⬆️</span> di bagian bawah layar Safari.</li>' +
+                '<li>Geser ke bawah lalu pilih <strong>Tambahkan ke Layar Utama</strong> (<em>Add to Home Screen</em>).</li>' +
+                '<li>Ketuk <strong>Tambah</strong> (<em>Add</em>) di pojok kanan atas.</li>' +
+              '</ol>';
+          }
+        } else {
+          if (titleEl) titleEl.textContent = 'Pasang JPS Workspace sebagai Aplikasi';
+          if (bodyEl) {
+            bodyEl.innerHTML =
+              '<p style="font-size:.82rem;color:var(--muted);">Jika jendela instalasi belum muncul otomatis, kamu bisa memasangnya lewat menu browser:</p>' +
+              '<ol class="pwa-steps-ol">' +
+                '<li>Buka menu browser (ikon <strong>⋮</strong> di kanan atas Chrome/Edge).</li>' +
+                '<li>Pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke Layar Utama</strong>.</li>' +
+                '<li>Konfirmasi <strong>Instal</strong>.</li>' +
+              '</ol>';
+          }
+        }
+        openModal('pwaHelpModal');
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        refreshPwaInstallUi();
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        refreshPwaInstallUi();
+        showToast('JPS Workspace berhasil terpasang ✓');
+      });
+
+      onId('btnPwaInstallBanner', 'click', triggerPwaInstall);
+      onId('btnPwaInstallSb', 'click', function () { closeDrawer(); triggerPwaInstall(); });
+      onId('btnPwaInstallLogin', 'click', triggerPwaInstall);
+      onId('btnPwaDismissBanner', 'click', function () {
+        try { localStorage.setItem(PWA_DISMISS_KEY, String(Date.now())); } catch (e) {}
+        var bn = byId('pwaInstallBanner');
+        if (bn) bn.classList.remove('show');
+      });
+      onId('btnPwaCloseUpd', 'click', function () {
+        var bar = byId('pwaUpdateBar');
+        if (bar) bar.classList.remove('show');
+      });
+      onId('btnPwaReload', 'click', function () {
+        if (waitingSwWorker) {
+          try { waitingSwWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { window.location.reload(); }
+          setTimeout(function () { if (!swReloading) window.location.reload(); }, 600);
+        } else {
+          window.location.reload();
+        }
+      });
+
+      function registerJpsServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        var isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!isSecure) return;
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then(function (reg) {
+              function notifyUpdate(worker) {
+                if (!worker) return;
+                waitingSwWorker = worker;
+                var bar = byId('pwaUpdateBar');
+                if (bar) bar.classList.add('show');
+              }
+              if (reg.waiting && navigator.serviceWorker.controller) {
+                notifyUpdate(reg.waiting);
+              }
+              reg.addEventListener('updatefound', function () {
+                var nw = reg.installing;
+                if (!nw) return;
+                nw.addEventListener('statechange', function () {
+                  if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                    notifyUpdate(nw);
+                  }
+                });
+              });
+            })
+            .catch(function (err) {
+              if (window.console && console.warn) console.warn('SW register failed:', err);
+            });
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (swReloading) return;
+            swReloading = true;
+            window.location.reload();
+          });
+        });
+      }
+
+      refreshPwaInstallUi();
+      registerJpsServiceWorker();
+
+            fetchAllData(false);
     })();
   </script>
 </body>
