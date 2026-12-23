@@ -1,109 +1,140 @@
-/**
- * JPS Workspace - Service Worker Auto-Update (Khusus index.html)
- * Ubah APP_VERSION setiap kali push update index.html ke GitHub Pages
- * agar perangkat tim langsung mendeteksi versi baru & reload otomatis.
- */
-const APP_VERSION = 'v2.15.6';
-const CACHE_NAME = 'jps-workspace-' + APP_VERSION;
-
-// File inti yang dicadangkan (fallback jika sinyal terputus)
-const CORE_ASSETS = [
+/* ============================================================================
+ * JPS Workspace Service Worker (Network-First + Auto-Purge Cache Lama)
+ * Naikkan CACHE_VERSION setiap kali ingin memaksa pembaruan di semua perangkat.
+ * ============================================================================ */
+const CACHE_VERSION = 'jps-ws-v2.22.1';
+const SHELL_CACHE = CACHE_VERSION;
+const SHELL_FILES = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
-// Halaman & API yang TIDAK BOLEH disentuh/dicache Service Worker
-const BYPASS_PATTERNS = [
-  'script.google.com',
-  'script.googleusercontent.com',
-  'admin.html',
-  'lpk.html',
-  'bd.html',
-  'kartuqr.html',
-  'kartu_qr.html',
-  'onboarding.html'
-];
-
+// 1. INSTALL: Ambil versi terbaru langsung dari jaringan (tanpa cache HTTP lama)
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS.map((url) => new Request(url, { cache: 'no-store' }))))
-      .catch(() => {})
+    caches.open(SHELL_CACHE)
+      .then((cache) =>
+        Promise.all(
+          SHELL_FILES.map((url) =>
+            fetch(new Request(url, { cache: 'reload' }))
+              .then((res) => {
+                if (res && res.ok) return cache.put(url, res.clone());
+              })
+              .catch(() => null)
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
 
+// 2. ACTIVATE: Hapus seluruh cache versi lama & langsung ambil alih webapp terinstal
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(
-        keys
-          .filter((key) => key.startsWith('jps-workspace-') && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      ))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== SHELL_CACHE)
+            .map((key) => caches.delete(key))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
+// 3. MESSAGE: Tetap dukung tombol "Muat Ulang" dari bar notifikasi update
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
+// 4. FETCH:
+//    - Request non-GET & API Google Apps Script -> SELALU langsung ke jaringan (jangan pernah di-cache)
+//    - Halaman HTML / navigasi (index.html, dll.) -> Network-First (cache: 'no-cache'), fallback cache saat offline
+//    - Aset statis lain (font/gambar/ikon) -> Stale-While-Revalidate
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  const url = req.url;
-  if (BYPASS_PATTERNS.some((p) => url.includes(p))) return;
-
-  let reqUrl;
+  let url;
   try {
-    reqUrl = new URL(url);
+    url = new URL(req.url);
   } catch (e) {
     return;
   }
 
-  // Biarkan semua halaman .html lain (selain index.html) lewat langsung ke jaringan
-  const path = reqUrl.pathname;
-  if (reqUrl.origin === self.location.origin && path.endsWith('.html') && !path.endsWith('/index.html')) {
+  // Jangan pernah cache panggilan API Apps Script atau chrome-extension
+  if (
+    url.protocol !== 'http:' && url.protocol !== 'https:'
+  ) {
+    return;
+  }
+  if (
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('script.googleusercontent.com')
+  ) {
     return;
   }
 
-  const isIndexNav =
-    reqUrl.origin === self.location.origin &&
-    (path.endsWith('/') || path.endsWith('/index.html'));
+  const isNavigation =
+    req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').includes('text/html') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/');
 
-  // Khusus index.html: Network-First tanpa HTTP cache agar update langsung tampil
-  if (isIndexNav) {
+  // HTML & Navigasi: Utamakan versi terbaru dari internet (Network-First)
+  if (isNavigation && url.origin === self.location.origin) {
     event.respondWith(
-      fetch(new Request(req.url, { cache: 'no-store' }))
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+      fetch(new Request(req, { cache: 'no-cache' }))
+        .then((networkRes) => {
+          if (networkRes && networkRes.ok) {
+            const copy = networkRes.clone();
+            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
           }
-          return res;
+          return networkRes;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() =>
+          caches.match(req).then((cached) => cached || caches.match('./index.html'))
+        )
     );
     return;
   }
 
-  // Aset pendukung (manifest/ikon) pada origin yang sama: Network-First dengan fallback cache
-  if (reqUrl.origin === self.location.origin) {
+  // Manifest: selalu cek terbaru dulu
+  if (url.origin === self.location.origin && url.pathname.endsWith('manifest.json')) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+      fetch(new Request(req, { cache: 'no-cache' }))
+        .then((networkRes) => {
+          if (networkRes && networkRes.ok) {
+            const copy = networkRes.clone();
+            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
           }
-          return res;
+          return networkRes;
         })
         .catch(() => caches.match(req))
     );
+    return;
   }
+
+  // Aset statis (font, logo, CSS, JS): tampilkan cepat & perbarui di latar belakang
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
+        .then((networkRes) => {
+          if (networkRes && (networkRes.ok || networkRes.type === 'opaque')) {
+            const copy = networkRes.clone();
+            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return networkRes;
+        })
+        .catch(() => cached);
+
+      return cached || networkFetch;
+    })
+  );
 });
