@@ -3,7 +3,7 @@
  * Ubah APP_VERSION setiap kali push update index.html ke GitHub Pages
  * agar perangkat tim langsung mendeteksi versi baru & reload otomatis.
  */
-const APP_VERSION = 'v2.15.3';
+const APP_VERSION = 'v2.15.4';
 const CACHE_NAME = 'jps-workspace-' + APP_VERSION;
 
 // File inti yang dicadangkan (fallback jika sinyal terputus)
