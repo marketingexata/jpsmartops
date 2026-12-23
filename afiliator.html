@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#D91E2A" />
+  <meta name="robots" content="noindex" />
+  <title>Dashboard Afiliator — JP Smart SIM</title>
+  <link rel="icon" href="https://marketingexata.github.io/asetfoto/logojps.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D91E2A; --red-dark: #B51621; --red-soft: #FEF2F2; --red-border: #FECACA;
+      --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+      --green: #16A34A; --green-dark: #15803D; --green-soft: #F0FDF4; --green-border: #BBF7D0;
+      --blue: #2563EB; --blue-soft: #EFF6FF; --blue-border: #BFDBFE;
+      --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
+      --side-w: 262px; --ease: .22s cubic-bezier(.22,1,.36,1);
+      --shadow-sm: 0 2px 6px rgba(15,23,42,.05);
+      --shadow-md: 0 14px 32px -12px rgba(15,23,42,.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, #FEF2F2 0%, #F8FAFC 46%, #FFFFFF 100%);
+      color: var(--text); font-size: 15px; line-height: 1.56;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    body.lock { overflow: hidden; }
+    [hidden] { display: none !important; }
+    .ic { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* ===== LOADER PERSENTASE ===== */
+    #loaderOverlay {
+      position: fixed; inset: 0; background: rgba(255,255,255,.95); backdrop-filter: blur(5px); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity .24s ease, visibility .24s ease;
+    }
+    #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ring-wrap { position: relative; width: 108px; height: 108px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 7; }
+    .ring-progress { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 295.31; stroke-dashoffset: 295.31; transition: stroke-dashoffset .2s ease; }
+    .ring-percent { position: absolute; font-size: 1.25rem; font-weight: 800; }
+    .loader-title { font-size: .94rem; font-weight: 800; margin-bottom: 2px; }
+    .loader-status { font-size: .8rem; color: var(--muted); }
+
+    /* ===== LOGIN GATE ===== */
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 24px; padding: 30px 25px 25px; box-shadow: 0 22px 50px -18px rgba(15,23,42,.15);
+    }
+    .login-logo { display: block; height: 42px; width: auto; object-fit: contain; margin: 0 auto 14px; }
+    .login-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 99px;
+      background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border);
+      font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    }
+    .login-head { text-align: center; margin-bottom: 18px; }
+    .login-head h1 { font-size: 1.36rem; font-weight: 800; margin: 8px 0 4px; }
+    .login-head p { font-size: .82rem; color: var(--muted); }
+
+    /* ===== FORM ELEMENTS ===== */
+    label.fl { display: block; font-size: .8rem; font-weight: 700; margin: 12px 0 5px; color: var(--text); }
+    label.fl:first-child { margin-top: 0; }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface); font-family: inherit; font-size: .88rem; color: var(--text); outline: none; transition: var(--ease);
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--red); box-shadow: 0 0 0 4px rgba(217,30,42,.09); }
+    input[readonly] { background: var(--bg); font-weight: 700; color: var(--text); }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 48px; }
+    .eye-btn {
+      position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px;
+      border-radius: 10px; border: none; background: transparent; color: var(--muted);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .eye-btn:hover { background: var(--red-soft); color: var(--red); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 18px; border-radius: 12px; border: none; background: var(--red); color: #fff;
+      font-family: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 20px -8px rgba(217,30,42,.45); text-decoration: none; transition: var(--ease);
+    }
+    .btn:hover:not(:disabled) { background: var(--red-dark); transform: translateY(-1px); }
+    .btn:disabled { opacity: .52; cursor: wait; box-shadow: none; }
+    .btn.secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); box-shadow: none; }
+    .btn.secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .btn.green { background: var(--green); box-shadow: 0 10px 20px -8px rgba(22,163,74,.45); }
+    .btn.green:hover { background: var(--green-dark); }
+    .btn.sm { padding: 7px 12px; font-size: .78rem; border-radius: 9px; }
+    .btn.full { width: 100%; margin-top: 14px; }
+    .link-btn {
+      display: block; width: 100%; background: none; border: none; color: var(--red);
+      padding: 10px 0 0; margin-top: 6px; font-family: inherit; font-size: .82rem; font-weight: 700;
+      text-decoration: underline; cursor: pointer; text-align: center;
+    }
+
+    /* ===== SHELL: SIDEBAR DESKTOP, RIGHT DRAWER MOBILE ===== */
+    .side {
+      position: fixed; z-index: 60; top: 0; bottom: 0; right: 0; width: min(84vw, 310px);
+      background: var(--surface); border-left: 1px solid var(--border);
+      border-radius: 22px 0 0 22px; box-shadow: -12px 0 36px rgba(15,23,42,.22);
+      transform: translateX(100%); transition: transform .26s ease;
+      display: flex; flex-direction: column; padding: 18px 14px; overflow-y: auto;
+    }
+    .side.open { transform: none; }
+    .scrim { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.45); }
+    .side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { height: 34px; width: auto; object-fit: contain; display: block; }
+    .brand b { display: block; font-size: .92rem; line-height: 1.2; }
+    .brand small { color: var(--muted); font-size: .74rem; font-weight: 600; }
+    .who { margin-top: 14px; padding: 11px 13px; border-radius: 14px; background: var(--red-soft); border: 1px solid var(--red-border); }
+    .who b { display: block; font-size: .9rem; color: var(--red-dark); overflow-wrap: anywhere; }
+    .who span { font-size: .78rem; color: var(--muted); font-weight: 700; }
+    .nav { display: flex; flex-direction: column; gap: 4px; margin: 14px 0; }
+    .nav button {
+      display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+      padding: 11px 13px; border-radius: 13px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-family: inherit; font-size: .86rem; font-weight: 700;
+      cursor: pointer; transition: var(--ease);
+    }
+    .nav button:hover { background: var(--bg); color: var(--text); }
+    .nav button[aria-current="page"] { background: var(--red); color: #fff; box-shadow: 0 8px 18px -6px rgba(217,30,42,.45); }
+    .side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    .top {
+      position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .top-logo { height: 28px; width: auto; object-fit: contain; }
+    .top h1 { font-size: 1.15rem; font-weight: 800; }
+    .iconbtn {
+      width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer;
+    }
+    .iconbtn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+    .content { padding: 18px 16px 64px; max-width: 980px; margin: 0 auto; }
+
+    @media (min-width: 900px) {
+      .side {
+        transform: none; right: auto; left: 16px; top: 16px; bottom: 16px;
+        width: var(--side-w); border-radius: 22px; border: 1px solid var(--border);
+        box-shadow: var(--shadow-md); z-index: 20;
+      }
+      .main { margin-left: calc(var(--side-w) + 32px); }
+      .burger, .closeside, .top-logo { display: none; }
+      .scrim { display: none !important; }
+      .top { padding: 15px 24px; }
+      .content { padding: 20px 24px 64px; }
+    }
+
+    /* ===== CARDS, BANNERS, KPI, CHART, TABLE ===== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px 22px; margin-bottom: 15px; box-shadow: var(--shadow-sm);
+    }
+    .card h2 { font-size: 1.04rem; font-weight: 800; margin-bottom: 10px; }
+    .banner {
+      border-radius: 15px; padding: 13px 16px; margin-bottom: 12px; font-size: .85rem; font-weight: 600;
+      background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff;
+    }
+    .banner b { color: #FDE047; }
+    .banner.info { background: var(--amber-soft); color: #78350F; border: 1px solid var(--amber-border); border-left: 5px solid var(--amber); }
+    .banner.red { background: var(--red-soft); color: #7F1D1D; border: 1px solid var(--red-border); border-left: 5px solid var(--red); }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row input { flex: 1; }
+    .meta { color: var(--muted); font-size: .82rem; }
+    .msg { margin-top: 10px; font-size: .82rem; font-weight: 700; padding: 10px 13px; border-radius: 12px; }
+    .msg.bad { background: var(--red-soft); color: var(--red-dark); border: 1px solid var(--red-border); }
+    .msg.good { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+    .kpi {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 15px;
+      padding: 13px 10px; text-align: center;
+    }
+    .kpi.hi { background: var(--green-soft); border-color: var(--green-border); }
+    .kpi b { display: block; font-size: 1.32rem; font-weight: 800; line-height: 1.25; color: var(--text); }
+    .kpi.hi b { color: var(--green-dark); }
+    .kpi span { font-size: .75rem; color: var(--muted); font-weight: 700; }
+
+    .qr-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+    .qr-wrap img { width: 152px; height: auto; border-radius: 14px; border: 1.5px solid var(--border); background: #fff; box-shadow: var(--shadow-sm); }
+
+    .chart { display: flex; align-items: flex-end; gap: 6px; height: 132px; overflow-x: auto; padding-top: 10px; border-bottom: 1px solid var(--border); }
+    .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 36px; height: 100%; }
+    .col-bars { display: flex; align-items: flex-end; gap: 3px; height: 100%; }
+    .col i { width: 12px; border-radius: 4px 4px 0 0; min-height: 2px; display: block; }
+    .col small { font-size: .68rem; color: var(--muted); margin-top: 5px; font-weight: 700; }
+    .legend { font-size: .78rem; color: var(--muted); margin-top: 8px; display: flex; gap: 14px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+
+    .scroll { overflow-x: auto; max-height: 360px; }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th { text-align: left; padding: 9px 8px; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1.5px solid var(--border); background: #FCFDFE; white-space: nowrap; }
+    td { padding: 9px 8px; border-bottom: 1px solid #F1F5F9; white-space: nowrap; }
+
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 800; background: var(--amber-soft); color: #92400E; }
+    .badge.ok { background: var(--green-soft); color: var(--green-dark); }
+    .badge.red { background: var(--red-soft); color: var(--red-dark); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+    .steps { display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0 10px; }
+    .step { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .85rem; color: var(--muted); }
+    .step i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #E2E8F0; color: var(--muted); font-style: normal; font-size: .8rem; }
+    .step.done { color: var(--green-dark); } .step.done i { background: var(--green); color: #fff; }
+    .step.cur { color: var(--red); } .step.cur i { background: var(--red); color: #fff; }
+    .bar { height: 9px; border-radius: 99px; background: #E2E8F0; overflow: hidden; margin: 4px 0 12px; }
+    .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #EF4444, #D91E2A); transition: width .35s ease; }
+
+    .caption {
+      white-space: pre-wrap; background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 14px; margin: 10px 0 12px; font-size: .86rem; line-height: 1.6;
+    }
+    ul.rules { padding-left: 20px; font-size: .85rem; color: var(--text); }
+    ul.rules li { margin: 6px 0; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: .82rem; font-weight: 700; opacity: 0; pointer-events: none; z-index: 3000; transition: all .24s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER PERSENTASE -->
+  <div id="loaderOverlay" class="hidden" role="status" aria-live="polite">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="47"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
+      </svg>
+      <div class="ring-percent" id="ringPercent">0%</div>
+    </div>
+    <div class="loader-title" id="loaderTitle">Memuat Dashboard Afiliator</div>
+    <div class="loader-status" id="loaderStatus">Menghubungkan ke server JP Smart...</div>
+  </div>
+
+  <!-- LOGIN -->
+  <main id="login" class="login-wrap">
+    <section class="login-card">
+      <div class="login-head">
+        <img class="login-logo" src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JP Smart SIM" onerror="this.style.display='none'" />
+        <span class="login-badge">JP Smart SIM • Afiliator</span>
+        <h1>Dashboard Afiliator</h1>
+        <p>Pantau pendaftar referral, komisi siap cair, setor konten, dan ambil link &amp; QR kamu.</p>
+      </div>
+
+      <div id="loginForm">
+        <label class="fl" for="kode">Kode Referral</label>
+        <input id="kode" type="text" autocapitalize="characters" maxlength="20" autocomplete="username" placeholder="Contoh: JPS88" />
+        <label class="fl" for="pin">PIN (6 Digit)</label>
+        <div class="pw-wrap">
+          <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••" />
+          <button type="button" id="pinEye" class="eye-btn" aria-label="Tampilkan PIN">
+            <svg class="eye-on ic" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off ic" viewBox="0 0 24 24" hidden><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.4 10.4 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+          </button>
+        </div>
+        <p id="loginMsg" class="msg bad" role="alert" hidden></p>
+        <button id="loginBtn" class="btn full">Masuk Dashboard</button>
+        <button type="button" id="forgotLink" class="link-btn">Lupa PIN?</button>
+      </div>
+
+      <div id="forgot" hidden>
+        <h2 style="font-size:1.05rem;margin-bottom:6px;">Reset PIN via Email</h2>
+        <p class="meta" style="margin-bottom:10px;">Masukkan kode referral dan email yang sudah didaftarkan. PIN sementara baru akan dikirim ke email tersebut.</p>
+        <label class="fl" for="fKode">Kode Referral</label>
+        <input id="fKode" type="text" autocapitalize="characters" maxlength="20" />
+        <label class="fl" for="fEmail">Email Terdaftar</label>
+        <input id="fEmail" type="email" autocomplete="email" maxlength="120" />
+        <p id="fMsg" class="msg" role="status" hidden></p>
+        <button id="fBtn" class="btn full">Kirim PIN Baru</button>
+        <button type="button" id="fBack" class="btn secondary full">Kembali ke Login</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- APP SHELL -->
+  <div id="app" hidden>
+    <aside id="side" class="side" aria-label="Menu Afiliator">
+      <div class="side-head">
+        <div class="brand">
+          <img class="brand-logo" src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" onerror="this.style.display='none'" />
+          <div><b>JP Smart SIM</b><small>Portal Afiliator</small></div>
+        </div>
+        <button id="closeSide" class="iconbtn closeside" aria-label="Tutup menu">✕</button>
+      </div>
+      <div class="who">
+        <b id="hNama">-</b>
+        <span id="hSub">Kode -</span>
+      </div>
+      <nav class="nav" aria-label="Navigasi">
+        <button data-view="ringkasan" data-title="Ringkasan">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Ringkasan</span>
+        </button>
+        <button data-view="penerima" data-title="Pendaftar &amp; Grafik">
+          <svg class="ic" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Pendaftar</span>
+        </button>
+        <button data-view="tugas" data-title="Tugas &amp; Konten">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Tugas</span>
+        </button>
+        <button data-view="materi" data-title="Materi &amp; Caption">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Materi</span>
+        </button>
+        <button data-view="akun" data-title="Akun &amp; Keamanan">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Akun</span>
+        </button>
+      </nav>
+      <div class="side-foot">
+        <button id="btnRefresh" class="btn secondary full" style="margin-top:0;margin-bottom:8px;">↻ Segarkan Data</button>
+        <button id="logout" class="btn secondary full" style="margin-top:0;">Keluar</button>
+      </div>
+    </aside>
+    <div id="scrim" class="scrim" hidden></div>
+
+    <div class="main">
+      <header class="top">
+        <div class="top-left">
+          <img class="top-logo" src="https://marketingexata.github.io/asetfoto/logojps.png" alt="JPS" onerror="this.style.display='none'" />
+          <h1 id="pageTitle">Ringkasan</h1>
+        </div>
+        <button id="burger" class="iconbtn burger" aria-label="Buka menu" aria-expanded="false">
+          <svg class="ic" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </header>
+
+      <div class="content">
+        <div id="banner" class="banner">Program Afiliator Resmi <b>JP Smart SIM (NTT Docomo)</b> — Bagikan link/QR kamu &amp; dapatkan komisi dari setiap pesanan lunas.</div>
+        <div id="news" class="banner info" hidden></div>
+        <div id="acctBanner" class="banner red" hidden>
+          <span id="acctTxt"></span>
+          <button type="button" id="acctGo" class="btn sm" style="margin-left:8px;">Atur Sekarang</button>
+        </div>
+
+        <!-- VIEW 1: RINGKASAN -->
+        <div data-view-pane="ringkasan" hidden>
+          <div class="card">
+            <h2>🔗 Link &amp; QR Referral Kamu</h2>
+            <label class="fl" for="link">Link Order Khusus Audiensmu</label>
+            <div class="row">
+              <input id="link" readonly />
+              <button type="button" id="copyLink" class="btn sm">Salin</button>
+            </div>
+            <p class="meta" style="margin-top:6px;">Kode <strong id="kodeTxt" style="color:var(--red);"></strong> otomatis terkunci saat audiens membuka link ini, dan pendaftar langsung masuk ke tim Sales JP Smart.</p>
+            <div class="qr-wrap">
+              <div id="qrBox"></div>
+              <div>
+                <a id="qrDl" class="btn sm" hidden download>⬇ Unduh QR (PNG)</a>
+                <p class="meta" style="margin-top:8px;max-width:340px;">Tempel QR ini di Story, Reels, TikTok, atau brosur. Jika di HP tidak langsung terunduh, tekan lama gambar QR lalu pilih <strong>Simpan Gambar</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>📊 Ringkasan Hasil &amp; Komisi</h2>
+            <div class="kpi-grid">
+              <div class="kpi"><b id="kDaftar">0</b><span>Total Pendaftar</span></div>
+              <div class="kpi hi"><b id="kLunas">0</b><span>Lunas / Sah</span></div>
+              <div class="kpi"><b id="kProses">0</b><span>Sedang Diproses</span></div>
+              <div class="kpi hi"><b id="kKomisi">Rp 0</b><span>Komisi Terhitung</span></div>
+            </div>
+            <p class="meta" id="detail"></p>
+            <p class="meta" id="bayar" style="margin-top:4px;"></p>
+          </div>
+
+          <div class="card">
+            <h2>💸 Riwayat Pencairan Komisi</h2>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Tanggal</th><th>ID Payout</th><th>Pesanan</th><th>Total Cair</th><th>Metode / Catatan</th></tr></thead>
+                <tbody id="payoutBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: PENDAFTAR -->
+        <div data-view-pane="penerima" hidden>
+          <div class="card">
+            <h2>📈 Aktivitas 14 Hari Terakhir</h2>
+            <div id="chart" class="chart"></div>
+            <div class="legend">
+              <span><i class="dot" style="background:var(--red);"></i>Daftar</span>
+              <span><i class="dot" style="background:var(--green);"></i>Lunas / Sah</span>
+            </div>
+          </div>
+          <div class="card">
+            <h2>👥 Pendaftar dari Kodemu</h2>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Inisial</th><th>Pilihan Kartu</th><th>Status</th></tr></thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+            <p class="meta" style="margin-top:8px;">Nama lengkap dan nomor WhatsApp pembeli disamarkan menjadi inisial demi privasi pelanggan.</p>
+          </div>
+        </div>
+
+        <!-- VIEW 3: TUGAS -->
+        <div data-view-pane="tugas" hidden>
+          <div class="card">
+            <h2>✅ Progres Tugas Afiliator</h2>
+            <div id="stepper" class="steps"></div>
+            <div class="bar"><i id="stepBar" style="width:0"></i></div>
+            <p class="meta" id="funnel"></p>
+
+            <label class="fl" for="rek" style="margin-top:16px;">Rekening Pencairan Komisi <span class="meta" id="rekNow"></span></label>
+            <input id="rek" type="text" maxlength="200" placeholder="Contoh: BCA 1234567890 a.n Budi Santoso" />
+            <button type="button" id="rekBtn" class="btn full">Simpan Rekening</button>
+
+            <label class="fl" for="kFormat" style="margin-top:20px;">Setor Link Konten yang Sudah Tayang</label>
+            <select id="kFormat">
+              <option>Video (Reels / TikTok / YouTube)</option>
+              <option>Story</option>
+              <option>Post / Feed</option>
+              <option>Lainnya</option>
+            </select>
+            <input id="kLink" type="url" placeholder="https://..." style="margin-top:8px;" />
+            <button type="button" id="kBtn" class="btn green full">Kirim Link Konten</button>
+            <p id="tMsg" class="msg" role="status" hidden></p>
+
+            <div style="margin-top:16px;">
+              <strong style="font-size:.84rem;">Riwayat Link Konten Terkirim:</strong>
+              <div id="kList" class="meta" style="margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: MATERI -->
+        <div data-view-pane="materi" hidden>
+          <div class="card">
+            <h2>📝 Teks Caption Siap Pakai</h2>
+            <p class="meta">Kode referral dan link order kamu sudah otomatis terisi di bawah ini:</p>
+            <div id="caption" class="caption"></div>
+            <button type="button" id="copyCap" class="btn sm">📋 Salin Teks Caption</button>
+            <p id="brief" class="meta" style="margin-top:14px;"></p>
+          </div>
+          <div class="card">
+            <h2>📌 Aturan Penting Program Afiliator</h2>
+            <ul class="rules" id="rules"></ul>
+            <p class="meta" id="pic" style="margin-top:12px;"></p>
+          </div>
+        </div>
+
+        <!-- VIEW 5: AKUN -->
+        <div data-view-pane="akun" hidden>
+          <div class="card">
+            <h2>🔑 Ubah PIN (6 Digit)</h2>
+            <p class="meta">Gunakan 6 angka pribadi. Hindari angka berurutan atau berulang (seperti 123456 atau 111111).</p>
+            <label class="fl" for="pLama">PIN Saat Ini</label>
+            <input id="pLama" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" />
+            <label class="fl" for="pBaru">PIN Baru</label>
+            <input id="pBaru" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" />
+            <label class="fl" for="pBaru2">Ulangi PIN Baru</label>
+            <input id="pBaru2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" />
+            <button type="button" id="pBtn" class="btn full">Simpan PIN Baru</button>
+          </div>
+          <div class="card">
+            <h2>📧 Email Pemulihan Lupa PIN</h2>
+            <p class="meta" id="emNow"></p>
+            <label class="fl" for="emIn">Alamat Email</label>
+            <input id="emIn" type="email" autocomplete="email" maxlength="120" placeholder="nama@email.com" />
+            <label class="fl" for="emPin">PIN Saat Ini (Konfirmasi)</label>
+            <input id="emPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" />
+            <button type="button" id="emBtn" class="btn full">Simpan Email</button>
+            <p id="aMsg" class="msg" role="status" hidden></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      var TOKEN_KEY = 'jps_aff_token_v216';
+      var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      var $ = function (id) { return document.getElementById(id); };
+      var esc = function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+      var rp = function (n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); };
+
+      var TOKEN = '', D = null, autoTimer = null, QRKEY = '', QRFILE = null, QRURL = '';
+      try { TOKEN = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+
+      /* ===== LOADER ===== */
+      var CIRC = 2 * Math.PI * 47, lTimer = null, curPct = 0;
+      function setLoader(p, st, ttl) {
+        curPct = Math.min(100, Math.max(0, Math.round(p)));
+        $('ringProgress').style.strokeDashoffset = CIRC - (curPct / 100) * CIRC;
+        $('ringPercent').textContent = curPct + '%';
+        if (st) $('loaderStatus').textContent = st;
+        if (ttl) $('loaderTitle').textContent = ttl;
+      }
+      function showLoader(ttl, st) {
+        clearInterval(lTimer);
+        $('loaderOverlay').classList.remove('hidden');
+        setLoader(16, st || 'Menghubungkan...', ttl || 'Memproses');
+        lTimer = setInterval(function () { if (curPct < 58) setLoader(curPct + 9); else if (curPct < 88) setLoader(curPct + 3); }, 110);
+      }
+      function finishLoader(st) {
+        clearInterval(lTimer);
+        setLoader(100, st || 'Selesai!');
+        setTimeout(function () { $('loaderOverlay').classList.add('hidden'); }, 220);
+      }
+
+      var tmr = null;
+      function showToast(m) {
+        var el = $('toast'); el.textContent = m; el.classList.add('show');
+        clearTimeout(tmr); tmr = setTimeout(function () { el.classList.remove('show'); }, 2800);
+      }
+
+      /* ===== SHELL NAVIGATION ===== */
+      var side = $('side'), scrim = $('scrim'), burger = $('burger');
+      var mq = window.matchMedia('(max-width: 899px)');
+      function toggleSide(o) {
+        side.classList.toggle('open', o);
+        scrim.hidden = !o;
+        burger.setAttribute('aria-expanded', String(o));
+        document.body.classList.toggle('lock', o);
+      }
+      burger.addEventListener('click', function () { toggleSide(!side.classList.contains('open')); });
+      $('closeSide').addEventListener('click', function () { toggleSide(false); });
+      scrim.addEventListener('click', function () { toggleSide(false); });
+
+      function goView(name) {
+        document.querySelectorAll('.nav button[data-view]').forEach(function (b) {
+          var on = b.getAttribute('data-view') === name;
+          if (on) { b.setAttribute('aria-current', 'page'); $('pageTitle').textContent = b.getAttribute('data-title'); }
+          else b.removeAttribute('aria-current');
+        });
+        document.querySelectorAll('[data-view-pane]').forEach(function (p) {
+          p.hidden = p.getAttribute('data-view-pane') !== name;
+        });
+        window.scrollTo(0, 0);
+      }
+      document.querySelector('.nav').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-view]');
+        if (!b) return;
+        goView(b.getAttribute('data-view'));
+        if (mq.matches) toggleSide(false);
+      });
+
+      /* ===== PIN EYE TOGGLE ===== */
+      function setPinVis(on) {
+        $('pin').type = on ? 'text' : 'password';
+        $('pinEye').querySelector('.eye-on').hidden = on;
+        $('pinEye').querySelector('.eye-off').hidden = !on;
+      }
+      $('pinEye').addEventListener('click', function () { setPinVis($('pin').type === 'password'); $('pin').focus(); });
+
+      /* ===== API HELPER ===== */
+      function apiPost(payload, loaderTtl) {
+        if (loaderTtl !== false) showLoader(loaderTtl || 'Memproses Data', 'Menghubungkan ke server JP Smart...');
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (loaderTtl !== false) finishLoader('Siap!');
+            if (json && json.auth) { logout(); }
+            return json;
+          })
+          .catch(function (err) {
+            if (loaderTtl !== false) finishLoader('Koneksi bermasalah');
+            throw new Error(err.message || 'Koneksi bermasalah. Coba lagi.');
+          });
+      }
+
+      function callAuth(action, extra, loaderTtl) {
+        return apiPost(Object.assign({ action: action, token: TOKEN }, extra || {}), loaderTtl);
+      }
+
+      /* ===== QR GENERATOR PNG ===== */
+      function buildQr(link, kode) {
+        if (typeof qrcode === 'undefined') return;
+        try {
+          var q = qrcode(0, 'M'); q.addData(link); q.make();
+          var n = q.getModuleCount(), quiet = 4, cell = Math.max(4, Math.floor(460 / (n + 2 * quiet))), sidePx = cell * (n + 2 * quiet);
+          var W = 620, y0 = 96, H = y0 + sidePx + 125;
+          var c = document.createElement('canvas'); c.width = W; c.height = H;
+          var g = c.getContext('2d');
+          g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+          g.textAlign = 'center';
+          g.fillStyle = '#D91E2A'; g.font = '800 34px "Plus Jakarta Sans",sans-serif';
+          g.fillText('JP SMART SIM', W / 2, 50);
+          g.fillStyle = '#64748B'; g.font = '600 20px "Plus Jakarta Sans",sans-serif';
+          g.fillText('Scan untuk Daftar & Pesan SIM Jepang', W / 2, 80);
+          g.fillStyle = '#0F172A';
+          var x0 = Math.floor((W - sidePx) / 2) + quiet * cell, yy = y0 + quiet * cell;
+          for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x0 + k * cell, yy + r * cell, cell, cell);
+          g.fillStyle = '#D91E2A'; g.font = '800 44px "Plus Jakarta Sans",sans-serif';
+          g.fillText('Kode: ' + kode, W / 2, y0 + sidePx + 58);
+          g.fillStyle = '#64748B'; g.font = '600 19px "Plus Jakarta Sans",sans-serif';
+          g.fillText('Afiliator Resmi JP Smart Indonesia', W / 2, y0 + sidePx + 94);
+
+          c.toBlob(function (blob) {
+            if (!blob) return;
+            if (QRURL) URL.revokeObjectURL(QRURL);
+            QRURL = URL.createObjectURL(blob);
+            try { QRFILE = new File([blob], 'qr-jps-' + kode + '.png', { type: 'image/png' }); } catch (e) { QRFILE = null; }
+            $('qrBox').innerHTML = '<img src="' + QRURL + '" alt="QR Referral ' + esc(kode) + '" />';
+            var a = $('qrDl'); a.href = QRURL; a.download = 'qr-jps-' + kode + '.png'; a.hidden = false;
+          }, 'image/png');
+        } catch (e) {}
+      }
+
+      /* ===== AUTH FLOW ===== */
+      function logout() {
+        TOKEN = ''; D = null; clearInterval(autoTimer);
+        try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        $('pin').value = '';
+        $('app').hidden = true;
+        $('login').hidden = false;
+        toggleSide(false);
+      }
+
+      $('loginBtn').addEventListener('click', function () {
+        var b = $('loginBtn'), m = $('loginMsg'); m.hidden = true; b.disabled = true;
+        apiPost({ action: 'aff_login', kode: $('kode').value.trim(), pin: $('pin').value.trim() }, 'Memeriksa Kode & PIN')
+          .then(function (r) {
+            if (!r || !r.ok) throw new Error((r && r.error) || 'Gagal masuk.');
+            TOKEN = r.token;
+            $('pin').value = ''; setPinVis(false);
+            try { sessionStorage.setItem(TOKEN_KEY, TOKEN); } catch (e) {}
+            startApp();
+          })
+          .catch(function (e) { m.textContent = e.message; m.hidden = false; })
+          .finally(function () { b.disabled = false; });
+      });
+
+      $('logout').addEventListener('click', logout);
+      $('btnRefresh').addEventListener('click', function () { loadData(false); showToast('Data diperbarui ✓'); });
+
+      function startApp() {
+        $('login').hidden = true;
+        $('app').hidden = false;
+        goView('ringkasan');
+        loadData(false);
+        clearInterval(autoTimer);
+        autoTimer = setInterval(function () { loadData(true); }, 60000);
+      }
+
+      function loadData(silent) {
+        callAuth('aff_data', null, silent ? false : 'Memuat Dashboard Afiliator')
+          .then(function (r) { if (r && r.ok) { D = r; render(); } })
+          .catch(function () {});
+      }
+
+      function captionText() {
+        if (!D) return '';
+        var tpl = D.caption_template || 'Daftar JP Smart SIM (NTT Docomo, aktivasi dari Indonesia) pakai kode {KODE}:\n{LINK}';
+        return tpl.replace(/\{KODE\}/g, D.profil.kode).replace(/\{LINK\}/g, D.link_form || '[link belum diatur]');
+      }
+
+      function render() {
+        if (!D) return;
+        var p = D.profil, st = D.stat, k = D.komisi;
+        $('hNama').textContent = p.nama;
+        $('hSub').textContent = 'Kode ' + p.kode + (p.assigned_sales ? (' • PIC: ' + p.assigned_sales) : '');
+
+        var n = $('news');
+        n.hidden = !D.pengumuman;
+        n.textContent = D.pengumuman || '';
+
+        var ab = $('acctBanner');
+        var need = D.pin_sementara
+          ? 'PIN kamu masih PIN sementara dari admin/sales. Segera buat PIN pribadi dan daftarkan email pemulihan.'
+          : (!D.email_terisi ? 'Daftarkan email supaya kamu bisa reset PIN sendiri jika lupa.' : '');
+        ab.hidden = !need;
+        $('acctTxt').textContent = need;
+
+        $('link').value = D.link_form || '';
+        $('kodeTxt').textContent = p.kode;
+        if (D.link_form) {
+          var key = D.link_form + '|' + p.kode;
+          if (key !== QRKEY) { QRKEY = key; buildQr(D.link_form, p.kode); }
+        } else {
+          QRKEY = ''; $('qrBox').innerHTML = ''; $('qrDl').hidden = true;
+        }
+
+        $('kDaftar').textContent = st.daftar;
+        $('kLunas').textContent = st.lunas;
+        $('kProses').textContent = st.proses;
+        $('kKomisi').textContent = rp(k.total);
+        $('detail').textContent = 'Tarif komisi kamu: ' + rp(k.tarif) + ' per pesanan Lunas/Sah (' + st.lunas + ' lunas, ' + st.proses + ' dalam proses, ' + st.batal + ' batal).';
+        $('bayar').textContent = 'Sudah dicairkan: ' + rp(k.dibayar) + ' • Sisa siap cair: ' + rp(k.sisa) + '.' + (D.tanggal_bayar ? (' Jadwal pencairan: ' + D.tanggal_bayar + '.') : '');
+
+        // Payout history
+        var pays = D.payouts || [];
+        $('payoutBody').innerHTML = pays.length ? pays.map(function (py) {
+          return '<tr><td>' + esc(py.tanggal) + '</td><td><strong>' + esc(py.payout_id) + '</strong></td><td>' + py.lead_count + ' pesanan</td><td><strong style="color:var(--green-dark);">' + rp(py.total_amount) + '</strong></td><td>' + esc(py.payment_method + (py.reference_note ? (' • ' + py.reference_note) : '')) + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="meta">Belum ada riwayat pencairan komisi.</td></tr>';
+
+        // 14-day chart
+        var tren = D.tren || [];
+        var mx = Math.max.apply(null, [1].concat(tren.map(function (t) { return Math.max(t.daftar, t.lunas); })));
+        $('chart').innerHTML = tren.length ? tren.map(function (t) {
+          return '<div class="col"><div class="col-bars"><i style="height:' + Math.round(100 * t.daftar / mx) + '%;background:var(--red);" title="Daftar: ' + t.daftar + '"></i><i style="height:' + Math.round(100 * t.lunas / mx) + '%;background:var(--green);" title="Lunas: ' + t.lunas + '"></i></div><small>' + esc(t.tgl.slice(5).replace('-', '/')) + '</small></div>';
+        }).join('') : '<p class="meta">Belum ada aktivitas 14 hari terakhir.</p>';
+
+        // Leads table (privacy-safe initials)
+        var list = D.penerima || [];
+        $('tbody').innerHTML = list.length ? list.map(function (r) {
+          var cls = r.status === 'Lunas / Sah' ? 'ok' : (r.status === 'Batal' ? 'red' : (r.status === 'Dihubungi' ? 'blue' : ''));
+          return '<tr><td>' + esc(r.t.slice(5, 10).replace('-', '/')) + '</td><td><strong>' + esc(r.inisial) + '</strong></td><td>' + esc(r.produk) + '</td><td><span class="badge ' + cls + '">' + esc(r.status) + '</span></td></tr>';
+        }).join('') : '<tr><td colspan="4" class="meta">Belum ada pendaftar dengan kode referral kamu.</td></tr>';
+
+        // Stepper tugas
+        var steps = [
+          ['Setuju ikut', /Setuju|Konten tayang/i.test(p.funnel || '')],
+          ['Isi Rekening', !!D.rekening_terisi],
+          ['Setor Konten', (D.konten || []).length > 0]
+        ];
+        var cur = -1;
+        for (var i = 0; i < steps.length; i++) if (!steps[i][1]) { cur = i; break; }
+        $('stepper').innerHTML = steps.map(function (x, i) {
+          return '<div class="step ' + (x[1] ? 'done' : (i === cur ? 'cur' : '')) + '"><i>' + (x[1] ? '✓' : (i + 1)) + '</i>' + x[0] + '</div>';
+        }).join('');
+        $('stepBar').style.width = Math.round(100 * steps.filter(function (x) { return x[1]; }).length / steps.length) + '%';
+        $('funnel').textContent = 'Status kerja sama: ' + (p.funnel || 'Baru') + ' • Total link konten terkirim: ' + (D.konten || []).length + '.';
+        $('rekNow').textContent = D.rekening_terisi ? ('(Tersimpan: ' + D.rekening_mask + ')') : '(Belum diisi)';
+
+        $('kList').innerHTML = (D.konten || []).length ? D.konten.map(function (x) {
+          var cls = x.status === 'Disetujui' ? 'ok' : (x.status === 'Revisi' ? 'red' : '');
+          return '<div style="padding:8px 0;border-bottom:1px solid #F1F5F9;">' +
+            '<strong>' + esc(x.tanggal) + '</strong> • ' + esc(x.format) + ' • <span class="badge ' + cls + '">' + esc(x.status) + '</span> ' +
+            '<a href="' + esc(x.link) + '" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;">Buka Link ↗</a>' +
+            (x.review_note ? '<div style="font-size:.76rem;color:var(--muted);margin-top:2px;">Catatan: ' + esc(x.review_note) + '</div>' : '') +
+          '</div>';
+        }).join('') : 'Belum ada link konten yang disetor.';
+
+        // Materi
+        $('caption').textContent = captionText();
+        $('brief').innerHTML = D.link_brief
+          ? 'Link Brief Lengkap: <a href="' + esc(D.link_brief) + '" target="_blank" rel="noopener" style="color:var(--red);font-weight:700;">Buka Brief Afiliator ↗</a>'
+          : 'Brief tambahan akan muncul di sini apabila tersedia.';
+        $('rules').innerHTML = [
+          'Komisi sah dihitung dari pesanan yang pembayarannya sudah Lunas / Sah diverifikasi tim Sales &amp; Admin menggunakan kode referral kamu. Pendaftar yang belum lunas belum dihitung komisi.',
+          'Kode referral terkunci otomatis saat audiens membuka link kamu. Jika satu nomor WhatsApp mendaftar dua kali, pendaftaran pertama yang berlaku.',
+          'Selalu sampaikan informasi JP Smart secara jujur: bayar awal ¥3.300 mencakup gratis 2 bulan pertama, bulan ke-3 mulai tagihan reguler jika lanjut atau bebas berhenti gratis (jangan menulis "gratis selamanya").',
+          'Pastikan rekening pencairan di menu Tugas sudah diisi dengan benar agar pencairan komisi berjalan lancar.'
+        ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+        $('pic').textContent = D.kontak_pic ? ('Ada pertanyaan? Hubungi PIC / CS JP Smart: ' + D.kontak_pic) : '';
+
+        $('emNow').textContent = D.email_terisi
+          ? ('Email terdaftar: ' + D.email_mask)
+          : 'Belum ada email terdaftar. Daftarkan email agar kamu bisa reset PIN sendiri jika lupa.';
+      }
+
+      /* ===== COPY & QR DOWNLOAD ===== */
+      function copyStr(txt, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { showToast(msg); }).catch(function () { prompt('Salin manual:', txt); });
+        } else { prompt('Salin manual:', txt); }
+      }
+      $('copyLink').addEventListener('click', function () { if ($('link').value) copyStr($('link').value, 'Link referral disalin ✓'); });
+      $('copyCap').addEventListener('click', function () { if (D) copyStr(captionText(), 'Teks caption disalin ✓'); });
+      $('qrDl').addEventListener('click', function (e) {
+        if (IS_IOS && QRFILE && navigator.canShare && navigator.canShare({ files: [QRFILE] })) {
+          e.preventDefault();
+          navigator.share({ files: [QRFILE], title: 'QR Referral JP Smart SIM' }).catch(function () {});
+        }
+      });
+
+      /* ===== TUGAS ACTIONS ===== */
+      function sayT(t, kind) { var m = $('tMsg'); m.textContent = t; m.className = 'msg ' + (kind || ''); m.hidden = !t; }
+      $('rekBtn').addEventListener('click', function () {
+        var b = $('rekBtn'); sayT(''); b.disabled = true;
+        callAuth('aff_rekening', { rekening: $('rek').value.trim() }, 'Menyimpan Rekening')
+          .then(function (r) {
+            if (!r || !r.ok) sayT((r && r.error) || 'Gagal simpan rekening.', 'bad');
+            else { sayT('Rekening pencairan berhasil disimpan ✓', 'good'); $('rek').value = ''; loadData(true); }
+          })
+          .catch(function (e) { sayT(e.message, 'bad'); })
+          .finally(function () { b.disabled = false; });
+      });
+
+      $('kBtn').addEventListener('click', function () {
+        var b = $('kBtn'); sayT(''); b.disabled = true;
+        callAuth('aff_konten', { format: $('kFormat').value, link: $('kLink').value.trim() }, 'Mengirim Link Konten')
+          .then(function (r) {
+            if (!r || !r.ok) sayT((r && r.error) || 'Gagal kirim link konten.', 'bad');
+            else { sayT('Link konten berhasil dikirim ✓', 'good'); $('kLink').value = ''; loadData(true); }
+          })
+          .catch(function (e) { sayT(e.message, 'bad'); })
+          .finally(function () { b.disabled = false; });
+      });
+
+      /* ===== LUPA PIN ===== */
+      $('forgotLink').addEventListener('click', function () { $('loginForm').hidden = true; $('forgot').hidden = false; $('fKode').value = $('kode').value; $('fMsg').hidden = true; });
+      $('fBack').addEventListener('click', function () { $('forgot').hidden = true; $('loginForm').hidden = false; });
+      $('fBtn').addEventListener('click', function () {
+        var b = $('fBtn'), m = $('fMsg'); m.hidden = true; b.disabled = true;
+        apiPost({ action: 'aff_lupa_pin', kode: $('fKode').value.trim(), email: $('fEmail').value.trim() }, 'Mengirim PIN Baru')
+          .then(function (r) {
+            m.textContent = (r && r.ok) ? r.message : ((r && r.error) || 'Gagal reset PIN.');
+            m.className = 'msg ' + ((r && r.ok) ? 'good' : 'bad');
+            m.hidden = false;
+          })
+          .catch(function (e) { m.textContent = e.message; m.className = 'msg bad'; m.hidden = false; })
+          .finally(function () { b.disabled = false; });
+      });
+
+      /* ===== AKUN ACTIONS ===== */
+      function sayA(t, kind) { var m = $('aMsg'); m.textContent = t; m.className = 'msg ' + (kind || ''); m.hidden = !t; }
+      $('acctGo').addEventListener('click', function () { goView('akun'); });
+      $('pBtn').addEventListener('click', function () {
+        var b = $('pBtn'), lama = $('pLama').value.trim(), baru = $('pBaru').value.trim(); sayA('');
+        if (!/^\d{6}$/.test(baru)) return sayA('PIN baru harus terdiri dari 6 angka.', 'bad');
+        if (baru !== $('pBaru2').value.trim()) return sayA('Pengulangan PIN baru tidak cocok.', 'bad');
+        b.disabled = true;
+        callAuth('aff_ubah_pin', { pin_lama: lama, pin_baru: baru }, 'Menyimpan PIN Baru')
+          .then(function (r) {
+            if (!r || !r.ok) sayA((r && r.error) || 'Gagal mengubah PIN.', 'bad');
+            else {
+              TOKEN = r.token;
+              try { sessionStorage.setItem(TOKEN_KEY, TOKEN); } catch (e) {}
+              $('pLama').value = ''; $('pBaru').value = ''; $('pBaru2').value = '';
+              sayA('PIN berhasil diganti ✓ Gunakan PIN baru saat login berikutnya.', 'good');
+              loadData(true);
+            }
+          })
+          .catch(function (e) { sayA(e.message, 'bad'); })
+          .finally(function () { b.disabled = false; });
+      });
+
+      $('emBtn').addEventListener('click', function () {
+        var b = $('emBtn'); sayA(''); b.disabled = true;
+        callAuth('aff_email', { email: $('emIn').value.trim(), pin: $('emPin').value.trim() }, 'Menyimpan Email')
+          .then(function (r) {
+            if (!r || !r.ok) sayA((r && r.error) || 'Gagal menyimpan email.', 'bad');
+            else {
+              $('emIn').value = ''; $('emPin').value = '';
+              sayA('Email pemulihan tersimpan: ' + r.email_mask + ' ✓', 'good');
+              loadData(true);
+            }
+          })
+          .catch(function (e) { sayA(e.message, 'bad'); })
+          .finally(function () { b.disabled = false; });
+      });
+
+      if (TOKEN) startApp();
+    })();
+  </script>
+</body>
+</html>
