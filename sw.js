@@ -2,7 +2,7 @@
  * JPS Workspace Service Worker (Network-First + Auto-Purge Cache Lama)
  * Naikkan CACHE_VERSION setiap kali ingin memaksa pembaruan di semua perangkat.
  * ============================================================================ */
-const CACHE_VERSION = 'jps-ws-v2.22.1';
+const CACHE_VERSION = 'jps-ws-v2.22.2';
 const SHELL_CACHE = CACHE_VERSION;
 const SHELL_FILES = [
   './',
