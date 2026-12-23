@@ -726,7 +726,7 @@
       var AFF_PORTAL_URL = 'https://marketingexata.github.io/jpsmartops/afiliator.html';
       var ORDER_FORM_URL = 'https://marketingexata.github.io/jpsmartops/order.html';
       var CS_PHONE = '+62 813-8529-4467';
-      var CACHE_KEY = 'jps_ws_cache_v2170';
+      var CACHE_KEY = 'jps_ws_cache_v2180';
       var MEMBER_KEY = 'jps_selected_member_v21';
       var DRAFT_PREFIX = 'jps_daily_draft_v23_';
       var TOUR_KEY = 'jps_tour_done_v23';
@@ -764,6 +764,10 @@
       var regStatFilter = 'Semua';
       var lpkSearch = '';
       var lpkStageFilter = 'Semua';
+      var lpkSubTab = 'list';
+      var lpkSalesSearch = '';
+      var lpkSalesLpkFilter = 'Semua';
+      var lpkSalesStatFilter = 'Semua';
       var affSubTab = 'leads';
       var affSearch = '';
       var affLeadStatFilter = 'Semua';
@@ -832,6 +836,63 @@
       }
       function getMyLpks() {
         return (appData.lpk_partners_team || []).filter(function (p) { return isMinePic(p.assigned_sales); });
+      }
+      function getMyLpkCards() {
+        var myLpks = getMyLpks();
+        if (!myLpks.length) return [];
+        var idMap = {}, nameMap = {};
+        myLpks.forEach(function (p) {
+          if (p.lpk_id) idMap[String(p.lpk_id)] = p;
+          if (p.lpk_name) nameMap[String(p.lpk_name).trim().toLowerCase()] = p;
+        });
+
+        var ov = appData.sim_stock_overview || {};
+        var rawPool = [];
+        var seen = {};
+        // Prioritaskan lpk_sales_cards (Code v2.18), fallback otomatis ke pending_reg_cards + recent_cards (Code v2.17)
+        var sources = [ov.lpk_sales_cards || [], ov.pending_reg_cards || [], ov.recent_cards || []];
+        sources.forEach(function (arr, sIdx) {
+          (arr || []).forEach(function (c) {
+            var ser = String((c && c.serial_no) || '').trim();
+            if (!ser || seen[ser]) return;
+            var st = String(c.status || (sIdx === 1 ? 'Terjual' : ''));
+            if (st !== 'Terjual' && st !== 'Diregistrasi' && st !== 'Aktif') return;
+            var lid = String(c.lpk_id || '');
+            var lnmKey = String(c.lpk_name || '').trim().toLowerCase();
+            var partner = (lid && idMap[lid]) || (lnmKey && nameMap[lnmKey]) || null;
+            if (!partner) return;
+            seen[ser] = true;
+            rawPool.push({
+              serial_no: ser,
+              card_type: String(c.card_type || ''),
+              quota: String(c.quota || ''),
+              status: st,
+              lpk_id: partner.lpk_id || lid,
+              lpk_name: partner.lpk_name || String(c.lpk_name || ''),
+              pic_name: partner.pic_name || '',
+              pic_phone: partner.pic_phone || '',
+              buyer_name: String(c.buyer_name || ''),
+              buyer_phone: String(c.buyer_phone || ''),
+              sold_at: String(c.sold_at || ''),
+              registered_at: String(c.registered_at || ''),
+              commission_amount: Number(c.commission_amount || c.est_commission || partner.effective_commission || 0),
+              payout_id: String(c.payout_id || ''),
+              notes: String(c.notes || '')
+            });
+          });
+        });
+
+        // Urutkan kartu Terjual (Belum Diregistrasi CS/Intern) selalu paling atas
+        var rank = { 'Terjual': 0, 'Diregistrasi': 1, 'Aktif': 2 };
+        rawPool.sort(function (a, b) {
+          var ra = rank[a.status] !== undefined ? rank[a.status] : 9;
+          var rb = rank[b.status] !== undefined ? rank[b.status] : 9;
+          return ra - rb;
+        });
+        return rawPool;
+      }
+      function getMyLpkPendingCards() {
+        return getMyLpkCards().filter(function (c) { return c.status === 'Terjual'; });
       }
 
       function isBdAccount(m) {
@@ -1238,7 +1299,33 @@
                 : '') +
             '</div>';
         }
-        byId('wsBannerWrap').innerHTML = regNotifHtml + affNotifHtml + buildBannerHtml();
+        var myLpkPending = isSalesRole(activeRoleId) ? getMyLpkPendingCards() : [];
+        var salesLpkNotifHtml = '';
+        if (isSalesRole(activeRoleId) && myLpkPending.length > 0) {
+          var prevLpkSales = myLpkPending.slice(0, 3).map(function (c) {
+            return '<strong>' + escapeHtml(c.lpk_name) + '</strong> — ' + escapeHtml(c.buyer_name || 'Siswa') + ' (<span class="mono">' + escapeHtml(c.serial_no) + '</span>)';
+          }).join(', ') + (myLpkPending.length > 3 ? ' &amp; ' + (myLpkPending.length - 3) + ' kartu lainnya' : '');
+          salesLpkNotifHtml =
+            '<div class="lpk-reg-notif">' +
+              '<div class="lpk-reg-notif-left">' +
+                '<div class="lpk-reg-bell">🔔</div>' +
+                '<div>' +
+                  '<h4>Penjualan LPK Kamu: ' + myLpkPending.length + ' Kartu Belum Diregistrasi CS / Intern!</h4>' +
+                  '<p>' + prevLpkSales + '. Pantau progres registrasi &amp; koordinasikan ke CS atau PIC LPK jika dokumen siswa perlu dipercepat.</p>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="btn-primary btn-sm" id="btnJumpMyLpkSales">Lihat Status Penjualan →</button>' +
+            '</div>';
+        }
+
+        byId('wsBannerWrap').innerHTML = regNotifHtml + salesLpkNotifHtml + affNotifHtml + buildBannerHtml();
+        onId('btnJumpMyLpkSales', 'click', function () {
+          lpkSubTab = 'sales';
+          lpkSalesStatFilter = 'Terjual';
+          lpkSalesLpkFilter = 'Semua';
+          activeTab = 'lpk_mou';
+          renderWorkspace();
+        });
         onId('btnJumpAffLeads', 'click', function () {
           affSubTab = 'leads';
           activeTab = 'affiliates';
@@ -1256,7 +1343,16 @@
         byId('badgeSop').textContent = roleSops.length;
         byId('badgeToday').textContent = st.pct + '%';
         byId('badgeScript').textContent = roleScripts.length;
-        byId('badgeLpkMou').textContent = getMyLpks().length;
+        var lpkBadgeEl = byId('badgeLpkMou');
+        if (lpkBadgeEl) {
+          if (myLpkPending.length > 0) {
+            lpkBadgeEl.textContent = '🔔 ' + myLpkPending.length;
+            lpkBadgeEl.classList.add('alert-dot');
+          } else {
+            lpkBadgeEl.textContent = getMyLpks().length;
+            lpkBadgeEl.classList.remove('alert-dot');
+          }
+        }
         var affBadge = byId('badgeAff');
         if (affBadge) {
           if (affNewLeads.length > 0) {
@@ -1746,12 +1842,51 @@
         });
       }
 
-      /* ===== TAB KHUSUS SALES: LPK / SO SAYA (STRICT PIC 1.B + AUTO PRESENTASI 2.1) ===== */
+      /* ===== TAB KHUSUS SALES: LPK / SO SAYA + PANTAU PENJUALAN & REGISTRASI CS/INTERN (v2.18) ===== */
       function renderTabLpkMou(role) {
         var myList = getMyLpks();
+        var myCards = getMyLpkCards();
+        var pendingCards = myCards.filter(function (c) { return c.status === 'Terjual'; });
+        var doneCards = myCards.filter(function (c) { return c.status === 'Diregistrasi' || c.status === 'Aktif'; });
         var prospekCnt = myList.filter(function (p) { return p.mou_status === 'Prospek' || p.mou_status === 'Sudah Presentasi'; }).length;
         var mouCnt = myList.filter(function (p) { return p.mou_status === 'Aktif' || p.mou_status === 'Proses'; }).length;
 
+        var el = byId('wsContent');
+        el.innerHTML =
+          '<div class="ws-page-head">' +
+            '<div><h2>LPK / SO Saya — PIC: ' + escapeHtml(selectedMember) + ' (' + myList.length + ')</h2><p>Kelola LPK/SO yang kamu handle sekaligus pantau laporan penjualan dari LPK dan status registrasi oleh CS / Intern secara real-time.</p></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-secondary" id="btnSalesAddProspek">+ Catat LPK di-Handle</button>' +
+              '<button type="button" class="btn-primary" id="btnSalesAddLpk">+ Daftarkan LPK MOU</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">' +
+            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Total LPK / SO Saya</div><div style="font-size:1.3rem;font-weight:800;">' + myList.length + ' <span style="font-size:.75rem;color:var(--red);">LPK</span></div><div style="font-size:.7rem;color:var(--muted);">MOU: ' + mouCnt + ' • Prospek/Pres: ' + prospekCnt + '</div></div>' +
+            '<div class="panel-box" style="margin:0;padding:13px 15px;' + (pendingCards.length ? 'border-color:var(--red-border);background:#FFFDFD;' : '') + '"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Belum Diregistrasi CS/Intern</div><div style="font-size:1.3rem;font-weight:800;color:' + (pendingCards.length ? 'var(--red)' : 'var(--text)') + ';">' + pendingCards.length + ' <span style="font-size:.75rem;color:var(--muted);">kartu</span></div><div style="font-size:.7rem;color:' + (pendingCards.length ? 'var(--red);font-weight:700;' : 'var(--muted);') + '">' + (pendingCards.length ? '⏳ Menunggu proses CS/Intern' : 'Semua sudah beres ✓') + '</div></div>' +
+            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Sudah Diregistrasi / Aktif</div><div style="font-size:1.3rem;font-weight:800;color:var(--green);">' + doneCards.length + ' <span style="font-size:.75rem;color:var(--muted);">kartu</span></div><div style="font-size:.7rem;color:var(--muted);">Total terjual: ' + myCards.length + ' kartu</div></div>' +
+          '</div>' +
+
+          '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">' +
+            '<button type="button" class="btn-sm ' + (lpkSubTab === 'list' ? 'btn-primary' : 'btn-secondary') + '" data-lpksub="list">🏢 Daftar LPK / SO Saya (' + myList.length + ')</button>' +
+            '<button type="button" class="btn-sm ' + (lpkSubTab === 'sales' ? 'btn-primary' : 'btn-secondary') + '" data-lpksub="sales">📊 Penjualan &amp; Status Kartu (' + myCards.length + ')' + (pendingCards.length ? ' • 🔔 ' + pendingCards.length + ' Belum Reg' : '') + '</button>' +
+          '</div>' +
+          '<div id="wsLpkSubArea"></div>';
+
+        onId('btnSalesAddProspek', 'click', openSalesAddLpkProspectModal);
+        onId('btnSalesAddLpk', 'click', openSalesAddLpkModal);
+        el.querySelectorAll('[data-lpksub]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            lpkSubTab = this.getAttribute('data-lpksub');
+            renderTabLpkMou(role);
+          });
+        });
+
+        if (lpkSubTab === 'sales') renderWsLpkSalesSub(role, myList, myCards, pendingCards);
+        else renderWsLpkListSub(role, myList, prospekCnt, mouCnt);
+      }
+
+      function renderWsLpkListSub(role, myList, prospekCnt, mouCnt) {
         var q = lpkSearch.trim().toLowerCase();
         var filtered = myList.filter(function (p) {
           var st = String(p.mou_status || 'Aktif');
@@ -1762,22 +1897,8 @@
           return [p.lpk_name, p.username, p.email, p.city, p.pic_name, p.pic_phone, searchableCode, st, p.presentation_mode, p.notes].join(' ').toLowerCase().indexOf(q) !== -1;
         });
 
-        var el = byId('wsContent');
-        el.innerHTML =
-          '<div class="ws-page-head">' +
-            '<div><h2>LPK / SO Saya — PIC: ' + escapeHtml(selectedMember) + ' (' + myList.length + ')</h2><p>Menampilkan khusus LPK/SO yang kamu handle (termasuk hasil presentasi otomatis dari Pekerjaan Hari Ini). Sistem mencegah duplikat dengan Sales lain.</p></div>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-              '<button type="button" class="btn-secondary" id="btnSalesAddProspek">+ Catat LPK di-Handle</button>' +
-              '<button type="button" class="btn-primary" id="btnSalesAddLpk">+ Daftarkan LPK MOU</button>' +
-            '</div>' +
-          '</div>' +
-
-          '<div class="kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">' +
-            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Total LPK / SO Saya</div><div style="font-size:1.3rem;font-weight:800;">' + myList.length + ' <span style="font-size:.75rem;color:var(--red);">LPK</span></div></div>' +
-            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">Prospek / Sudah Presentasi</div><div style="font-size:1.3rem;font-weight:800;color:var(--amber);">' + prospekCnt + ' <span style="font-size:.75rem;color:var(--muted);">LPK</span></div></div>' +
-            '<div class="panel-box" style="margin:0;padding:13px 15px;"><div style="font-size:.72rem;font-weight:700;color:var(--muted);">MOU Aktif / Proses</div><div style="font-size:1.3rem;font-weight:800;color:var(--green);">' + mouCnt + ' <span style="font-size:.75rem;color:var(--muted);">LPK</span></div></div>' +
-          '</div>' +
-
+        var box = byId('wsLpkSubArea');
+        box.innerHTML =
           '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;">' +
             '<button type="button" class="btn-sm ' + (lpkStageFilter === 'Semua' ? 'btn-primary' : 'btn-secondary') + '" data-lpkf="Semua">Semua (' + myList.length + ')</button>' +
             '<button type="button" class="btn-sm ' + (lpkStageFilter === 'prospek' ? 'btn-primary' : 'btn-secondary') + '" data-lpkf="prospek">🎯 Prospek / Presentasi (' + prospekCnt + ')</button>' +
@@ -1789,7 +1910,7 @@
               '<div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="search" id="lpkSearchInp" class="search-input" value="' + escapeHtml(lpkSearch) + '" placeholder="Cari nama LPK, kota, PIC LPK, status, atau catatan..." /></div>' +
             '</div>' +
             (filtered.length ? (
-              '<div class="table-wrap"><table><thead><tr><th>LPK / SO &amp; Presentasi</th><th>PIC LPK &amp; No. WA</th><th>Status &amp; Portal LPK</th><th>Aksi</th></tr></thead><tbody>' +
+              '<div class="table-wrap"><table><thead><tr><th>LPK / SO &amp; Presentasi</th><th>PIC LPK &amp; No. WA</th><th>Status &amp; Portal LPK</th><th>Penjualan &amp; Registrasi</th><th>Aksi</th></tr></thead><tbody>' +
               filtered.map(function (p) {
                 var st = String(p.mou_status || 'Aktif');
                 var isPreMou = (st === 'Prospek' || st === 'Sudah Presentasi');
@@ -1798,13 +1919,25 @@
                 var isPassChanged = !!(p.password_changed || !p.access_code);
                 var portalHtml = '';
                 if (isPreMou) {
-                  portalHtml = '<div style="font-size:.71rem;color:var(--muted);margin-top:4px;">Akun portal otomatis dibuat saat klik <strong>Aktifkan MOU</strong>.</div>';
+                  portalHtml = '<div style="font-size:.71rem;color:var(--muted);margin-top:4px;">Akun portal dibuat saat klik <strong>Aktifkan MOU</strong>.</div>';
                 } else {
                   portalHtml = '<div style="font-size:.72rem;margin-top:4px;">User: <strong class="mono">' + escapeHtml(uname) + '</strong></div>' +
                     (isPassChanged
                       ? '<div style="margin-top:3px;"><span class="pill green" style="font-size:.67rem;">🔒 Password diganti LPK</span></div>'
                       : '<div style="margin-top:3px;"><button type="button" class="code-chip" data-cpcode="' + escapeHtml(p.access_code) + '" title="Salin Password Default">🔑 ' + escapeHtml(p.access_code) + ' 📋</button></div>');
                 }
+                var cntTitip = Number(p.count_dititip || p.sim_dititip || 0);
+                var cntTerjual = Number(p.count_terjual || 0);
+                var cntSah = (Number(p.count_diregistrasi || 0) + Number(p.count_aktif || 0));
+                var hasSales = (cntTerjual + cntSah) > 0;
+                var salesCellHtml = isPreMou
+                  ? '<span style="font-size:.73rem;color:var(--muted);">Belum MOU</span>'
+                  : ('<div style="font-size:.73rem;line-height:1.55;">' +
+                      'Titip: <strong>' + cntTitip + '</strong> • Sah: <strong style="color:var(--green);">' + cntSah + '</strong><br/>' +
+                      (cntTerjual > 0
+                        ? '<span class="pill red" style="font-size:.67rem;margin-top:2px;">⏳ ' + cntTerjual + ' Belum Reg CS/Intern</span>'
+                        : '<span class="pill gray" style="font-size:.66rem;margin-top:2px;">0 antrean reg</span>') +
+                    '</div>');
                 return '<tr>' +
                   '<td><strong>' + escapeHtml(p.lpk_name) + '</strong>' +
                     (p.city ? '<div style="font-size:.72rem;color:var(--muted);">📍 ' + escapeHtml(p.city) + '</div>' : '') +
@@ -1815,7 +1948,9 @@
                     (p.email ? '<div style="font-size:.69rem;color:var(--muted);">📧 ' + escapeHtml(p.email) + '</div>' : '') +
                   '</td>' +
                   '<td><span class="pill ' + pillCls + '">' + escapeHtml(st) + '</span>' + portalHtml + '</td>' +
+                  '<td>' + salesCellHtml + '</td>' +
                   '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                    (hasSales ? '<button type="button" class="btn-secondary btn-sm" data-viewlpksales="' + escapeHtml(p.lpk_id) + '">📊 Penjualan</button>' : '') +
                     (isPreMou
                       ? '<button type="button" class="btn-green btn-sm" data-actmou="' + escapeHtml(p.lpk_id) + '">✓ Aktifkan MOU</button><button type="button" class="btn-secondary btn-sm" data-edhandle="' + escapeHtml(p.lpk_id) + '">Edit</button>'
                       : '<button type="button" class="btn-green btn-sm" data-openwa="' + escapeHtml(p.lpk_id) + '">📋 Pesan WA</button><button type="button" class="btn-secondary btn-sm" data-edhandle="' + escapeHtml(p.lpk_id) + '">Edit</button>') +
@@ -1826,33 +1961,170 @@
             ) : '<div class="empty-state">Belum ada LPK/SO di daftar PIC <strong>' + escapeHtml(selectedMember) + '</strong>. Klik <strong>+ Catat LPK di-Handle</strong> atau submit presentasi di menu <strong>Pekerjaan Hari Ini</strong>.</div>') +
           '</div>';
 
-        onId('btnSalesAddProspek', 'click', openSalesAddLpkProspectModal);
-        onId('btnSalesAddLpk', 'click', openSalesAddLpkModal);
-        el.querySelectorAll('[data-lpkf]').forEach(function (b) {
-          b.addEventListener('click', function () { lpkStageFilter = this.getAttribute('data-lpkf'); renderTabLpkMou(role); });
+        box.querySelectorAll('[data-lpkf]').forEach(function (b) {
+          b.addEventListener('click', function () { lpkStageFilter = this.getAttribute('data-lpkf'); renderWsLpkListSub(role, myList, prospekCnt, mouCnt); });
         });
-        onId('lpkSearchInp', 'input', function () { lpkSearch = this.value; renderTabLpkMou(role); var i = byId('lpkSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
-        el.querySelectorAll('[data-cpcode]').forEach(function (b) {
+        onId('lpkSearchInp', 'input', function () { lpkSearch = this.value; renderWsLpkListSub(role, myList, prospekCnt, mouCnt); var i = byId('lpkSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+        box.querySelectorAll('[data-cpcode]').forEach(function (b) {
           b.addEventListener('click', function () { var c = this.getAttribute('data-cpcode'); copyPlain(c, 'Password "' + c + '" disalin ✓'); });
         });
-        el.querySelectorAll('[data-openwa]').forEach(function (b) {
+        box.querySelectorAll('[data-viewlpksales]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            lpkSalesLpkFilter = this.getAttribute('data-viewlpksales');
+            lpkSalesStatFilter = 'Semua';
+            lpkSubTab = 'sales';
+            renderTabLpkMou(role);
+          });
+        });
+        box.querySelectorAll('[data-openwa]').forEach(function (b) {
           b.addEventListener('click', function () {
             var p = myList.filter(function (x) { return String(x.lpk_id) === String(b.getAttribute('data-openwa')); })[0];
             if (p) openLpkWaInviteModal(p, false);
           });
         });
-        el.querySelectorAll('[data-actmou]').forEach(function (b) {
+        box.querySelectorAll('[data-actmou]').forEach(function (b) {
           b.addEventListener('click', function () {
             var p = myList.filter(function (x) { return String(x.lpk_id) === String(b.getAttribute('data-actmou')); })[0];
             if (p) openSalesActivateMouModal(p);
           });
         });
-        el.querySelectorAll('[data-edhandle]').forEach(function (b) {
+        box.querySelectorAll('[data-edhandle]').forEach(function (b) {
           b.addEventListener('click', function () {
             var p = myList.filter(function (x) { return String(x.lpk_id) === String(b.getAttribute('data-edhandle')); })[0];
             if (p) openSalesEditLpkHandleModal(p);
           });
         });
+      }
+
+      function renderWsLpkSalesSub(role, myList, myCards, pendingCards) {
+        var csDigits = normalizePhoneForWa(CS_PHONE);
+        var q = lpkSalesSearch.trim().toLowerCase();
+        var filtered = myCards.filter(function (c) {
+          if (lpkSalesLpkFilter !== 'Semua' && String(c.lpk_id) !== String(lpkSalesLpkFilter)) return false;
+          if (lpkSalesStatFilter === 'Sah' && c.status !== 'Diregistrasi' && c.status !== 'Aktif') return false;
+          if (lpkSalesStatFilter !== 'Semua' && lpkSalesStatFilter !== 'Sah' && c.status !== lpkSalesStatFilter) return false;
+          if (!q) return true;
+          return [c.serial_no, c.card_type, c.quota, c.lpk_name, c.buyer_name, c.buyer_phone, c.status, c.notes].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        // Rekap per LPK yang sudah punya kartu titipan/penjualan
+        var activeMouLpks = myList.filter(function (p) {
+          return (Number(p.count_terjual || 0) + Number(p.count_diregistrasi || 0) + Number(p.count_aktif || 0) + Number(p.count_dititip || p.sim_dititip || 0)) > 0;
+        });
+
+        // Pesan WA Rekap Koordinasi ke CS untuk semua kartu yang belum diregistrasi
+        var batchCsMsg = 'Halo Tim CS / Intern JPS 👋 Saya ' + (selectedMember || 'Sales') + ' (PIC Sales LPK). Mohon bantu cek progres registrasi untuk ' + pendingCards.length + ' kartu terjual dari LPK saya berikut ya:\n\n' +
+          pendingCards.slice(0, 20).map(function (c, i) {
+            return (i + 1) + '. ' + c.lpk_name + ' — ' + (c.buyer_name || 'Siswa') + ' (' + c.serial_no + ', ' + c.card_type + ' ' + c.quota + ')';
+          }).join('\n') +
+          (pendingCards.length > 20 ? '\n...dan ' + (pendingCards.length - 20) + ' kartu lainnya.' : '') +
+          '\n\nJika ada dokumen siswa yang kurang/buram mohon kabari agar saya bantu ingatkan PIC LPK-nya. Terima kasih! 🙏';
+
+        var box = byId('wsLpkSubArea');
+        box.innerHTML =
+          (pendingCards.length ? (
+            '<div class="lpk-reg-notif" style="margin-bottom:14px;">' +
+              '<div class="lpk-reg-notif-left">' +
+                '<div class="lpk-reg-bell">⏳</div>' +
+                '<div>' +
+                  '<h4>' + pendingCards.length + ' Kartu dari LPK Kamu Belum Diregistrasi CS / Intern</h4>' +
+                  '<p>Status kartu akan otomatis berubah menjadi <strong>✓ Sudah Diregistrasi</strong> (dan komisi LPK sah) begitu CS / Intern menyelesaikan registrasi. Mode pantau aman: gunakan tombol WA untuk koordinasi cepat.</p>' +
+                '</div>' +
+              '</div>' +
+              '<a class="btn-green btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + csDigits + '?text=' + encodeURIComponent(batchCsMsg) + '">📲 WA Koordinasi CS (' + pendingCards.length + ' Kartu)</a>' +
+            '</div>'
+          ) : (
+            '<div class="status-banner-ok" style="margin-bottom:14px;"><span>✓ Tidak ada antrean kartu terjual yang tertunda registrasi CS/Intern untuk LPK milikmu saat ini.</span></div>'
+          )) +
+
+          (activeMouLpks.length ? (
+            '<div class="panel-box" style="margin-bottom:14px;">' +
+              '<div class="panel-box-head with-body"><div><h3>Ringkasan Penjualan per LPK Saya</h3><p>Klik salah satu kartu LPK untuk memfilter daftar nomor serinya di tabel bawah.</p></div>' +
+              (lpkSalesLpkFilter !== 'Semua' ? '<button type="button" class="btn-secondary btn-sm" id="btnResetLpkSalesF">Tampilkan Semua LPK</button>' : '') + '</div>' +
+              '<div class="kpi-grid" style="margin-bottom:0;">' +
+                activeMouLpks.map(function (p) {
+                  var pPending = Number(p.count_terjual || 0);
+                  var pSah = Number(p.count_diregistrasi || 0) + Number(p.count_aktif || 0);
+                  var pTitip = Number(p.count_dititip || p.sim_dititip || 0);
+                  var isSel = String(lpkSalesLpkFilter) === String(p.lpk_id);
+                  return '<div class="kpi-card ' + (isSel || pPending > 0 ? 'alert' : 'success') + '" data-picklpkcard="' + escapeHtml(p.lpk_id) + '" style="cursor:pointer;' + (isSel ? 'box-shadow:0 0 0 2px var(--red);' : '') + '">' +
+                    '<div class="kpi-label">🏢 ' + escapeHtml(p.lpk_name) + '</div>' +
+                    '<div class="kpi-val" style="font-size:1.12rem;">' + (pPending + pSah) + '<span>terjual</span></div>' +
+                    '<div class="kpi-sub">' +
+                      (pPending > 0 ? '<strong style="color:var(--red);">⏳ ' + pPending + ' Belum Reg</strong>' : '<span style="color:var(--green);font-weight:700;">0 Belum Reg</span>') +
+                      ' • Sah: <strong>' + pSah + '</strong> • Sisa Titip: <strong>' + pTitip + '</strong>' +
+                    '</div>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          ) : '') +
+
+          '<div class="panel-box">' +
+            '<div class="panel-box-head with-body"><div><h3>Daftar Laporan Penjualan &amp; Status Registrasi (' + filtered.length + ')</h3><p>Pantau nomor seri, nama siswa, status proses registrasi oleh CS/Intern, dan status pencairan komisi LPK.</p></div></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+              '<div class="search-wrap" style="flex:1;min-width:200px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="search" id="lpkSalesSearchInp" class="search-input" value="' + escapeHtml(lpkSalesSearch) + '" placeholder="Cari nomor seri, nama LPK, nama siswa, atau WA..." /></div>' +
+              '<select id="lpkSalesLpkSel" class="field-select" style="width:auto;min-width:170px;">' +
+                '<option value="Semua" ' + (lpkSalesLpkFilter === 'Semua' ? 'selected' : '') + '>Semua LPK Saya</option>' +
+                myList.map(function (p) { return '<option value="' + escapeHtml(p.lpk_id) + '" ' + (String(lpkSalesLpkFilter) === String(p.lpk_id) ? 'selected' : '') + '>' + escapeHtml(p.lpk_name) + '</option>'; }).join('') +
+              '</select>' +
+              '<select id="lpkSalesStatSel" class="field-select" style="width:auto;min-width:185px;">' +
+                '<option value="Semua" ' + (lpkSalesStatFilter === 'Semua' ? 'selected' : '') + '>Semua Status Kartu</option>' +
+                '<option value="Terjual" ' + (lpkSalesStatFilter === 'Terjual' ? 'selected' : '') + '>⏳ Belum Diregistrasi CS/Intern</option>' +
+                '<option value="Sah" ' + (lpkSalesStatFilter === 'Sah' ? 'selected' : '') + '>✓ Sudah Diregistrasi / Aktif</option>' +
+                '<option value="Diregistrasi" ' + (lpkSalesStatFilter === 'Diregistrasi' ? 'selected' : '') + '>✓ Diregistrasi</option>' +
+                '<option value="Aktif" ' + (lpkSalesStatFilter === 'Aktif' ? 'selected' : '') + '>✓ Aktif</option>' +
+              '</select>' +
+            '</div>' +
+            (filtered.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>No. Seri &amp; Kartu</th><th>Mitra LPK &amp; Tgl Lapor</th><th>Siswa / Pembeli</th><th>Status Registrasi CS / Intern</th><th>Koordinasi</th></tr></thead><tbody>' +
+              filtered.map(function (c) {
+                var isPending = c.status === 'Terjual';
+                var statusHtml = isPending
+                  ? '<span class="pill red">⏳ Belum Diregistrasi CS/Intern</span><div style="font-size:.7rem;color:var(--muted);margin-top:3px;">Menunggu proses tim CS / Intern</div>'
+                  : ('<span class="pill green">✓ ' + escapeHtml(c.status === 'Aktif' ? 'Aktif (Menyala)' : 'Sudah Diregistrasi') + '</span>' +
+                      (c.registered_at ? '<div style="font-size:.7rem;color:var(--muted);margin-top:3px;">Reg: ' + escapeHtml(c.registered_at) + '</div>' : '') +
+                      '<div style="font-size:.69rem;margin-top:2px;">' + (c.payout_id ? '<span class="pill green" style="font-size:.64rem;">Komisi Cair</span>' : '<span class="pill blue" style="font-size:.64rem;">Komisi LPK Sah</span>') + '</div>');
+
+                var csMsg = 'Halo Tim CS / Intern JPS 👋 Saya ' + (selectedMember || 'Sales') + ' (PIC Sales ' + c.lpk_name + '). Mau koordinasi status registrasi kartu terjual berikut:\n• LPK: ' + c.lpk_name + '\n• No. Seri: ' + c.serial_no + ' (' + c.card_type + ' ' + c.quota + ')\n• Siswa: ' + (c.buyer_name || '-') + (c.buyer_phone ? ' (' + c.buyer_phone + ')' : '') + '\nMohon info jika ada dokumen yang perlu saya bantu follow up ke PIC LPK ya. Terima kasih! 🙏';
+                var lpkDigits = normalizePhoneForWa(c.pic_phone);
+                var lpkMsg = isPending
+                  ? ('Halo ' + (c.pic_name ? ('Bapak/Ibu ' + c.pic_name) : 'Tim') + ' (' + c.lpk_name + ') 👋 Saya ' + (selectedMember || 'Sales') + ' dari JP Smart SIM. Laporan penjualan kartu seri ' + c.serial_no + ' a.n ' + (c.buyer_name || 'siswa') + ' sudah masuk sistem kami & sedang dalam antrean registrasi CS. Mohon pastikan foto dokumen siswa (KTP, Paspor & email aktif) sudah dikirim ke WA Resmi CS JPS (' + CS_PHONE + ') agar registrasi & komisi LPK cepat diproses ya 🙏')
+                  : ('Halo ' + (c.pic_name ? ('Bapak/Ibu ' + c.pic_name) : 'Tim') + ' (' + c.lpk_name + ') 👋 Kabar baik! Kartu seri ' + c.serial_no + ' a.n ' + (c.buyer_name || 'siswa') + ' sudah berstatus *' + c.status + '* dan komisi sudah tercatat sah di Portal Mitra LPK ya. Terima kasih! 🙏');
+
+                var actionHtml = isPending
+                  ? ('<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                      '<a class="btn-green btn-sm" style="padding:4px 8px;font-size:.7rem;" target="_blank" rel="noopener" href="https://wa.me/' + csDigits + '?text=' + encodeURIComponent(csMsg) + '">📲 WA CS</a>' +
+                      (lpkDigits ? '<a class="btn-secondary btn-sm" style="padding:4px 8px;font-size:.7rem;" target="_blank" rel="noopener" href="https://wa.me/' + lpkDigits + '?text=' + encodeURIComponent(lpkMsg) + '">📲 WA LPK</a>' : '') +
+                    '</div>')
+                  : ('<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
+                      '<span class="pill green" style="font-size:.67rem;">✓ Beres</span>' +
+                      (lpkDigits ? '<a class="btn-secondary btn-sm" style="padding:3px 7px;font-size:.68rem;" target="_blank" rel="noopener" href="https://wa.me/' + lpkDigits + '?text=' + encodeURIComponent(lpkMsg) + '">📲 Info LPK</a>' : '') +
+                    '</div>');
+
+                return '<tr>' +
+                  '<td><div class="mono">' + escapeHtml(c.serial_no) + '</div><div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(c.card_type + ' • ' + c.quota) + '</div></td>' +
+                  '<td><strong>' + escapeHtml(c.lpk_name) + '</strong>' + (c.sold_at ? '<div style="font-size:.7rem;color:var(--muted);">Lapor: ' + escapeHtml(c.sold_at) + '</div>' : '') + '</td>' +
+                  '<td><strong>' + escapeHtml(c.buyer_name || '-') + '</strong>' + (c.buyer_phone ? '<div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(c.buyer_phone) + '</div>' : '') + (c.notes ? '<div style="font-size:.69rem;color:var(--muted);margin-top:2px;">' + escapeHtml(c.notes) + '</div>' : '') + '</td>' +
+                  '<td>' + statusHtml + '</td>' +
+                  '<td>' + actionHtml + '</td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada laporan penjualan kartu dari LPK milikmu yang cocok dengan filter ini.</div>') +
+          '</div>';
+
+        onId('btnResetLpkSalesF', 'click', function () { lpkSalesLpkFilter = 'Semua'; renderWsLpkSalesSub(role, myList, myCards, pendingCards); });
+        box.querySelectorAll('[data-picklpkcard]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            var val = this.getAttribute('data-picklpkcard');
+            lpkSalesLpkFilter = (String(lpkSalesLpkFilter) === String(val)) ? 'Semua' : val;
+            renderWsLpkSalesSub(role, myList, myCards, pendingCards);
+          });
+        });
+        onId('lpkSalesSearchInp', 'input', function () { lpkSalesSearch = this.value; renderWsLpkSalesSub(role, myList, myCards, pendingCards); var i = byId('lpkSalesSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+        onId('lpkSalesLpkSel', 'change', function () { lpkSalesLpkFilter = this.value; renderWsLpkSalesSub(role, myList, myCards, pendingCards); });
+        onId('lpkSalesStatSel', 'change', function () { lpkSalesStatFilter = this.value; renderWsLpkSalesSub(role, myList, myCards, pendingCards); });
       }
 
       function openSalesAddLpkProspectModal() {
