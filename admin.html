@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPS Admin — Dashboard BD v2.17</title>
+  <title>JPS Admin — Dashboard BD v2.20</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -133,6 +133,8 @@
     .ach-track { height: 9px; width: 100%; background: #EEF2F6; border-radius: 99px; overflow: hidden; }
     .ach-fill { height: 100%; background: linear-gradient(90deg, #EF4444, #D91E2A); border-radius: 99px; transition: width .55s ease; }
     .ach-fill.full { background: linear-gradient(90deg, #22C55E, #16A34A); }
+    .ach-sub-brk { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 7px; font-size: .72rem; color: var(--muted); font-weight: 600; }
+    .ach-sub-brk strong { color: var(--text); }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px,1fr)); gap: 11px; margin-bottom: 16px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 14px 16px; box-shadow: var(--shadow-sm); }
@@ -429,7 +431,7 @@
         </div>
 
         <div class="top-actions">
-          <span class="ver-pill" id="verPill">v2.17.0</span>
+          <span class="ver-pill" id="verPill">v2.20.0</span>
           <button type="button" class="icon-btn" id="btnRefresh">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><polyline points="21 3 21 8 16 8"></polyline></svg>
             <span class="lbl">Refresh</span>
@@ -754,7 +756,7 @@
       }
 
       function updateNavMeta() {
-        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.17.0';
+        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.20.0';
         byId('navOpenProb').textContent = (appData.problems || []).filter(function (p) { return p.status !== 'Selesai'; }).length;
         byId('navOnbCount').textContent = (appData.onboarding_results || []).length;
         byId('navSopCount').textContent = (appData.sops || []).length;
@@ -857,7 +859,7 @@
           '1. Buka link portal di atas lalu login menggunakan *Username* dan *Password Default* tersebut.',
           '2. Setelah masuk, Bapak/Ibu dapat langsung mengubah *Username & Password* sendiri melalui menu *Akun (⚙️)* di pojok kanan atas' + (email ? '.' : ' sekaligus mengisi *Email* agar fitur *Lupa Password* aktif.'),
           '3. Apabila suatu saat lupa password, klik *Lupa Password* di halaman login dan masukkan email yang terdaftar untuk menerima kode reset.',
-          '4. Setiap ada siswa membeli kartu, klik *Lapor Terjual*, konfirmasi jumlah kartu, packaging, buku panduan & amplop yang terpakai, lalu kirim foto dokumen siswa ke WA Resmi CS JPS (' + CS_PHONE + ').',
+          '4. Setiap ada siswa membeli kartu, klik *Lapor Terjual*, konfirmasi jumlah kartu, packaging, buku panduan & amplop yang terpakai, lalu kirimkan foto dokumen siswa melalui kanal resmi WA CS JPS (' + CS_PHONE + '). Demi keamanan, tim kami tidak pernah meminta OTP atau password akun apa pun.',
           '',
           'Mohon simpan pesan ini dengan baik ya. Jika ada kendala atau pertanyaan, silakan hubungi kami kapan saja. Terima kasih & sukses selalu! 🙏'
         );
@@ -909,6 +911,101 @@
       /* =====================================================================
          1. OVERVIEW & EVALUASI
          ===================================================================== */
+      function extractYearMonthAdm(val) {
+        var s = String(val || '').replace(/^'/, '').trim();
+        if (!s) return '';
+        var mIso = /^(\d{4})-(\d{2})/.exec(s);
+        if (mIso) return mIso[1] + '-' + mIso[2];
+        var mTxt = /(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})/.exec(s);
+        if (mTxt) {
+          var mm = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', mei: '05', jun: '06', jul: '07', aug: '08', agu: '08', sep: '09', oct: '10', okt: '10', nov: '11', dec: '12', des: '12' }[mTxt[2].toLowerCase().slice(0, 3)];
+          if (mm) return mTxt[3] + '-' + mm;
+        }
+        return '';
+      }
+
+      function getMonthlySalesStatsAdm() {
+        if (appData && appData.monthly_sales_stats && typeof appData.monthly_sales_stats.team_total === 'number') {
+          return appData.monthly_sales_stats;
+        }
+        var mp = getTodayIso().slice(0, 7);
+        var s = appData.settings || {};
+        var teamTarget = Math.max(1, Number(s.monthly_closing_target) || 700);
+        var salesNames = getSalesTeamNames();
+        var salesCount = Math.max(1, salesNames.length);
+        var personalTarget = Math.max(1, Math.round(teamTarget / salesCount));
+        var map = {}, canon = {};
+        function ensureRow(nm) {
+          var clean = String(nm || '').trim(); if (!clean) return null;
+          var low = clean.toLowerCase(), key = canon[low] || clean;
+          if (!map[key]) { canon[low] = key; map[key] = { name: key, direct: 0, lpk: 0, affiliate: 0, total: 0, target: personalTarget, pct: 0 }; }
+          return map[key];
+        }
+        salesNames.forEach(function (nm) { canon[nm.toLowerCase()] = nm; ensureRow(nm); });
+
+        var teamDirect = 0, teamLpk = 0, teamAff = 0, lpkUn = 0, affUn = 0;
+        (appData.reports || []).forEach(function (r) {
+          if (extractYearMonthAdm(r.date_iso) !== mp) return;
+          var c = Number(r.closing_count) || 0;
+          if (c <= 0) return;
+          teamDirect += c;
+          var row = ensureRow(r.member_name); if (row) row.direct += c;
+        });
+
+        var lpkPicId = {}, lpkPicNm = {};
+        var partnerPool = (invData && invData.partners) ? invData.partners : (appData.lpk_partners_team || []);
+        partnerPool.forEach(function (p) {
+          var pic = String(p.assigned_sales || '').trim(); if (!pic) return;
+          if (p.lpk_id) lpkPicId[String(p.lpk_id)] = pic;
+          if (p.lpk_name) lpkPicNm[String(p.lpk_name).trim().toLowerCase()] = pic;
+        });
+        var cardPool = (invData && invData.cards) ? invData.cards : (((appData.sim_stock_overview || {}).lpk_sales_cards) || ((appData.sim_stock_overview || {}).recent_cards) || []);
+        var seenSer = {};
+        cardPool.forEach(function (c) {
+          var ser = String(c.serial_no || ''); if (!ser || seenSer[ser]) return;
+          if (c.status !== 'Diregistrasi' && c.status !== 'Aktif') return;
+          if (!c.lpk_id && !c.lpk_name) return;
+          var ym = extractYearMonthAdm(c.registered_at) || extractYearMonthAdm(c.sold_at) || extractYearMonthAdm(c.created_at);
+          if (ym !== mp) return;
+          seenSer[ser] = true;
+          teamLpk++;
+          var pic = (c.lpk_id && lpkPicId[String(c.lpk_id)]) || (c.lpk_name && lpkPicNm[String(c.lpk_name).trim().toLowerCase()]) || '';
+          if (pic) { var row = ensureRow(pic); if (row) row.lpk++; } else lpkUn++;
+        });
+
+        var affPicId = {}, affPicCd = {};
+        var affPool = (affAdminData && affAdminData.affiliates) ? affAdminData.affiliates : (appData.affiliates_team || []);
+        affPool.forEach(function (a) {
+          var pic = String(a.assigned_sales || '').trim(); if (!pic) return;
+          if (a.aff_id) affPicId[String(a.aff_id)] = pic;
+          if (a.ref_code) affPicCd[String(a.ref_code).toUpperCase()] = pic;
+        });
+        var leadPool = (affAdminData && affAdminData.leads) ? affAdminData.leads : (appData.affiliate_leads_team || []);
+        leadPool.forEach(function (l) {
+          if (String(l.status || '') !== 'Lunas / Sah') return;
+          if (!l.aff_id && !l.ref_code) return;
+          var ym = extractYearMonthAdm(l.date_iso) || extractYearMonthAdm(l.submitted_at);
+          if (ym !== mp) return;
+          teamAff++;
+          var pic = (l.aff_id && affPicId[String(l.aff_id)]) || (l.ref_code && affPicCd[String(l.ref_code).toUpperCase()]) || String(l.handled_by || '').trim();
+          if (pic) { var row = ensureRow(pic); if (row) row.affiliate++; } else affUn++;
+        });
+
+        var bySales = Object.keys(map).map(function (k) {
+          var r = map[k]; r.total = r.direct + r.lpk + r.affiliate;
+          r.pct = r.target > 0 ? Math.min(100, Math.round((r.total / r.target) * 100)) : 0;
+          return r;
+        }).sort(function (a, b) { return (b.total - a.total) || a.name.localeCompare(b.name); });
+        var teamTotal = teamDirect + teamLpk + teamAff;
+        return {
+          month_prefix: mp, team_direct: teamDirect, team_lpk: teamLpk, team_affiliate: teamAff,
+          team_lpk_unassigned: lpkUn, team_affiliate_unassigned: affUn,
+          team_total: teamTotal, team_target: teamTarget,
+          team_pct: Math.min(100, Math.round((teamTotal / teamTarget) * 100)),
+          personal_target: personalTarget, sales_count: salesCount, by_sales: bySales
+        };
+      }
+
       function renderOverview() {
         var today = getTodayIso(), mp = today.slice(0, 7);
         var reports = appData.reports || [];
@@ -916,9 +1013,10 @@
         var monthReps = reports.filter(function (r) { return normDate(r.date_iso).indexOf(mp) === 0; });
         var s = appData.settings || {};
 
-        var salesTgt = Number(s.monthly_closing_target) || 700;
+        var ms = getMonthlySalesStatsAdm();
+        var salesTgt = ms.team_target || Number(s.monthly_closing_target) || 700;
         var renewTgt = Number(s.monthly_renewal_target) || 700;
-        var salesMonth = monthReps.reduce(function (a, r) { return a + (Number(r.closing_count) || 0); }, 0);
+        var salesMonth = ms.team_total || 0;
         var renewMonth = monthReps.reduce(function (a, r) { return a + (Number(r.renewal_count) || 0); }, 0);
         var salesPct = Math.min(100, Math.round((salesMonth / salesTgt) * 100));
         var renewPct = Math.min(100, Math.round((renewMonth / renewTgt) * 100));
@@ -957,8 +1055,45 @@
           '<button type="button" class="btn-secondary" id="btnExportCsv">⬇ Export Rekap CSV</button></div>' +
 
           '<div class="ach-grid">' +
-            '<div class="ach-card"><div class="ach-top"><div><span class="ach-title">Penjualan Sales Bulan Ini (' + mp + ')</span><span class="ach-nums">' + salesMonth + ' / ' + salesTgt + ' pcs</span></div><span class="ach-pct ' + (salesPct >= 100 ? 'full' : '') + '">' + salesPct + '%</span></div><div class="ach-track"><div class="ach-fill ' + (salesPct >= 100 ? 'full' : '') + '" style="width:' + salesPct + '%"></div></div></div>' +
-            '<div class="ach-card"><div class="ach-top"><div><span class="ach-title">Perpanjangan Kontrak CS Bulan Ini (' + mp + ')</span><span class="ach-nums">' + renewMonth + ' / ' + renewTgt + ' nama</span></div><span class="ach-pct ' + (renewPct >= 100 ? 'full' : '') + '">' + renewPct + '%</span></div><div class="ach-track"><div class="ach-fill ' + (renewPct >= 100 ? 'full' : '') + '" style="width:' + renewPct + '%"></div></div></div>' +
+            '<div class="ach-card">' +
+              '<div class="ach-top"><div><span class="ach-title">Penjualan Sales Bulan Ini (' + mp + ')</span><span class="ach-nums">' + salesMonth + ' / ' + salesTgt + ' pcs</span></div><span class="ach-pct ' + (salesPct >= 100 ? 'full' : '') + '">' + salesPct + '%</span></div>' +
+              '<div class="ach-track"><div class="ach-fill ' + (salesPct >= 100 ? 'full' : '') + '" style="width:' + salesPct + '%"></div></div>' +
+              '<div class="ach-sub-brk"><span>Langsung: <strong>' + (ms.team_direct || 0) + '</strong></span><span>• LPK / SO (Sah): <strong>' + (ms.team_lpk || 0) + '</strong></span><span>• Afiliator (Lunas): <strong>' + (ms.team_affiliate || 0) + '</strong></span></div>' +
+            '</div>' +
+            '<div class="ach-card">' +
+              '<div class="ach-top"><div><span class="ach-title">Perpanjangan Kontrak CS Bulan Ini (' + mp + ')</span><span class="ach-nums">' + renewMonth + ' / ' + renewTgt + ' nama</span></div><span class="ach-pct ' + (renewPct >= 100 ? 'full' : '') + '">' + renewPct + '%</span></div>' +
+              '<div class="ach-track"><div class="ach-fill ' + (renewPct >= 100 ? 'full' : '') + '" style="width:' + renewPct + '%"></div></div>' +
+              '<div class="ach-sub-brk"><span>Konfirmasi perpanjangan kontrak bulan berjalan</span></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head">' +
+              '<div><h3>Pencapaian Penjualan per PIC Sales Bulan Ini (' + mp + ')</h3><p>Total otomatis = Closing Langsung + LPK/SO (Diregistrasi/Aktif) + Afiliator (Lunas/Sah). Target pribadi: <strong>' + (ms.personal_target || 0) + ' pcs/Sales</strong> (Target Tim ÷ ' + (ms.sales_count || 1) + ').</p></div>' +
+              (((ms.team_lpk_unassigned || 0) + (ms.team_affiliate_unassigned || 0)) > 0
+                ? '<span class="pill amber">⚠️ Tanpa PIC: ' + (ms.team_lpk_unassigned || 0) + ' LPK, ' + (ms.team_affiliate_unassigned || 0) + ' Afiliator</span>'
+                : '<span class="pill green">✓ Semua Penjualan Terhubung PIC</span>') +
+            '</div>' +
+            ((ms.by_sales && ms.by_sales.length) ? (
+              '<div class="table-wrap"><table><thead><tr><th>PIC Sales</th><th>Langsung</th><th>LPK / SO (Sah)</th><th>Afiliator (Lunas)</th><th>Total Bulan Ini</th><th>Progres Target (' + (ms.personal_target || 0) + ' pcs)</th></tr></thead><tbody>' +
+              ms.by_sales.map(function (r) {
+                var pct = Math.min(100, Number(r.pct) || 0);
+                return '<tr>' +
+                  '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+                  '<td>' + (r.direct || 0) + ' pcs</td>' +
+                  '<td><span class="pill blue">' + (r.lpk || 0) + ' pcs</span></td>' +
+                  '<td><span class="pill green">' + (r.affiliate || 0) + ' pcs</span></td>' +
+                  '<td><strong style="font-size:.9rem;color:' + (pct >= 100 ? 'var(--green)' : 'var(--red)') + ';">' + (r.total || 0) + ' pcs</strong></td>' +
+                  '<td style="min-width:170px;">' +
+                    '<div style="display:flex;align-items:center;gap:8px;">' +
+                      '<div class="ach-track" style="flex:1;height:8px;"><div class="ach-fill ' + (pct >= 100 ? 'full' : '') + '" style="width:' + pct + '%;"></div></div>' +
+                      '<strong style="font-size:.76rem;min-width:36px;text-align:right;color:' + (pct >= 100 ? 'var(--green)' : 'var(--text)') + ';">' + pct + '%</strong>' +
+                    '</div>' +
+                  '</td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada anggota tim Sales aktif.</div>') +
           '</div>' +
 
           '<div class="kpi-grid">' +
@@ -1380,7 +1515,7 @@
                     (c.handover_ref ? '<div style="margin-top:3px;"><button type="button" class="btn-secondary btn-sm" style="padding:2px 7px;font-size:.68rem;" data-printref="' + escapeHtml(c.handover_ref) + '">🖨️ ' + escapeHtml(c.handover_ref) + '</button></div>' : '')
                   : '<span style="color:var(--muted);">Gudang Kantor</span>';
                 var buyerWaDigits = normalizePhoneForWa(c.buyer_phone);
-                var buyerFuMsg = 'Halo Kak ' + (c.buyer_name || '') + ' 👋 Kami dari Tim JP Smart SIM (JPS). Untuk proses registrasi kartu SIM nomor seri ' + ser + (c.lpk_name ? ' dari ' + c.lpk_name : '') + ', mohon kirimkan foto dokumen (KTP + Paspor hal. identitas + Email aktif, atau Zairyu Card depan-belakang + Email aktif jika sudah di Jepang) ya Kak. Terima kasih 🙏';
+                var buyerFuMsg = 'Halo Kak ' + (c.buyer_name || '') + ' 👋 Kami dari *Tim CS Resmi JP Smart SIM*. Untuk verifikasi registrasi kartu seri ' + ser + (c.lpk_name ? ' dari ' + c.lpk_name : '') + ', mohon kirimkan foto dokumen jelas lewat kanal resmi CS ini (Indonesia: KTP + Paspor hal. identitas + Email aktif; di Jepang: Zairyu Card depan-belakang + Email aktif). Dokumen hanya untuk verifikasi registrasi & kami tidak pernah meminta OTP/password akun apa pun. Terima kasih 🙏';
                 var buyerWaBtn = buyerWaDigits
                   ? '<div style="margin-top:3px;"><a class="btn-green btn-sm" style="padding:2px 8px;font-size:.68rem;" target="_blank" rel="noopener" href="https://wa.me/' + buyerWaDigits + '?text=' + encodeURIComponent(buyerFuMsg) + '">📲 WA ' + escapeHtml(c.buyer_phone) + '</a></div>'
                   : (c.buyer_phone ? '<div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(c.buyer_phone) + '</div>' : '');
@@ -2267,7 +2402,7 @@
           '*Cara Login & Keamanan Akun:*',
           '1. Buka link Dashboard Afiliator di atas lalu login menggunakan *Kode Referral* dan *PIN Default* tersebut.',
           '2. Setelah masuk, Kakak dapat langsung mengganti *PIN pribadi* sendiri melalui menu *Akun*' + (email ? '.' : ' sekaligus mendaftarkan *Email* agar fitur *Lupa PIN* aktif.'),
-          '3. Bagikan *Link Order* atau *QR Referral* dari menu *Ringkasan* (promo utama: *Gratis Internetan 2 Bulan Kuota 50GB/Bulan — Hanya di JP Smart SIM*).',
+          '3. Bagikan *Link Order* atau *QR Referral* dari menu *Ringkasan* dengan info jujur & sesuai panduan (jaringan NTT Docomo, persiapan dari Indonesia dibantu CS Bahasa Indonesia, biaya awal ¥3.300 & promo gratis biaya paket internet 2 bulan 50GB/bln sesuai S&K tertulis).',
           '4. Isi *Rekening Pencairan* & setor *Link Konten* yang sudah tayang di menu *Tugas* agar progres kerja sama tercatat rapi.',
           '',
           'Mohon simpan pesan ini dengan baik ya Kak. Jika ada kendala atau pertanyaan, silakan hubungi kami atau WA CS Resmi (' + CS_PHONE + '). Terima kasih & semangat berkarya! 🙏'
@@ -3400,6 +3535,48 @@
       /* =====================================================================
          6. KELOLA SOP & ROLE
          ===================================================================== */
+      function openSyncPlaybookModal() {
+        openModal(
+          '🎯 Sinkronkan SOP, Script & Onboarding ke Branding & USP Playbook v1.0',
+          '<div style="background:var(--red-soft);border:1px solid var(--red-border);border-radius:12px;padding:12px 14px;font-size:.81rem;color:#7F1D1D;margin-bottom:13px;">' +
+            '<strong>Paket Resmi Playbook v1.0 ("Jual rasa siap. Bukan cuma kartu SIM."):</strong>' +
+            '<ul style="padding-left:18px;margin-top:5px;line-height:1.55;">' +
+              '<li><strong>4 Profil Role</strong> (Sales, CS, Internship, Stok Titip) diselaraskan ke Brand Promise &amp; 4 Pilar USP.</li>' +
+              '<li><strong>16 Tahap SOP Lengkap</strong> (4 tahap/role): Metode <strong>SIAP</strong>, Checklist Transparansi Harga, proteksi &lt;18 tahun, fakta isu 2027 &amp; Docomo, alur CS <strong>DENGAR-CEK-BANTU-TUNTAS</strong>, &amp; 6 eskalasi prioritas.</li>' +
+              '<li><strong>20 Script Siap Salin</strong> (10 Sales, 8 CS/Intern, 2 Stok Titip) bebas overclaim &amp; larangan minta OTP/password.</li>' +
+              '<li><strong>10 Modul &amp; Bank Soal Onboarding v3</strong> + <strong>Caption Afiliator &amp; Banner</strong> bebas klaim eksklusif/garansi sinyal.</li>' +
+            '</ul>' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label">Mode Sinkronisasi Sheet SOP &amp; Script *</label><select id="pbSyncMode" class="field-select">' +
+            '<option value="replace_all" selected>Timpa bersih SOP &amp; Script lama dengan Paket Playbook v1.0 (Rekomendasi jika belum edit manual)</option>' +
+            '<option value="upsert_only">Tambahkan / perbarui ID Playbook saja tanpa menghapus baris lama</option>' +
+          '</select></div>' +
+          '<div class="field-group"><label class="check-chip"><input type="checkbox" id="pbSyncOnb" checked /><span>Sinkronkan juga Modul &amp; Soal Onboarding v3 sesuai Playbook v1.0</span></label></div>' +
+          '<div class="field-group"><label class="check-chip"><input type="checkbox" id="pbSyncSet" checked /><span>Perbarui Template Caption Afiliator &amp; Banner Harian sesuai Playbook v1.0</span></label></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button>' +
+          '<button type="button" class="btn-primary" id="btnRunPbSync">🚀 Jalankan Sinkronisasi Playbook v1.0</button>'
+        );
+
+        onId('btnRunPbSync', 'click', function () {
+          var mode = byId('pbSyncMode').value;
+          var syncOnb = byId('pbSyncOnb').checked;
+          var syncSet = byId('pbSyncSet').checked;
+          if (mode === 'replace_all' && !confirm('Ganti isi sheet SOP_Steps dan Scripts dengan paket lengkap Branding & USP Playbook v1.0 (16 tahap SOP + 20 Script)?')) return;
+          closeModal();
+          postAdmin({
+            action: 'syncBrandPlaybookV220',
+            mode: mode,
+            sync_onboarding: syncOnb,
+            sync_settings: syncSet
+          }, 'Menyelaraskan SOP, Script & Onboarding ke Playbook v1.0')
+            .then(function (res) {
+              var sm = res.summary || {};
+              showToast('Playbook v1.0 aktif! ' + (sm.sops_count || 16) + ' SOP & ' + (sm.scripts_count || 20) + ' Script tersinkron ✓');
+              renderSection();
+            }).catch(function () {});
+        });
+      }
+
       function renderSops() {
         var roles = appData.roles || [];
         if (!selectedRoleFilter || !roles.some(function (r) { return r.role_id === selectedRoleFilter; })) selectedRoleFilter = roles[0] ? roles[0].role_id : '';
@@ -3408,7 +3585,7 @@
 
         var area = byId('mainArea');
         area.innerHTML =
-          '<div class="page-head"><div><h2>Kelola SOP &amp; Profil Role</h2><p>Setiap perubahan otomatis mencatat nomor versi baru.</p></div><div class="head-actions"><button type="button" class="btn-green" id="btnImportSop">📥 Import SOP (Word / Excel)</button><button type="button" class="btn-primary" id="btnNewSop">+ Tambah Tahap SOP</button></div></div>' +
+          '<div class="page-head"><div><h2>Kelola SOP &amp; Profil Role</h2><p>Setiap perubahan otomatis mencatat nomor versi baru.</p></div><div class="head-actions"><button type="button" class="btn-secondary" id="btnSyncPlaybookSop">🎯 Sinkron Playbook v1.0</button><button type="button" class="btn-green" id="btnImportSop">📥 Import SOP (Word / Excel)</button><button type="button" class="btn-primary" id="btnNewSop">+ Tambah Tahap SOP</button></div></div>' +
           '<div class="role-pills">' + roles.map(function (r) { return '<button type="button" class="role-pill ' + (r.role_id === selectedRoleFilter ? 'active' : '') + '" data-pr="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name) + '</button>'; }).join('') + '</div>' +
           (role ? '<div class="card" style="background:linear-gradient(180deg,#FFF,#FFFBFB);border-color:var(--red-border);"><div class="item-card-top"><div><span class="pill red" style="margin-bottom:5px;">Profil Role</span><h4>' + escapeHtml(role.role_name) + '</h4><p class="sub">' + escapeHtml(role.short_desc) + '</p><div style="font-size:.77rem;margin-top:5px;"><strong>PIC:</strong> ' + escapeHtml(role.pic_label) + ' • <strong>Fokus:</strong> ' + escapeHtml(role.target_focus) + '</div></div><button type="button" class="btn-secondary btn-sm" id="btnEdRole">Edit Role</button></div></div>' : '') +
           (sops.length ? sops.map(function (sop) {
@@ -3416,6 +3593,7 @@
           }).join('') : '<div class="empty-state">Belum ada tahap SOP.</div>');
 
         area.querySelectorAll('[data-pr]').forEach(function (b) { b.addEventListener('click', function () { selectedRoleFilter = this.getAttribute('data-pr'); renderSops(); }); });
+        onId('btnSyncPlaybookSop', 'click', function () { openSyncPlaybookModal(); });
         onId('btnImportSop', 'click', function () { openImportSopModal('', 'sops'); });
         onId('btnNewSop', 'click', function () { openSopModal(null); });
         onId('btnEdRole', 'click', function () { if (role) openRoleModal(role); });
@@ -4560,13 +4738,14 @@
         var scripts = (appData.scripts || []).filter(function (s) { return s.role_id === selectedRoleFilter; });
         var area = byId('mainArea');
         area.innerHTML =
-          '<div class="page-head"><div><h2>Kelola Kumpulan Script</h2><p>Gunakan <code>[kurung siku]</code> untuk bagian yang diganti tim. Script <strong>Customer Service</strong> otomatis muncul di <strong>Internship</strong>.</p></div><div class="head-actions"><button type="button" class="btn-green" id="btnImportSc">📥 Import Script (Word / Excel)</button><button type="button" class="btn-primary" id="btnNewSc">+ Tambah Script</button></div></div>' +
+          '<div class="page-head"><div><h2>Kelola Kumpulan Script</h2><p>Gunakan <code>[kurung siku]</code> untuk bagian yang diganti tim. Script <strong>Customer Service</strong> otomatis muncul di <strong>Internship</strong>.</p></div><div class="head-actions"><button type="button" class="btn-secondary" id="btnSyncPlaybookSc">🎯 Sinkron Playbook v1.0</button><button type="button" class="btn-green" id="btnImportSc">📥 Import Script (Word / Excel)</button><button type="button" class="btn-primary" id="btnNewSc">+ Tambah Script</button></div></div>' +
           '<div class="role-pills">' + roles.map(function (r) { return '<button type="button" class="role-pill ' + (r.role_id === selectedRoleFilter ? 'active' : '') + '" data-pr="' + escapeHtml(r.role_id) + '">' + escapeHtml(r.role_name) + '</button>'; }).join('') + '</div>' +
           (scripts.length ? scripts.map(function (sc) {
             return '<div class="item-card"><div class="item-card-top"><div style="max-width:740px;"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px;"><span class="pill red">' + escapeHtml(sc.category) + '</span><span class="pill gray">' + escapeHtml(sc.timing || '-') + '</span><span class="pill gray">#' + sc.sort_order + '</span></div><h4>' + escapeHtml(sc.title) + '</h4><p class="sub" style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">' + escapeHtml(sc.content) + '</p></div><div class="item-actions"><button type="button" class="btn-secondary btn-sm" data-esc="' + escapeHtml(sc.id) + '">Edit</button><button type="button" class="btn-danger btn-sm" data-dsc="' + escapeHtml(sc.id) + '">Hapus</button></div></div></div>';
           }).join('') : '<div class="empty-state">Belum ada script di role ini.</div>');
 
         area.querySelectorAll('[data-pr]').forEach(function (b) { b.addEventListener('click', function () { selectedRoleFilter = this.getAttribute('data-pr'); renderScripts(); }); });
+        onId('btnSyncPlaybookSc', 'click', function () { openSyncPlaybookModal(); });
         onId('btnImportSc', 'click', function () { openImportScriptModal(); });
         onId('btnNewSc', 'click', function () { openScriptModal(null); });
         area.querySelectorAll('[data-esc]').forEach(function (b) { b.addEventListener('click', function () { var t = findScript(this.getAttribute('data-esc')); if (t) openScriptModal(t); }); });
