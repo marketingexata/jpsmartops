@@ -1,14 +1,46 @@
 {
-  "name": "JPS Workspace",
-  "short_name": "JPS Work",
   "id": "./index.html",
+  "name": "JPS Workspace",
+  "short_name": "JPS Ops",
+  "description": "Portal Kerja Harian, SOP, Script, LPK/SO, Afiliator & Stok JP Smart SIM Indonesia",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#F8FAFC",
   "theme_color": "#D91E2A",
+  "lang": "id",
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Buka JPS Workspace",
+      "short_name": "Workspace",
+      "description": "Masuk ke portal kerja harian tim JPS",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
