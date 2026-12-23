@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPS Admin — Dashboard BD v2.15</title>
+  <title>JPS Admin — Dashboard BD v2.17</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -429,7 +429,7 @@
         </div>
 
         <div class="top-actions">
-          <span class="ver-pill" id="verPill">v2.15.0</span>
+          <span class="ver-pill" id="verPill">v2.17.0</span>
           <button type="button" class="icon-btn" id="btnRefresh">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><polyline points="21 3 21 8 16 8"></polyline></svg>
             <span class="lbl">Refresh</span>
@@ -467,6 +467,10 @@
             <button type="button" class="sb-item" data-sec="inventory">
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><span>Stok &amp; Mitra LPK</span></span>
               <span class="sb-badge neutral" id="navInvCount">0</span>
+            </button>
+            <button type="button" class="sb-item" data-sec="affiliates">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg><span>Jaringan Afiliator</span></span>
+              <span class="sb-badge neutral" id="navAffCount">0</span>
             </button>
           </nav>
 
@@ -531,6 +535,8 @@
       var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
       var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
       var LPK_PORTAL_URL = 'https://marketingexata.github.io/jpsmartops/lpk.html';
+      var AFF_PORTAL_URL = 'https://marketingexata.github.io/jpsmartops/afiliator.html';
+      var ORDER_FORM_URL = 'https://marketingexata.github.io/jpsmartops/order.html';
       var CS_PHONE = '+62 813-8529-4467';
       var PIN_KEY = 'jps_admin_pin_session_v1';
 
@@ -546,6 +552,7 @@
       };
 
       var invData = null;
+      var affAdminData = null;
 
       var activeSection = 'overview';
       var selectedRoleFilter = '';
@@ -563,6 +570,17 @@
       var invLpkFilter = 'Semua';
       var invSelectedSerials = {};
       var invShowAllRows = false;
+
+      var affSubTab = 'affiliates'; // 'affiliates' | 'leads' | 'contents' | 'payouts'
+      var affSearch = '';
+      var affLeadStatFilter = 'Semua';
+      var affLeadOwnerFilter = 'Semua';
+      var affContentFilter = 'Semua';
+      var affPicFilter = 'Semua';
+      var affFunnelFilter = 'Semua';
+      var lpkSearch = '';
+      var lpkPicFilter = 'Semua';
+      var lpkMouFilter = 'Semua';
 
       function byId(id) { return document.getElementById(id); }
       function onId(id, ev, fn) { var el = byId(id); if (el) el.addEventListener(ev, fn); }
@@ -608,6 +626,7 @@
             finishLoader('Siap digunakan!');
             if (showMsg) showToast('Seluruh data berhasil disegarkan ✓');
             fetchInventorySilent();
+            fetchAffiliateAdminSilent();
           })
           .catch(function (err) {
             finishLoader('Gagal memuat');
@@ -642,6 +661,33 @@
           .catch(function () {});
       }
 
+      function fetchAffiliateAdminSilent() {
+        if (!adminPin) return;
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getAffiliateAdmin', pin: adminPin })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (json && json.status === 'ok' && json.affiliate_admin) {
+              affAdminData = json.affiliate_admin;
+              updateNavMeta();
+              if (activeSection === 'affiliates') renderAffiliateAdmin();
+            }
+          })
+          .catch(function () {});
+      }
+
+      function fetchAffiliateAdminExplicit(showMsg) {
+        return postAdmin({ action: 'getAffiliateAdmin' }, 'Memuat Data Jaringan Afiliator')
+          .then(function () {
+            if (showMsg) showToast('Data afiliator, leads & komisi disegarkan ✓');
+            if (activeSection === 'affiliates') renderAffiliateAdmin();
+          })
+          .catch(function () {});
+      }
+
       function postAdmin(payload, ttl) {
         showLoader(ttl || 'Menyimpan Perubahan', 'Sinkronisasi ke Spreadsheet JPS...');
         var body = Object.assign({ pin: adminPin, author: 'Admin Utama (BD)' }, payload);
@@ -656,6 +702,7 @@
             if (!json || json.status !== 'ok') throw new Error((json && json.message) || 'Gagal simpan');
             if (json.data) appData = json.data;
             if (json.inventory) invData = json.inventory;
+            if (json.affiliate_admin) affAdminData = json.affiliate_admin;
             updateNavMeta();
             finishLoader('Tersimpan & langsung aktif!');
             return json;
@@ -698,7 +745,7 @@
         fetchAll(false);
       }
       function logoutAdmin() {
-        adminPin = ''; invData = null;
+        adminPin = ''; invData = null; affAdminData = null;
         try { sessionStorage.removeItem(PIN_KEY); } catch (e) {}
         byId('adminShell').classList.remove('active');
         byId('pinGate').classList.remove('hidden');
@@ -707,7 +754,7 @@
       }
 
       function updateNavMeta() {
-        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.15.0';
+        byId('verPill').textContent = (appData.settings || {}).current_version || 'v2.17.0';
         byId('navOpenProb').textContent = (appData.problems || []).filter(function (p) { return p.status !== 'Selesai'; }).length;
         byId('navOnbCount').textContent = (appData.onboarding_results || []).length;
         byId('navSopCount').textContent = (appData.sops || []).length;
@@ -722,6 +769,15 @@
           var lowSup = (invData.supply_stock || []).some(function (x) { return Number(x.qty) <= Number(x.min_stock); });
           invBadge.classList.toggle('neutral', !(invData.stats.overdue_cards > 0 || invData.stats.terjual > 0 || lowSup));
         }
+
+        var affBadge = byId('navAffCount');
+        if (affBadge) {
+          var aStats = (affAdminData && affAdminData.stats) ? affAdminData.stats : (appData.affiliate_stats_team || {});
+          var aNew = Number(aStats.leads_baru) || 0;
+          var aPend = Number(aStats.contents_pending) || 0;
+          affBadge.textContent = aNew > 0 ? ('🔔 ' + aNew) : (Number(aStats.total_affiliates) || (appData.affiliates_team || []).length || 0);
+          affBadge.classList.toggle('neutral', !(aNew > 0 || aPend > 0));
+        }
       }
 
       function switchSec(sec) {
@@ -730,6 +786,10 @@
         document.querySelectorAll('.sb-item[data-sec]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-sec') === sec); });
         if (sec === 'inventory' && !invData) {
           fetchInventoryExplicit(false);
+          return;
+        }
+        if (sec === 'affiliates' && !affAdminData) {
+          fetchAffiliateAdminExplicit(false);
           return;
         }
         renderSection();
@@ -741,6 +801,7 @@
         else if (activeSection === 'problems') renderProblems();
         else if (activeSection === 'onboarding') renderOnboardingAdmin();
         else if (activeSection === 'inventory') renderInventoryAdmin();
+        else if (activeSection === 'affiliates') renderAffiliateAdmin();
         else if (activeSection === 'banner') renderBanner();
         else if (activeSection === 'tasks') renderDailyTasks();
         else if (activeSection === 'sops') renderSops();
@@ -752,6 +813,19 @@
         if (roleId === 'all') return 'Umum (Semua Staf Baru)';
         var r = (appData.roles || []).filter(function (x) { return x.role_id === roleId; })[0];
         return r ? r.role_name : roleId;
+      }
+
+      function getSalesTeamNames(extraList) {
+        var names = [];
+        (appData.team || []).forEach(function (m) {
+          var rolesStr = String(m.allowed_roles || m.primary_role || '').toLowerCase();
+          if (rolesStr.indexOf('sales') !== -1 && m.name && names.indexOf(m.name) === -1) names.push(m.name);
+        });
+        (extraList || []).forEach(function (item) {
+          var nm = String((item && item.assigned_sales) || '').trim();
+          if (nm && names.indexOf(nm) === -1) names.push(nm);
+        });
+        return names;
       }
 
       /* ===== PESAN WHATSAPP SIAP KIRIM KE LPK ===== */
@@ -1681,9 +1755,37 @@
         });
       }
 
-      /* ---- SUB-TAB: MITRA LPK & TARIF KOMISI ---- */
+      /* ---- SUB-TAB: MITRA LPK, PIC SALES & TARIF KOMISI (v2.17) ---- */
       function renderInvPartnersTab(partners) {
         var cfg = invData.settings || { default_lpk_commission: 50000, default_consignment_days: 60 };
+        var salesNames = getSalesTeamNames(partners);
+
+        // Ringkasan per PIC Sales
+        var picSummary = {};
+        salesNames.forEach(function (nm) { picSummary[nm] = { name: nm, total: 0, pre: 0, mou: 0 }; });
+        var noPicCnt = 0;
+        partners.forEach(function (p) {
+          var pic = String(p.assigned_sales || '').trim();
+          var st = String(p.mou_status || 'Aktif');
+          var isPre = (st === 'Prospek' || st === 'Sudah Presentasi');
+          if (!pic) { noPicCnt++; return; }
+          if (!picSummary[pic]) picSummary[pic] = { name: pic, total: 0, pre: 0, mou: 0 };
+          picSummary[pic].total++;
+          if (isPre) picSummary[pic].pre++; else if (st === 'Aktif' || st === 'Proses') picSummary[pic].mou++;
+        });
+        var picCards = Object.keys(picSummary).map(function (k) { return picSummary[k]; });
+
+        var q = lpkSearch.trim().toLowerCase();
+        var filtered = partners.filter(function (p) {
+          var pic = String(p.assigned_sales || '').trim();
+          var st = String(p.mou_status || 'Aktif');
+          if (lpkPicFilter === '__NONE__' && pic) return false;
+          if (lpkPicFilter !== 'Semua' && lpkPicFilter !== '__NONE__' && pic.toLowerCase() !== lpkPicFilter.toLowerCase()) return false;
+          if (lpkMouFilter !== 'Semua' && st !== lpkMouFilter) return false;
+          if (!q) return true;
+          return [p.lpk_name, p.username, p.email, p.city, p.pic_name, p.pic_phone, p.assigned_sales, p.presentation_mode, st, p.notes].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
         var box = byId('invSubContent');
         box.innerHTML =
           '<div class="card">' +
@@ -1694,28 +1796,77 @@
             '</div>' +
             '<button type="button" class="btn-primary btn-sm" id="btnSaveInvCfg">Simpan Pengaturan Default</button>' +
           '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Ringkasan LPK / SO per PIC Sales</h3><p>Klik kartu Sales untuk memfilter daftar LPK yang di-handle oleh Sales tersebut (termasuk hasil presentasi otomatis).</p></div></div>' +
+            '<div class="kpi-grid" style="margin-bottom:0;">' +
+              picCards.map(function (pc) {
+                var act = lpkPicFilter === pc.name;
+                return '<div class="kpi-card ' + (act ? 'alert' : '') + '" data-picklpkpic="' + escapeHtml(pc.name) + '" style="cursor:pointer;">' +
+                  '<div class="kpi-label">👤 PIC: ' + escapeHtml(pc.name) + '</div>' +
+                  '<div class="kpi-val">' + pc.total + '<span>LPK</span></div>' +
+                  '<div class="kpi-sub">MOU: <strong>' + pc.mou + '</strong> • Prospek/Pres: <strong>' + pc.pre + '</strong></div>' +
+                '</div>';
+              }).join('') +
+              '<div class="kpi-card ' + (lpkPicFilter === '__NONE__' ? 'alert' : '') + '" data-picklpkpic="__NONE__" style="cursor:pointer;">' +
+                '<div class="kpi-label">⚠️ Belum Ada PIC Sales</div>' +
+                '<div class="kpi-val">' + noPicCnt + '<span>LPK</span></div>' +
+                '<div class="kpi-sub">Klik untuk filter &amp; tetapkan PIC</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
           '<div class="card">' +
             '<div class="card-head">' +
-              '<div><h3>Daftar Mitra LPK / SO (' + partners.length + ')</h3><p>Klik <strong>Pesan WA</strong> untuk menyalin pesan undangan berisi Link Portal, Username &amp; Password Default.</p></div>' +
-              '<div class="head-actions"><button type="button" class="btn-green btn-sm" id="btnPartExpExcel">📊 Export Excel Komisi (.xlsx)</button><button type="button" class="btn-primary btn-sm" id="btnAddLpk">+ Tambah Mitra LPK</button></div>' +
+              '<div><h3>Daftar LPK / SO &amp; Pengaturan PIC Sales (' + filtered.length + ' / ' + partners.length + ')</h3><p>Ubah dropdown <strong>PIC Sales</strong> langsung di tabel untuk memindahkan/menentukan penanggung jawab LPK.</p></div>' +
+              '<div class="head-actions">' +
+                '<button type="button" class="btn-secondary btn-sm" id="btnExpLpkPicCsv">⬇ Export CSV LPK &amp; PIC</button>' +
+                '<button type="button" class="btn-green btn-sm" id="btnPartExpExcel">📊 Export Excel Komisi (.xlsx)</button>' +
+                '<button type="button" class="btn-primary btn-sm" id="btnAddLpk">+ Tambah LPK / Mitra MOU</button>' +
+              '</div>' +
             '</div>' +
-            (partners.length ? (
-              '<div class="table-wrap"><table><thead><tr><th>Mitra LPK &amp; PIC</th><th>Akun Login LPK</th><th>MOU &amp; Tarif</th><th>Stok Kartu</th><th>Komisi</th><th>Aksi</th></tr></thead><tbody>' +
-              partners.map(function (p) {
+            '<div class="filter-bar">' +
+              '<input type="search" id="admLpkSearch" class="field-input" value="' + escapeHtml(lpkSearch) + '" placeholder="Cari nama LPK, kota, PIC LPK, PIC Sales, catatan..." />' +
+              '<select id="admLpkPicF" class="field-select">' +
+                '<option value="Semua" ' + (lpkPicFilter === 'Semua' ? 'selected' : '') + '>Semua PIC Sales</option>' +
+                '<option value="__NONE__" ' + (lpkPicFilter === '__NONE__' ? 'selected' : '') + '>Belum Ada PIC Sales (' + noPicCnt + ')</option>' +
+                salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (lpkPicFilter === nm ? 'selected' : '') + '>PIC: ' + escapeHtml(nm) + '</option>'; }).join('') +
+              '</select>' +
+              '<select id="admLpkMouF" class="field-select">' +
+                ['Semua', 'Prospek', 'Sudah Presentasi', 'Proses', 'Aktif', 'Nonaktif'].map(function (s) {
+                  return '<option value="' + s + '" ' + (lpkMouFilter === s ? 'selected' : '') + '>' + (s === 'Semua' ? 'Semua Status MOU' : s) + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            (filtered.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Mitra LPK &amp; PIC LPK</th><th>PIC Sales &amp; Presentasi</th><th>Akun Login LPK</th><th>Status &amp; Tarif</th><th>Stok &amp; Komisi</th><th>Aksi</th></tr></thead><tbody>' +
+              filtered.map(function (p) {
                 var isCustom = p.custom_commission !== '' && p.custom_commission !== null && p.custom_commission !== undefined;
                 var uname = p.username || p.lpk_name || '-';
+                var st = String(p.mou_status || 'Aktif');
+                var isPreMou = (st === 'Prospek' || st === 'Sudah Presentasi');
+                var pillCls = st === 'Aktif' ? 'green' : (st === 'Sudah Presentasi' ? 'blue' : (st === 'Proses' ? 'amber' : (st === 'Nonaktif' ? 'red' : 'gray')));
                 return '<tr>' +
                   '<td><strong>' + escapeHtml(p.lpk_name) + '</strong><div style="font-size:.72rem;color:var(--muted);">' + escapeHtml((p.pic_name || '-') + (p.city ? ' • ' + p.city : '') + (p.pic_phone ? ' • ' + p.pic_phone : '')) + '</div></td>' +
-                  '<td style="font-size:.73rem;line-height:1.45;"><div>User: <strong class="mono">' + escapeHtml(uname) + '</strong></div>' +
-                    '<div style="margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><button type="button" class="code-chip" data-copycode="' + escapeHtml(p.access_code) + '" title="Salin password">🔑 ' + escapeHtml(p.access_code) + ' 📋</button>' + (p.password_changed ? '<span class="pill green" style="font-size:.64rem;" title="Disembunyikan di Workspace">🔒 Diganti LPK</span>' : '<span class="pill gray" style="font-size:.64rem;">Default</span>') + '</div>' +
-                    (p.email ? '<div style="font-size:.69rem;color:var(--muted);margin-top:2px;">📧 ' + escapeHtml(p.email) + '</div>' : '<div style="font-size:.68rem;color:var(--amber);margin-top:2px;">Email reset belum diisi</div>') +
+                  '<td>' +
+                    '<select class="field-select adm-lpk-pic-sel" data-lpkid="' + escapeHtml(p.lpk_id) + '" style="padding:5px 8px;font-size:.74rem;min-width:138px;">' +
+                      '<option value="">-- Belum Ada PIC --</option>' +
+                      salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (String(p.assigned_sales || '').toLowerCase() === nm.toLowerCase() ? 'selected' : '') + '>' + escapeHtml(nm) + '</option>'; }).join('') +
+                    '</select>' +
+                    (p.presentation_mode ? '<div style="margin-top:4px;"><span class="pill ' + (p.presentation_mode.indexOf('Offline') !== -1 ? 'red' : 'blue') + '" style="font-size:.65rem;">Pres: ' + escapeHtml(p.presentation_mode) + (p.presentation_date ? ' • ' + escapeHtml(p.presentation_date) : '') + '</span></div>' : '') +
                   '</td>' +
-                  '<td><span class="pill ' + (p.mou_status === 'Aktif' ? 'green' : 'amber') + '">' + escapeHtml(p.mou_status || 'Aktif') + '</span>' +
+                  '<td style="font-size:.73rem;line-height:1.45;">' +
+                    (isPreMou
+                      ? '<span class="pill gray" style="font-size:.68rem;">Belum Aktif MOU</span>'
+                      : ('<div>User: <strong class="mono">' + escapeHtml(uname) + '</strong></div>' +
+                        '<div style="margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><button type="button" class="code-chip" data-copycode="' + escapeHtml(p.access_code) + '" title="Salin password">🔑 ' + escapeHtml(p.access_code || '-') + ' 📋</button>' + (p.password_changed ? '<span class="pill green" style="font-size:.64rem;" title="Disembunyikan di Workspace">🔒 Diganti LPK</span>' : '<span class="pill gray" style="font-size:.64rem;">Default</span>') + '</div>' +
+                        (p.email ? '<div style="font-size:.69rem;color:var(--muted);margin-top:2px;">📧 ' + escapeHtml(p.email) + '</div>' : '<div style="font-size:.68rem;color:var(--amber);margin-top:2px;">Email reset belum diisi</div>'))) +
+                  '</td>' +
+                  '<td><span class="pill ' + pillCls + '">' + escapeHtml(st) + '</span>' +
                     '<div style="font-size:.74rem;margin-top:3px;"><strong>' + formatRp(p.effective_commission || 0) + '</strong> ' + (isCustom ? '<span class="pill red" style="font-size:.65rem;">Khusus MOU</span>' : '<span class="pill gray" style="font-size:.65rem;">Default</span>') + '</div></td>' +
-                  '<td style="font-size:.74rem;line-height:1.5;">SIM Dititip: <strong>' + (p.count_dititip || 0) + '</strong>' + (p.overdue_count ? ' <span class="pill red">' + p.overdue_count + ' OD</span>' : '') + '<br/>Terjual: <strong>' + (p.count_terjual || 0) + '</strong> • Sah: <strong>' + ((p.count_diregistrasi || 0) + (p.count_aktif || 0)) + '</strong><br/><span style="color:var(--blue);font-weight:700;">Pkg: ' + (p.packaging_qty || 0) + ' • Buku: ' + (p.buku_qty || 0) + ' • Amp: ' + (p.amplop_qty || 0) + '</span></td>' +
-                  '<td style="font-size:.74rem;line-height:1.5;">Siap Cair: <strong style="color:var(--green);">' + formatRp(p.commission_ready || 0) + '</strong><br/>Sudah Cair: <span style="color:var(--muted);">' + formatRp(p.commission_paid || 0) + '</span></td>' +
+                  '<td style="font-size:.73rem;line-height:1.5;">SIM: <strong>' + (p.count_dititip || 0) + '</strong>' + (p.overdue_count ? ' <span class="pill red">' + p.overdue_count + ' OD</span>' : '') + ' • Sah: <strong>' + ((p.count_diregistrasi || 0) + (p.count_aktif || 0)) + '</strong><br/>Siap Cair: <strong style="color:var(--green);">' + formatRp(p.commission_ready || 0) + '</strong></td>' +
                   '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-                    '<button type="button" class="btn-green btn-sm" data-walpk="' + escapeHtml(p.lpk_id) + '">📋 Pesan WA</button>' +
+                    (!isPreMou ? '<button type="button" class="btn-green btn-sm" data-walpk="' + escapeHtml(p.lpk_id) + '">📋 Pesan WA</button>' : '') +
                     ((p.commission_ready || 0) > 0 ? '<button type="button" class="btn-secondary btn-sm" data-paylpk="' + escapeHtml(p.lpk_id) + '">Cairkan</button>' : '') +
                     (((p.packaging_qty || 0) > 0 || (p.buku_qty || 0) > 0 || (p.amplop_qty || 0) > 0) ? '<button type="button" class="btn-secondary btn-sm" data-retlpk="' + escapeHtml(p.lpk_id) + '">↩ Retur</button>' : '') +
                     '<button type="button" class="btn-secondary btn-sm" data-edlpk="' + escapeHtml(p.lpk_id) + '">Edit</button>' +
@@ -1724,15 +1875,38 @@
                 '</tr>';
               }).join('') +
               '</tbody></table></div>'
-            ) : '<div class="empty-state">Belum ada Mitra LPK terdaftar. Klik <strong>+ Tambah Mitra LPK</strong> untuk memulai.</div>') +
+            ) : '<div class="empty-state">Tidak ada LPK/SO yang cocok dengan filter ini.</div>') +
           '</div>';
 
         onId('btnSaveInvCfg', 'click', function () {
           postAdmin({ action: 'updateInventorySettings', data: { default_lpk_commission: Number(byId('invDefComm').value) || 0, default_consignment_days: Number(byId('invDefDays').value) || 60 } }, 'Menyimpan Tarif Default')
             .then(function () { showToast('Pengaturan default disimpan ✓'); renderInventoryAdmin(); }).catch(function () {});
         });
+        box.querySelectorAll('[data-picklpkpic]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            var val = this.getAttribute('data-picklpkpic');
+            lpkPicFilter = (lpkPicFilter === val) ? 'Semua' : val;
+            renderInvPartnersTab(partners);
+          });
+        });
+        onId('admLpkSearch', 'input', function () { lpkSearch = this.value; renderInvPartnersTab(partners); var i = byId('admLpkSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+        onId('admLpkPicF', 'change', function () { lpkPicFilter = this.value; renderInvPartnersTab(partners); });
+        onId('admLpkMouF', 'change', function () { lpkMouFilter = this.value; renderInvPartnersTab(partners); });
+        onId('btnExpLpkPicCsv', 'click', function () {
+          if (!filtered.length) { showToast('Belum ada data LPK.'); return; }
+          downloadCsv('Daftar_LPK_dan_PIC_Sales_' + getTodayIso() + '.csv',
+            ['LPK ID', 'Nama LPK / SO', 'PIC Sales', 'Status MOU / Pipeline', 'Mode Presentasi', 'Tgl Presentasi', 'Kota', 'PIC LPK', 'No WA PIC', 'Email', 'Tarif Komisi', 'SIM Dititip', 'Komisi Siap Cair', 'Catatan'],
+            filtered.map(function (p) { return [p.lpk_id, p.lpk_name, p.assigned_sales || 'Belum Ada PIC', p.mou_status, p.presentation_mode, p.presentation_date, p.city, p.pic_name, p.pic_phone, p.email, p.effective_commission, p.count_dititip, p.commission_ready, p.notes]; }));
+        });
         onId('btnPartExpExcel', 'click', exportAdminAccountingExcel);
         onId('btnAddLpk', 'click', function () { openLpkModal(null); });
+        box.querySelectorAll('.adm-lpk-pic-sel').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            var lid = this.getAttribute('data-lpkid'), nv = this.value;
+            postAdmin({ action: 'assignLpkPic', data: { lpk_id: lid, assigned_sales: nv } }, 'Mengatur PIC Sales LPK')
+              .then(function () { showToast('PIC Sales LPK diperbarui ke ' + (nv || 'Belum Ada PIC') + ' ✓'); renderInventoryAdmin(); }).catch(function () {});
+          });
+        });
         box.querySelectorAll('[data-copycode]').forEach(function (b) { b.addEventListener('click', function () { var c = this.getAttribute('data-copycode'); copyText(c, 'Password "' + c + '" disalin ✓'); }); });
         box.querySelectorAll('[data-walpk]').forEach(function (b) {
           b.addEventListener('click', function () {
@@ -1754,21 +1928,40 @@
 
       function openLpkModal(partner) {
         var ed = !!partner, defRate = (invData.settings && invData.settings.default_lpk_commission) || 50000;
+        var salesNames = getSalesTeamNames(invData.partners || []);
+        var curMou = ed ? String(partner.mou_status || 'Aktif') : 'Aktif';
+        var curPresMode = ed ? String(partner.presentation_mode || '') : '';
+        var curPresDate = ed ? String(partner.presentation_date || '') : '';
+
         openModal(
-          ed ? 'Edit Mitra LPK — ' + partner.lpk_name : 'Tambah Mitra LPK / SO MOU',
+          ed ? 'Edit LPK / Mitra — ' + partner.lpk_name : 'Tambah LPK / Mitra MOU Baru',
           '<div class="field-grid"><div><label class="field-label">Nama LPK / SO (Username Default) *</label><input id="lpName" class="field-input" value="' + escapeHtml(ed ? partner.lpk_name : '') + '" placeholder="Contoh: LPK Minori" /></div><div><label class="field-label">Kota / Wilayah</label><input id="lpCity" class="field-input" value="' + escapeHtml(ed ? partner.city : '') + '" placeholder="Contoh: Bekasi" /></div></div>' +
-          '<div class="field-grid"><div><label class="field-label">Nama PIC LPK</label><input id="lpPic" class="field-input" value="' + escapeHtml(ed ? partner.pic_name : '') + '" /></div><div><label class="field-label">No. WA PIC</label><input id="lpPhone" class="field-input" value="' + escapeHtml(ed ? partner.pic_phone : '') + '" placeholder="08..." /></div></div>' +
           '<div class="field-grid">' +
-            '<div><label class="field-label">Email LPK (Untuk Lupa Password)</label><input type="email" id="lpEmail" class="field-input" value="' + escapeHtml(ed ? (partner.email || '') : '') + '" placeholder="admin@lpkcontoh.com" /><div class="field-hint">Dipakai untuk kirim kode reset jika LPK lupa password.</div></div>' +
-            '<div><label class="field-label">Password Default Mitra (Manual / Otomatis)</label><input id="lpCode" class="field-input mono" value="' + escapeHtml(ed ? partner.access_code : '') + '" placeholder="Isi password atau kosongkan = otomatis" /><div class="field-hint">LPK bisa mengubah username &amp; password sendiri setelah login.</div></div>' +
+            '<div><label class="field-label">PIC Sales Penanggung Jawab</label><select id="lpPicSales" class="field-select">' +
+              '<option value="">-- Belum Ditentukan --</option>' +
+              salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (ed && String(partner.assigned_sales || '').toLowerCase() === nm.toLowerCase() ? 'selected' : '') + '>' + escapeHtml(nm) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">Status MOU / Pipeline</label><select id="lpMou" class="field-select">' +
+              ['Prospek', 'Sudah Presentasi', 'Proses', 'Aktif', 'Nonaktif'].map(function (s) { return '<option value="' + s + '" ' + (curMou === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') +
+            '</select></div>' +
           '</div>' +
-          (ed ? '<div class="field-grid"><div><label class="field-label">Username Login Saat Ini</label><input id="lpUser" class="field-input mono" value="' + escapeHtml(partner.username || partner.lpk_name || '') + '" placeholder="Default: Nama LPK" /></div><div><label class="field-label">Status MOU</label><select id="lpMou" class="field-select"><option value="Aktif" ' + (partner.mou_status === 'Aktif' ? 'selected' : '') + '>MOU Aktif</option><option value="Proses" ' + (partner.mou_status === 'Proses' ? 'selected' : '') + '>Proses MOU</option><option value="Nonaktif" ' + (partner.mou_status === 'Nonaktif' ? 'selected' : '') + '>Nonaktif</option></select></div></div>'
-              : '<div class="field-group"><label class="field-label">Status MOU</label><select id="lpMou" class="field-select"><option value="Aktif" selected>MOU Aktif</option><option value="Proses">Proses MOU</option><option value="Nonaktif">Nonaktif</option></select></div>') +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Mode Presentasi</label><select id="lpPresMode" class="field-select">' +
+              ['', 'Online', 'Offline', 'Online & Offline'].map(function (m) { return '<option value="' + m + '" ' + (curPresMode === m ? 'selected' : '') + '>' + (m || 'Belum Presentasi') + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">Tanggal Presentasi</label><input type="date" id="lpPresDate" class="field-input" value="' + escapeHtml(curPresDate) + '" /></div>' +
+          '</div>' +
+          '<div class="field-grid"><div><label class="field-label">Nama PIC LPK</label><input id="lpPic" class="field-input" value="' + escapeHtml(ed ? partner.pic_name : '') + '" /></div><div><label class="field-label">No. WA PIC LPK</label><input id="lpPhone" class="field-input" value="' + escapeHtml(ed ? partner.pic_phone : '') + '" placeholder="08..." /></div></div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Email LPK (Untuk Lupa Password)</label><input type="email" id="lpEmail" class="field-input" value="' + escapeHtml(ed ? (partner.email || '') : '') + '" placeholder="admin@lpkcontoh.com" /></div>' +
+            '<div><label class="field-label">Password Default Mitra</label><input id="lpCode" class="field-input mono" value="' + escapeHtml(ed ? partner.access_code : '') + '" placeholder="Kosongkan = otomatis saat MOU Aktif" /></div>' +
+          '</div>' +
+          (ed ? '<div class="field-group"><label class="field-label">Username Login Saat Ini</label><input id="lpUser" class="field-input mono" value="' + escapeHtml(partner.username || partner.lpk_name || '') + '" placeholder="Default: Nama LPK" /></div>' : '') +
           '<div class="field-grid"><div><label class="field-label">Tarif Khusus MOU (Rp — Opsional)</label><input type="number" min="0" step="1000" id="lpComm" class="field-input" value="' + escapeHtml(ed && partner.custom_commission !== '' && partner.custom_commission !== undefined ? partner.custom_commission : '') + '" placeholder="Kosongkan = ' + formatRp(defRate) + '" /></div><div><label class="field-label">Rekening Pencairan LPK</label><input id="lpBank" class="field-input" value="' + escapeHtml(ed ? partner.bank_info : '') + '" placeholder="Bank + No Rek + a.n" /></div></div>' +
           (ed ? '<div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));"><div><label class="field-label">Stok Packaging (Opname)</label><input type="number" min="0" id="lpPkg" class="field-input" value="' + (partner.packaging_qty || 0) + '" /></div><div><label class="field-label">Stok Buku Panduan (Opname)</label><input type="number" min="0" id="lpBuku" class="field-input" value="' + (partner.buku_qty || 0) + '" /></div><div><label class="field-label">Stok Amplop (Opname)</label><input type="number" min="0" id="lpAmp" class="field-input" value="' + (partner.amplop_qty || 0) + '" /></div></div>' : '') +
           (ed ? '<div class="field-group"><label class="check-chip"><input type="checkbox" id="lpPassChg" ' + (partner.password_changed ? 'checked' : '') + ' /><span>🔒 Sembunyikan password ini di halaman Workspace (tandai sudah diganti LPK)</span></label></div>' : '') +
-          '<div class="field-group"><label class="field-label">Catatan MOU</label><textarea id="lpNote" class="field-textarea" style="min-height:62px;">' + escapeHtml(ed ? partner.notes : '') + '</textarea></div>',
-          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveLpk">Simpan &amp; Buat Pesan WA</button>'
+          '<div class="field-group"><label class="field-label">Catatan MOU / Prospek</label><textarea id="lpNote" class="field-textarea" style="min-height:62px;">' + escapeHtml(ed ? partner.notes : '') + '</textarea></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveLpk">Simpan Data LPK</button>'
         );
         onId('btnSaveLpk', 'click', function () {
           var name = byId('lpName').value.trim(); if (!name) { showToast('Nama LPK wajib diisi.'); return; }
@@ -1777,13 +1970,18 @@
           var picPhone = byId('lpPhone').value.trim();
           var email = byId('lpEmail').value.trim().toLowerCase();
           var username = byId('lpUser') ? byId('lpUser').value.trim() : name;
+          var mouVal = byId('lpMou').value;
+          var picSales = byId('lpPicSales').value;
+          var presMode = byId('lpPresMode').value;
+          var presDate = byId('lpPresDate').value;
           closeModal();
           postAdmin({
             action: 'saveLpkPartner',
             data: {
               lpk_id: ed ? partner.lpk_id : '', lpk_name: name, username: username, email: email,
               city: byId('lpCity').value.trim(), pic_name: picName, pic_phone: picPhone,
-              access_code: byId('lpCode').value.trim(), password_changed: byId('lpPassChg') ? (byId('lpPassChg').checked ? 'true' : 'false') : undefined, mou_status: byId('lpMou').value,
+              access_code: byId('lpCode').value.trim(), password_changed: byId('lpPassChg') ? (byId('lpPassChg').checked ? 'true' : 'false') : undefined,
+              mou_status: mouVal, assigned_sales: picSales, presentation_mode: presMode, presentation_date: presDate,
               custom_commission: cRaw !== '' ? Number(cRaw) : '', bank_info: byId('lpBank').value.trim(),
               packaging_qty: byId('lpPkg') ? Math.max(0, Number(byId('lpPkg').value) || 0) : undefined,
               buku_qty: byId('lpBuku') ? Math.max(0, Number(byId('lpBuku').value) || 0) : undefined,
@@ -1792,8 +1990,12 @@
             }
           }, 'Menyimpan Data Mitra LPK').then(function (res) {
             renderInventoryAdmin();
-            var pObj = res.partner || { lpk_name: name, username: res.username || username, email: email, pic_name: picName, pic_phone: picPhone, access_code: res.access_code };
-            openLpkWaInviteModal(pObj, !ed);
+            if (mouVal === 'Aktif' || mouVal === 'Proses') {
+              var pObj = res.partner || { lpk_name: name, username: res.username || username, email: email, pic_name: picName, pic_phone: picPhone, access_code: res.access_code };
+              openLpkWaInviteModal(pObj, !ed);
+            } else {
+              showToast('Data LPK "' + name + '" (PIC: ' + (picSales || '-') + ') disimpan ✓');
+            }
           }).catch(function () {});
         });
       }
@@ -2004,6 +2206,761 @@
         downloadCsv('Stok_SIM_JPS_' + getTodayIso() + '.csv',
           ['Nomor Seri', 'Jenis Kartu', 'Kuota', 'Status', 'LPK', 'Tgl Titip', 'Jatuh Tempo', 'No. Serah Terima', 'Pembeli', 'WA Pembeli', 'Tgl Terjual', 'Tgl Diregistrasi', 'Komisi (Rp)', 'ID Pencairan', 'Catatan'],
           list.map(function (c) { return [c.serial_no, c.card_type, c.quota, c.status, c.lpk_name, normDate(c.consigned_at), normDate(c.due_date), c.handover_ref, c.buyer_name, c.buyer_phone, c.sold_at, c.registered_at, c.commission_amount, c.payout_id, c.notes]; }));
+      }
+
+      /* =====================================================================
+         2B. JARINGAN AFILIATOR JP SMART (v2.16)
+         ===================================================================== */
+      function generateAffCodeFromName(rawName, existingList) {
+        var clean = String(rawName || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        var prefix = (clean.slice(0, 4) || 'JPS').replace(/^[^A-Z]+/, '');
+        if (prefix.length < 3) prefix = (prefix + 'JPS').slice(0, 3);
+        var used = {};
+        (existingList || []).forEach(function (a) {
+          if (a && a.ref_code) used[String(a.ref_code).toUpperCase()] = true;
+        });
+        for (var i = 0; i < 60; i++) {
+          var num = String(Math.floor(10 + Math.random() * 90));
+          var cand = prefix + num;
+          if (!used[cand]) return cand;
+        }
+        return prefix + String(Date.now()).slice(-3);
+      }
+
+      function generateAffPin6() {
+        var weak = ['123456', '654321', '012345', '543210', '112233', '123123', '000000'];
+        for (var i = 0; i < 40; i++) {
+          var p = String(Math.floor(100000 + Math.random() * 900000));
+          if (!/^(\d)\1{5}$/.test(p) && weak.indexOf(p) === -1) return p;
+        }
+        return '482915';
+      }
+
+      function buildAffInviteMessage(aff) {
+        var nama = (aff && aff.name) ? aff.name : 'Kak';
+        var kode = (aff && aff.ref_code) ? String(aff.ref_code).toUpperCase() : '-';
+        var pinTxt = (aff && aff.pin) ? aff.pin : '-';
+        var baseOrd = ((affAdminData && affAdminData.settings && affAdminData.settings.aff_order_base_url) || ORDER_FORM_URL);
+        var orderLink = (aff && aff.order_link) ? aff.order_link : (baseOrd + (baseOrd.indexOf('?') === -1 ? '?' : '&') + 'ref=' + encodeURIComponent(kode));
+        var email = (aff && aff.email) ? aff.email : '';
+        var lines = [
+          'Halo Kak ' + nama + ' 👋',
+          '',
+          'Terima kasih telah resmi bergabung menjadi *Afiliator Resmi JP Smart SIM (JPS)* 🇯🇵✨',
+          '',
+          'Akun *Dashboard Afiliator* untuk Kak ' + nama + ' sudah aktif dan siap digunakan untuk mengambil Link & QR Referral, memantau pendaftar, menyetor link konten, serta melihat komisi yang siap cair:',
+          '',
+          '🔗 *Link Dashboard Afiliator:*',
+          AFF_PORTAL_URL,
+          '',
+          '🏷️ *Kode Referral:* ' + kode,
+          '🔑 *PIN Default (6 Digit):* ' + pinTxt
+        ];
+        if (email) {
+          lines.push('📧 *Email Pemulihan Lupa PIN:* ' + email);
+        }
+        lines.push(
+          '',
+          '🌐 *Link Order Khusus Audiensmu (Kode Otomatis Terkunci):*',
+          orderLink,
+          '',
+          '*Cara Login & Keamanan Akun:*',
+          '1. Buka link Dashboard Afiliator di atas lalu login menggunakan *Kode Referral* dan *PIN Default* tersebut.',
+          '2. Setelah masuk, Kakak dapat langsung mengganti *PIN pribadi* sendiri melalui menu *Akun*' + (email ? '.' : ' sekaligus mendaftarkan *Email* agar fitur *Lupa PIN* aktif.'),
+          '3. Bagikan *Link Order* atau *QR Referral* dari menu *Ringkasan* (promo utama: *Gratis Internetan 2 Bulan Kuota 50GB/Bulan — Hanya di JP Smart SIM*).',
+          '4. Isi *Rekening Pencairan* & setor *Link Konten* yang sudah tayang di menu *Tugas* agar progres kerja sama tercatat rapi.',
+          '',
+          'Mohon simpan pesan ini dengan baik ya Kak. Jika ada kendala atau pertanyaan, silakan hubungi kami atau WA CS Resmi (' + CS_PHONE + '). Terima kasih & semangat berkarya! 🙏'
+        );
+        return lines.join('\n');
+      }
+
+      function openAffWaInviteModal(aff, isJustCreated) {
+        var msg = buildAffInviteMessage(aff);
+        var kode = String((aff && aff.ref_code) || '-').toUpperCase();
+        var cleanPhone = normalizePhoneForWa(aff && aff.phone);
+        var waHref = cleanPhone
+          ? ('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg))
+          : ('https://wa.me/?text=' + encodeURIComponent(msg));
+
+        openModal(
+          (isJustCreated ? '✓ Afiliator Terdaftar — ' : 'Pesan WA Akses Afiliator — ') + (aff.name || ''),
+          '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:12px;padding:11px 14px;font-size:.81rem;color:#166534;margin-bottom:10px;">' +
+            '<strong>Kode Referral:</strong> <span class="mono" style="font-size:.88rem;">' + escapeHtml(kode) + '</span> &nbsp;|&nbsp; ' +
+            '<strong>PIN (6 Digit):</strong> <span class="mono" style="font-size:.88rem;">' + escapeHtml(aff.pin || '-') + '</span>' +
+            (aff.pin_changed ? ' <span class="pill green" style="font-size:.66rem;">🔒 Sudah diganti Afiliator</span>' : '') + '<br/>' +
+            (aff.email ? '<strong>Email Reset:</strong> ' + escapeHtml(aff.email) + '<br/>' : '') +
+            '<strong>Dashboard Afiliator:</strong> <a href="' + AFF_PORTAL_URL + '" target="_blank" rel="noopener" style="color:#15803D;font-weight:700;">' + AFF_PORTAL_URL + '</a>' +
+          '</div>' +
+          '<label class="field-label">Preview Pesan WhatsApp Siap Copy &amp; Kirim ke Afiliator:</label>' +
+          '<div class="wa-preview">' + escapeHtml(msg) + '</div>',
+          '<button type="button" class="btn-secondary" id="btnCopyAdmAffWa">📋 Copy Pesan WA</button>' +
+          '<a class="btn-green" href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener">📲 Buka WhatsApp</a>' +
+          '<button type="button" class="btn-primary" onclick="window.jpsCloseModal()">Tutup</button>'
+        );
+        onId('btnCopyAdmAffWa', 'click', function () {
+          copyText(msg, 'Pesan WA beserta Kode Referral, PIN & Link Dashboard disalin ✓');
+        });
+      }
+
+      function renderAffiliateAdmin() {
+        if (!affAdminData) {
+          byId('mainArea').innerHTML = '<div class="empty-state">Memuat data jaringan afiliator JP Smart...</div>';
+          fetchAffiliateAdminExplicit(false);
+          return;
+        }
+        var st = affAdminData.stats || {};
+        var affs = affAdminData.affiliates || [];
+        var leads = affAdminData.leads || [];
+        var contents = affAdminData.contents || [];
+        var payouts = affAdminData.payouts || [];
+
+        var area = byId('mainArea');
+        area.innerHTML =
+          '<div class="page-head">' +
+            '<div><h2>Jaringan Afiliator JP Smart</h2><p>Kelola akun afiliator (kode referral + PIN otomatis + pesan WA siap kirim), antrean leads dari <code>order.html</code>, review konten, dan pencairan komisi.</p></div>' +
+            '<div class="head-actions">' +
+              '<button type="button" class="btn-secondary" id="btnRefAff">↻ Sinkron</button>' +
+              '<a class="btn-secondary" href="' + AFF_PORTAL_URL + '" target="_blank" rel="noopener">↗ Portal Afiliator</a>' +
+              '<a class="btn-secondary" href="' + ORDER_FORM_URL + '" target="_blank" rel="noopener">↗ Form Order</a>' +
+              '<button type="button" class="btn-green" id="btnAffExpXlsx">📊 Export Excel Komisi (.xlsx)</button>' +
+              '<button type="button" class="btn-primary" id="btnAdmAddAff">+ Tambah Afiliator</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="kpi-grid">' +
+            '<div class="kpi-card"><div class="kpi-label">Afiliator Aktif</div><div class="kpi-val">' + (st.active_affiliates || 0) + '<span>/ ' + (st.total_affiliates || 0) + '</span></div><div class="kpi-sub">Terhubung ke Workspace Sales</div></div>' +
+            '<div class="kpi-card ' + ((st.leads_baru || 0) > 0 ? 'alert' : '') + '"><div class="kpi-label">Leads Referral Masuk</div><div class="kpi-val">' + (st.total_leads || 0) + '<span>order</span></div><div class="kpi-sub">' + ((st.leads_baru || 0) > 0 ? '<strong style="color:var(--red);">🔔 ' + st.leads_baru + ' Baru menunggu FU</strong>' : 'Dihubungi: ' + (st.leads_dihubungi || 0)) + '</div></div>' +
+            '<div class="kpi-card success"><div class="kpi-label">Lunas / Sah</div><div class="kpi-val">' + (st.leads_lunas || 0) + '<span>pesanan</span></div><div class="kpi-sub">Batal: ' + (st.leads_batal || 0) + ' • Konten pending: ' + (st.contents_pending || 0) + '</div></div>' +
+            '<div class="kpi-card success"><div class="kpi-label">Komisi Siap Cair</div><div class="kpi-val">' + formatRp(st.total_commission_ready || 0) + '</div><div class="kpi-sub">Sudah cair: ' + formatRp(st.total_commission_paid || 0) + '</div></div>' +
+          '</div>' +
+
+          '<div class="sub-tabs">' +
+            '<button type="button" class="sub-tab ' + (affSubTab === 'affiliates' ? 'active' : '') + '" data-ast="affiliates">Afiliator &amp; Pengaturan (' + affs.length + ')</button>' +
+            '<button type="button" class="sub-tab ' + (affSubTab === 'leads' ? 'active' : '') + '" data-ast="leads">Leads &amp; Order (' + leads.length + ')</button>' +
+            '<button type="button" class="sub-tab ' + (affSubTab === 'contents' ? 'active' : '') + '" data-ast="contents">Konten Tayang (' + contents.length + ')</button>' +
+            '<button type="button" class="sub-tab ' + (affSubTab === 'payouts' ? 'active' : '') + '" data-ast="payouts">Pencairan Komisi (' + payouts.length + ')</button>' +
+          '</div>' +
+          '<div id="affSubContent"></div>';
+
+        onId('btnRefAff', 'click', function () { fetchAffiliateAdminExplicit(true); });
+        onId('btnAdmAddAff', 'click', function () { openAdmAffModal(null); });
+        onId('btnAffExpXlsx', 'click', exportAffAccountingExcel);
+        area.querySelectorAll('[data-ast]').forEach(function (b) {
+          b.addEventListener('click', function () { affSubTab = this.getAttribute('data-ast'); affSearch = ''; renderAffiliateAdmin(); });
+        });
+
+        if (affSubTab === 'affiliates') renderAdmAffListTab(affs);
+        else if (affSubTab === 'leads') renderAdmAffLeadsTab(leads, affs);
+        else if (affSubTab === 'contents') renderAdmAffContentsTab(contents);
+        else renderAdmAffPayoutsTab(affs, leads, payouts);
+      }
+
+      /* ---- SUB-TAB 1: DAFTAR AFILIATOR, PIC SALES & PENGATURAN PROGRAM (v2.17) ---- */
+      function renderAdmAffListTab(affs) {
+        var cfg = affAdminData.settings || {};
+        var salesNames = getSalesTeamNames(affs);
+
+        // Ringkasan per PIC Sales
+        var picSum = {};
+        salesNames.forEach(function (nm) { picSum[nm] = { name: nm, total: 0, leads: 0, lunas: 0 }; });
+        var noPicCnt = 0;
+        affs.forEach(function (a) {
+          var pic = String(a.assigned_sales || '').trim();
+          if (!pic) { noPicCnt++; return; }
+          if (!picSum[pic]) picSum[pic] = { name: pic, total: 0, leads: 0, lunas: 0 };
+          picSum[pic].total++;
+          picSum[pic].leads += Number(a.leads_total) || 0;
+          picSum[pic].lunas += Number(a.leads_lunas) || 0;
+        });
+        var picCards = Object.keys(picSum).map(function (k) { return picSum[k]; });
+
+        var q = affSearch.trim().toLowerCase();
+        var filtered = affs.filter(function (a) {
+          var pic = String(a.assigned_sales || '').trim();
+          var fn = String(a.funnel_status || 'Baru');
+          if (affPicFilter === '__NONE__' && pic) return false;
+          if (affPicFilter !== 'Semua' && affPicFilter !== '__NONE__' && pic.toLowerCase() !== affPicFilter.toLowerCase()) return false;
+          if (affFunnelFilter !== 'Semua' && fn !== affFunnelFilter) return false;
+          if (!q) return true;
+          return [a.name, a.ref_code, a.phone, a.email, a.social_handle, a.assigned_sales, fn, a.bank_info].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        var box = byId('affSubContent');
+        box.innerHTML =
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Pengaturan Program &amp; Materi Afiliator</h3><p>Otomatis tampil di seluruh Dashboard Afiliator (<code>afiliator.html</code>). Gunakan <code>{KODE}</code> dan <code>{LINK}</code> di template caption.</p></div></div>' +
+            '<div class="field-grid">' +
+              '<div><label class="field-label">Tarif Komisi Default / Lunas (Rp)</label><input type="number" min="0" step="1000" id="afCfgComm" class="field-input" value="' + escapeHtml(cfg.aff_default_commission !== undefined ? cfg.aff_default_commission : 50000) + '" /></div>' +
+              '<div><label class="field-label">URL Form Order Referral (<code>order.html</code>)</label><input id="afCfgUrl" class="field-input" value="' + escapeHtml(cfg.aff_order_base_url || ORDER_FORM_URL) + '" /></div>' +
+              '<div><label class="field-label">Jadwal Pencairan Komisi</label><input id="afCfgPay" class="field-input" value="' + escapeHtml(cfg.aff_payout_schedule || 'Setiap akhir bulan') + '" /></div>' +
+            '</div>' +
+            '<div class="field-grid">' +
+              '<div><label class="field-label">Kontak PIC / CS JP Smart</label><input id="afCfgPic" class="field-input" value="' + escapeHtml(cfg.aff_pic_contact || CS_PHONE) + '" /></div>' +
+              '<div><label class="field-label">Link Brief Lengkap (Opsional)</label><input id="afCfgBrief" class="field-input" value="' + escapeHtml(cfg.aff_brief_url || '') + '" placeholder="https://docs.google.com/..." /></div>' +
+              '<div><label class="field-label">Pengumuman Banner Afiliator (Opsional)</label><input id="afCfgNews" class="field-input" value="' + escapeHtml(cfg.aff_announcement || '') + '" placeholder="Kosongkan jika tidak ada pengumuman" /></div>' +
+            '</div>' +
+            '<div class="field-group"><label class="field-label">Template Caption Siap Pakai (otomatis isi {KODE} &amp; {LINK})</label><textarea id="afCfgCap" class="field-textarea">' + escapeHtml(cfg.aff_caption_template || '') + '</textarea></div>' +
+            '<button type="button" class="btn-primary btn-sm" id="btnSaveAffCfg">Simpan Pengaturan Afiliator</button>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Ringkasan Afiliator per PIC Sales</h3><p>Klik kartu Sales untuk memfilter daftar afiliator yang di-handle oleh Sales tersebut.</p></div></div>' +
+            '<div class="kpi-grid" style="margin-bottom:0;">' +
+              picCards.map(function (pc) {
+                var act = affPicFilter === pc.name;
+                return '<div class="kpi-card ' + (act ? 'alert' : '') + '" data-pickaffpic="' + escapeHtml(pc.name) + '" style="cursor:pointer;">' +
+                  '<div class="kpi-label">👤 PIC: ' + escapeHtml(pc.name) + '</div>' +
+                  '<div class="kpi-val">' + pc.total + '<span>orang</span></div>' +
+                  '<div class="kpi-sub">Leads: <strong>' + pc.leads + '</strong> • Lunas: <strong style="color:var(--green);">' + pc.lunas + '</strong></div>' +
+                '</div>';
+              }).join('') +
+              '<div class="kpi-card ' + (affPicFilter === '__NONE__' ? 'alert' : '') + '" data-pickaffpic="__NONE__" style="cursor:pointer;">' +
+                '<div class="kpi-label">⚠️ Belum Ada PIC Sales</div>' +
+                '<div class="kpi-val">' + noPicCnt + '<span>orang</span></div>' +
+                '<div class="kpi-sub">Klik untuk filter &amp; tetapkan PIC</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head">' +
+              '<div><h3>Daftar Afiliator &amp; Pengaturan PIC Sales (' + filtered.length + ' / ' + affs.length + ')</h3><p>Ubah dropdown <strong>PIC Sales</strong> langsung di tabel untuk memindahkan/menentukan penanggung jawab afiliator.</p></div>' +
+              '<div class="head-actions">' +
+                '<button type="button" class="btn-secondary btn-sm" id="btnExpAffPicCsv">⬇ Export CSV Afiliator</button>' +
+                '<button type="button" class="btn-primary btn-sm" id="btnAdmAddAff2">+ Tambah Afiliator</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="filter-bar">' +
+              '<input type="search" id="admAffSearch" class="field-input" value="' + escapeHtml(affSearch) + '" placeholder="Cari nama, kode referral, WA, sosmed..." />' +
+              '<select id="admAffPicF" class="field-select">' +
+                '<option value="Semua" ' + (affPicFilter === 'Semua' ? 'selected' : '') + '>Semua PIC Sales</option>' +
+                '<option value="__NONE__" ' + (affPicFilter === '__NONE__' ? 'selected' : '') + '>Belum Ada PIC Sales (' + noPicCnt + ')</option>' +
+                salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (affPicFilter === nm ? 'selected' : '') + '>PIC: ' + escapeHtml(nm) + '</option>'; }).join('') +
+              '</select>' +
+              '<select id="admAffFunF" class="field-select">' +
+                ['Semua', 'Prospek', 'Baru', 'Setuju ikut', 'Konten tayang'].map(function (f) {
+                  return '<option value="' + f + '" ' + (affFunnelFilter === f ? 'selected' : '') + '>' + (f === 'Semua' ? 'Semua Status Funnel' : f) + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            (filtered.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Afiliator &amp; Kontak</th><th>PIC Sales</th><th>Kode Referral &amp; PIN</th><th>Funnel &amp; Tarif</th><th>Performa &amp; Komisi</th><th>Aksi</th></tr></thead><tbody>' +
+              filtered.map(function (a) {
+                var isCust = a.custom_commission !== '' && a.custom_commission !== null && a.custom_commission !== undefined;
+                var fn = a.funnel_status || 'Baru';
+                var fnCls = fn === 'Konten tayang' ? 'green' : (fn === 'Setuju ikut' ? 'blue' : (fn === 'Prospek' ? 'amber' : 'gray'));
+                return '<tr>' +
+                  '<td><strong>' + escapeHtml(a.name) + '</strong>' + (a.status !== 'active' ? ' <span class="pill red">Nonaktif</span>' : '') +
+                    '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml((a.phone || '-') + (a.social_handle ? ' • ' + a.social_handle : '')) + '</div>' +
+                    (a.email ? '<div style="font-size:.69rem;color:var(--muted);">📧 ' + escapeHtml(a.email) + '</div>' : '') +
+                  '</td>' +
+                  '<td>' +
+                    '<select class="field-select adm-aff-pic-sel" data-affid="' + escapeHtml(a.aff_id) + '" style="padding:5px 8px;font-size:.74rem;min-width:136px;">' +
+                      '<option value="">-- Belum Ada PIC --</option>' +
+                      salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (String(a.assigned_sales || '').toLowerCase() === nm.toLowerCase() ? 'selected' : '') + '>' + escapeHtml(nm) + '</option>'; }).join('') +
+                    '</select>' +
+                  '</td>' +
+                  '<td style="font-size:.73rem;line-height:1.5;">' +
+                    '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' +
+                      '<button type="button" class="code-chip" data-cpaffc="' + escapeHtml(a.ref_code) + '" title="Salin kode referral">🏷️ ' + escapeHtml(a.ref_code) + '</button>' +
+                      '<button type="button" class="btn-secondary btn-sm" style="padding:2px 7px;font-size:.67rem;" data-cpaffl="' + escapeHtml(a.order_link || '') + '">🔗 Order</button>' +
+                    '</div>' +
+                    '<div style="margin-top:4px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' +
+                      '<button type="button" class="code-chip" data-cpaffp="' + escapeHtml(a.pin) + '" title="Salin PIN 6 digit">🔑 ' + escapeHtml(a.pin || '-') + ' 📋</button>' +
+                      (a.pin_changed ? '<span class="pill green" style="font-size:.64rem;">🔒 Diganti</span>' : '<span class="pill gray" style="font-size:.64rem;">Default</span>') +
+                    '</div>' +
+                  '</td>' +
+                  '<td><span class="pill ' + fnCls + '">' + escapeHtml(fn) + '</span>' +
+                    '<div style="font-size:.74rem;margin-top:3px;"><strong>' + formatRp(a.effective_commission || 0) + '</strong> ' + (isCust ? '<span class="pill red" style="font-size:.64rem;">Khusus</span>' : '<span class="pill gray" style="font-size:.64rem;">Default</span>') + '</div>' +
+                  '</td>' +
+                  '<td style="font-size:.73rem;line-height:1.5;">Daftar: <strong>' + (a.leads_total || 0) + '</strong> • Lunas: <strong style="color:var(--green);">' + (a.leads_lunas || 0) + '</strong><br/>Siap Cair: <strong style="color:var(--green);">' + formatRp(a.commission_ready || 0) + '</strong></td>' +
+                  '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                    '<button type="button" class="btn-green btn-sm" data-waaff="' + escapeHtml(a.aff_id) + '">📋 Pesan WA</button>' +
+                    ((a.commission_ready || 0) > 0 ? '<button type="button" class="btn-secondary btn-sm" data-payaff="' + escapeHtml(a.aff_id) + '">Cairkan</button>' : '') +
+                    '<button type="button" class="btn-secondary btn-sm" data-edaff="' + escapeHtml(a.aff_id) + '">Edit</button>' +
+                    '<button type="button" class="btn-danger btn-sm" data-delaff="' + escapeHtml(a.aff_id) + '">Hapus</button>' +
+                  '</div></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Tidak ada afiliator yang cocok dengan filter ini.</div>') +
+          '</div>';
+
+        onId('btnSaveAffCfg', 'click', function () {
+          postAdmin({
+            action: 'updateAffiliateSettings',
+            data: {
+              aff_default_commission: Math.max(0, Number(byId('afCfgComm').value) || 0),
+              aff_order_base_url: byId('afCfgUrl').value.trim(),
+              aff_payout_schedule: byId('afCfgPay').value.trim(),
+              aff_pic_contact: byId('afCfgPic').value.trim(),
+              aff_brief_url: byId('afCfgBrief').value.trim(),
+              aff_announcement: byId('afCfgNews').value.trim(),
+              aff_caption_template: byId('afCfgCap').value.trim()
+            }
+          }, 'Menyimpan Pengaturan Afiliator').then(function () { showToast('Pengaturan afiliator disimpan ✓'); renderAffiliateAdmin(); }).catch(function () {});
+        });
+
+        box.querySelectorAll('[data-pickaffpic]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            var val = this.getAttribute('data-pickaffpic');
+            affPicFilter = (affPicFilter === val) ? 'Semua' : val;
+            renderAdmAffListTab(affs);
+          });
+        });
+        onId('admAffSearch', 'input', function () { affSearch = this.value; renderAdmAffListTab(affs); var i = byId('admAffSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+        onId('admAffPicF', 'change', function () { affPicFilter = this.value; renderAdmAffListTab(affs); });
+        onId('admAffFunF', 'change', function () { affFunnelFilter = this.value; renderAdmAffListTab(affs); });
+        onId('btnExpAffPicCsv', 'click', function () {
+          if (!filtered.length) { showToast('Belum ada data afiliator.'); return; }
+          downloadCsv('Daftar_Afiliator_dan_PIC_Sales_' + getTodayIso() + '.csv',
+            ['Aff ID', 'Nama Afiliator', 'Kode Referral', 'PIC Sales', 'Funnel', 'No WA', 'Email', 'Sosmed', 'Tarif Komisi', 'Total Leads', 'Lunas', 'Siap Cair', 'Sudah Cair', 'Rekening', 'Status'],
+            filtered.map(function (a) { return [a.aff_id, a.name, a.ref_code, a.assigned_sales || 'Belum Ada PIC', a.funnel_status, a.phone, a.email, a.social_handle, a.effective_commission, a.leads_total, a.leads_lunas, a.commission_ready, a.commission_paid, a.bank_info, a.status]; }));
+        });
+        onId('btnAdmAddAff2', 'click', function () { openAdmAffModal(null); });
+        box.querySelectorAll('.adm-aff-pic-sel').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            var aid = this.getAttribute('data-affid'), nv = this.value;
+            postAdmin({ action: 'assignAffiliatePic', data: { aff_id: aid, assigned_sales: nv } }, 'Mengatur PIC Sales Afiliator')
+              .then(function () { showToast('PIC Sales afiliator diperbarui ke ' + (nv || 'Belum Ada PIC') + ' ✓'); renderAffiliateAdmin(); }).catch(function () {});
+          });
+        });
+        box.querySelectorAll('[data-cpaffc]').forEach(function (b) { b.addEventListener('click', function () { copyText(this.getAttribute('data-cpaffc'), 'Kode referral disalin ✓'); }); });
+        box.querySelectorAll('[data-cpaffp]').forEach(function (b) { b.addEventListener('click', function () { copyText(this.getAttribute('data-cpaffp'), 'PIN 6 digit disalin ✓'); }); });
+        box.querySelectorAll('[data-cpaffl]').forEach(function (b) { b.addEventListener('click', function () { copyText(this.getAttribute('data-cpaffl'), 'Link order referral disalin ✓'); }); });
+        box.querySelectorAll('[data-waaff]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var a = affs.filter(function (x) { return x.aff_id === b.getAttribute('data-waaff'); })[0];
+            if (a) openAffWaInviteModal(a, false);
+          });
+        });
+        box.querySelectorAll('[data-payaff]').forEach(function (b) { b.addEventListener('click', function () { openAffPayoutModal(this.getAttribute('data-payaff')); }); });
+        box.querySelectorAll('[data-edaff]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var a = affs.filter(function (x) { return x.aff_id === b.getAttribute('data-edaff'); })[0];
+            if (a) openAdmAffModal(a);
+          });
+        });
+        box.querySelectorAll('[data-delaff]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var a = affs.filter(function (x) { return x.aff_id === b.getAttribute('data-delaff'); })[0];
+            if (!a || !confirm('Hapus afiliator "' + a.name + '" (' + a.ref_code + ')?')) return;
+            postAdmin({ action: 'deleteAffiliate', aff_id: a.aff_id }, 'Menghapus Afiliator').then(function () { showToast('Afiliator dihapus ✓'); renderAffiliateAdmin(); }).catch(function () {});
+          });
+        });
+      }
+
+      function openAdmAffModal(aff) {
+        var ed = !!aff;
+        var existingAffs = (affAdminData && affAdminData.affiliates) ? affAdminData.affiliates : [];
+        var defRate = (affAdminData && affAdminData.settings && affAdminData.settings.aff_default_commission) || 50000;
+        var salesNames = getSalesTeamNames(existingAffs);
+        var defPin = ed ? (aff.pin || '') : generateAffPin6();
+
+        openModal(
+          ed ? 'Edit Afiliator — ' + aff.name : '+ Tambah Afiliator Baru',
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Nama Afiliator *</label><input id="afName" class="field-input" value="' + escapeHtml(ed ? aff.name : '') + '" placeholder="Contoh: Raka Pratama" /></div>' +
+            '<div><label class="field-label">No. WA Afiliator *</label><input id="afPhone" class="field-input" value="' + escapeHtml(ed ? aff.phone : '') + '" placeholder="08..." /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Email (Untuk Lupa PIN)</label><input type="email" id="afEmail" class="field-input" value="' + escapeHtml(ed ? (aff.email || '') : '') + '" placeholder="nama@email.com" /></div>' +
+            '<div><label class="field-label">Akun Sosmed (TikTok / IG)</label><input id="afSoc" class="field-input" value="' + escapeHtml(ed ? (aff.social_handle || '') : '') + '" placeholder="@username" /></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Kode Referral *</label>' +
+              '<div style="display:flex;gap:6px;"><input id="afCode" class="field-input mono" style="text-transform:uppercase;" value="' + escapeHtml(ed ? aff.ref_code : '') + '" placeholder="Ketik atau klik Generate" /><button type="button" class="btn-secondary btn-sm" id="btnGenAdmCode" style="white-space:nowrap;">⚡ Generate</button></div>' +
+              '<div class="field-hint">Otomatis dibuat dari Nama Afiliator atau ketik manual.</div>' +
+            '</div>' +
+            '<div><label class="field-label">PIN Default (6 Digit)</label>' +
+              '<div style="display:flex;gap:6px;"><input id="afPin" class="field-input mono" maxlength="6" value="' + escapeHtml(defPin) + '" placeholder="6 angka otomatis" /><button type="button" class="btn-secondary btn-sm" id="btnGenAdmPin" style="white-space:nowrap;">🎲 Acak</button></div>' +
+              '<div class="field-hint">Bisa diubah sendiri oleh afiliator di menu Akun dashboardnya.</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Status Kerja Sama (Funnel)</label><select id="afFunnel" class="field-select">' +
+              ['Prospek', 'Baru', 'Setuju ikut', 'Konten tayang'].map(function (f) { return '<option value="' + f + '" ' + ((ed ? aff.funnel_status : 'Setuju ikut') === f ? 'selected' : '') + '>' + f + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">PIC Sales Penanggung Jawab</label><select id="afSales" class="field-select">' +
+              '<option value="">-- Belum Ditentukan --</option>' +
+              salesNames.map(function (nm) { return '<option value="' + escapeHtml(nm) + '" ' + (ed && String(aff.assigned_sales || '').toLowerCase() === nm.toLowerCase() ? 'selected' : '') + '>' + escapeHtml(nm) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div><label class="field-label">Status Akun</label><select id="afStat" class="field-select"><option value="active" ' + (!ed || aff.status === 'active' ? 'selected' : '') + '>Aktif</option><option value="inactive" ' + (ed && aff.status !== 'active' ? 'selected' : '') + '>Nonaktif</option></select></div>' +
+          '</div>' +
+          '<div class="field-grid">' +
+            '<div><label class="field-label">Tarif Komisi Khusus (Rp, Opsional)</label><input type="number" min="0" step="1000" id="afComm" class="field-input" value="' + escapeHtml(ed && aff.custom_commission !== '' && aff.custom_commission !== undefined ? aff.custom_commission : '') + '" placeholder="Kosongkan = ' + formatRp(defRate) + '" /></div>' +
+            '<div><label class="field-label">Rekening Pencairan Komisi</label><input id="afBank" class="field-input" value="' + escapeHtml(ed ? (aff.bank_info || '') : '') + '" placeholder="Bank + No Rek + a.n" /></div>' +
+          '</div>' +
+          (ed ? '<div class="field-group"><label class="check-chip"><input type="checkbox" id="afPinChg" ' + (aff.pin_changed ? 'checked' : '') + ' /><span>🔒 Sembunyikan PIN ini di Workspace Sales (tandai sudah diganti afiliator)</span></label></div>' : '') +
+          '<div class="field-group"><label class="field-label">Catatan</label><textarea id="afNote" class="field-textarea" style="min-height:60px;">' + escapeHtml(ed ? (aff.notes || '') : '') + '</textarea></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveAdmAff">Simpan &amp; Buat Pesan WA</button>'
+        );
+
+        onId('btnGenAdmCode', 'click', function () {
+          var nm = byId('afName').value.trim();
+          if (!nm) { showToast('Isi Nama Afiliator dulu agar kode bisa di-generate dari namanya.'); byId('afName').focus(); return; }
+          byId('afCode').value = generateAffCodeFromName(nm, existingAffs);
+          showToast('Kode referral otomatis dibuat ✓');
+        });
+        onId('btnGenAdmPin', 'click', function () {
+          byId('afPin').value = generateAffPin6();
+        });
+
+        onId('btnSaveAdmAff', 'click', function () {
+          var name = byId('afName').value.trim();
+          if (!name) { showToast('Nama afiliator wajib diisi.'); return; }
+          var code = byId('afCode').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+          if (!code) code = generateAffCodeFromName(name, existingAffs);
+          var pin = byId('afPin').value.trim();
+          if (pin && !/^\d{6}$/.test(pin)) { showToast('PIN harus tepat 6 digit angka.'); return; }
+          var phone = byId('afPhone').value.trim(), email = byId('afEmail').value.trim().toLowerCase(), soc = byId('afSoc').value.trim();
+          var cRaw = byId('afComm').value.trim();
+          var funnel = byId('afFunnel').value, sales = byId('afSales').value, stat = byId('afStat').value, bank = byId('afBank').value.trim(), note = byId('afNote').value.trim();
+          var pinChg = byId('afPinChg') ? (byId('afPinChg').checked ? 'true' : 'false') : undefined;
+          closeModal();
+          postAdmin({
+            action: 'saveAffiliate',
+            data: {
+              aff_id: ed ? aff.aff_id : '', ref_code: code, name: name, phone: phone, email: email,
+              social_handle: soc, pin: pin, pin_changed: pinChg, funnel_status: funnel,
+              custom_commission: cRaw !== '' ? Number(cRaw) : '', bank_info: bank,
+              assigned_sales: sales, status: stat, notes: note
+            }
+          }, 'Menyimpan Data Afiliator').then(function (res) {
+            renderAffiliateAdmin();
+            var aObj = res.affiliate || { name: name, phone: phone, email: email, ref_code: res.ref_code || code, pin: res.pin || pin, pin_changed: false };
+            openAffWaInviteModal(aObj, !ed);
+          }).catch(function () {});
+        });
+      }
+
+      /* ---- SUB-TAB 2: LEADS & ORDER REFERRAL ---- */
+      function renderAdmAffLeadsTab(leads, affs) {
+        var q = affSearch.trim().toLowerCase();
+        var filtered = leads.filter(function (l) {
+          if (affLeadStatFilter !== 'Semua' && String(l.status || 'Baru') !== affLeadStatFilter) return false;
+          if (affLeadOwnerFilter !== 'Semua') {
+            if (affLeadOwnerFilter === 'NONE' && l.aff_id) return false;
+            if (affLeadOwnerFilter !== 'NONE' && String(l.aff_id) !== affLeadOwnerFilter) return false;
+          }
+          if (!q) return true;
+          return [l.lead_id, l.customer_name, l.customer_phone, l.customer_email, l.ref_code, l.aff_name, l.product_type, l.quota, l.handled_by, l.notes].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        var box = byId('affSubContent');
+        box.innerHTML =
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Semua Leads dari Form Order (' + filtered.length + ')</h3><p>Ubah status ke <strong>Lunas / Sah</strong> untuk mengunci komisi afiliator agar siap dicairkan.</p></div>' +
+            '<button type="button" class="btn-secondary btn-sm" id="btnExpAffLeadsCsv">⬇ Export CSV Leads</button></div>' +
+            '<div class="filter-bar">' +
+              '<input type="search" id="admLeadSearch" class="field-input" value="' + escapeHtml(affSearch) + '" placeholder="Cari nama, WA, kode referral, afiliator..." />' +
+              '<select id="admLeadStat" class="field-select">' +
+                ['Semua', 'Baru', 'Dihubungi', 'Lunas / Sah', 'Batal'].map(function (s) {
+                  return '<option value="' + s + '" ' + (affLeadStatFilter === s ? 'selected' : '') + '>' + (s === 'Semua' ? 'Semua Status' : s) + '</option>';
+                }).join('') +
+              '</select>' +
+              '<select id="admLeadAff" class="field-select">' +
+                '<option value="Semua" ' + (affLeadOwnerFilter === 'Semua' ? 'selected' : '') + '>Semua Afiliator</option>' +
+                '<option value="NONE" ' + (affLeadOwnerFilter === 'NONE' ? 'selected' : '') + '>Reguler (Tanpa Ref)</option>' +
+                affs.map(function (a) { return '<option value="' + escapeHtml(a.aff_id) + '" ' + (affLeadOwnerFilter === a.aff_id ? 'selected' : '') + '>' + escapeHtml(a.name + ' (' + a.ref_code + ')') + '</option>'; }).join('') +
+              '</select>' +
+            '</div>' +
+            (filtered.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Pelanggan &amp; WA</th><th>Kartu &amp; Posisi</th><th>Afiliator</th><th>Status &amp; PIC</th><th>Komisi</th><th>Aksi</th></tr></thead><tbody>' +
+              filtered.map(function (l) {
+                var st = String(l.status || 'Baru');
+                var cls = st === 'Lunas / Sah' ? 'green' : (st === 'Batal' ? 'red' : (st === 'Dihubungi' ? 'blue' : 'amber'));
+                var waD = normalizePhoneForWa(l.customer_phone);
+                var commHtml = '-';
+                if (st === 'Lunas / Sah' && l.aff_id) {
+                  commHtml = '<strong>' + formatRp(l.commission_amount || 0) + '</strong><div>' +
+                    (l.payout_id ? '<span class="pill green">✓ Cair (' + escapeHtml(l.payout_id) + ')</span>' : '<span class="pill blue">Siap Cair</span>') + '</div>';
+                }
+                return '<tr>' +
+                  '<td style="white-space:nowrap;"><strong>' + escapeHtml(normDate(l.date_iso)) + '</strong><div style="font-size:.7rem;color:var(--muted);">' + escapeHtml(l.lead_id) + '</div></td>' +
+                  '<td><strong>' + escapeHtml(l.customer_name) + '</strong>' +
+                    (waD ? '<div style="margin-top:2px;"><a class="btn-green btn-sm" style="padding:2px 7px;font-size:.68rem;" target="_blank" rel="noopener" href="https://wa.me/' + waD + '">📲 ' + escapeHtml(l.customer_phone) + '</a></div>' : '<div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(l.customer_phone) + '</div>') +
+                    (l.customer_email ? '<div style="font-size:.7rem;color:var(--muted);">' + escapeHtml(l.customer_email) + '</div>' : '') +
+                  '</td>' +
+                  '<td><strong>' + escapeHtml(l.product_type + ' • ' + l.quota) + '</strong><div style="font-size:.71rem;color:var(--muted);">' + escapeHtml(l.location_status) + (l.departure_date ? ' • ' + escapeHtml(l.departure_date) : '') + '</div></td>' +
+                  '<td>' + (l.ref_code ? '<span class="pill red">' + escapeHtml(l.ref_code) + '</span><div style="font-size:.72rem;font-weight:700;margin-top:2px;">' + escapeHtml(l.aff_name || '-') + '</div>' : '<span style="color:var(--muted);">Reguler</span>') + '</td>' +
+                  '<td><span class="pill ' + cls + '">' + escapeHtml(st) + '</span>' + (l.handled_by ? '<div style="font-size:.7rem;color:var(--muted);margin-top:2px;">PIC: ' + escapeHtml(l.handled_by) + '</div>' : '') + '</td>' +
+                  '<td>' + commHtml + '</td>' +
+                  '<td><button type="button" class="btn-secondary btn-sm" data-admld="' + escapeHtml(l.lead_id) + '">Status</button></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada leads yang cocok dengan filter ini.</div>') +
+          '</div>';
+
+        onId('admLeadSearch', 'input', function () { affSearch = this.value; renderAdmAffLeadsTab(leads, affs); });
+        onId('admLeadStat', 'change', function () { affLeadStatFilter = this.value; renderAdmAffLeadsTab(leads, affs); });
+        onId('admLeadAff', 'change', function () { affLeadOwnerFilter = this.value; renderAdmAffLeadsTab(leads, affs); });
+        onId('btnExpAffLeadsCsv', 'click', function () {
+          if (!filtered.length) { showToast('Belum ada data leads.'); return; }
+          downloadCsv('Leads_Afiliator_JPS_' + getTodayIso() + '.csv',
+            ['Lead ID', 'Tanggal', 'Kode Ref', 'Afiliator', 'Nama Pembeli', 'No WA', 'Email', 'Posisi', 'Kartu', 'Kuota', 'Tgl Berangkat', 'Status', 'PIC Sales', 'Komisi (Rp)', 'ID Payout', 'Catatan'],
+            filtered.map(function (l) { return [l.lead_id, normDate(l.date_iso), l.ref_code, l.aff_name, l.customer_name, l.customer_phone, l.customer_email, l.location_status, l.product_type, l.quota, l.departure_date, l.status, l.handled_by, l.commission_amount, l.payout_id, l.notes]; }));
+        });
+        box.querySelectorAll('[data-admld]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var ld = leads.filter(function (x) { return x.lead_id === b.getAttribute('data-admld'); })[0];
+            if (!ld) return;
+            openModal(
+              'Update Status Lead — ' + ld.customer_name,
+              '<div class="field-grid">' +
+                '<div><label class="field-label">Status Baru *</label><select id="alStat" class="field-select">' +
+                  ['Baru', 'Dihubungi', 'Lunas / Sah', 'Batal'].map(function (s) { return '<option value="' + s + '" ' + (ld.status === s ? 'selected' : '') + '>' + s + (s === 'Lunas / Sah' ? ' (Komisi Sah ✓)' : '') + '</option>'; }).join('') +
+                '</select></div>' +
+                '<div><label class="field-label">Override Komisi Lead Ini (Rp, Opsional)</label><input type="number" min="0" id="alComm" class="field-input" value="' + (ld.commission_amount || '') + '" placeholder="Kosongkan = tarif afiliator" /></div>' +
+              '</div>' +
+              '<div class="field-group"><label class="field-label">PIC Sales / Penangan</label><input id="alPic" class="field-input" value="' + escapeHtml(ld.handled_by || '') + '" /></div>' +
+              '<div class="field-group"><label class="field-label">Catatan</label><textarea id="alNote" class="field-textarea">' + escapeHtml(ld.notes || '') + '</textarea></div>',
+              '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveAl">Simpan Status</button>'
+            );
+            onId('btnSaveAl', 'click', function () {
+              var st = byId('alStat').value, cm = byId('alComm').value.trim(), pic = byId('alPic').value.trim(), nt = byId('alNote').value.trim();
+              closeModal();
+              postAdmin({
+                action: 'updateAffiliateLead',
+                data: { lead_id: ld.lead_id, status: st, custom_commission_override: cm !== '' ? Number(cm) : '', handled_by: pic, notes: nt }
+              }, 'Memperbarui Status Lead').then(function () { showToast('Status lead diperbarui ✓'); renderAffiliateAdmin(); }).catch(function () {});
+            });
+          });
+        });
+      }
+
+      /* ---- SUB-TAB 3: REVIEW KONTEN AFILIATOR ---- */
+      function renderAdmAffContentsTab(contents) {
+        var filtered = affContentFilter === 'Semua' ? contents : contents.filter(function (c) { return String(c.status || 'Menunggu') === affContentFilter; });
+        var box = byId('affSubContent');
+        box.innerHTML =
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Konten Tayang dari Afiliator (' + filtered.length + ')</h3><p>Hasil review langsung muncul di menu Tugas pada Dashboard Afiliator.</p></div>' +
+            '<div class="mini-switch">' + ['Semua', 'Menunggu', 'Disetujui', 'Revisi'].map(function (s) { return '<button type="button" class="' + (affContentFilter === s ? 'active' : '') + '" data-acf="' + s + '">' + s + '</button>'; }).join('') + '</div></div>' +
+            (filtered.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Afiliator</th><th>Format &amp; Link</th><th>Status</th><th>Catatan Review</th><th>Aksi</th></tr></thead><tbody>' +
+              filtered.map(function (c) {
+                var st = String(c.status || 'Menunggu');
+                var cls = st === 'Disetujui' ? 'green' : (st === 'Revisi' ? 'red' : 'amber');
+                return '<tr>' +
+                  '<td style="white-space:nowrap;">' + escapeHtml(normDate(c.date_iso)) + '</td>' +
+                  '<td><strong>' + escapeHtml(c.aff_name) + '</strong><div><span class="pill red" style="font-size:.66rem;">' + escapeHtml(c.ref_code) + '</span></div></td>' +
+                  '<td><strong>' + escapeHtml(c.format) + '</strong><div><a href="' + escapeHtml(c.link) + '" target="_blank" rel="noopener" style="color:var(--blue);font-size:.76rem;font-weight:700;">Buka Link ↗</a></div></td>' +
+                  '<td><span class="pill ' + cls + '">' + escapeHtml(st) + '</span></td>' +
+                  '<td style="font-size:.76rem;color:var(--muted);">' + escapeHtml(c.review_note || '-') + '</td>' +
+                  '<td><button type="button" class="btn-secondary btn-sm" data-admrevc="' + escapeHtml(c.content_id) + '">Review</button></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada konten pada filter <strong>' + affContentFilter + '</strong>.</div>') +
+          '</div>';
+
+        box.querySelectorAll('[data-acf]').forEach(function (b) { b.addEventListener('click', function () { affContentFilter = this.getAttribute('data-acf'); renderAdmAffContentsTab(contents); }); });
+        box.querySelectorAll('[data-admrevc]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var c = contents.filter(function (x) { return x.content_id === b.getAttribute('data-admrevc'); })[0];
+            if (!c) return;
+            openModal(
+              'Review Konten — ' + c.aff_name,
+              '<div style="background:var(--bg);padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:.8rem;margin-bottom:12px;">' +
+                '<strong>' + escapeHtml(c.format) + '</strong> — <a href="' + escapeHtml(c.link) + '" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;">Buka Link ↗</a>' +
+              '</div>' +
+              '<div class="field-group"><label class="field-label">Status Review</label><select id="acRevSt" class="field-select">' +
+                ['Disetujui', 'Menunggu', 'Revisi'].map(function (s) { return '<option value="' + s + '" ' + (c.status === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') +
+              '</select></div>' +
+              '<div class="field-group"><label class="field-label">Catatan Review</label><textarea id="acRevNt" class="field-textarea">' + escapeHtml(c.review_note || '') + '</textarea></div>',
+              '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-primary" id="btnSaveAcRev">Simpan Review</button>'
+            );
+            onId('btnSaveAcRev', 'click', function () {
+              var st = byId('acRevSt').value, nt = byId('acRevNt').value.trim();
+              closeModal();
+              postAdmin({ action: 'reviewAffiliateContent', data: { content_id: c.content_id, status: st, review_note: nt } }, 'Menyimpan Review Konten')
+                .then(function () { showToast('Review konten disimpan ✓'); renderAffiliateAdmin(); }).catch(function () {});
+            });
+          });
+        });
+      }
+
+      /* ---- SUB-TAB 4: PENCAIRAN KOMISI AFILIATOR + EXCEL AKUNTING ---- */
+      function renderAdmAffPayoutsTab(affs, leads, payouts) {
+        var readyAffs = affs.filter(function (a) { return (a.commission_ready || 0) > 0; });
+        var box = byId('affSubContent');
+        box.innerHTML =
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Komisi Afiliator Siap Dicairkan (' + readyAffs.length + ' Afiliator)</h3><p>Hanya menghitung pesanan berstatus <strong>Lunas / Sah</strong> yang belum dicairkan.</p></div>' +
+            '<button type="button" class="btn-green btn-sm" id="btnAffPayXlsx">📊 Export Excel Pengajuan Akunting (.xlsx)</button></div>' +
+            (readyAffs.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>Afiliator &amp; Kode</th><th>Rekening Pencairan</th><th>Order Sah</th><th>Total Siap Cair</th><th>Aksi</th></tr></thead><tbody>' +
+              readyAffs.map(function (a) {
+                var rLeads = leads.filter(function (l) { return String(l.aff_id) === String(a.aff_id) && l.status === 'Lunas / Sah' && !l.payout_id; });
+                return '<tr>' +
+                  '<td><strong>' + escapeHtml(a.name) + '</strong><div><span class="pill red" style="font-size:.66rem;">' + escapeHtml(a.ref_code) + '</span></div></td>' +
+                  '<td style="font-size:.77rem;">' + escapeHtml(a.bank_info || 'Belum diisi') + '</td>' +
+                  '<td><span class="pill green">' + rLeads.length + ' order</span></td>' +
+                  '<td><strong style="color:var(--green);font-size:.9rem;">' + formatRp(a.commission_ready || 0) + '</strong></td>' +
+                  '<td><button type="button" class="btn-green btn-sm" data-affpayopen="' + escapeHtml(a.aff_id) + '">💸 Proses Pencairan</button></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Tidak ada saldo komisi afiliator yang siap cair saat ini.</div>') +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-head"><div><h3>Riwayat Pencairan Komisi Afiliator (' + payouts.length + ')</h3><p>Otomatis muncul di Dashboard masing-masing afiliator.</p></div>' +
+            '<button type="button" class="btn-secondary btn-sm" id="btnExpAffPayCsv">⬇ Export CSV</button></div>' +
+            (payouts.length ? (
+              '<div class="table-wrap"><table><thead><tr><th>ID &amp; Tanggal</th><th>Afiliator</th><th>Pesanan</th><th>Total Cair</th><th>Metode &amp; Ref</th><th>Aksi</th></tr></thead><tbody>' +
+              payouts.map(function (py) {
+                return '<tr>' +
+                  '<td><strong class="mono">' + escapeHtml(py.payout_id) + '</strong><div style="font-size:.7rem;color:var(--muted);">' + escapeHtml(py.paid_at || normDate(py.date_iso)) + '</div></td>' +
+                  '<td><strong>' + escapeHtml(py.aff_name) + '</strong> <span class="pill red" style="font-size:.64rem;">' + escapeHtml(py.ref_code) + '</span></td>' +
+                  '<td><span class="pill gray">' + py.lead_count + ' order</span></td>' +
+                  '<td><strong style="color:var(--green);">' + formatRp(py.total_amount || 0) + '</strong></td>' +
+                  '<td style="font-size:.77rem;">' + escapeHtml(py.payment_method || '-') + (py.reference_note ? '<div style="color:var(--muted);">' + escapeHtml(py.reference_note) + '</div>' : '') + '</td>' +
+                  '<td><button type="button" class="btn-secondary btn-sm" data-affpaydet="' + escapeHtml(py.payout_id) + '">Bukti / Detail</button></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="empty-state">Belum ada riwayat pencairan komisi afiliator.</div>') +
+          '</div>';
+
+        onId('btnAffPayXlsx', 'click', exportAffAccountingExcel);
+        box.querySelectorAll('[data-affpayopen]').forEach(function (b) { b.addEventListener('click', function () { openAffPayoutModal(this.getAttribute('data-affpayopen')); }); });
+        box.querySelectorAll('[data-affpaydet]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var py = payouts.filter(function (x) { return x.payout_id === b.getAttribute('data-affpaydet'); })[0];
+            if (py) openAffPayoutReceiptModal(py);
+          });
+        });
+        onId('btnExpAffPayCsv', 'click', function () {
+          if (!payouts.length) { showToast('Belum ada data pencairan.'); return; }
+          downloadCsv('Riwayat_Komisi_Afiliator_' + getTodayIso() + '.csv',
+            ['Payout ID', 'Tanggal', 'Kode Ref', 'Afiliator', 'Jumlah Order', 'Total Komisi (Rp)', 'Metode', 'Referensi', 'Admin', 'Lead IDs'],
+            payouts.map(function (py) { return [py.payout_id, normDate(py.date_iso), py.ref_code, py.aff_name, py.lead_count, py.total_amount, py.payment_method, py.reference_note, py.author, safeJson(py.lead_ids_json, []).join('; ')]; }));
+        });
+      }
+
+      function openAffPayoutModal(affId) {
+        var aff = (affAdminData.affiliates || []).filter(function (a) { return String(a.aff_id) === String(affId); })[0];
+        if (!aff) return;
+        var eligible = (affAdminData.leads || []).filter(function (l) { return String(l.aff_id) === String(affId) && l.status === 'Lunas / Sah' && !l.payout_id; });
+        if (!eligible.length) { showToast('Tidak ada pesanan Lunas/Sah siap cair untuk afiliator ini.'); return; }
+
+        openModal(
+          'Proses Pencairan Komisi — ' + aff.name + ' (' + aff.ref_code + ')',
+          '<div style="background:var(--green-soft);border:1px solid var(--green-border);border-radius:12px;padding:12px 14px;margin-bottom:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<div><div style="font-size:.74rem;color:#166534;font-weight:700;">Total Dicairkan (<span id="afPyCnt">' + eligible.length + '</span> Order)</div><div id="afPyTot" style="font-size:1.22rem;font-weight:800;color:#15803D;">Rp 0</div></div>' +
+            '<div style="font-size:.75rem;color:#166534;text-align:right;"><strong>Rekening Afiliator:</strong><br/>' + escapeHtml(aff.bank_info || 'Belum diisi') + '</div>' +
+          '</div>' +
+          '<div class="field-grid"><div><label class="field-label">Metode Pembayaran</label><select id="afPyMeth" class="field-select"><option value="Transfer Bank">Transfer Bank</option><option value="E-Wallet (GoPay/OVO/Dana)">E-Wallet (GoPay/OVO/Dana)</option><option value="Tunai / Cash">Tunai / Cash</option></select></div><div><label class="field-label">Catatan / No. Bukti Transfer</label><input id="afPyRef" class="field-input" placeholder="Contoh: TF BCA a.n ..." /></div></div>' +
+          '<div class="field-group"><label class="field-label">Pilih Pesanan Lunas / Sah:</label><div class="serial-picker-box">' +
+            eligible.map(function (l) {
+              var amt = Number(l.commission_amount) || 0;
+              return '<label class="serial-pick-item checked"><input type="checkbox" class="afpy-cb" value="' + escapeHtml(l.lead_id) + '" data-amt="' + amt + '" checked /><div><div class="mono" style="font-size:.73rem;">' + escapeHtml(l.lead_id) + '</div><div style="font-size:.68rem;color:#15803D;font-weight:700;">' + formatRp(amt) + ' • ' + escapeHtml(l.customer_name) + '</div></div></label>';
+            }).join('') +
+          '</div></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Batal</button><button type="button" class="btn-green" id="btnConfAffPay">✓ Konfirmasi &amp; Catat Pencairan</button>'
+        );
+
+        var calc = function () {
+          var tot = 0, cnt = 0;
+          document.querySelectorAll('.afpy-cb').forEach(function (cb) {
+            cb.closest('.serial-pick-item').classList.toggle('checked', cb.checked);
+            if (cb.checked) { cnt++; tot += Number(cb.getAttribute('data-amt')) || 0; }
+          });
+          byId('afPyCnt').textContent = cnt; byId('afPyTot').textContent = formatRp(tot);
+        };
+        calc();
+        document.querySelectorAll('.afpy-cb').forEach(function (cb) { cb.addEventListener('change', calc); });
+
+        onId('btnConfAffPay', 'click', function () {
+          var ids = [];
+          document.querySelectorAll('.afpy-cb:checked').forEach(function (cb) { ids.push(cb.value); });
+          if (!ids.length) { showToast('Pilih minimal 1 pesanan.'); return; }
+          var meth = byId('afPyMeth').value, ref = byId('afPyRef').value.trim();
+          closeModal();
+          postAdmin({ action: 'createAffiliatePayout', data: { aff_id: affId, lead_ids: ids, payment_method: meth, reference_note: ref } }, 'Mencatat Pencairan Afiliator')
+            .then(function (res) { showToast('Pencairan ' + formatRp(res.payout ? res.payout.total_amount : 0) + ' dicatat ✓'); affSubTab = 'payouts'; renderAffiliateAdmin(); }).catch(function () {});
+        });
+      }
+
+      function openAffPayoutReceiptModal(py) {
+        var ids = safeJson(py.lead_ids_json, []);
+        var docHtml =
+          '<div class="receipt-doc">' +
+            '<div class="rc-head"><img src="' + LOGO_URL + '" alt="Logo JPS" /><div class="rc-title"><h2>BUKTI PENCAIRAN KOMISI AFILIATOR</h2><p>No. Payout: ' + escapeHtml(py.payout_id) + '</p></div></div>' +
+            '<div class="rc-meta">' +
+              '<div><strong>Nama Afiliator:</strong> ' + escapeHtml(py.aff_name) + ' (' + escapeHtml(py.ref_code) + ')</div><div><strong>Tanggal Cair:</strong> ' + escapeHtml(py.paid_at || normDate(py.date_iso)) + '</div>' +
+              '<div><strong>Jumlah Order Sah:</strong> ' + py.lead_count + ' pesanan</div><div><strong>Total Dicairkan:</strong> <span style="color:#15803D;font-weight:800;">' + formatRp(py.total_amount || 0) + '</span></div>' +
+              '<div><strong>Metode:</strong> ' + escapeHtml(py.payment_method || '-') + '</div><div><strong>Catatan / Ref:</strong> ' + escapeHtml(py.reference_note || '-') + '</div>' +
+            '</div>' +
+            '<table class="rc-table"><thead><tr><th style="width:45px;">No</th><th>ID Pesanan / Lead Tercakup</th></tr></thead><tbody>' +
+              ids.map(function (id, idx) { return '<tr><td>' + (idx + 1) + '</td><td class="mono">' + escapeHtml(id) + '</td></tr>'; }).join('') +
+            '</tbody></table>' +
+          '</div>';
+        openModal('Bukti Pencairan — ' + py.payout_id, docHtml,
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseModal()">Tutup</button><button type="button" class="btn-primary" id="btnPrintAffPayRc">🖨️ Cetak / Simpan PDF</button>');
+        onId('btnPrintAffPayRc', 'click', function () { byId('printReceiptArea').innerHTML = docHtml; setTimeout(function () { window.print(); }, 120); });
+      }
+
+      function exportAffAccountingExcel() {
+        var affs = ((affAdminData && affAdminData.affiliates) ? affAdminData.affiliates : []).slice();
+        var leads = (affAdminData && affAdminData.leads) ? affAdminData.leads : [];
+        if (!affs.length) { showToast('Belum ada data afiliator untuk di-export.'); return; }
+
+        var bankMap = {};
+        affs.forEach(function (a) { bankMap[String(a.aff_id)] = a.bank_info || ''; });
+
+        var readyLeads = leads.filter(function (l) { return l.aff_id && l.status === 'Lunas / Sah' && !l.payout_id; });
+        var readyByAff = {};
+        readyLeads.forEach(function (l) {
+          var aid = String(l.aff_id);
+          if (!readyByAff[aid]) readyByAff[aid] = [];
+          readyByAff[aid].push(String(l.lead_id));
+        });
+
+        affs.sort(function (a, b) {
+          var diff = (Number(b.commission_ready) || 0) - (Number(a.commission_ready) || 0);
+          return diff !== 0 ? diff : String(a.name || '').localeCompare(String(b.name || ''));
+        });
+
+        var totReadyOrd = 0, totReadyAmt = 0, totPaidAmt = 0;
+        var sumRows = [
+          ['No', 'Nama Afiliator', 'Kode Referral', 'No. WA', 'Sosmed', 'PIC Sales', 'Rekening Pencairan', 'Tarif / Order (Rp)', 'Order Siap Cair', 'Komisi Siap Cair (Rp)', 'Sudah Cair (Rp)', 'ID Order Siap Cair']
+        ];
+        affs.forEach(function (a, idx) {
+          var rIds = readyByAff[String(a.aff_id)] || [];
+          var rAmt = Number(a.commission_ready) || 0;
+          var pAmt = Number(a.commission_paid) || 0;
+          totReadyOrd += rIds.length; totReadyAmt += rAmt; totPaidAmt += pAmt;
+          sumRows.push([
+            idx + 1, a.name || '-', a.ref_code || '-', String(a.phone || '-'), a.social_handle || '-', a.assigned_sales || '-',
+            a.bank_info || 'BELUM DIISI', Number(a.effective_commission) || 0, rIds.length, rAmt, pAmt, rIds.join(', ')
+          ]);
+        });
+        sumRows.push({ _isTotal: true, cells: ['', 'TOTAL (' + affs.length + ' Afiliator)', '', '', '', '', '', '', totReadyOrd, totReadyAmt, totPaidAmt, ''] });
+
+        var detRows = [
+          ['No', 'ID Order', 'Tanggal', 'Kode Ref', 'Afiliator', 'Rekening Pencairan', 'Nama Pembeli', 'No. WA Pembeli', 'Produk & Kuota', 'PIC Sales', 'Komisi (Rp)']
+        ];
+        var detTot = 0;
+        readyLeads.forEach(function (l, idx) {
+          var amt = Number(l.commission_amount) || 0;
+          detTot += amt;
+          detRows.push([
+            idx + 1, l.lead_id, normDate(l.date_iso), l.ref_code, l.aff_name,
+            bankMap[String(l.aff_id)] || 'BELUM DIISI', l.customer_name, String(l.customer_phone || '-'),
+            (l.product_type || '') + ' ' + (l.quota || ''), l.handled_by || '-', amt
+          ]);
+        });
+        detRows.push({ _isTotal: true, cells: ['', 'TOTAL ORDER SIAP CAIR (' + readyLeads.length + ')', '', '', '', '', '', '', '', '', detTot] });
+
+        downloadXlsx('Pengajuan_Komisi_Afiliator_JPS_' + getTodayIso() + '.xlsx', [
+          { name: 'Rekap Komisi Afiliator', widths: [5, 22, 14, 15, 16, 15, 32, 16, 14, 20, 18, 32], currencyCols: [7, 9, 10], rows: sumRows },
+          { name: 'Rincian Order Siap Cair', widths: [5, 16, 13, 12, 20, 30, 20, 16, 22, 15, 18], currencyCols: [10], rows: detRows }
+        ], 'File Excel (.xlsx) pengajuan komisi afiliator diunduh ✓');
       }
 
       /* =====================================================================
