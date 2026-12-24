@@ -438,6 +438,87 @@
     .s-badge { font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
     .s-badge.timing { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
     .s-badge.shared { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+    /* ===== SCRIPT WA AUTO-FILL BAR & MULTI-SCRIPT INDIVIDUAL COPY ===== */
+    .script-wa-bar {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF8F8 100%);
+      border: 1.5px solid var(--red-border); border-left: 5px solid var(--red);
+      border-radius: 15px; padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    .script-wa-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .script-wa-head h4 { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .script-wa-head p { font-size: 0.74rem; color: var(--muted); }
+    .script-wa-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+    @media (max-width: 680px) { .script-wa-grid { grid-template-columns: 1fr; } }
+    .script-wa-prefill-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 11px;
+      background: #FFFFFF; border: 1px dashed var(--border);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .script-wa-prefill-top {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .script-wa-prefill-chk {
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      font-size: 0.77rem; font-weight: 700; color: var(--text); user-select: none;
+    }
+    .script-wa-prefill-chk input { accent-color: var(--red); width: 15px; height: 15px; cursor: pointer; }
+    .script-wa-pill.url-pill { max-width: 100%; word-break: break-all; }
+
+    .script-wa-preview {
+      margin-top: 10px; padding: 9px 12px; border-radius: 11px;
+      background: var(--green-soft); border: 1px solid var(--green-border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      font-size: 0.76rem; color: #166534;
+    }
+    .script-wa-preview.empty {
+      background: var(--amber-soft); border-color: var(--amber-border); color: #92400E;
+    }
+    .script-wa-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .script-wa-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 8px;
+      background: #fff; border: 1px solid var(--green-border); color: #15803D;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.74rem; font-weight: 700;
+      text-decoration: none;
+    }
+    .script-wa-pill:hover { background: var(--green); border-color: var(--green); color: #fff; }
+    .dm-sop-callout {
+      background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
+      border: 1px solid var(--blue-border); border-left: 4px solid var(--blue);
+      border-radius: 12px; padding: 11px 14px; margin: 12px 0; font-size: 0.79rem; color: #1E3A8A; line-height: 1.55;
+    }
+    .dm-sop-callout strong.dm-sop-ttl { display: block; font-size: 0.81rem; margin-bottom: 4px; color: #1D4ED8; }
+    .dm-sop-bad { color: #B91C1C; text-decoration: line-through; font-weight: 700; }
+    .dm-sop-good { color: #15803D; font-weight: 700; }
+
+    .sub-script-list { display: flex; flex-direction: column; gap: 11px; margin: 12px 0; }
+    .sub-script-card {
+      border: 1.5px solid var(--border); border-radius: 13px; background: #FFFFFF;
+      overflow: hidden; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sub-script-card:hover { border-color: var(--red-border); box-shadow: 0 6px 16px -10px rgba(217, 30, 42, 0.28); }
+    .sub-script-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 13px; background: #F8FAFC; border-bottom: 1px solid var(--border);
+    }
+    .sub-script-label { font-size: 0.78rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 7px; flex: 1; min-width: 180px; }
+    .sub-script-num {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px;
+      border-radius: 7px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border);
+      font-size: 0.7rem; font-weight: 800; flex-shrink: 0;
+    }
+    .sub-script-group { font-size: 0.67rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 1px; }
+    .sub-script-card .script-preview { margin: 0; border: none; border-radius: 0; background: #FFFFFF; padding: 13px 14px; }
+    .copy-btn.sm { padding: 6px 12px; font-size: 0.75rem; border-radius: 9px; white-space: nowrap; }
+    .copy-btn.outline { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .copy-btn.outline:hover { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+    .copy-btn.outline.copied { background: var(--green); color: #fff; border-color: var(--green); }
+    .var-filled {
+      background: var(--green-soft); color: #15803D; font-weight: 700;
+      padding: 1px 6px; border-radius: 5px; border: 1px solid var(--green-border);
+    }
+    .s-badge.multi { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+    .s-badge.dm { background: #FDF2F8; color: #BE185D; border-color: #FBCFE8; }
+
     .script-preview { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 0.86rem; white-space: pre-wrap; margin: 12px 0; line-height: 1.68; }
     .var-hl { background: var(--red-soft); color: var(--red-dark); font-weight: 700; padding: 1px 5px; border-radius: 5px; border: 1px dashed var(--red-border); }
     .script-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
@@ -763,7 +844,7 @@
             <span class="user-dot" id="topUserInitial">?</span>
             <span class="u-name-txt" id="topUserName">Tim</span>
           </button>
-          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.23.0</span></button>
+          <button type="button" class="version-pill" id="btnVersion" title="Riwayat Versi SOP"><span id="versionLabel">v2.24.0</span></button>
           <button type="button" class="icon-btn sq" id="btnStartTour" title="Putar Ulang Tutorial">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           </button>
@@ -981,7 +1062,7 @@
       var AFF_PORTAL_URL = 'https://marketingexata.github.io/jpsmartops/afiliator.html';
       var ORDER_FORM_URL = 'https://marketingexata.github.io/jpsmartops/order.html';
       var CS_PHONE = '+62 813-8529-4467';
-      var CACHE_KEY = 'jps_ws_cache_v2230';
+      var CACHE_KEY = 'jps_ws_cache_v2240';
       var MEMBER_KEY = 'jps_selected_member_v21';
       var DRAFT_PREFIX = 'jps_daily_draft_v23_';
       var TOUR_KEY = 'jps_tour_done_v23';
@@ -1224,20 +1305,222 @@
                (al.length >= 3 && (appData.roles || []).length >= 3);
       }
 
-      /* ===== HELPER SCRIPT BERSAMA: CS OTOMATIS MASUK KE INTERNSHIP ===== */
+      /* ===== DEFAULT SCRIPT DM SOSMED (IG & TIKTOK), AUTO-ISI WA SALES & MULTI-SCRIPT SPLITTER ===== */
+      var SALES_WA_STORAGE_PREFIX = 'jps_sales_wa_profile_v1_';
+      var DEFAULT_SALES_WA_PREFILL = 'Halo Kak, mau beli & tanya sim cardnya';
+
+      function getDefaultDmSosmedScript(roleId) {
+        return {
+          id: 'SCR-PB-S00',
+          role_id: roleId || 'sales_lpk',
+          category: '0. Balas DM Pertama Sosmed (IG & TikTok)',
+          sort_order: 0,
+          title: 'Default SOP Balas Chat Pertama DM Instagram & TikTok (Ramah + Link & Nomor WA Otomatis)',
+          timing: 'Respon <= 15 Menit Saat Customer DM / Mau Beli SIM Card',
+          tone: 'Ramah, Singkat & Memudahkan Customer',
+          note: 'SOP Wajib: JANGAN membalas singkat seperti "boleh kak, chat sales ya +62...". Isi Nomor WA kamu di panel atas agar Nomor WA & Link wa.me langsung terisi otomatis dan tinggal 1 klik Salin.',
+          is_dm_default: true,
+          content: [
+            '【 PILIH SESUAI KONDISI CHAT SOSMED (IG / TIKTOK) 】', '',
+            '[A. BALAS DM PERTAMA — CUSTOMER TANYA / MAU BELI SIMCARD (IG & TIKTOK)]',
+            'Halo Kak! 👋 Terima kasih sudah hubungi *JP Smart SIM*, dengan senang hati aku [Nama Sales] bantu ya 😊',
+            '',
+            'Supaya lebih cepat dibantu cek kecocokan HP, rekomendasi paket, & rincian biayanya dengan jelas, yuk langsung lanjut chat lewat WhatsApp aku di sini ya Kak (tinggal klik linknya):',
+            '👉 [Link WA Sales]',
+            '📲 WA: [Nomor WA Sales]',
+            '',
+            'Kalau mau tanya singkat di sini dulu juga boleh banget — Kakak rencana berangkat ke Jepang kapan? 🙌', '',
+            '[B. BALAS DM RINGKAS — KHUSUS TIKTOK (JIKA LINK BELUM BISA DIKLIK)]',
+            'Halo Kak! 👋 Makasih udah DM *JP Smart SIM*, aku [Nama Sales] siap bantu ya 😊',
+            '',
+            'Biar lebih mudah kirim info paket & bantu cek kecocokan HP-nya, yuk lanjut chat ke WhatsApp aku ya Kak:',
+            '👉 [Link WA Sales]',
+            '📲 WA: [Nomor WA Sales] (bisa langsung di-copy ya Kak)',
+            '',
+            'Ditunggu chat-nya di WA, atau boleh info dulu Kakak sekarang masih di Indonesia atau sudah di Jepang? 🙌', '',
+            '[C. BALAS KOMENTAR PUBLIK IG / TIKTOK ("MAU BELI" / "INFO HARGA")]',
+            'Halo Kak! 👋 Makasih sudah komen, siap bantu banget 😊 Biar lebih jelas cek paket & kecocokan HP-nya, yuk langsung chat WA tim kami di [Link WA Sales] (WA: [Nomor WA Sales]) atau cek DM ya Kak! 🙌'
+          ].join('\n')
+        };
+      }
+
+      function salesWaStorageKey() {
+        return SALES_WA_STORAGE_PREFIX + String(selectedMember || 'sales').trim().toLowerCase().replace(/\s+/g, '_');
+      }
+
+      function getSalesWaProfile() {
+        var prof = {
+          name: selectedMember || '',
+          wa_raw: '',
+          prefill_enabled: true,
+          prefill_text: DEFAULT_SALES_WA_PREFILL
+        };
+        try {
+          var saved = localStorage.getItem(salesWaStorageKey());
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            if (parsed && typeof parsed === 'object') {
+              prof.name = parsed.name !== undefined ? String(parsed.name) : (selectedMember || '');
+              prof.wa_raw = parsed.wa_raw !== undefined ? String(parsed.wa_raw) : '';
+              prof.prefill_enabled = parsed.prefill_enabled !== undefined ? !!parsed.prefill_enabled : true;
+              prof.prefill_text = parsed.prefill_text !== undefined ? String(parsed.prefill_text) : DEFAULT_SALES_WA_PREFILL;
+            }
+          }
+        } catch (e) {}
+        return prof;
+      }
+
+      function saveSalesWaProfile(prof) {
+        try {
+          localStorage.setItem(salesWaStorageKey(), JSON.stringify({
+            name: String(prof.name || ''),
+            wa_raw: String(prof.wa_raw || ''),
+            prefill_enabled: prof.prefill_enabled !== false,
+            prefill_text: prof.prefill_text !== undefined ? String(prof.prefill_text) : DEFAULT_SALES_WA_PREFILL
+          }));
+        } catch (e) {}
+      }
+
+      function parseSalesWaInfo(raw, prefillText, prefillEnabled) {
+        var trimmed = String(raw || '').trim();
+        var digits = trimmed.replace(/\D/g, '');
+        if (!digits) return { valid: false, digits: '', display: '', baseLink: '', link: '', prefillActive: false, prefillText: '' };
+        var intl = digits;
+        if (intl.charAt(0) === '0') intl = '62' + intl.slice(1);
+        else if (intl.charAt(0) === '8') intl = '62' + intl;
+        if (intl.length < 9 || intl.length > 15) return { valid: false, digits: intl, display: trimmed, baseLink: '', link: '', prefillActive: false, prefillText: '' };
+
+        var display = '';
+        if (intl.indexOf('62') === 0) {
+          var loc = intl.slice(2);
+          if (loc.length >= 9) display = '+62 ' + loc.slice(0, 3) + '-' + loc.slice(3, 7) + '-' + loc.slice(7);
+          else if (loc.length >= 6) display = '+62 ' + loc.slice(0, 3) + '-' + loc.slice(3);
+          else display = '+62 ' + loc;
+        } else if (intl.indexOf('81') === 0) {
+          var jloc = intl.slice(2);
+          display = jloc.length >= 9 ? ('+81 ' + jloc.slice(0, 2) + '-' + jloc.slice(2, 6) + '-' + jloc.slice(6)) : ('+81 ' + jloc);
+        } else {
+          display = '+' + intl;
+        }
+        var baseLink = 'https://wa.me/' + intl;
+        var cleanPrefill = String(prefillText !== undefined ? prefillText : '').trim();
+        var usePrefill = (prefillEnabled !== false) && cleanPrefill.length > 0;
+        var fullLink = usePrefill ? (baseLink + '?text=' + encodeURIComponent(cleanPrefill)) : baseLink;
+        return {
+          valid: true,
+          digits: intl,
+          display: display,
+          baseLink: baseLink,
+          link: fullLink,
+          prefillActive: usePrefill,
+          prefillText: cleanPrefill
+        };
+      }
+
+      function applySalesPlaceholders(text) {
+        var out = String(text || '');
+        if (!isSalesRole(activeRoleId)) return { text: out, hasUnfilledWa: false };
+        var prof = getSalesWaProfile();
+        var salesName = String(prof.name || selectedMember || '').trim();
+        var waInfo = parseSalesWaInfo(prof.wa_raw, prof.prefill_text, prof.prefill_enabled);
+        if (salesName) {
+          out = out.replace(/\[Nama Sales\]/gi, salesName);
+        }
+        if (waInfo.valid) {
+          out = out.replace(/\[Nomor WA Sales\]/gi, waInfo.display);
+          out = out.replace(/\[Link WA Sales\]/gi, waInfo.link);
+        }
+        var hasUnfilledWa = /\[(Nomor WA Sales|Link WA Sales)\]/i.test(out);
+        return { text: out, hasUnfilledWa: hasUnfilledWa };
+      }
+
+      function renderScriptPreviewHtml(rawText) {
+        var isSales = isSalesRole(activeRoleId);
+        var prof = isSales ? getSalesWaProfile() : { name: '', wa_raw: '', prefill_enabled: true, prefill_text: DEFAULT_SALES_WA_PREFILL };
+        var salesName = isSales ? String(prof.name || selectedMember || '').trim() : '';
+        var waInfo = isSales ? parseSalesWaInfo(prof.wa_raw, prof.prefill_text, prof.prefill_enabled) : { valid: false };
+
+        // Tokenisasi aman agar teks yang sudah terisi otomatis diberi highlight hijau, sedangkan placeholder lain tetap merah
+        var html = escapeHtml(String(rawText || ''));
+        if (isSales) {
+          if (salesName) {
+            html = html.replace(/\[Nama Sales\]/gi, '<span class="var-filled" title="Terisi otomatis dari Nama Sales">' + escapeHtml(salesName) + '</span>');
+          }
+          if (waInfo.valid) {
+            html = html.replace(/\[Nomor WA Sales\]/gi, '<span class="var-filled" title="Terisi otomatis dari Nomor WA Sales">' + escapeHtml(waInfo.display) + '</span>');
+            html = html.replace(/\[Link WA Sales\]/gi, '<span class="var-filled" title="Link WA klik otomatis">' + escapeHtml(waInfo.link) + '</span>');
+          }
+        }
+        html = html.replace(/\[([^\]]+)\]/g, '<span class="var-hl">[$1]</span>');
+        return html;
+      }
+
+      /* Pemecah Otomatis Kontainer Multi-Script -> Masing-masing Sub-Script Siap Copy Sendiri */
+      function parseScriptBlocks(content) {
+        var lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
+        var isBanner = function (tr) { return /^【[^】]+】$/.test(tr); };
+        var isBracketHeading = function (tr) {
+          if (!/^\[[^\[\]]+\]$/.test(tr)) return false;
+          var inner = tr.slice(1, -1).trim();
+          if (/^(?:[A-Z0-9]{1,2}\s*[.):\-]\s+|JIKA\s|OPSI\s|VERSI\s|TAHAP\s|SCRIPT\s|TEMPLATE\s|BALAS\s|KHUSUS\s|PEMBELI\s|ORANG\s|AUDIENS\s)/.test(inner)) return true;
+          if (inner.length >= 8 && inner.indexOf(' ') !== -1 && inner === inner.toUpperCase() && /[A-Z]/.test(inner)) return true;
+          return false;
+        };
+
+        var blocks = [], curGroup = '', curLabel = '', curLines = [];
+        var flush = function () {
+          var body = curLines.join('\n').trim();
+          if (body) blocks.push({ label: curLabel, group: curGroup, text: body });
+          curLines = [];
+        };
+
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i], tr = ln.trim();
+          if (isBanner(tr)) {
+            flush();
+            var bTxt = tr.slice(1, -1).trim();
+            curGroup = bTxt;
+            curLabel = bTxt;
+            continue;
+          }
+          if (isBracketHeading(tr)) {
+            flush();
+            curLabel = tr.slice(1, -1).trim();
+            continue;
+          }
+          curLines.push(ln);
+        }
+        flush();
+
+        if (!blocks.length) return [{ label: '', group: '', text: String(content || '').trim() }];
+        return blocks;
+      }
+
+      /* ===== HELPER SCRIPT BERSAMA: CS OTOMATIS MASUK KE INTERNSHIP + DEFAULT DM SOSMED SALES ===== */
       function getRoleScripts(roleId) {
         var all = appData.scripts || [];
+        var list = [];
         if (roleId === 'internship') {
-          var seen = {}, list = [];
+          var seen = {};
           all.forEach(function (sc) {
             if (sc.role_id === 'internship' || sc.role_id === 'cs') {
               if (!seen[sc.id]) { seen[sc.id] = true; list.push(sc); }
             }
           });
-          return list.sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
+        } else {
+          list = all.filter(function (sc) { return sc.role_id === roleId; });
         }
-        return all.filter(function (sc) { return sc.role_id === roleId; })
-          .sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
+
+        // Pastikan Sales selalu punya Default SOP & Script Balas Chat Pertama DM Instagram/TikTok
+        if (isSalesRole(roleId)) {
+          var hasDm = list.some(function (sc) {
+            return String(sc.id || '') === 'SCR-PB-S00' || /\[Link WA Sales\]/i.test(String(sc.content || ''));
+          });
+          if (!hasDm) {
+            list = [getDefaultDmSosmedScript(roleId)].concat(list);
+          }
+        }
+        return list.sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
       }
 
       /* ===== PESAN WHATSAPP SIAP KIRIM KE LPK ===== */
@@ -1405,7 +1688,7 @@
       /* ===== ROUTING ===== */
       function syncAfterData(isManual) {
         var s = appData.settings || {};
-        byId('versionLabel').textContent = s.current_version || 'v2.23.0';
+        byId('versionLabel').textContent = s.current_version || 'v2.24.0';
         renderVersionTimeline();
         var curMem = getMemberObj(selectedMember);
         if (!isManual) {
@@ -4968,7 +5251,14 @@
                   '<button class="inner-tab" data-panel="kpis">KPI (' + kpis.length + ')</button>' +
                   '<button class="inner-tab" data-panel="checks">Checklist (' + checks.length + ')</button>' +
                 '</div>' +
-                '<div class="inner-panel active" data-panel-name="steps"><ol class="step-ol">' + steps.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol></div>' +
+                '<div class="inner-panel active" data-panel-name="steps">' +
+                  ((isSalesRole(role.role_id) && (String(sop.id || '') === 'SOP-PB-S4' || /sosmed|dm|mandiri/i.test(String(sop.stage_title || ''))))
+                    ? '<div class="dm-sop-callout"><strong class="dm-sop-ttl">📱 Default SOP Balas Chat Pertama DM Instagram &amp; TikTok (Saat Customer Tanya / Mau Beli SIM Card)</strong>' +
+                      '• <span class="dm-sop-bad">Hindari balasan dingin:</span> "boleh kak, chat sales ya +62 811-8680-139" — terkesan kurang ramah &amp; merepotkan customer.<br/>' +
+                      '• <span class="dm-sop-good">Standar wajib:</span> Sapa hangat &amp; antusias → jelaskan alasan lanjut WA agar mudah bantu cek HP &amp; paket → berikan <strong>Link WA siap klik (wa.me)</strong> + <strong>Nomor WA siap copy</strong> → tutup dengan 1 pertanyaan ringan.<br/>' +
+                      '• <button type="button" class="text-link-btn" style="color:#1D4ED8;padding:0;margin-top:3px;" onclick="window.jpsSwitchTab(\'scripts\')">→ Buka Kumpulan Script &amp; Atur Nomor WA Otomatis</button></div>'
+                    : '') +
+                  '<ol class="step-ol">' + steps.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol></div>' +
                 '<div class="inner-panel" data-panel-name="rules"><div class="rule-box"><ul class="rule-list">' + rules.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') + '</ul></div></div>' +
                 '<div class="inner-panel" data-panel-name="kpis"><div class="kpi-list">' + kpis.map(function (k) { return '<div class="kpi-item"><span class="kpi-dot"></span><span>' + escapeHtml(k) + '</span></div>'; }).join('') + '</div></div>' +
                 '<div class="inner-panel" data-panel-name="checks"><ul class="step-ol">' + checks.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul><div style="margin-top:12px;"><button class="btn-secondary" type="button" onclick="window.jpsSwitchTab(\'today\')">Kerjakan &amp; Submit Hari Ini →</button></div></div>' +
@@ -5210,7 +5500,23 @@
         });
       }
 
-      /* ===== TAB 3: KUMPULAN SCRIPT (INLINE + AKSES BERSAMA CS -> INTERNSHIP) ===== */
+      /* ===== TAB 3: KUMPULAN SCRIPT (AUTO-ISI WA SALES + COPY PER SUB-SCRIPT) ===== */
+      function buildSalesWaPreviewBarHtml(waInfo) {
+        if (waInfo.valid) {
+          return '<div class="script-wa-links">' +
+              '<span><strong>✓ Otomatis aktif:</strong></span>' +
+              '<span class="script-wa-pill">📲 ' + escapeHtml(waInfo.display) + '</span>' +
+              '<a class="script-wa-pill url-pill" href="' + escapeHtml(waInfo.link) + '" target="_blank" rel="noopener" title="Tes buka link WhatsApp dengan teks otomatis">🔗 ' + escapeHtml(waInfo.baseLink) + (waInfo.prefillActive ? '?text=…' : '') + ' ↗</a>' +
+              (waInfo.prefillActive ? '<span style="font-size:0.72rem;color:#15803D;">💬 Prefill: <em>"' + escapeHtml(waInfo.prefillText) + '"</em></span>' : '<span style="font-size:0.72rem;color:var(--muted);">(Tanpa teks prefill)</span>') +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-secondary btn-sm" id="btnCopyWaLinkOnly">📋 Copy Link WA</button>' +
+              '<button type="button" class="btn-secondary btn-sm" id="btnResetSalesWa">Reset</button>' +
+            '</div>';
+        }
+        return '<span>⚠️ Masukkan <strong>Nomor WhatsApp kamu</strong> di atas (contoh: <code>0811-8680-139</code>) agar <code>[Nomor WA Sales]</code> &amp; <code>[Link WA Sales]</code> (otomatis dengan teks chat siap kirim) langsung terisi di semua template.</span>';
+      }
+
       function renderTabScripts(role, scripts) {
         var cats = ['Semua'];
         scripts.forEach(function (sc) { var c = sc.category || 'Umum'; if (cats.indexOf(c) === -1) cats.push(c); });
@@ -5222,40 +5528,186 @@
           return !q || [sc.category, sc.title, sc.timing, sc.content, sc.note].join(' ').toLowerCase().indexOf(q) !== -1;
         });
 
+        var isSales = isSalesRole(activeRoleId);
+        var salesProf = isSales ? getSalesWaProfile() : { name: '', wa_raw: '' };
+        var waInfo = isSales ? parseSalesWaInfo(salesProf.wa_raw, salesProf.prefill_text, salesProf.prefill_enabled) : { valid: false };
+
         var groups = {};
         filtered.forEach(function (sc) { var c = sc.category || 'Umum'; if (!groups[c]) groups[c] = []; groups[c].push(sc); });
+
+        // Simpan raw text per tombol salin agar selalu pakai teks asli + auto-fill terbaru saat diklik
+        var copyRegistry = {};
 
         var html = '';
         Object.keys(groups).forEach(function (c) {
           html += '<div class="script-group-title">' + escapeHtml(c) + '</div>';
           groups[c].forEach(function (sc, idx) {
-            html += '<article class="accordion-card ' + ((allExpanded || q.length > 0) ? 'open' : '') + '">' +
+            var blocks = parseScriptBlocks(sc.content);
+            var isMulti = blocks.length > 1;
+            var isDmCard = String(sc.id || '') === 'SCR-PB-S00' || !!sc.is_dm_default;
+            var isOpen = allExpanded || q.length > 0 || (isDmCard && scriptCatFilter === 'Semua');
+
+            var dmSopHtml = isDmCard ? (
+              '<div class="dm-sop-callout">' +
+                '<strong class="dm-sop-ttl">📋 Default SOP Balas Chat Pertama DM Instagram / TikTok</strong>' +
+                '• <span class="dm-sop-bad">JANGAN balas dingin:</span> "boleh kak, chat sales ya +62 811-8680-139" — terkesan tidak ramah &amp; menyulitkan customer.<br/>' +
+                '• <span class="dm-sop-good">Gunakan template di bawah:</span> Singkat, ramah, langsung menyertakan <strong>Link WhatsApp siap klik</strong> + <strong>Nomor WA siap salin</strong>, serta tetap terbuka jika customer mau tanya singkat di DM.' +
+              '</div>'
+            ) : '';
+
+            var bodyHtml = '';
+            if (isMulti) {
+              bodyHtml = '<div class="sub-script-list">' + blocks.map(function (blk, bIdx) {
+                var regKey = sc.id + '__sub__' + bIdx;
+                copyRegistry[regKey] = blk.text;
+                var showGroup = blk.group && blk.group !== blk.label && !/^PILIH /i.test(blk.group);
+                return '<div class="sub-script-card">' +
+                  '<div class="sub-script-head">' +
+                    '<div class="sub-script-label">' +
+                      '<span class="sub-script-num">' + (bIdx + 1) + '</span>' +
+                      '<div>' +
+                        (showGroup ? '<span class="sub-script-group">' + escapeHtml(blk.group) + '</span>' : '') +
+                        '<span>' + escapeHtml(blk.label || ('Script ' + (bIdx + 1))) + '</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<button class="copy-btn sm" type="button" data-copykey="' + escapeHtml(regKey) + '">📋 Salin Script</button>' +
+                  '</div>' +
+                  '<div class="script-preview" data-rawkey="' + escapeHtml(regKey) + '">' + renderScriptPreviewHtml(blk.text) + '</div>' +
+                '</div>';
+              }).join('') + '</div>';
+              copyRegistry[sc.id + '__all'] = blocks.map(function (b) { return (b.label ? '[' + b.label + ']\n' : '') + b.text; }).join('\n\n');
+            } else {
+              var singleKey = sc.id + '__single';
+              copyRegistry[singleKey] = blocks[0].text;
+              bodyHtml = '<div class="script-preview" data-rawkey="' + escapeHtml(singleKey) + '">' + renderScriptPreviewHtml(blocks[0].text) + '</div>';
+            }
+
+            html += '<article class="accordion-card ' + (isOpen ? 'open' : '') + '">' +
               '<button class="acc-header" type="button"><div class="acc-left"><div class="step-badge">' + (idx + 1) + '</div><div class="acc-title-wrap"><h3>' + escapeHtml(sc.title) + '</h3><div class="script-badges">' +
+                (isDmCard ? '<span class="s-badge dm">📱 DM IG &amp; TikTok</span>' : '') +
+                (isMulti ? '<span class="s-badge multi">📋 ' + blocks.length + ' Script Terpisah</span>' : '') +
                 (sc.timing ? '<span class="s-badge timing">' + escapeHtml(sc.timing) + '</span>' : '') +
                 (sc.tone ? '<span class="s-badge">' + escapeHtml(sc.tone) + '</span>' : '') +
                 (activeRoleId === 'internship' && sc.role_id === 'cs' ? '<span class="s-badge shared">Bersama CS &amp; Intern</span>' : '') +
               '</div></div></div><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg></button>' +
-              '<div class="acc-body-wrap"><div class="acc-content"><div class="script-preview">' + highlightVars(sc.content) + '</div><div class="script-footer"><div class="script-note">' + (sc.note ? '<strong>Catatan:</strong> ' + escapeHtml(sc.note) : 'Ganti teks merah di [kurung] sebelum kirim.') + '</div><button class="copy-btn" type="button" data-copy="' + escapeHtml(sc.id) + '">Salin Script</button></div></div></div></article>';
+              '<div class="acc-body-wrap"><div class="acc-content">' +
+                dmSopHtml +
+                bodyHtml +
+                '<div class="script-footer">' +
+                  '<div class="script-note">' + (sc.note ? '<strong>Catatan:</strong> ' + escapeHtml(sc.note) : 'Ganti teks merah di [kurung] sebelum kirim.') + '</div>' +
+                  (isMulti
+                    ? '<button class="copy-btn sm outline" type="button" data-copykey="' + escapeHtml(sc.id + '__all') + '">Salin Semua (' + blocks.length + ')</button>'
+                    : '<button class="copy-btn" type="button" data-copykey="' + escapeHtml(sc.id + '__single') + '">📋 Salin Script</button>') +
+                '</div>' +
+              '</div></div></article>';
           });
         });
 
+        var salesWaBarHtml = isSales ? (
+          '<div class="script-wa-bar" id="salesWaAutoBar">' +
+            '<div class="script-wa-head">' +
+              '<div><h4>📲 Auto-Isi Nama, Nomor &amp; Link WA Sales (Dengan Teks Otomatis)</h4><p>Tersimpan otomatis di perangkatmu. Saat customer klik link WA, teks chat langsung terisi otomatis dan tinggal klik Kirim.</p></div>' +
+            '</div>' +
+            '<div class="script-wa-grid">' +
+              '<div><label class="field-label" for="wsSalesNameInp">Nama Sales (Tampil di Chat)</label><input type="text" id="wsSalesNameInp" class="field-input" value="' + escapeHtml(salesProf.name) + '" placeholder="Contoh: Alvin / Jeje / Nama kamu" /></div>' +
+              '<div><label class="field-label" for="wsSalesWaInp">Nomor WhatsApp Sales (Ketik 08... atau +62...)</label><input type="tel" id="wsSalesWaInp" class="field-input mono" value="' + escapeHtml(salesProf.wa_raw) + '" placeholder="Contoh: 0811-8680-139 atau +62 811-8680-139" /></div>' +
+            '</div>' +
+            '<div class="script-wa-prefill-box">' +
+              '<div class="script-wa-prefill-top">' +
+                '<label class="script-wa-prefill-chk"><input type="checkbox" id="wsSalesPrefillChk" ' + (salesProf.prefill_enabled ? 'checked' : '') + ' /><span>💬 Aktifkan Teks Otomatis di Link WA (<code>?text=...</code>)</span></label>' +
+                '<button type="button" class="text-link-btn" id="btnRestoreDefPrefill" style="font-size:0.72rem;color:var(--blue);">↺ Pakai Teks Default</button>' +
+              '</div>' +
+              '<input type="text" id="wsSalesPrefillInp" class="field-input" style="padding:8px 11px;font-size:0.81rem;" ' + (!salesProf.prefill_enabled ? 'disabled' : '') + ' value="' + escapeHtml(salesProf.prefill_text) + '" placeholder="Contoh: Halo Kak, mau beli &amp; tanya sim cardnya" />' +
+            '</div>' +
+            '<div class="script-wa-preview ' + (waInfo.valid ? '' : 'empty') + '" id="wsSalesWaPreview">' + buildSalesWaPreviewBarHtml(waInfo) + '</div>' +
+          '</div>'
+        ) : '';
+
         var el = byId('wsContent');
         el.innerHTML =
-          '<div class="ws-page-head"><div><h2>Kumpulan Script — ' + escapeHtml(role.role_name) + '</h2><p>Klik judul untuk membaca &amp; menyalin pesan siap kirim.</p></div></div>' +
+          '<div class="ws-page-head"><div><h2>Kumpulan Script — ' + escapeHtml(role.role_name) + '</h2><p>Setiap template (termasuk yang berisi beberapa versi) punya tombol <strong>Salin Script</strong> masing-masing — 1 klik siap paste.</p></div></div>' +
           buildPlaybookQuickRefHtml(role.role_id) +
+          salesWaBarHtml +
           (activeRoleId === 'internship' ? (
             '<div class="shared-banner"><span><strong>✓ Akses Bersama Aktif:</strong> Seluruh <strong>Script CS &amp; Template Jepang (Nguyen)</strong> tampil di sini untuk membantu balas chat customer.</span><a href="kartu_qr.html" target="_blank" rel="noopener" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;">🖨️ Cetak Kartu QR (4 Set)</a></div>'
           ) : '') +
-          '<div class="search-row"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" id="wsSearchInput" class="search-input" value="' + escapeHtml(searchQuery) + '" placeholder="Cari script (APN, PDP, VoLTE, Konbini, Mandiri, berhenti, Nguyen)..." /></div><button class="text-link-btn" id="btnToggleAcc" type="button">' + (allExpanded ? 'Tutup Semua' : 'Buka Semua') + '</button></div>' +
+          '<div class="search-row"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" id="wsSearchInput" class="search-input" value="' + escapeHtml(searchQuery) + '" placeholder="Cari script (DM, Instagram, TikTok, APN, Konbini, Mandiri, berhenti, Nguyen)..." /></div><button class="text-link-btn" id="btnToggleAcc" type="button">' + (allExpanded ? 'Tutup Semua' : 'Buka Semua') + '</button></div>' +
           (cats.length > 2 ? '<div class="cat-strip">' + cats.map(function (c) { return '<button type="button" class="cat-chip ' + (scriptCatFilter === c ? 'active' : '') + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'; }).join('') + '</div>' : '') +
           '<div class="card-list">' + (filtered.length ? html : '<div class="empty-state">Script tidak ditemukan. Klik <strong>Refresh</strong> di kanan atas.</div>') + '</div>';
 
         bindAcc(el, function () { renderTabScripts(role, scripts); });
         el.querySelectorAll('[data-cat]').forEach(function (b) { b.addEventListener('click', function () { scriptCatFilter = this.getAttribute('data-cat'); renderTabScripts(role, scripts); }); });
-        el.querySelectorAll('[data-copy]').forEach(function (b) {
+
+        // Live refresh semua preview script saat Nama, Nomor WA, atau Teks Prefill diubah (fokus tetap nyaman)
+        if (isSales) {
+          var bindWaPreviewBtns = function () {
+            onId('btnCopyWaLinkOnly', 'click', function () {
+              var p = getSalesWaProfile();
+              var info = parseSalesWaInfo(p.wa_raw, p.prefill_text, p.prefill_enabled);
+              if (info.valid) copyPlain(info.link, 'Link WA siap klik disalin ✓');
+            });
+            onId('btnResetSalesWa', 'click', function () {
+              saveSalesWaProfile({ name: selectedMember || '', wa_raw: '', prefill_enabled: true, prefill_text: DEFAULT_SALES_WA_PREFILL });
+              var nInp = byId('wsSalesNameInp'), wInp = byId('wsSalesWaInp'), pChk = byId('wsSalesPrefillChk'), pInp = byId('wsSalesPrefillInp');
+              if (nInp) nInp.value = selectedMember || '';
+              if (wInp) wInp.value = '';
+              if (pChk) pChk.checked = true;
+              if (pInp) { pInp.value = DEFAULT_SALES_WA_PREFILL; pInp.disabled = false; }
+              refreshAllScriptPreviews();
+              showToast('Nomor WA Sales direset & teks prefill kembali ke default.');
+            });
+          };
+          var refreshAllScriptPreviews = function () {
+            var pChk = byId('wsSalesPrefillChk'), pInp = byId('wsSalesPrefillInp');
+            var prefillOn = pChk ? pChk.checked : true;
+            if (pInp) pInp.disabled = !prefillOn;
+            var curProf = {
+              name: byId('wsSalesNameInp') ? byId('wsSalesNameInp').value : salesProf.name,
+              wa_raw: byId('wsSalesWaInp') ? byId('wsSalesWaInp').value : salesProf.wa_raw,
+              prefill_enabled: prefillOn,
+              prefill_text: pInp ? pInp.value : salesProf.prefill_text
+            };
+            saveSalesWaProfile(curProf);
+            var info = parseSalesWaInfo(curProf.wa_raw, curProf.prefill_text, curProf.prefill_enabled);
+            var pv = byId('wsSalesWaPreview');
+            if (pv) {
+              pv.className = 'script-wa-preview' + (info.valid ? '' : ' empty');
+              pv.innerHTML = buildSalesWaPreviewBarHtml(info);
+              bindWaPreviewBtns();
+            }
+            el.querySelectorAll('[data-rawkey]').forEach(function (box) {
+              var rk = box.getAttribute('data-rawkey');
+              if (copyRegistry[rk] !== undefined) {
+                box.innerHTML = renderScriptPreviewHtml(copyRegistry[rk]);
+              }
+            });
+          };
+          onId('wsSalesNameInp', 'input', refreshAllScriptPreviews);
+          onId('wsSalesWaInp', 'input', refreshAllScriptPreviews);
+          onId('wsSalesPrefillChk', 'change', refreshAllScriptPreviews);
+          onId('wsSalesPrefillInp', 'input', refreshAllScriptPreviews);
+          onId('btnRestoreDefPrefill', 'click', function () {
+            var pChk = byId('wsSalesPrefillChk'), pInp = byId('wsSalesPrefillInp');
+            if (pChk) pChk.checked = true;
+            if (pInp) { pInp.value = DEFAULT_SALES_WA_PREFILL; pInp.disabled = false; }
+            refreshAllScriptPreviews();
+            showToast('Teks prefill default dipulihkan ✓');
+          });
+          bindWaPreviewBtns();
+        }
+
+        el.querySelectorAll('[data-copykey]').forEach(function (b) {
           b.addEventListener('click', function () {
-            var id = this.getAttribute('data-copy');
-            for (var i = 0; i < scripts.length; i++) if (String(scripts[i].id) === String(id)) { copyText(scripts[i].content, this); break; }
+            var k = this.getAttribute('data-copykey');
+            var raw = copyRegistry[k];
+            if (raw === undefined) return;
+            var res = applySalesPlaceholders(raw);
+            copyText(res.text, this);
+            if (res.hasUnfilledWa) {
+              showToast('Disalin! Isi Nomor WA kamu di panel atas agar nomor & link WA otomatis terisi.');
+              var wInp = byId('wsSalesWaInp');
+              if (wInp) { wInp.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { wInp.focus(); }, 300); }
+            }
           });
         });
       }
