@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#D91E2A" />
-  <title>Guidebook Resmi JP Smart SIM</title>
+  <title>Guidebook JP Smart SIM</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1650,10 +1650,20 @@
 
       function getOrgChartData(c) {
         if (c && c.org_chart && Array.isArray(c.org_chart.nodes) && c.org_chart.nodes.length) {
+          var nodes = c.org_chart.nodes;
+          var maxX = 0, maxY = 0;
+          nodes.forEach(function (n) {
+            var sz = getNodeSize(n);
+            var rx = (Number(n.x) || 0) + sz.w;
+            var ry = (Number(n.y) || 0) + sz.h;
+            if (rx > maxX) maxX = rx;
+            if (ry > maxY) maxY = ry;
+          });
+          // Pas dengan kartu terbawah & terkanan tanpa batas tinggi (sekaligus rapi tanpa ruang kosong berlebih di tampilan baca)
           return {
-            canvasWidth: Math.max(760, Number(c.org_chart.canvasWidth) || 960),
-            canvasHeight: Math.max(460, Number(c.org_chart.canvasHeight) || 590),
-            nodes: c.org_chart.nodes,
+            canvasWidth: Math.max(760, Math.round(maxX + 36)),
+            canvasHeight: Math.max(420, Math.round(maxY + 48)),
+            nodes: nodes,
             edges: Array.isArray(c.org_chart.edges) ? c.org_chart.edges : []
           };
         }
