@@ -204,6 +204,161 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+
+    /* ===== INTERACTIVE DRAG & DROP ORG CHART BUILDER ===== */
+    .org-toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px;
+      padding: 10px 12px; border-radius: 13px; background: #F8FAFC; border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .org-tb-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .org-mode-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .org-mode-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 9px 13px; border-radius: 11px; margin-bottom: 10px;
+      background: var(--blue-soft); border: 1.5px solid var(--blue-border); color: #1E3A8A;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .org-mode-banner.show { display: flex; }
+
+    .org-edge-bar {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 9px 12px; border-radius: 12px; margin-bottom: 10px;
+      background: var(--amber-soft); border: 1.5px solid var(--amber-border); font-size: 0.77rem;
+    }
+    .org-edge-bar.show { display: flex; }
+
+    .org-canvas-viewport {
+      width: 100%; overflow: auto; -webkit-overflow-scrolling: touch;
+      border: 1.5px solid var(--border); border-radius: 16px;
+      background: #F1F5F9; padding: 12px; margin-bottom: 12px;
+      max-height: 70vh;
+    }
+    .org-canvas-scaler { position: relative; margin: 0 auto; transform-origin: top left; }
+    .org-canvas {
+      position: relative; border-radius: 14px; overflow: hidden;
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
+      background-size: 20px 20px;
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 8px 26px -12px rgba(15, 23, 42, 0.16);
+      user-select: none; touch-action: none;
+    }
+    .org-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      overflow: visible; z-index: 2; pointer-events: none;
+    }
+    .org-edge-hit {
+      fill: none; stroke: transparent; stroke-width: 18; cursor: pointer; pointer-events: stroke;
+    }
+    .org-edge-path {
+      fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+      transition: stroke-width 0.15s ease;
+    }
+    .org-edge-handle {
+      cursor: grab; pointer-events: all; transition: r 0.15s ease;
+    }
+    .org-edge-handle:active { cursor: grabbing; }
+    .org-temp-line {
+      fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-dasharray: 6 5; pointer-events: none;
+    }
+
+    .org-node {
+      position: absolute; width: 172px; height: 140px; z-index: 5;
+      background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 12px 10px 10px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.2);
+      cursor: grab; transition: box-shadow 0.16s ease, border-color 0.16s ease;
+      touch-action: none;
+    }
+    .org-node:hover { border-color: #94A3B8; box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.25); }
+    .org-node.selected {
+      border: 2px solid var(--red); z-index: 12;
+      box-shadow: 0 0 0 4px rgba(217, 30, 42, 0.16), 0 12px 26px -10px rgba(217, 30, 42, 0.35);
+    }
+    .org-node.connect-src {
+      border: 2px solid var(--blue); z-index: 13;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+    }
+    .org-node.dragging { cursor: grabbing; opacity: 0.96; z-index: 20; }
+    .org-node-bar {
+      position: absolute; top: 0; left: 18px; right: 18px; height: 3.5px;
+      border-radius: 0 0 6px 6px;
+    }
+    .org-avatar {
+      width: 62px; height: 62px; border-radius: 50%; overflow: hidden;
+      flex-shrink: 0; margin-top: 2px; margin-bottom: 7px;
+      border: 3px solid var(--red); background: #F8FAFC;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 4px 10px rgba(15, 23, 42, 0.12);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .org-avatar img {
+      width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
+    }
+    .org-avatar-init {
+      font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em;
+    }
+    .org-node-role {
+      font-size: 0.74rem; font-weight: 800; color: var(--text); line-height: 1.24;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      width: 100%;
+    }
+    .org-node-name {
+      font-size: 0.69rem; font-weight: 600; color: var(--muted); line-height: 1.25;
+      margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
+    }
+
+    /* Port bulat tarik garis pada kartu */
+    .org-port {
+      position: absolute; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--blue); color: #fff; border: 2px solid #FFFFFF;
+      font-size: 0.68rem; font-weight: 800; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      cursor: crosshair; z-index: 15; opacity: 0; transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .org-port.bottom { bottom: -9px; left: 50%; transform: translateX(-50%); }
+    .org-port.right { right: -9px; top: 50%; transform: translateY(-50%); }
+    .org-node:hover .org-port, .org-node.selected .org-port { opacity: 1; }
+    .org-port:hover { transform: translateX(-50%) scale(1.2); background: var(--red); }
+    .org-port.right:hover { transform: translateY(-50%) scale(1.2); }
+
+    /* Panel Inspector Kartu Terpilih */
+    .org-inspector {
+      border: 1.5px solid var(--red-border); border-radius: 16px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBFB 100%);
+      padding: 15px 16px;
+    }
+    .org-insp-grid {
+      display: grid; grid-template-columns: 168px 1fr; gap: 16px; align-items: start;
+    }
+    @media (max-width: 680px) { .org-insp-grid { grid-template-columns: 1fr; } }
+    .org-crop-box {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 12px; border-radius: 14px; background: #F8FAFC; border: 1px solid var(--border);
+    }
+    .org-crop-circle {
+      width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+      border: 3.5px solid var(--red); background: #FFFFFF;
+      box-shadow: 0 0 0 2px #fff, 0 8px 18px -6px rgba(15, 23, 42, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: grab; touch-action: none; position: relative;
+    }
+    .org-crop-circle:active { cursor: grabbing; }
+    .org-crop-circle img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
+    .org-accent-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .org-swatch {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1.5px #CBD5E1; cursor: pointer; transition: transform 0.15s ease;
+    }
+    .org-swatch.active { transform: scale(1.16); box-shadow: 0 0 0 2.5px var(--text); }
+    .org-hint-bar {
+      font-size: 0.74rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 10px;
+    }
+
     @media (max-width: 900px) {
       .ham-btn { display: inline-flex; }
       .sidebar {
@@ -319,6 +474,19 @@
       var sectionsMap = {};
       var rolesList = [];
       var dirty = false;
+
+      // State Interactive Org Chart Builder (Section 4)
+      var ORG_CARD_W = 172;
+      var ORG_CARD_H = 140;
+      var ORG_ACCENTS = ['#D91E2A', '#1E293B', '#2563EB', '#16A34A', '#D97706', '#7C3AED'];
+      var orgUi = {
+        selectedNodeId: 'n1',
+        selectedEdgeId: '',
+        connectMode: false,
+        connectFromId: '',
+        snapGrid: true,
+        zoom: 1
+      };
 
       var CIRC = 2 * Math.PI * 44, lTmr = null, lPct = 0;
 
@@ -442,6 +610,253 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
         });
+      }
+
+
+      /* ===== TEMPLATE OTOMATIS & ENGINE STRUKTUR ORGANISASI ===== */
+      function createDefaultOrgChart() {
+        return {
+          canvasWidth: 960,
+          canvasHeight: 590,
+          nodes: [
+            { id: 'n1', role: 'Director / Pimpinan', name: 'Pimpinan JP Smart', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 394, y: 24, accent: '#D91E2A' },
+            { id: 'n2', role: 'Business Development', name: 'Manajer BD & Ops', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 394, y: 214, accent: '#1E293B' },
+            { id: 'n3', role: 'Marketing & Konten', name: 'Tim Kreatif', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 18, y: 414, accent: '#7C3AED' },
+            { id: 'n4', role: 'Sales (LPK & Individu)', name: 'Tim Sales', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 206, y: 414, accent: '#D91E2A' },
+            { id: 'n5', role: 'Customer Service', name: 'Tim CS', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 394, y: 414, accent: '#2563EB' },
+            { id: 'n6', role: 'Internship', name: 'Registrasi & Logistik', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 582, y: 414, accent: '#16A34A' },
+            { id: 'n7', role: 'Stok & Operasional', name: 'PIC Inventori', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 770, y: 414, accent: '#D97706' }
+          ],
+          edges: [
+            { id: 'e1', from: 'n1', to: 'n2', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e2', from: 'n2', to: 'n3', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e3', from: 'n2', to: 'n4', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e4', from: 'n2', to: 'n5', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e5', from: 'n2', to: 'n6', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e6', from: 'n2', to: 'n7', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' }
+          ]
+        };
+      }
+
+      function ensureOrgChart(c) {
+        if (!c.org_chart || !Array.isArray(c.org_chart.nodes) || !c.org_chart.nodes.length) {
+          c.org_chart = createDefaultOrgChart();
+        }
+        var ch = c.org_chart;
+        ch.canvasWidth = Math.max(760, Number(ch.canvasWidth) || 960);
+        ch.canvasHeight = Math.max(460, Number(ch.canvasHeight) || 590);
+        if (!Array.isArray(ch.edges)) ch.edges = [];
+        ch.nodes.forEach(function (n) {
+          if (n.photoX === undefined) n.photoX = 50;
+          if (n.photoY === undefined) n.photoY = 50;
+          if (n.photoZoom === undefined) n.photoZoom = 1;
+          if (!n.accent) n.accent = '#D91E2A';
+        });
+        return ch;
+      }
+
+      function getInitials(str) {
+        var parts = String(str || 'JP').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return 'JP';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+      }
+
+      function buildRoundedOrthoPath(pts, rad) {
+        if (pts.length < 2) return '';
+        var d = 'M ' + pts[0][0] + ' ' + pts[0][1];
+        for (var i = 1; i < pts.length - 1; i++) {
+          var p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+          var v1x = p1[0] - p0[0], v1y = p1[1] - p0[1];
+          var v2x = p2[0] - p1[0], v2y = p2[1] - p1[1];
+          var len1 = Math.hypot(v1x, v1y), len2 = Math.hypot(v2x, v2y);
+          var r = Math.min(rad || 10, len1 / 2, len2 / 2);
+          if (r < 1) {
+            d += ' L ' + p1[0] + ' ' + p1[1];
+          } else {
+            var a1x = p1[0] - (v1x / len1) * r, a1y = p1[1] - (v1y / len1) * r;
+            var a2x = p1[0] + (v2x / len2) * r, a2y = p1[1] + (v2y / len2) * r;
+            d += ' L ' + a1x.toFixed(1) + ' ' + a1y.toFixed(1) + ' Q ' + p1[0] + ' ' + p1[1] + ' ' + a2x.toFixed(1) + ' ' + a2y.toFixed(1);
+          }
+        }
+        var last = pts[pts.length - 1];
+        d += ' L ' + last[0] + ' ' + last[1];
+        return d;
+      }
+
+      function computeEdgeGeom(edge, nodeMap) {
+        var a = nodeMap[edge.from], b = nodeMap[edge.to];
+        if (!a || !b) return null;
+        var ax = a.x + ORG_CARD_W / 2, ay = a.y + ORG_CARD_H / 2;
+        var bx = b.x + ORG_CARD_W / 2, by = b.y + ORG_CARD_H / 2;
+        var orient = edge.orientation || 'auto';
+        var isHoriz = orient === 'lr' || (orient !== 'tb' && Math.abs(by - ay) < ORG_CARD_H * 0.58);
+        var bend = Number(edge.bendOffset) || 0;
+        var sx, sy, ex, ey, pathD, hx, hy;
+
+        if (isHoriz) {
+          if (bx >= ax) { sx = a.x + ORG_CARD_W; ex = b.x; }
+          else { sx = a.x; ex = b.x + ORG_CARD_W; }
+          sy = ay; ey = by;
+          var midX = Math.round((sx + ex) / 2 + bend);
+          hx = midX; hy = Math.round((sy + ey) / 2);
+          if (edge.style === 'straight') {
+            pathD = bend ? ('M ' + sx + ' ' + sy + ' Q ' + hx + ' ' + hy + ' ' + ex + ' ' + ey) : ('M ' + sx + ' ' + sy + ' L ' + ex + ' ' + ey);
+          } else {
+            pathD = buildRoundedOrthoPath([[sx, sy], [midX, sy], [midX, ey], [ex, ey]], 10);
+          }
+        } else {
+          if (by >= ay) { sy = a.y + ORG_CARD_H; ey = b.y; }
+          else { sy = a.y; ey = b.y + ORG_CARD_H; }
+          sx = ax; ex = bx;
+          var midY = Math.round((sy + ey) / 2 + bend);
+          hx = Math.round((sx + ex) / 2); hy = midY;
+          if (edge.style === 'straight') {
+            pathD = bend ? ('M ' + sx + ' ' + sy + ' Q ' + hx + ' ' + hy + ' ' + ex + ' ' + ey) : ('M ' + sx + ' ' + sy + ' L ' + ex + ' ' + ey);
+          } else {
+            pathD = buildRoundedOrthoPath([[sx, sy], [sx, midY], [ex, midY], [ex, ey]], 10);
+          }
+        }
+        return { sx: sx, sy: sy, ex: ex, ey: ey, hx: hx, hy: hy, pathD: pathD, isHoriz: isHoriz };
+      }
+
+      function autoTidyOrgChart(ch) {
+        if (!ch.nodes.length) return;
+        var inDeg = {}, adj = {}, nodeMap = {};
+        ch.nodes.forEach(function (n) { inDeg[n.id] = 0; adj[n.id] = []; nodeMap[n.id] = n; });
+        ch.edges.forEach(function (e) {
+          if (nodeMap[e.from] && nodeMap[e.to] && e.from !== e.to) {
+            adj[e.from].push(e.to);
+            inDeg[e.to] = (inDeg[e.to] || 0) + 1;
+          }
+        });
+        var levels = {}, queue = [];
+        ch.nodes.forEach(function (n) { if (!inDeg[n.id]) { levels[n.id] = 0; queue.push(n.id); } });
+        if (!queue.length) { levels[ch.nodes[0].id] = 0; queue.push(ch.nodes[0].id); }
+        while (queue.length) {
+          var cur = queue.shift();
+          (adj[cur] || []).forEach(function (nxt) {
+            if (levels[nxt] === undefined) {
+              levels[nxt] = levels[cur] + 1;
+              queue.push(nxt);
+            }
+          });
+        }
+        var maxLv = 0;
+        ch.nodes.forEach(function (n) {
+          if (levels[n.id] === undefined) levels[n.id] = 0;
+          if (levels[n.id] > maxLv) maxLv = levels[n.id];
+        });
+        var byLv = {};
+        ch.nodes.forEach(function (n) {
+          var lv = levels[n.id];
+          if (!byLv[lv]) byLv[lv] = [];
+          byLv[lv].push(n);
+        });
+        var gapX = 18, gapY = 58, padX = 20, padY = 26;
+        var maxCols = 1;
+        Object.keys(byLv).forEach(function (lv) { if (byLv[lv].length > maxCols) maxCols = byLv[lv].length; });
+        var neededW = Math.max(960, maxCols * ORG_CARD_W + (maxCols - 1) * gapX + padX * 2);
+        var neededH = Math.max(580, (maxLv + 1) * ORG_CARD_H + maxLv * gapY + padY * 2 + 20);
+        ch.canvasWidth = neededW;
+        ch.canvasHeight = neededH;
+        Object.keys(byLv).forEach(function (lvKey) {
+          var row = byLv[lvKey];
+          var totalRowW = row.length * ORG_CARD_W + (row.length - 1) * gapX;
+          var startX = Math.round((neededW - totalRowW) / 2);
+          var y = padY + Number(lvKey) * (ORG_CARD_H + gapY);
+          row.forEach(function (n, idx) {
+            n.x = startX + idx * (ORG_CARD_W + gapX);
+            n.y = y;
+          });
+        });
+        ch.edges.forEach(function (e) { e.bendOffset = 0; });
+      }
+
+      function uploadMemberPhotoToDrive(file, nodeId) {
+        if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+          showToast('Pilih file gambar (JPG / PNG / WEBP).');
+          return;
+        }
+        showLoader('Mengompres & Upload Foto', 'Mengunggah foto profil ke Google Drive...');
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var maxSide = 640;
+            var w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              var ratio = Math.min(maxSide / w, maxSide / h);
+              w = Math.round(w * ratio); h = Math.round(h * ratio);
+            }
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var b64 = cv.toDataURL('image/jpeg', 0.88);
+            postApi({
+              action: 'uploadGuidebookImage',
+              data: { base64_data: b64, mime_type: 'image/jpeg', file_name: 'org_avatar_' + nodeId + '_' + Date.now() + '.jpg' }
+            }, 'Upload Foto Profil', 'Menyimpan foto lingkaran ke Google Drive...').then(function (res) {
+              var sec4 = ensureSec('sec_4_struktur');
+              var ch = ensureOrgChart(sec4.content);
+              var nd = ch.nodes.filter(function (x) { return x.id === nodeId; })[0];
+              if (nd) {
+                nd.photo = res.image_url;
+                nd.photoX = 50; nd.photoY = 50; nd.photoZoom = 1;
+                setDirty(true);
+                renderEditor();
+                showToast('Foto profil terpasang! Geser posisi wajah di preview lingkaran bila perlu ✓');
+              }
+            }).catch(function () {});
+          };
+          img.onerror = function () { hideLoader(); showToast('File gambar tidak terbaca.'); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function renderOrgCanvasInner(ch) {
+        var nodeMap = {};
+        ch.nodes.forEach(function (n) { nodeMap[n.id] = n; });
+        var svgHtml = ch.edges.map(function (e) {
+          var g = computeEdgeGeom(e, nodeMap);
+          if (!g) return '';
+          var isSel = orgUi.selectedEdgeId === e.id;
+          var strokeCol = isSel ? '#D91E2A' : (e.color || '#94A3B8');
+          var sw = isSel ? 3.2 : 2.3;
+          var dash = e.style === 'dashed' ? ' stroke-dasharray="7 5"' : '';
+          return '<g data-edgeg="' + escapeHtml(e.id) + '">' +
+            '<path class="org-edge-hit" data-edgesel="' + escapeHtml(e.id) + '" d="' + g.pathD + '" />' +
+            '<path class="org-edge-path" d="' + g.pathD + '" stroke="' + escapeHtml(strokeCol) + '" stroke-width="' + sw + '"' + dash + ' />' +
+            '<circle cx="' + g.ex + '" cy="' + g.ey + '" r="3.6" fill="' + escapeHtml(strokeCol) + '" />' +
+            '<circle class="org-edge-handle" data-edgehandle="' + escapeHtml(e.id) + '" cx="' + g.hx + '" cy="' + g.hy + '" r="' + (isSel ? 7 : 5) + '" fill="' + (isSel ? '#D91E2A' : '#FFFFFF') + '" stroke="' + (isSel ? '#FFFFFF' : '#2563EB') + '" stroke-width="2.2"><title>Tarik titik ini untuk geser jalur garis</title></circle>' +
+          '</g>';
+        }).join('');
+
+        var nodesHtml = ch.nodes.map(function (n) {
+          var isSel = orgUi.selectedNodeId === n.id;
+          var isSrc = orgUi.connectMode && orgUi.connectFromId === n.id;
+          var acc = n.accent || '#D91E2A';
+          var px = n.photoX !== undefined ? n.photoX : 50;
+          var py = n.photoY !== undefined ? n.photoY : 50;
+          var pz = n.photoZoom !== undefined ? n.photoZoom : 1;
+          var avatarInner = n.photo
+            ? '<img src="' + escapeHtml(n.photo) + '" alt="' + escapeHtml(n.role) + '" style="object-position:' + px + '% ' + py + '%;transform:scale(' + pz + ');transform-origin:' + px + '% ' + py + '%;" />'
+            : '<span class="org-avatar-init" style="color:' + escapeHtml(acc) + ';">' + escapeHtml(getInitials(n.name || n.role)) + '</span>';
+          return '<div class="org-node ' + (isSel ? 'selected' : '') + ' ' + (isSrc ? 'connect-src' : '') + '" data-nodeid="' + escapeHtml(n.id) + '" style="left:' + Math.round(n.x) + 'px;top:' + Math.round(n.y) + 'px;">' +
+            '<div class="org-node-bar" style="background:' + escapeHtml(acc) + ';"></div>' +
+            '<div class="org-avatar" style="border-color:' + escapeHtml(acc) + ';">' + avatarInner + '</div>' +
+            '<div class="org-node-role">' + escapeHtml(n.role || 'Jabatan') + '</div>' +
+            '<div class="org-node-name">' + escapeHtml(n.name || '') + '</div>' +
+            '<div class="org-port bottom" data-portfrom="' + escapeHtml(n.id) + '" data-portdir="tb" title="Tarik ke kartu lain untuk buat garis">+</div>' +
+            '<div class="org-port right" data-portfrom="' + escapeHtml(n.id) + '" data-portdir="lr" title="Tarik ke samping untuk garis sejajar">+</div>' +
+          '</div>';
+        }).join('');
+
+        return '<svg class="org-svg" id="orgSvgLayer" viewBox="0 0 ' + ch.canvasWidth + ' ' + ch.canvasHeight + '">' + svgHtml + '<path id="orgTempLine" class="org-temp-line" d="" /></svg>' + nodesHtml;
       }
 
       /* ===== IMAGE RESIZE & UPLOAD KE GOOGLE DRIVE VIA APPS SCRIPT ===== */
@@ -600,31 +1015,155 @@
         }
         else if (activeSecId === 'sec_4_struktur') {
           if (!Array.isArray(c.divisions)) c.divisions = [];
-          var imgUrl = String(c.org_image_url || '').trim();
+          var ch = ensureOrgChart(c);
+          var selNode = ch.nodes.filter(function (n) { return n.id === orgUi.selectedNodeId; })[0] || ch.nodes[0] || null;
+          if (selNode && !orgUi.selectedNodeId) orgUi.selectedNodeId = selNode.id;
+          var selEdge = ch.edges.filter(function (e) { return e.id === orgUi.selectedEdgeId; })[0] || null;
+          var scaledW = Math.round(ch.canvasWidth * orgUi.zoom);
+          var scaledH = Math.round(ch.canvasHeight * orgUi.zoom);
+
+          var edgeBarHtml = '';
+          if (selEdge) {
+            var fnNode = ch.nodes.filter(function (x) { return x.id === selEdge.from; })[0];
+            var tnNode = ch.nodes.filter(function (x) { return x.id === selEdge.to; })[0];
+            edgeBarHtml =
+              '<div class="org-edge-bar show">' +
+                '<div><strong>🔗 Garis Dipilih:</strong> ' + escapeHtml((fnNode ? fnNode.role : selEdge.from) + ' → ' + (tnNode ? tnNode.role : selEdge.to)) + '</div>' +
+                '<div class="org-tb-group">' +
+                  '<select id="edEdgeStyle" class="f-select" style="width:auto;padding:5px 8px;font-size:0.75rem;">' +
+                    '<option value="elbow" ' + (selEdge.style === 'elbow' ? 'selected' : '') + '>Garis Siku (Org Chart)</option>' +
+                    '<option value="dashed" ' + (selEdge.style === 'dashed' ? 'selected' : '') + '>Garis Putus-putus (Koordinasi)</option>' +
+                    '<option value="straight" ' + (selEdge.style === 'straight' ? 'selected' : '') + '>Garis Lurus / Lengkung</option>' +
+                  '</select>' +
+                  '<select id="edEdgeOrient" class="f-select" style="width:auto;padding:5px 8px;font-size:0.75rem;">' +
+                    '<option value="auto" ' + ((selEdge.orientation || 'auto') === 'auto' ? 'selected' : '') + '>Arah: Otomatis</option>' +
+                    '<option value="tb" ' + (selEdge.orientation === 'tb' ? 'selected' : '') + '>Atas ↔ Bawah</option>' +
+                    '<option value="lr" ' + (selEdge.orientation === 'lr' ? 'selected' : '') + '>Kiri ↔ Kanan</option>' +
+                  '</select>' +
+                  '<select id="edEdgeColor" class="f-select" style="width:auto;padding:5px 8px;font-size:0.75rem;">' +
+                    '<option value="#94A3B8" ' + ((selEdge.color || '#94A3B8') === '#94A3B8' ? 'selected' : '') + '>Abu Elegan</option>' +
+                    '<option value="#D91E2A" ' + (selEdge.color === '#D91E2A' ? 'selected' : '') + '>Merah JPS</option>' +
+                    '<option value="#2563EB" ' + (selEdge.color === '#2563EB' ? 'selected' : '') + '>Biru</option>' +
+                    '<option value="#0F172A" ' + (selEdge.color === '#0F172A' ? 'selected' : '') + '>Hitam Gelap</option>' +
+                  '</select>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnResetEdgeBend">↺ Luruskan Belokan</button>' +
+                  '<button type="button" class="btn-secondary btn-sm btn-danger" id="btnDelSelEdge">Hapus Garis</button>' +
+                '</div>' +
+              '</div>';
+          }
+
+          var inspectorHtml = '';
+          if (selNode) {
+            var px = selNode.photoX !== undefined ? selNode.photoX : 50;
+            var py = selNode.photoY !== undefined ? selNode.photoY : 50;
+            var pz = selNode.photoZoom !== undefined ? selNode.photoZoom : 1;
+            var acc = selNode.accent || '#D91E2A';
+            var cropInner = selNode.photo
+              ? '<img id="orgCropImg" src="' + escapeHtml(selNode.photo) + '" alt="Preview" style="object-position:' + px + '% ' + py + '%;transform:scale(' + pz + ');transform-origin:' + px + '% ' + py + '%;" />'
+              : '<span style="font-size:1.45rem;font-weight:800;color:' + escapeHtml(acc) + ';">' + escapeHtml(getInitials(selNode.name || selNode.role)) + '</span>';
+
+            inspectorHtml =
+              '<div class="org-inspector">' +
+                '<div class="panel-head" style="margin-bottom:11px;">' +
+                  '<div><h3>✏️ Edit Kartu Terpilih — ' + escapeHtml(selNode.role || 'Jabatan') + '</h3><p>Ubah jabatan, nama, upload foto lingkaran, &amp; geser posisi foto langsung di preview bulat.</p></div>' +
+                  '<div class="org-tb-group">' +
+                    '<button type="button" class="btn-secondary btn-sm" id="btnDupOrgNode">⧉ Duplikat</button>' +
+                    '<button type="button" class="btn-secondary btn-sm btn-danger" id="btnDelOrgNode">🗑 Hapus Kartu</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="org-insp-grid">' +
+                  '<div class="org-crop-box">' +
+                    '<div class="org-crop-circle" id="orgCropCircle" style="border-color:' + escapeHtml(acc) + ';" title="Geser foto di dalam lingkaran untuk atur posisi wajah">' + cropInner + '</div>' +
+                    '<input type="file" id="orgNodeFileInp" accept="image/*" style="display:none;" />' +
+                    '<button type="button" class="btn-primary btn-sm" style="width:100%;" id="btnUploadNodePhoto">📤 Upload Foto</button>' +
+                    (selNode.photo
+                      ? '<div style="width:100%;font-size:0.7rem;color:var(--muted);text-align:center;">Geser foto di lingkaran ☝️<div style="display:flex;align-items:center;gap:6px;margin-top:5px;"><span>Zoom</span><input type="range" id="edNodeZoom" min="1" max="2.2" step="0.05" value="' + pz + '" style="flex:1;accent-color:var(--red);" /></div><div style="display:flex;gap:5px;justify-content:center;margin-top:6px;"><button type="button" class="btn-secondary btn-sm" id="btnResetNodeCrop" style="font-size:0.68rem;">Reset Posisi</button><button type="button" class="btn-secondary btn-sm btn-danger" id="btnClearNodePhoto" style="font-size:0.68rem;">Hapus Foto</button></div></div>'
+                      : '<span style="font-size:0.69rem;color:var(--muted);text-align:center;">Frame otomatis berbentuk lingkaran</span>') +
+                  '</div>' +
+                  '<div>' +
+                    '<div class="f-grid">' +
+                      '<div><label class="f-label">Jabatan / Posisi *</label><input class="f-input" id="edNodeRole" value="' + escapeHtml(selNode.role || '') + '" placeholder="Contoh: Sales / Customer Service" /></div>' +
+                      '<div><label class="f-label">Nama Orang / Tim</label><input class="f-input" id="edNodeName" value="' + escapeHtml(selNode.name || '') + '" placeholder="Contoh: Budi Santoso" /></div>' +
+                    '</div>' +
+                    '<div class="f-grid">' +
+                      '<div><label class="f-label">Link Foto URL (Opsional)</label><input class="f-input" id="edNodePhotoUrl" value="' + escapeHtml(selNode.photo || '') + '" placeholder="Otomatis terisi saat upload atau tempel https://..." /></div>' +
+                      '<div><label class="f-label">Warna Ring &amp; Aksen Kartu</label><div class="org-accent-row" style="margin-top:6px;">' +
+                        ORG_ACCENTS.map(function (col) {
+                          return '<button type="button" class="org-swatch ' + (acc === col ? 'active' : '') + '" data-setacc="' + col + '" style="background:' + col + ';"></button>';
+                        }).join('') +
+                      '</div></div>' +
+                    '</div>' +
+                    '<div class="f-grid" style="grid-template-columns:1fr 1fr 1.6fr;margin-bottom:0;">' +
+                      '<div><label class="f-label">Posisi X (px)</label><input type="number" class="f-input" id="edNodeX" value="' + Math.round(selNode.x) + '" /></div>' +
+                      '<div><label class="f-label">Posisi Y (px)</label><input type="number" class="f-input" id="edNodeY" value="' + Math.round(selNode.y) + '" /></div>' +
+                      '<div><label class="f-label">Hubungkan Garis ke Kartu Lain</label><div style="display:flex;gap:6px;"><select id="edQuickConnectTo" class="f-select"><option value="">-- Pilih kartu tujuan --</option>' +
+                        ch.nodes.filter(function (x) { return x.id !== selNode.id; }).map(function (x) {
+                          return '<option value="' + escapeHtml(x.id) + '">' + escapeHtml(x.role + (x.name ? ' (' + x.name + ')' : '')) + '</option>';
+                        }).join('') +
+                      '</select><button type="button" class="btn-secondary btn-sm" id="btnQuickConnect">+ Garis</button></div></div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+          }
+
           bodyHtml =
             '<div class="panel">' +
-              '<div class="panel-head"><div><h3>🖼️ Foto Bagan Struktur Organisasi</h3><p>Upload langsung dari HP/PC (tersimpan otomatis di Google Drive) atau tempel link URL gambar.</p></div></div>' +
-              '<div class="upload-zone" id="orgUploadZone">' +
-                '<input type="file" id="orgFileInput" accept="image/*" style="display:none;" />' +
-                '<strong>📤 Klik di sini untuk Upload Foto Struktur Organisasi</strong>' +
-                '<span>Format PNG / JPG / WEBP • Otomatis dioptimalkan agar tajam &amp; bisa di-zoom di HP</span>' +
+              '<div class="panel-head">' +
+                '<div><h3>🧩 Editor Visual Struktur Organisasi (Drag &amp; Drop)</h3><p>Tampilan di Guidebook mengikuti 100% posisi kartu, foto lingkaran, dan jalur garis yang kamu atur di sini.</p></div>' +
+                '<span style="font-size:0.74rem;font-weight:700;color:var(--muted);">' + ch.nodes.length + ' Kartu • ' + ch.edges.length + ' Garis</span>' +
               '</div>' +
-              '<div class="f-grid">' +
-                '<div><label class="f-label">URL Gambar Struktur Organisasi</label><input class="f-input" id="edOrgImgUrl" data-cfield="org_image_url" value="' + escapeHtml(imgUrl) + '" placeholder="Terisi otomatis setelah upload, atau tempel URL gambar https://..." /></div>' +
-                '<div><label class="f-label">Keterangan / Caption Foto</label><input class="f-input" data-cfield="org_image_caption" value="' + escapeHtml(c.org_image_caption || '') + '" /></div>' +
+
+              '<div class="org-toolbar">' +
+                '<div class="org-tb-group">' +
+                  '<button type="button" class="btn-primary btn-sm" id="btnOrgAddNode">+ Tambah Kartu</button>' +
+                  '<button type="button" class="btn-secondary btn-sm org-mode-btn ' + (orgUi.connectMode ? 'active' : '') + '" id="btnOrgConnectMode">🔗 ' + (orgUi.connectMode ? 'Mode Sambung AKTIF' : 'Hubungkan Garis') + '</button>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnOrgAutoTidy">✨ Rapikan Otomatis</button>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnOrgResetTpl">↺ Template Default</button>' +
+                '</div>' +
+                '<div class="org-tb-group">' +
+                  '<label style="display:inline-flex;align-items:center;gap:5px;font-size:0.74rem;font-weight:700;cursor:pointer;"><input type="checkbox" id="chkOrgSnap" ' + (orgUi.snapGrid ? 'checked' : '') + ' style="accent-color:var(--red);" /> Snap Grid</label>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnOrgMoreH">+ Tinggi</button>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnOrgZoom">' + Math.round(orgUi.zoom * 100) + '% 🔍</button>' +
+                '</div>' +
               '</div>' +
-              (imgUrl
-                ? '<div class="org-prev-box"><img src="' + escapeHtml(imgUrl) + '" alt="Preview Struktur Organisasi" /><div style="padding:8px;border-top:1px solid var(--border);display:flex;justify-content:center;gap:8px;"><a class="btn-secondary btn-sm" href="' + escapeHtml(imgUrl) + '" target="_blank" rel="noopener">↗ Buka Asli</a><button type="button" class="btn-secondary btn-sm btn-danger" id="btnRemoveOrgImg">Hapus Foto</button></div></div>'
-                : '') +
+
+              '<div class="org-mode-banner ' + (orgUi.connectMode ? 'show' : '') + '">' +
+                '<span>' + (orgUi.connectFromId ? '🔗 Sekarang klik kartu TUJUAN untuk menyambungkan garis jalur.' : '🔗 Mode Hubungkan Garis aktif: klik kartu ASAL (atasan) lalu klik kartu TUJUAN (bawahan).') + '</span>' +
+                '<button type="button" class="btn-secondary btn-sm" id="btnCancelConnect">Selesai</button>' +
+              '</div>' +
+
+              edgeBarHtml +
+
+              '<div class="org-hint-bar">' +
+                '<span>✋ <strong>Drag kartu</strong> untuk atur posisi</span>' +
+                '<span>🔵 <strong>Tarik titik + di tepi kartu</strong> untuk buat garis baru</span>' +
+                '<span>🎯 <strong>Tarik bulatan tengah garis</strong> untuk geser jalur belokan</span>' +
+                '<span>👆 <strong>Klik garis</strong> untuk ubah gaya/hapus</span>' +
+              '</div>' +
+
+              '<div class="org-canvas-viewport" id="orgCanvasViewport">' +
+                '<div class="org-canvas-scaler" style="width:' + scaledW + 'px;height:' + scaledH + 'px;">' +
+                  '<div class="org-canvas" id="orgCanvas" style="width:' + ch.canvasWidth + 'px;height:' + ch.canvasHeight + 'px;transform:scale(' + orgUi.zoom + ');transform-origin:top left;">' +
+                    renderOrgCanvasInner(ch) +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              inspectorHtml +
             '</div>' +
+
             '<div class="panel">' +
-              '<div class="f-group"><label class="f-label">Pengantar Struktur Organisasi</label><textarea class="f-textarea" data-cfield="lead_text">' + escapeHtml(c.lead_text || '') + '</textarea></div>' +
-              '<div class="panel-head" style="margin-top:12px;"><div><h3>Ringkasan Divisi &amp; Tanggung Jawab (' + c.divisions.length + ')</h3></div><button type="button" class="btn-secondary btn-sm" id="btnAddDiv">+ Tambah Divisi</button></div>' +
+              '<div class="f-grid">' +
+                '<div><label class="f-label">Pengantar Struktur Organisasi (Di Atas Bagan)</label><textarea class="f-textarea" style="min-height:60px;" data-cfield="lead_text">' + escapeHtml(c.lead_text || '') + '</textarea></div>' +
+                '<div><label class="f-label">Keterangan Bawah Bagan (Caption)</label><textarea class="f-textarea" style="min-height:60px;" data-cfield="org_image_caption">' + escapeHtml(c.org_image_caption || '') + '</textarea></div>' +
+              '</div>' +
+              '<div class="panel-head" style="margin-top:8px;"><div><h3>Ringkasan Tanggung Jawab Divisi (' + c.divisions.length + ')</h3><p>Opsional — tampil sebagai daftar ringkas di bawah bagan struktur organisasi.</p></div><button type="button" class="btn-secondary btn-sm" id="btnAddDiv">+ Tambah Divisi</button></div>' +
               c.divisions.map(function (d, i) {
                 return '<div class="item-card">' +
                   '<div class="item-card-top"><span class="item-badge">Divisi #' + (i + 1) + '</span><button type="button" class="btn-secondary btn-sm btn-danger" data-delarr="divisions:' + i + '">Hapus</button></div>' +
                   '<div class="f-group"><label class="f-label">Nama Divisi / Jabatan</label><input class="f-input" data-arr="divisions:' + i + ':role" value="' + escapeHtml(d.role || '') + '" /></div>' +
-                  '<div class="f-group" style="margin-bottom:0;"><label class="f-label">Tanggung Jawab Utama</label><textarea class="f-textarea" style="min-height:56px;" data-arr="divisions:' + i + ':desc">' + escapeHtml(d.desc || '') + '</textarea></div>' +
+                  '<div class="f-group" style="margin-bottom:0;"><label class="f-label">Tanggung Jawab Utama</label><textarea class="f-textarea" style="min-height:54px;" data-arr="divisions:' + i + ':desc">' + escapeHtml(d.desc || '') + '</textarea></div>' +
                 '</div>';
               }).join('') +
             '</div>';
@@ -802,16 +1341,10 @@
           setDirty(true); renderEditor();
         });
 
-        // Org photo upload
-        onId('orgUploadZone', 'click', function () { var fi = byId('orgFileInput'); if (fi) fi.click(); });
-        onId('orgFileInput', 'change', function () {
-          if (this.files && this.files[0]) compressAndUploadOrgImage(this.files[0]);
-        });
-        onId('btnRemoveOrgImg', 'click', function () {
-          c.org_image_url = '';
-          setDirty(true);
-          renderEditor();
-        });
+        // Interactive Drag & Drop Org Chart bindings (Section 4)
+        if (activeSecId === 'sec_4_struktur') {
+          bindOrgChartEditor(ensureOrgChart(c));
+        }
 
         onId('btnSaveSection', 'click', function () {
           postApi({ action: 'saveGuidebookSection', data: sec }, 'Menyimpan Section', 'Memperbarui Guidebook di Spreadsheet...')
@@ -822,6 +1355,378 @@
             }).catch(function () {});
         });
         onId('btnSaveAllBot', 'click', saveAllSections);
+      }
+
+
+      function bindOrgChartEditor(ch) {
+        var canvas = byId('orgCanvas');
+        if (!canvas) return;
+
+        var redrawCanvasOnly = function () {
+          canvas.innerHTML = renderOrgCanvasInner(ch);
+          attachCanvasPointers();
+        };
+
+        var addEdgeUnique = function (fromId, toId, orient) {
+          if (!fromId || !toId || fromId === toId) return false;
+          var dup = ch.edges.some(function (e) { return (e.from === fromId && e.to === toId) || (e.from === toId && e.to === fromId); });
+          if (dup) { showToast('Garis antara kedua kartu ini sudah ada.'); return false; }
+          var newId = 'e' + Date.now().toString().slice(-5) + Math.floor(Math.random() * 90);
+          ch.edges.push({ id: newId, from: fromId, to: toId, style: 'elbow', orientation: orient || 'auto', bendOffset: 0, color: '#94A3B8' });
+          orgUi.selectedEdgeId = newId;
+          setDirty(true);
+          return true;
+        };
+
+        // Toolbar buttons
+        onId('btnOrgAddNode', 'click', function () {
+          var nid = 'n' + Date.now().toString().slice(-5);
+          var offset = (ch.nodes.length % 5) * 26;
+          var newX = Math.min(ch.canvasWidth - ORG_CARD_W - 16, 40 + offset * 4);
+          var newY = Math.min(ch.canvasHeight - ORG_CARD_H - 16, 40 + offset);
+          ch.nodes.push({
+            id: nid, role: 'Jabatan Baru', name: 'Nama PIC',
+            photo: '', photoX: 50, photoY: 50, photoZoom: 1,
+            x: newX, y: newY, accent: '#D91E2A'
+          });
+          orgUi.selectedNodeId = nid;
+          orgUi.selectedEdgeId = '';
+          setDirty(true);
+          renderEditor();
+          showToast('Kartu jabatan ditambahkan — drag ke posisi yang diinginkan ✓');
+        });
+
+        onId('btnOrgConnectMode', 'click', function () {
+          orgUi.connectMode = !orgUi.connectMode;
+          orgUi.connectFromId = '';
+          renderEditor();
+        });
+        onId('btnCancelConnect', 'click', function () {
+          orgUi.connectMode = false;
+          orgUi.connectFromId = '';
+          renderEditor();
+        });
+        onId('btnOrgAutoTidy', 'click', function () {
+          autoTidyOrgChart(ch);
+          setDirty(true);
+          renderEditor();
+          showToast('Struktur organisasi dirapikan otomatis ✓');
+        });
+        onId('btnOrgResetTpl', 'click', function () {
+          if (!confirm('Reset bagan struktur organisasi ke template default JP Smart?')) return;
+          var sec4 = ensureSec('sec_4_struktur');
+          sec4.content.org_chart = createDefaultOrgChart();
+          orgUi.selectedNodeId = 'n1';
+          orgUi.selectedEdgeId = '';
+          orgUi.connectMode = false;
+          setDirty(true);
+          renderEditor();
+          showToast('Template default struktur organisasi dimuat ✓');
+        });
+        onId('chkOrgSnap', 'change', function () { orgUi.snapGrid = this.checked; });
+        onId('btnOrgMoreH', 'click', function () {
+          ch.canvasHeight = Math.min(1800, ch.canvasHeight + 160);
+          setDirty(true);
+          renderEditor();
+          showToast('Tinggi kanvas diperluas menjadi ' + ch.canvasHeight + 'px');
+        });
+        onId('btnOrgZoom', 'click', function () {
+          var steps = [1, 0.8, 0.65];
+          var idx = steps.indexOf(orgUi.zoom);
+          orgUi.zoom = steps[(idx + 1) % steps.length];
+          renderEditor();
+        });
+
+        // Edge bar controls
+        var selEdge = ch.edges.filter(function (e) { return e.id === orgUi.selectedEdgeId; })[0];
+        if (selEdge) {
+          onId('edEdgeStyle', 'change', function () { selEdge.style = this.value; setDirty(true); redrawCanvasOnly(); });
+          onId('edEdgeOrient', 'change', function () { selEdge.orientation = this.value; selEdge.bendOffset = 0; setDirty(true); redrawCanvasOnly(); });
+          onId('edEdgeColor', 'change', function () { selEdge.color = this.value; setDirty(true); redrawCanvasOnly(); });
+          onId('btnResetEdgeBend', 'click', function () { selEdge.bendOffset = 0; setDirty(true); redrawCanvasOnly(); });
+          onId('btnDelSelEdge', 'click', function () {
+            ch.edges = ch.edges.filter(function (e) { return e.id !== selEdge.id; });
+            orgUi.selectedEdgeId = '';
+            setDirty(true);
+            renderEditor();
+          });
+        }
+
+        // Inspector controls for selected node
+        var selNode = ch.nodes.filter(function (n) { return n.id === orgUi.selectedNodeId; })[0];
+        if (selNode) {
+          var updateNodeDomFast = function () {
+            var el = canvas.querySelector('[data-nodeid="' + selNode.id + '"]');
+            if (!el) return;
+            el.style.left = Math.round(selNode.x) + 'px';
+            el.style.top = Math.round(selNode.y) + 'px';
+            var rEl = el.querySelector('.org-node-role');
+            var nEl = el.querySelector('.org-node-name');
+            if (rEl) rEl.textContent = selNode.role || 'Jabatan';
+            if (nEl) nEl.textContent = selNode.name || '';
+            var imgEl = el.querySelector('.org-avatar img');
+            if (imgEl) {
+              imgEl.style.objectPosition = selNode.photoX + '% ' + selNode.photoY + '%';
+              imgEl.style.transform = 'scale(' + selNode.photoZoom + ')';
+              imgEl.style.transformOrigin = selNode.photoX + '% ' + selNode.photoY + '%';
+            }
+            var cImg = byId('orgCropImg');
+            if (cImg) {
+              cImg.style.objectPosition = selNode.photoX + '% ' + selNode.photoY + '%';
+              cImg.style.transform = 'scale(' + selNode.photoZoom + ')';
+              cImg.style.transformOrigin = selNode.photoX + '% ' + selNode.photoY + '%';
+            }
+          };
+
+          onId('edNodeRole', 'input', function () { selNode.role = this.value; setDirty(true); updateNodeDomFast(); });
+          onId('edNodeName', 'input', function () { selNode.name = this.value; setDirty(true); updateNodeDomFast(); });
+          onId('edNodePhotoUrl', 'change', function () {
+            selNode.photo = this.value.trim();
+            selNode.photoX = 50; selNode.photoY = 50; selNode.photoZoom = 1;
+            setDirty(true); renderEditor();
+          });
+          onId('edNodeX', 'input', function () {
+            selNode.x = Math.max(8, Math.min(ch.canvasWidth - ORG_CARD_W - 8, Number(this.value) || 0));
+            setDirty(true); redrawCanvasOnly();
+          });
+          onId('edNodeY', 'input', function () {
+            selNode.y = Math.max(8, Math.min(ch.canvasHeight - ORG_CARD_H - 8, Number(this.value) || 0));
+            setDirty(true); redrawCanvasOnly();
+          });
+          onId('btnUploadNodePhoto', 'click', function () { var fi = byId('orgNodeFileInp'); if (fi) fi.click(); });
+          onId('orgNodeFileInp', 'change', function () {
+            if (this.files && this.files[0]) uploadMemberPhotoToDrive(this.files[0], selNode.id);
+          });
+          onId('edNodeZoom', 'input', function () {
+            selNode.photoZoom = Number(this.value) || 1;
+            setDirty(true); updateNodeDomFast();
+          });
+          onId('btnResetNodeCrop', 'click', function () {
+            selNode.photoX = 50; selNode.photoY = 50; selNode.photoZoom = 1;
+            if (byId('edNodeZoom')) byId('edNodeZoom').value = '1';
+            setDirty(true); updateNodeDomFast();
+          });
+          onId('btnClearNodePhoto', 'click', function () {
+            selNode.photo = ''; setDirty(true); renderEditor();
+          });
+
+          // Drag photo directly inside the circular preview!
+          var cropCircle = byId('orgCropCircle');
+          if (cropCircle && selNode.photo) {
+            cropCircle.addEventListener('pointerdown', function (ev) {
+              ev.preventDefault();
+              var startX = ev.clientX, startY = ev.clientY;
+              var origPx = Number(selNode.photoX) || 50, origPy = Number(selNode.photoY) || 50;
+              var onMove = function (mv) {
+                var dx = mv.clientX - startX, dy = mv.clientY - startY;
+                selNode.photoX = Math.max(0, Math.min(100, Math.round(origPx - dx * 0.9)));
+                selNode.photoY = Math.max(0, Math.min(100, Math.round(origPy - dy * 0.9)));
+                setDirty(true); updateNodeDomFast();
+              };
+              var onUp = function () {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+              };
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+            });
+          }
+
+          document.querySelectorAll('[data-setacc]').forEach(function (sw) {
+            sw.addEventListener('click', function () {
+              selNode.accent = this.getAttribute('data-setacc');
+              setDirty(true); renderEditor();
+            });
+          });
+
+          onId('btnQuickConnect', 'click', function () {
+            var targetId = byId('edQuickConnectTo') ? byId('edQuickConnectTo').value : '';
+            if (!targetId) { showToast('Pilih kartu tujuan dulu.'); return; }
+            if (addEdgeUnique(selNode.id, targetId, 'auto')) {
+              renderEditor();
+              showToast('Garis jalur berhasil dihubungkan ✓');
+            }
+          });
+
+          onId('btnDupOrgNode', 'click', function () {
+            var nid = 'n' + Date.now().toString().slice(-5);
+            ch.nodes.push({
+              id: nid, role: selNode.role + ' (Copy)', name: selNode.name,
+              photo: selNode.photo, photoX: selNode.photoX, photoY: selNode.photoY, photoZoom: selNode.photoZoom,
+              x: Math.min(ch.canvasWidth - ORG_CARD_W - 12, selNode.x + 28),
+              y: Math.min(ch.canvasHeight - ORG_CARD_H - 12, selNode.y + 28),
+              accent: selNode.accent
+            });
+            orgUi.selectedNodeId = nid;
+            setDirty(true); renderEditor();
+          });
+
+          onId('btnDelOrgNode', 'click', function () {
+            if (ch.nodes.length <= 1) { showToast('Minimal sisakan 1 kartu jabatan.'); return; }
+            ch.nodes = ch.nodes.filter(function (x) { return x.id !== selNode.id; });
+            ch.edges = ch.edges.filter(function (e) { return e.from !== selNode.id && e.to !== selNode.id; });
+            orgUi.selectedNodeId = ch.nodes[0] ? ch.nodes[0].id : '';
+            orgUi.selectedEdgeId = '';
+            setDirty(true); renderEditor();
+          });
+        }
+
+        // Pointer drag handlers for nodes, ports, and edge bend handles
+        var attachCanvasPointers = function () {
+          // 1. Click edge to select
+          canvas.querySelectorAll('[data-edgesel]').forEach(function (el) {
+            el.addEventListener('pointerdown', function (ev) {
+              ev.stopPropagation();
+              orgUi.selectedEdgeId = this.getAttribute('data-edgesel');
+              renderEditor();
+            });
+          });
+
+          // 2. Drag edge middle handle to adjust line path / bendOffset
+          canvas.querySelectorAll('[data-edgehandle]').forEach(function (el) {
+            el.addEventListener('pointerdown', function (ev) {
+              ev.stopPropagation();
+              ev.preventDefault();
+              var eid = this.getAttribute('data-edgehandle');
+              var edge = ch.edges.filter(function (x) { return x.id === eid; })[0];
+              if (!edge) return;
+              orgUi.selectedEdgeId = eid;
+              var nodeMap = {};
+              ch.nodes.forEach(function (n) { nodeMap[n.id] = n; });
+              var geom0 = computeEdgeGeom(edge, nodeMap);
+              if (!geom0) return;
+              var startX = ev.clientX, startY = ev.clientY;
+              var origBend = Number(edge.bendOffset) || 0;
+              var onMove = function (mv) {
+                var delta = geom0.isHoriz ? (mv.clientX - startX) / orgUi.zoom : (mv.clientY - startY) / orgUi.zoom;
+                var val = origBend + delta;
+                if (orgUi.snapGrid) val = Math.round(val / 8) * 8;
+                edge.bendOffset = Math.max(-220, Math.min(220, Math.round(val)));
+                setDirty(true);
+                redrawCanvasOnly();
+              };
+              var onUp = function () {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                renderEditor();
+              };
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+            });
+          });
+
+          // 3. Drag port (+) to draw a new connecting line directly to another card
+          canvas.querySelectorAll('[data-portfrom]').forEach(function (port) {
+            port.addEventListener('pointerdown', function (ev) {
+              ev.stopPropagation();
+              ev.preventDefault();
+              var fromId = this.getAttribute('data-portfrom');
+              var dir = this.getAttribute('data-portdir') || 'auto';
+              var fromNode = ch.nodes.filter(function (x) { return x.id === fromId; })[0];
+              if (!fromNode) return;
+              var rect = canvas.getBoundingClientRect();
+              var sx = dir === 'lr' ? (fromNode.x + ORG_CARD_W) : (fromNode.x + ORG_CARD_W / 2);
+              var sy = dir === 'lr' ? (fromNode.y + ORG_CARD_H / 2) : (fromNode.y + ORG_CARD_H);
+              var tempLine = byId('orgTempLine');
+
+              var onMove = function (mv) {
+                var mx = (mv.clientX - rect.left) / orgUi.zoom;
+                var my = (mv.clientY - rect.top) / orgUi.zoom;
+                if (tempLine) tempLine.setAttribute('d', 'M ' + sx + ' ' + sy + ' L ' + Math.round(mx) + ' ' + Math.round(my));
+              };
+              var onUp = function (upEv) {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                if (tempLine) tempLine.setAttribute('d', '');
+                var mx = (upEv.clientX - rect.left) / orgUi.zoom;
+                var my = (upEv.clientY - rect.top) / orgUi.zoom;
+                var hit = ch.nodes.filter(function (n) {
+                  return n.id !== fromId && mx >= n.x - 10 && mx <= n.x + ORG_CARD_W + 10 && my >= n.y - 10 && my <= n.y + ORG_CARD_H + 10;
+                })[0];
+                if (hit && addEdgeUnique(fromId, hit.id, dir)) {
+                  renderEditor();
+                  showToast('Garis jalur tersambung ✓');
+                }
+              };
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+            });
+          });
+
+          // 4. Drag node card (or click-to-connect when connectMode is ON)
+          canvas.querySelectorAll('.org-node').forEach(function (nodeEl) {
+            nodeEl.addEventListener('pointerdown', function (ev) {
+              if (ev.target && ev.target.closest && ev.target.closest('.org-port')) return;
+              ev.preventDefault();
+              var nid = this.getAttribute('data-nodeid');
+              var node = ch.nodes.filter(function (x) { return x.id === nid; })[0];
+              if (!node) return;
+
+              if (orgUi.connectMode) {
+                if (!orgUi.connectFromId) {
+                  orgUi.connectFromId = nid;
+                  orgUi.selectedNodeId = nid;
+                  renderEditor();
+                } else if (orgUi.connectFromId === nid) {
+                  orgUi.connectFromId = '';
+                  renderEditor();
+                } else {
+                  if (addEdgeUnique(orgUi.connectFromId, nid, 'auto')) {
+                    showToast('Garis jalur terhubung ✓');
+                  }
+                  orgUi.connectFromId = '';
+                  renderEditor();
+                }
+                return;
+              }
+
+              var startX = ev.clientX, startY = ev.clientY;
+              var origX = node.x, origY = node.y;
+              var moved = false;
+              nodeEl.classList.add('dragging');
+
+              var onMove = function (mv) {
+                var dx = (mv.clientX - startX) / orgUi.zoom;
+                var dy = (mv.clientY - startY) / orgUi.zoom;
+                if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+                if (!moved) return;
+                var nx = origX + dx, ny = origY + dy;
+                if (orgUi.snapGrid) { nx = Math.round(nx / 8) * 8; ny = Math.round(ny / 8) * 8; }
+                node.x = Math.max(8, Math.min(ch.canvasWidth - ORG_CARD_W - 8, Math.round(nx)));
+                node.y = Math.max(8, Math.min(ch.canvasHeight - ORG_CARD_H - 8, Math.round(ny)));
+                setDirty(true);
+                nodeEl.style.left = node.x + 'px';
+                nodeEl.style.top = node.y + 'px';
+                // Update SVG lines live without replacing node DOM mid-drag
+                var svgLayer = byId('orgSvgLayer');
+                if (svgLayer) {
+                  var nMap = {};
+                  ch.nodes.forEach(function (x) { nMap[x.id] = x; });
+                  svgLayer.innerHTML = ch.edges.map(function (e) {
+                    var g = computeEdgeGeom(e, nMap);
+                    if (!g) return '';
+                    var isSel = orgUi.selectedEdgeId === e.id;
+                    var sc = isSel ? '#D91E2A' : (e.color || '#94A3B8');
+                    var dash = e.style === 'dashed' ? ' stroke-dasharray="7 5"' : '';
+                    return '<path class="org-edge-path" d="' + g.pathD + '" stroke="' + escapeHtml(sc) + '" stroke-width="' + (isSel ? 3.2 : 2.3) + '"' + dash + ' /><circle cx="' + g.ex + '" cy="' + g.ey + '" r="3.6" fill="' + escapeHtml(sc) + '" />';
+                  }).join('') + '<path id="orgTempLine" class="org-temp-line" d="" />';
+                }
+              };
+              var onUp = function () {
+                nodeEl.classList.remove('dragging');
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                orgUi.selectedNodeId = nid;
+                orgUi.selectedEdgeId = '';
+                renderEditor();
+              };
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+            });
+          });
+        };
+
+        attachCanvasPointers();
       }
 
       function saveAllSections() {
