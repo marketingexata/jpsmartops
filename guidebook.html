@@ -555,6 +555,82 @@
     .rm-row strong { display: block; font-size: 0.84rem; color: var(--text); }
     .rm-row span { font-size: 0.72rem; color: var(--muted); }
 
+
+    /* ===== INLINE "LIHAT SCRIPT" BUTTON & SCRIPT POPUP MODAL ===== */
+    .scr-link-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; margin: 0 2px; border-radius: 99px;
+      border: 1px solid var(--red-border); background: var(--red-soft); color: var(--red-dark);
+      font-family: inherit; font-size: 0.75rem; font-weight: 800; line-height: 1.45;
+      cursor: pointer; vertical-align: baseline; transition: var(--ease);
+      white-space: nowrap;
+    }
+    .scr-link-btn:hover {
+      background: var(--red); border-color: var(--red); color: #FFFFFF;
+      transform: translateY(-1px); box-shadow: 0 4px 10px -3px rgba(217, 30, 42, 0.45);
+    }
+
+    .scr-modal-sheet {
+      width: 100%; max-width: 620px; max-height: 88vh; background: var(--surface);
+      border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 -12px 44px rgba(15, 23, 42, 0.28);
+    }
+    @media (min-width: 600px) { .scr-modal-sheet { border-radius: 22px; } }
+    .scr-modal-hd {
+      padding: 15px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      background: linear-gradient(135deg, #FFFDFD 0%, #FEF2F2 100%);
+    }
+    .scr-modal-hd h3 { font-size: 0.98rem; font-weight: 800; color: var(--text); line-height: 1.3; }
+    .scr-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .scr-badge {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: #FFFFFF; color: var(--muted); border: 1px solid var(--border);
+    }
+    .scr-badge.timing { background: var(--red-soft); color: var(--red-dark); border-color: var(--red-border); }
+    .scr-modal-bd {
+      padding: 15px 18px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+    }
+    .scr-note-box {
+      background: var(--amber-soft); border: 1px solid var(--amber-border); color: #78350F;
+      border-radius: 12px; padding: 9px 12px; font-size: 0.78rem; line-height: 1.48;
+    }
+    .scr-block-card {
+      border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; background: #FFFFFF;
+    }
+    .scr-block-card.focused {
+      border-color: var(--red); box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.12);
+    }
+    .scr-block-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; background: #F8FAFC; border-bottom: 1px solid var(--border);
+    }
+    .scr-block-card.focused .scr-block-hd { background: var(--red-soft); border-bottom-color: var(--red-border); }
+    .scr-block-lbl { font-size: 0.76rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .scr-focus-tag {
+      font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: var(--red); color: #FFFFFF;
+    }
+    .scr-pre {
+      padding: 12px 14px; font-size: 0.83rem; line-height: 1.62; color: var(--text);
+      white-space: pre-wrap; word-break: break-word; background: #FFFFFF;
+    }
+    .scr-var {
+      background: var(--red-soft); color: var(--red-dark); font-weight: 700;
+      padding: 1px 5px; border-radius: 5px; border: 1px dashed var(--red-border);
+    }
+    .scr-copy-btn {
+      padding: 6px 12px; border-radius: 9px; border: none; background: var(--red); color: #FFFFFF;
+      font-family: inherit; font-size: 0.74rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+      transition: var(--ease);
+    }
+    .scr-copy-btn:hover { background: var(--red-dark); }
+    .scr-copy-btn.copied { background: var(--green); }
+    .scr-modal-ft {
+      padding: 11px 18px; border-top: 1px solid var(--border); background: #FCFDFE;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 99px;
@@ -650,6 +726,21 @@
     </div>
   </div>
 
+  <!-- POPUP MODAL LIHAT SCRIPT -->
+  <div class="modal-bg" id="scriptModal" role="dialog" aria-modal="true" aria-labelledby="scrModalTitle">
+    <div class="scr-modal-sheet">
+      <div class="scr-modal-hd">
+        <div style="min-width:0;">
+          <h3 id="scrModalTitle">Script Resmi JP Smart</h3>
+          <div class="scr-badges" id="scrModalBadges"></div>
+        </div>
+        <button type="button" class="modal-x" id="btnCloseScript" aria-label="Tutup">✕</button>
+      </div>
+      <div class="scr-modal-bd" id="scrModalBody"></div>
+      <div class="scr-modal-ft" id="scrModalFoot"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -657,7 +748,7 @@
       'use strict';
 
       var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
-      var CACHE_KEY = 'jps_guidebook_lp_cache_v226';
+      var CACHE_KEY = 'jps_guidebook_lp_cache_v227';
       var PROG_KEY = 'jps_guidebook_step_progress_v3';
 
       var DEFAULT_SECTIONS = [
@@ -1195,6 +1286,7 @@
       var state = {
         sections: DEFAULT_SECTIONS.slice(),
         sops: [],
+        scripts: [],
         roles: [],
         updatedAt: '',
         currentStep: 0,      // 0 = Cover, 1..7 = Section 1..7, 8 = Selesai
@@ -1214,6 +1306,216 @@
         return String(s === undefined || s === null ? '' : s)
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
+
+      /* ===== KONVERSI KODE (SCR-...) -> TOMBOL "LIHAT SCRIPT" + POPUP SCRIPT ===== */
+      function findScriptById(scrId) {
+        var target = String(scrId || '').trim().toUpperCase();
+        if (!target) return null;
+        var list = state.scripts || [];
+        for (var i = 0; i < list.length; i++) {
+          if (String(list[i].id || '').trim().toUpperCase() === target) return list[i];
+        }
+        return null;
+      }
+
+      function formatWithScriptLinks(rawText) {
+        var escaped = escapeHtml(rawText);
+        if (escaped.indexOf('SCR-') === -1) return escaped;
+
+        var makeBtn = function (scrId, part) {
+          var found = findScriptById(scrId);
+          var tip = found && found.title ? ('Lihat Script: ' + found.title) : 'Klik untuk melihat isi script';
+          var partAttr = part ? (' data-scrpart="' + escapeHtml(part) + '"') : '';
+          return '<button type="button" class="scr-link-btn" data-scrid="' + escapeHtml(scrId) + '"' + partAttr + ' title="' + escapeHtml(tip) + '">💬 Lihat Script</button>';
+        };
+
+        // Single-pass regex agar HTML tombol yang dihasilkan tidak pernah dipindai ulang
+        escaped = escaped.replace(
+          /\(\s*(SCR-[A-Z0-9]+(?:-[A-Z0-9]+)*)(?:\s*\[([A-Z0-9])\])?\s*\)|\b(SCR-[A-Z0-9]+(?:-[A-Z0-9]+)*)(?:\s*\[([A-Z0-9])\])?/g,
+          function (_, id1, part1, id2, part2) {
+            return makeBtn(id1 || id2, part1 || part2 || '');
+          }
+        );
+
+        return escaped;
+      }
+
+      function parseScriptBlocks(content) {
+        var lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
+        var isBanner = function (tr) { return /^【[^】]+】$/.test(tr); };
+        var isBracketHeading = function (tr) {
+          if (!/^\[[^\[\]]+\]$/.test(tr)) return false;
+          var inner = tr.slice(1, -1).trim();
+          if (/^(?:[A-Z0-9]{1,2}\s*[.):\-]\s+|JIKA\s|OPSI\s|VERSI\s|TAHAP\s|SCRIPT\s|TEMPLATE\s|BALAS\s|KHUSUS\s|PEMBELI\s|ORANG\s|AUDIENS\s)/.test(inner)) return true;
+          if (inner.length >= 8 && inner.indexOf(' ') !== -1 && inner === inner.toUpperCase() && /[A-Z]/.test(inner)) return true;
+          return false;
+        };
+
+        var blocks = [], curGroup = '', curLabel = '', curLines = [];
+        var flush = function () {
+          var body = curLines.join('\n').trim();
+          if (body) blocks.push({ label: curLabel, group: curGroup, text: body });
+          curLines = [];
+        };
+
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i], tr = ln.trim();
+          if (isBanner(tr)) {
+            flush();
+            var bTxt = tr.slice(1, -1).trim();
+            curGroup = bTxt;
+            curLabel = bTxt;
+            continue;
+          }
+          if (isBracketHeading(tr)) {
+            flush();
+            curLabel = tr.slice(1, -1).trim();
+            continue;
+          }
+          curLines.push(ln);
+        }
+        flush();
+        if (!blocks.length) return [{ label: '', group: '', text: String(content || '').trim() }];
+        return blocks;
+      }
+
+      function highlightScriptVars(text) {
+        return escapeHtml(text).replace(/\[([^\]]+)\]/g, '<span class="scr-var">[$1]</span>');
+      }
+
+      function copyScriptText(text, btnEl) {
+        var done = function () {
+          showToast('Script berhasil disalin ✓');
+          if (btnEl) {
+            var old = btnEl.textContent;
+            btnEl.textContent = '✓ Tersalin';
+            btnEl.classList.add('copied');
+            setTimeout(function () { btnEl.textContent = old; btnEl.classList.remove('copied'); }, 1800);
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+      function fallbackCopy(text, cb) {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        if (cb) cb();
+      }
+
+      function openScriptModal(scrId, partCode) {
+        var sc = findScriptById(scrId);
+        var titleEl = byId('scrModalTitle');
+        var badgesEl = byId('scrModalBadges');
+        var bodyEl = byId('scrModalBody');
+        var footEl = byId('scrModalFoot');
+        var modal = byId('scriptModal');
+        if (!modal) return;
+
+        if (!sc) {
+          titleEl.textContent = 'Script Tidak Ditemukan';
+          badgesEl.innerHTML = '<span class="scr-badge">' + escapeHtml(scrId) + '</span>';
+          bodyEl.innerHTML =
+            '<div class="lead-box" style="margin-bottom:0;">Isi script belum termuat atau belum tersedia di database Workspace.<br/>Klik tombol di bawah untuk menarik ulang data script terbaru dari database JPS.</div>';
+          footEl.innerHTML =
+            '<button type="button" class="btn-secondary" id="btnReloadScriptsNow">↻ Muat Ulang Script</button>' +
+            '<button type="button" class="btn-primary" id="btnScrCloseFoot" style="padding:9px 16px;font-size:0.82rem;">Tutup</button>';
+          modal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          onId('btnScrCloseFoot', 'click', closeScriptModal);
+          onId('btnReloadScriptsNow', 'click', function () {
+            var btn = this;
+            btn.textContent = 'Memuat...'; btn.disabled = true;
+            fetch(API_URL + '?action=getAll&t=' + Date.now())
+              .then(function (r) { return r.json(); })
+              .then(function (all) {
+                if (all && Array.isArray(all.scripts)) {
+                  state.scripts = all.scripts;
+                  openScriptModal(scrId, partCode);
+                } else {
+                  btn.textContent = '↻ Muat Ulang Script'; btn.disabled = false;
+                  showToast('Data script belum tersedia di server.');
+                }
+              })
+              .catch(function () {
+                btn.textContent = '↻ Muat Ulang Script'; btn.disabled = false;
+                showToast('Gagal memuat script. Cek koneksi internet.');
+              });
+          });
+          return;
+        }
+
+        titleEl.textContent = sc.title || 'Script Resmi JP Smart';
+        var bHtml = '';
+        if (sc.category) bHtml += '<span class="scr-badge">' + escapeHtml(sc.category) + '</span>';
+        if (sc.timing) bHtml += '<span class="scr-badge timing">⏱ ' + escapeHtml(sc.timing) + '</span>';
+        if (sc.tone) bHtml += '<span class="scr-badge">💬 ' + escapeHtml(sc.tone) + '</span>';
+        badgesEl.innerHTML = bHtml;
+
+        var blocks = parseScriptBlocks(sc.content || '');
+        var wantPart = String(partCode || '').trim().toUpperCase();
+        var bodyParts = [];
+        if (sc.note) {
+          bodyParts.push('<div class="scr-note-box"><strong>💡 Catatan Penggunaan:</strong> ' + escapeHtml(sc.note) + '</div>');
+        }
+
+        blocks.forEach(function (blk, idx) {
+          var isFocused = false;
+          if (wantPart && blk.label) {
+            var mPart = /^([A-Z0-9])\s*[.):\-]/.exec(blk.label.trim().toUpperCase());
+            if (mPart && mPart[1] === wantPart) isFocused = true;
+          }
+          var headTitle = blk.label ? escapeHtml(blk.label) : (blocks.length > 1 ? ('Bagian ' + (idx + 1)) : 'Isi Script Siap Kirim');
+          bodyParts.push(
+            '<div class="scr-block-card ' + (isFocused ? 'focused' : '') + '" data-scrblk="' + idx + '">' +
+              '<div class="scr-block-hd">' +
+                '<div class="scr-block-lbl"><span>' + headTitle + '</span>' + (isFocused ? '<span class="scr-focus-tag">🎯 Dirujuk di SOP</span>' : '') + '</div>' +
+                '<button type="button" class="scr-copy-btn" data-copyblk="' + idx + '">📋 Salin Script</button>' +
+              '</div>' +
+              '<div class="scr-pre">' + highlightScriptVars(blk.text) + '</div>' +
+            '</div>'
+          );
+        });
+
+        bodyEl.innerHTML = bodyParts.join('');
+        footEl.innerHTML =
+          '<span style="font-size:0.72rem;color:var(--muted);">Ganti teks bertanda <span class="scr-var">[...]</span> sebelum kirim</span>' +
+          '<div style="display:flex;gap:8px;align-items:center;">' +
+            (blocks.length > 1 ? '<button type="button" class="btn-secondary" id="btnCopyAllScr" style="padding:8px 13px;font-size:0.78rem;">📋 Salin Semua</button>' : '') +
+            '<button type="button" class="btn-primary" id="btnScrCloseFoot" style="padding:8px 16px;font-size:0.8rem;">Tutup</button>' +
+          '</div>';
+
+        bodyEl.querySelectorAll('[data-copyblk]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var idx = Number(this.getAttribute('data-copyblk'));
+            if (blocks[idx]) copyScriptText(blocks[idx].text, this);
+          });
+        });
+        onId('btnCopyAllScr', 'click', function () { copyScriptText(String(sc.content || ''), this); });
+        onId('btnScrCloseFoot', 'click', closeScriptModal);
+
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        var focusedEl = bodyEl.querySelector('.scr-block-card.focused');
+        if (focusedEl) {
+          setTimeout(function () { focusedEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 100);
+        } else {
+          bodyEl.scrollTop = 0;
+        }
+      }
+
+      function closeScriptModal() {
+        var modal = byId('scriptModal');
+        if (modal) modal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
       function splitLines(t) { return String(t || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
 
       var toastTmr = null;
@@ -1536,7 +1838,7 @@
       function renderSectionBody(sec) {
         var id = sec.section_id;
         var c = sec.content || {};
-        var lead = c.lead_text ? '<div class="lead-box">' + escapeHtml(c.lead_text) + '</div>' : '';
+        var lead = c.lead_text ? '<div class="lead-box">' + formatWithScriptLinks(c.lead_text) + '</div>' : '';
 
         if (id === 'sec_1_profil') {
           var cards = Array.isArray(c.cards) ? c.cards : [];
@@ -1570,7 +1872,7 @@
             return '<div class="ch-card">' +
               '<div class="ch-head"><div class="ch-ico">' + escapeHtml(ch.icon || '📣') + '</div><div><h4>' + escapeHtml(ch.name) + '</h4>' + handleHtml + '</div></div>' +
               '<p style="font-size:0.81rem;color:var(--muted);">' + escapeHtml(ch.role) + '</p>' +
-              (ch.cta ? '<div class="ch-cta"><strong>Aksi Tim:</strong> ' + escapeHtml(ch.cta) + '</div>' : '') +
+              (ch.cta ? '<div class="ch-cta"><strong>Aksi Tim:</strong> ' + formatWithScriptLinks(ch.cta) + '</div>' : '') +
             '</div>';
           }).join('') + '</div>';
         }
@@ -1611,10 +1913,10 @@
             '<div class="flow-list">' + pillars.map(function (p, i) {
               return '<div class="flow-card"><div class="flow-num">' + escapeHtml(p.step || String(i + 1).padStart(2, '0')) + '</div><div class="flow-body">' +
                 (p.owner ? '<div class="flow-owner">' + escapeHtml(p.owner) + '</div>' : '') +
-                '<h4>' + escapeHtml(p.title) + '</h4><p>' + escapeHtml(p.desc) + '</p>' +
+                '<h4>' + escapeHtml(p.title) + '</h4><p>' + formatWithScriptLinks(p.desc) + '</p>' +
               '</div></div>';
             }).join('') + '</div>' +
-            (rules.length ? '<div class="callout-box"><strong class="co-ttl">⚠️ Aturan Emas Wajib Semua Divisi</strong><ul>' + rules.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') + '</ul></div>' : '');
+            (rules.length ? '<div class="callout-box"><strong class="co-ttl">⚠️ Aturan Emas Wajib Semua Divisi</strong><ul>' + rules.map(function (r) { return '<li>' + formatWithScriptLinks(r) + '</li>'; }).join('') + '</ul></div>' : '');
         }
 
         if (id === 'sec_7_sop_posisi') {
@@ -1651,10 +1953,10 @@
                 var steps = splitLines(sop.steps), rules = splitLines(sop.rules), kpis = splitLines(sop.kpis);
                 return '<details class="live-sop-acc"><summary><span>' + escapeHtml(sop.stage_title) + '</span></summary>' +
                   '<div class="live-sop-body">' +
-                    (sop.summary ? '<p style="color:var(--muted);">' + escapeHtml(sop.summary) + '</p>' : '') +
-                    (steps.length ? '<div><div class="live-sop-sub">Langkah Kerja</div><ol>' + steps.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ol></div>' : '') +
-                    (rules.length ? '<div><div class="live-sop-sub">Aturan Wajib</div><ul>' + rules.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ul></div>' : '') +
-                    (kpis.length ? '<div><div class="live-sop-sub">KPI</div><ul>' + kpis.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+                    (sop.summary ? '<p style="color:var(--muted);">' + formatWithScriptLinks(sop.summary) + '</p>' : '') +
+                    (steps.length ? '<div><div class="live-sop-sub">Langkah Kerja</div><ol>' + steps.map(function (x) { return '<li>' + formatWithScriptLinks(x) + '</li>'; }).join('') + '</ol></div>' : '') +
+                    (rules.length ? '<div><div class="live-sop-sub">Aturan Wajib</div><ul>' + rules.map(function (x) { return '<li>' + formatWithScriptLinks(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+                    (kpis.length ? '<div><div class="live-sop-sub">KPI</div><ul>' + kpis.map(function (x) { return '<li>' + formatWithScriptLinks(x) + '</li>'; }).join('') + '</ul></div>' : '') +
                   '</div></details>';
               }).join('') +
             '</div>'
@@ -1667,8 +1969,8 @@
             '<div class="pos-panel">' +
               '<div class="pos-top"><h4>' + escapeHtml(activePos.role_name) + '</h4>' + (activePos.members ? '<span class="pos-members">👤 ' + escapeHtml(activePos.members) + '</span>' : '') + '</div>' +
               (activePos.mission ? '<p class="pos-mission">' + escapeHtml(activePos.mission) + '</p>' : '') +
-              (focusList.length ? '<div class="pos-focus-box"><h5>Tanggung Jawab &amp; Fokus Harian Individu</h5><ol class="pos-focus-ol">' + focusList.map(function (f) { return '<li>' + escapeHtml(f) + '</li>'; }).join('') + '</ol></div>' : '') +
-              (activePos.extra_notes ? '<div class="callout-box" style="background:var(--amber-soft);border-color:var(--amber-border);color:#78350F;"><strong class="co-ttl" style="color:#92400E;">📌 Catatan Khusus Posisi</strong><div>' + escapeHtml(activePos.extra_notes) + '</div></div>' : '') +
+              (focusList.length ? '<div class="pos-focus-box"><h5>Tanggung Jawab &amp; Fokus Harian Individu</h5><ol class="pos-focus-ol">' + focusList.map(function (f) { return '<li>' + formatWithScriptLinks(f) + '</li>'; }).join('') + '</ol></div>' : '') +
+              (activePos.extra_notes ? '<div class="callout-box" style="background:var(--amber-soft);border-color:var(--amber-border);color:#78350F;"><strong class="co-ttl" style="color:#92400E;">📌 Catatan Khusus Posisi</strong><div>' + formatWithScriptLinks(activePos.extra_notes) + '</div></div>' : '') +
               liveSopHtml +
             '</div>';
         }
@@ -1966,6 +2268,7 @@
           state.sections = data.sections;
         }
         if (data && Array.isArray(data.sops)) state.sops = data.sops;
+        if (data && Array.isArray(data.scripts)) state.scripts = data.scripts;
         if (data && Array.isArray(data.roles)) state.roles = data.roles;
         state.updatedAt = (data && data.updated_at) || '';
         byId('syncNote').textContent = sourceLabel + (state.updatedAt ? (' • Update: ' + state.updatedAt) : '');
@@ -1982,6 +2285,23 @@
         onId('btnOpenMap', 'click', openMapModal);
         onId('btnCloseMap', 'click', function () { byId('mapModal').classList.remove('open'); });
         byId('mapModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+
+        onId('btnCloseScript', 'click', closeScriptModal);
+        byId('scriptModal').addEventListener('click', function (e) { if (e.target === this) closeScriptModal(); });
+        byId('stepStage').addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('.scr-link-btn') : null;
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          openScriptModal(btn.getAttribute('data-scrid'), btn.getAttribute('data-scrpart') || '');
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeScriptModal();
+            closeLightbox();
+            if (byId('mapModal')) byId('mapModal').classList.remove('open');
+          }
+        });
 
         onId('btnCloseLb', 'click', closeLightbox);
         document.querySelectorAll('[data-zoom]').forEach(function (b) {
@@ -2007,33 +2327,48 @@
           showToast('Progres baca direset ke awal.');
         });
 
-        fetch(API_URL + '?action=getGuidebook&t=' + Date.now())
+        var ts = Date.now();
+        var reqGb = fetch(API_URL + '?action=getGuidebook&t=' + ts)
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-          .then(function (json) {
-            if (!json || json.status !== 'ok') throw new Error((json && json.message) || 'Fallback');
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify(json)); } catch (e) {}
-            applyPayload(json, '✓ Tersinkron live dari Database JPS');
-            finishLoader('Siap dibaca!');
-          })
-          .catch(function () {
-            var cached = null;
-            try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
-            if (cached) {
-              applyPayload(JSON.parse(cached), 'Mode salinan tersimpan (offline)');
-              finishLoader('Siap dibaca!');
-            } else {
-              fetch(API_URL + '?action=getAll&t=' + Date.now())
-                .then(function (r) { return r.json(); })
-                .then(function (all) {
-                  applyPayload({ sections: DEFAULT_SECTIONS, sops: (all && all.sops) || [], roles: (all && all.roles) || [] }, 'Panduan bawaan + SOP live Workspace');
-                  finishLoader('Siap dibaca!');
-                })
-                .catch(function () {
-                  applyPayload({ sections: DEFAULT_SECTIONS, sops: [] }, 'Mode panduan bawaan');
-                  finishLoader('Siap dibaca!');
-                });
+          .catch(function () { return null; });
+        var reqAll = fetch(API_URL + '?action=getAll&t=' + ts)
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .catch(function () { return null; });
+
+        Promise.all([reqGb, reqAll]).then(function (res) {
+          var gbJson = res[0], allJson = res[1];
+          if (gbJson && gbJson.status === 'ok') {
+            var merged = Object.assign({}, gbJson);
+            if (!Array.isArray(merged.scripts) || !merged.scripts.length) {
+              merged.scripts = (allJson && Array.isArray(allJson.scripts)) ? allJson.scripts : [];
             }
-          });
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(merged)); } catch (e) {}
+            applyPayload(merged, '✓ Tersinkron live dari Database JPS');
+            finishLoader('Siap dibaca!');
+            return;
+          }
+          if (allJson && allJson.status === 'ok') {
+            var fallbackLive = {
+              sections: DEFAULT_SECTIONS,
+              sops: allJson.sops || [],
+              scripts: allJson.scripts || [],
+              roles: allJson.roles || []
+            };
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(fallbackLive)); } catch (e) {}
+            applyPayload(fallbackLive, 'Panduan bawaan + SOP & Script live Workspace');
+            finishLoader('Siap dibaca!');
+            return;
+          }
+          var cached = null;
+          try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
+          if (cached) {
+            applyPayload(JSON.parse(cached), 'Mode salinan tersimpan (offline)');
+            finishLoader('Siap dibaca!');
+          } else {
+            applyPayload({ sections: DEFAULT_SECTIONS, sops: [], scripts: [] }, 'Mode panduan bawaan');
+            finishLoader('Siap dibaca!');
+          }
+        });
       }
 
       init();
