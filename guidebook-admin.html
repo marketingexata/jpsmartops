@@ -229,10 +229,9 @@
     .org-edge-bar.show { display: flex; }
 
     .org-canvas-viewport {
-      width: 100%; overflow: auto; -webkit-overflow-scrolling: touch;
+      width: 100%; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch;
       border: 1.5px solid var(--border); border-radius: 16px;
       background: #F1F5F9; padding: 12px; margin-bottom: 12px;
-      max-height: 70vh;
     }
     .org-canvas-scaler { position: relative; margin: 0 auto; transform-origin: top left; }
     .org-canvas {
@@ -1212,13 +1211,47 @@
         };
       }
 
+      function syncOrgCanvasBounds(ch, updateDom) {
+        if (!ch || !Array.isArray(ch.nodes)) return;
+        var maxX = 0, maxY = 0;
+        ch.nodes.forEach(function (n) {
+          var sz = getNodeSize(n);
+          var rx = (Number(n.x) || 0) + sz.w;
+          var ry = (Number(n.y) || 0) + sz.h;
+          if (rx > maxX) maxX = rx;
+          if (ry > maxY) maxY = ry;
+        });
+        // Tanpa batas atas: kanvas putih selalu menyediakan ruang ekstra di kanan & bawah
+        var minW = Math.max(960, Math.round(maxX + 120));
+        var minH = Math.max(660, Math.round(maxY + 260));
+        ch.canvasWidth = Math.max(Number(ch.canvasWidth) || 960, minW);
+        ch.canvasHeight = Math.max(Number(ch.canvasHeight) || 660, minH);
+
+        if (updateDom) {
+          var cv = byId('orgCanvas');
+          var sc = byId('orgCanvasScaler');
+          var sv = byId('orgSvgLayer');
+          if (cv) {
+            cv.style.width = ch.canvasWidth + 'px';
+            cv.style.height = ch.canvasHeight + 'px';
+          }
+          if (sc) {
+            sc.style.width = Math.round(ch.canvasWidth * orgUi.zoom) + 'px';
+            sc.style.height = Math.round(ch.canvasHeight * orgUi.zoom) + 'px';
+          }
+          if (sv) {
+            sv.setAttribute('viewBox', '0 0 ' + ch.canvasWidth + ' ' + ch.canvasHeight);
+          }
+        }
+      }
+
       function ensureOrgChart(c) {
         if (!c.org_chart || !Array.isArray(c.org_chart.nodes) || !c.org_chart.nodes.length) {
           c.org_chart = createDefaultOrgChart();
         }
         var ch = c.org_chart;
-        ch.canvasWidth = Math.max(760, Number(ch.canvasWidth) || 960);
-        ch.canvasHeight = Math.max(460, Number(ch.canvasHeight) || 590);
+        ch.canvasWidth = Math.max(960, Number(ch.canvasWidth) || 960);
+        ch.canvasHeight = Math.max(660, Number(ch.canvasHeight) || 660);
         if (!Array.isArray(ch.edges)) ch.edges = [];
         ch.nodes.forEach(function (n) {
           var sz = getNodeSize(n);
@@ -1228,6 +1261,7 @@
           if (n.photoZoom === undefined) n.photoZoom = 1;
           if (!n.accent) n.accent = '#D91E2A';
         });
+        syncOrgCanvasBounds(ch, false);
         return ch;
       }
 
@@ -1341,9 +1375,9 @@
           if (rw > maxRowW) maxRowW = rw;
           rowHeights[lv] = row.reduce(function (mh, n) { return Math.max(mh, getNodeSize(n).h); }, ORG_CARD_H);
         });
-        var totalH = padY * 2 + lvKeys.reduce(function (acc, lv, idx) { return acc + rowHeights[lv] + (idx > 0 ? gapY : 0); }, 0) + 20;
-        ch.canvasWidth = Math.max(960, Math.round(maxRowW));
-        ch.canvasHeight = Math.max(580, Math.round(totalH));
+        var totalH = padY * 2 + lvKeys.reduce(function (acc, lv, idx) { return acc + rowHeights[lv] + (idx > 0 ? gapY : 0); }, 0) + 240;
+        ch.canvasWidth = Math.max(960, Math.round(maxRowW + 60));
+        ch.canvasHeight = Math.max(660, Math.round(totalH));
         var curY = padY;
         lvKeys.forEach(function (lv) {
           var row = byLv[lv];
@@ -1728,6 +1762,7 @@
                 '</div>' +
                 '<div class="org-tb-group">' +
                   '<label style="display:inline-flex;align-items:center;gap:5px;font-size:0.74rem;font-weight:700;cursor:pointer;"><input type="checkbox" id="chkOrgSnap" ' + (orgUi.snapGrid ? 'checked' : '') + ' style="accent-color:var(--red);" /> Snap Grid</label>' +
+                  '<button type="button" class="btn-secondary btn-sm" id="btnOrgMoreW">+ Lebar</button>' +
                   '<button type="button" class="btn-secondary btn-sm" id="btnOrgMoreH">+ Tinggi</button>' +
                   '<button type="button" class="btn-secondary btn-sm" id="btnOrgZoom">' + Math.round(orgUi.zoom * 100) + '% 🔍</button>' +
                 '</div>' +
@@ -1741,14 +1776,14 @@
               edgeBarHtml +
 
               '<div class="org-hint-bar">' +
-                '<span>✋ <strong>Drag kartu</strong> atur posisi</span>' +
+                '<span>✋ <strong>Drag kartu ke bawah/kanan</strong> kanvas putih otomatis meluas tanpa batas</span>' +
                 '<span>↘️ <strong>Tarik sudut kotak merah</strong> untuk resize ukuran kartu</span>' +
                 '<span>🔵 <strong>Tarik titik +</strong> buat garis baru</span>' +
                 '<span>🎯 <strong>Tarik bulatan tengah garis</strong> geser jalur belokan</span>' +
               '</div>' +
 
               '<div class="org-canvas-viewport" id="orgCanvasViewport">' +
-                '<div class="org-canvas-scaler" style="width:' + scaledW + 'px;height:' + scaledH + 'px;">' +
+                '<div class="org-canvas-scaler" id="orgCanvasScaler" style="width:' + scaledW + 'px;height:' + scaledH + 'px;">' +
                   '<div class="org-canvas" id="orgCanvas" style="width:' + ch.canvasWidth + 'px;height:' + ch.canvasHeight + 'px;transform:scale(' + orgUi.zoom + ');transform-origin:top left;">' +
                     renderOrgCanvasInner(ch) +
                   '</div>' +
@@ -1986,19 +2021,27 @@
         // Toolbar buttons
         onId('btnOrgAddNode', 'click', function () {
           var nid = 'n' + Date.now().toString().slice(-5);
-          var offset = (ch.nodes.length % 5) * 26;
-          var newX = Math.min(ch.canvasWidth - ORG_CARD_W - 16, 40 + offset * 4);
-          var newY = Math.min(ch.canvasHeight - ORG_CARD_H - 16, 40 + offset);
+          var maxBottom = 24;
+          ch.nodes.forEach(function (n) {
+            var b = (Number(n.y) || 0) + getNodeSize(n).h;
+            if (b > maxBottom) maxBottom = b;
+          });
+          var colSlot = ch.nodes.length % 4;
+          var newX = 32 + colSlot * (ORG_CARD_W + 24);
+          var newY = Math.round(maxBottom + 44);
           ch.nodes.push({
             id: nid, role: 'Jabatan Baru', name: 'Nama PIC',
             photo: '', photoX: 50, photoY: 50, photoZoom: 1,
             x: newX, y: newY, w: ORG_CARD_W, h: ORG_CARD_H, accent: '#D91E2A'
           });
+          syncOrgCanvasBounds(ch, false);
           orgUi.selectedNodeId = nid;
           orgUi.selectedEdgeId = '';
           setDirty(true);
           renderEditor();
-          showToast('Kartu jabatan ditambahkan — drag ke posisi yang diinginkan ✓');
+          var addedEl = byId('orgCanvas') ? byId('orgCanvas').querySelector('[data-nodeid="' + nid + '"]') : null;
+          if (addedEl && addedEl.scrollIntoView) addedEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('Kartu jabatan ditambahkan di area bawah — kanvas otomatis meluas ✓');
         });
 
         onId('btnOrgConnectMode', 'click', function () {
@@ -2029,8 +2072,14 @@
           showToast('Template default struktur organisasi dimuat ✓');
         });
         onId('chkOrgSnap', 'change', function () { orgUi.snapGrid = this.checked; });
+        onId('btnOrgMoreW', 'click', function () {
+          ch.canvasWidth = (Number(ch.canvasWidth) || 960) + 240;
+          setDirty(true);
+          renderEditor();
+          showToast('Lebar kanvas diperluas menjadi ' + ch.canvasWidth + 'px');
+        });
         onId('btnOrgMoreH', 'click', function () {
-          ch.canvasHeight = Math.min(1800, ch.canvasHeight + 160);
+          ch.canvasHeight = (Number(ch.canvasHeight) || 660) + 240;
           setDirty(true);
           renderEditor();
           showToast('Tinggi kanvas diperluas menjadi ' + ch.canvasHeight + 'px');
@@ -2093,32 +2142,31 @@
           onId('edNodeW', 'input', function () {
             var nw = Math.max(ORG_MIN_W, Math.min(ORG_MAX_W, Math.round(Number(this.value) || ORG_CARD_W)));
             selNode.w = nw;
-            selNode.x = Math.max(8, Math.min(ch.canvasWidth - nw - 8, selNode.x));
+            syncOrgCanvasBounds(ch, true);
             setDirty(true); redrawCanvasOnly();
           });
           onId('edNodeH', 'input', function () {
             var nh = Math.max(ORG_MIN_H, Math.min(ORG_MAX_H, Math.round(Number(this.value) || ORG_CARD_H)));
             selNode.h = nh;
-            selNode.y = Math.max(8, Math.min(ch.canvasHeight - nh - 8, selNode.y));
+            syncOrgCanvasBounds(ch, true);
             setDirty(true); redrawCanvasOnly();
           });
           onId('edNodeX', 'input', function () {
-            var sz = getNodeSize(selNode);
-            selNode.x = Math.max(8, Math.min(ch.canvasWidth - sz.w - 8, Number(this.value) || 0));
+            selNode.x = Math.max(8, Math.round(Number(this.value) || 0));
+            syncOrgCanvasBounds(ch, true);
             setDirty(true); redrawCanvasOnly();
           });
           onId('edNodeY', 'input', function () {
-            var sz = getNodeSize(selNode);
-            selNode.y = Math.max(8, Math.min(ch.canvasHeight - sz.h - 8, Number(this.value) || 0));
+            selNode.y = Math.max(8, Math.round(Number(this.value) || 0));
+            syncOrgCanvasBounds(ch, true);
             setDirty(true); redrawCanvasOnly();
           });
           document.querySelectorAll('[data-rzpreset]').forEach(function (btn) {
             btn.addEventListener('click', function () {
               var parts = this.getAttribute('data-rzpreset').split(':');
-              var nw = Number(parts[0]) || ORG_CARD_W, nh = Number(parts[1]) || ORG_CARD_H;
-              selNode.w = nw; selNode.h = nh;
-              selNode.x = Math.max(8, Math.min(ch.canvasWidth - nw - 8, selNode.x));
-              selNode.y = Math.max(8, Math.min(ch.canvasHeight - nh - 8, selNode.y));
+              selNode.w = Number(parts[0]) || ORG_CARD_W;
+              selNode.h = Number(parts[1]) || ORG_CARD_H;
+              syncOrgCanvasBounds(ch, false);
               setDirty(true); renderEditor();
             });
           });
@@ -2126,9 +2174,8 @@
             var sz = getNodeSize(selNode);
             ch.nodes.forEach(function (n) {
               n.w = sz.w; n.h = sz.h;
-              n.x = Math.max(8, Math.min(ch.canvasWidth - sz.w - 8, n.x));
-              n.y = Math.max(8, Math.min(ch.canvasHeight - sz.h - 8, n.y));
             });
+            syncOrgCanvasBounds(ch, false);
             setDirty(true); renderEditor();
             showToast('Semua kartu disamakan menjadi ' + sz.w + ' × ' + sz.h + ' px ✓');
           });
@@ -2193,11 +2240,12 @@
             ch.nodes.push({
               id: nid, role: selNode.role + ' (Copy)', name: selNode.name,
               photo: selNode.photo, photoX: selNode.photoX, photoY: selNode.photoY, photoZoom: selNode.photoZoom,
-              x: Math.min(ch.canvasWidth - sz.w - 12, selNode.x + 28),
-              y: Math.min(ch.canvasHeight - sz.h - 12, selNode.y + 28),
+              x: Math.max(8, Math.round((Number(selNode.x) || 0) + 28)),
+              y: Math.max(8, Math.round((Number(selNode.y) || 0) + 32)),
               w: sz.w, h: sz.h,
               accent: selNode.accent
             });
+            syncOrgCanvasBounds(ch, false);
             orgUi.selectedNodeId = nid;
             setDirty(true); renderEditor();
           });
@@ -2356,11 +2404,10 @@
                 nh = Math.max(ORG_MIN_H, Math.min(ORG_MAX_H, Math.round(nh)));
                 if (dir.indexOf('w') !== -1) nx = Math.max(8, origX + (origW - nw));
                 if (dir.indexOf('n') !== -1) ny = Math.max(8, origY + (origH - nh));
-                if (nx + nw > ch.canvasWidth - 8) nw = Math.max(ORG_MIN_W, ch.canvasWidth - 8 - nx);
-                if (ny + nh > ch.canvasHeight - 8) nh = Math.max(ORG_MIN_H, ch.canvasHeight - 8 - ny);
 
                 node.x = Math.round(nx); node.y = Math.round(ny);
                 node.w = Math.round(nw); node.h = Math.round(nh);
+                syncOrgCanvasBounds(ch, true);
                 setDirty(true);
 
                 var mt = computeNodeMetrics(node.w, node.h);
@@ -2432,8 +2479,9 @@
                 if (!moved) return;
                 var nx = origX + dx, ny = origY + dy;
                 if (orgUi.snapGrid) { nx = Math.round(nx / 8) * 8; ny = Math.round(ny / 8) * 8; }
-                node.x = Math.max(8, Math.min(ch.canvasWidth - nsz.w - 8, Math.round(nx)));
-                node.y = Math.max(8, Math.min(ch.canvasHeight - nsz.h - 8, Math.round(ny)));
+                node.x = Math.max(8, Math.round(nx));
+                node.y = Math.max(8, Math.round(ny));
+                syncOrgCanvasBounds(ch, true);
                 setDirty(true);
                 nodeEl.style.left = node.x + 'px';
                 nodeEl.style.top = node.y + 'px';
