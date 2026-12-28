@@ -760,7 +760,8 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'jps_qr_card_cfg_v3';
+      var STORAGE_KEY = 'jps_qr_card_cfg_v4';
+      var PREV_STORAGE_KEY = 'jps_qr_card_cfg_v3';
       var LOGO_URL = 'https://marketingexata.github.io/asetfoto/logojps.png';
       var DEFAULTS = {
         activeMenu: 'main', // 'main' | 'app' | 'androidNon' | 'androidCn' | 'iphone'
@@ -778,7 +779,7 @@
         iphoneQrDataUrl: '',
         iphoneQrUrl: 'https://jpmob.jp/jpsim',
         iphoneQrCaption: 'jpmob.jp/jpsim',
-        trifoldVideoUrl: 'https://drive.google.com/file/d/1pf7tPPhvMDee8VibanPgxORWiE11C533/view?usp=sharing',
+        trifoldVideoUrl: 'https://drive.google.com/file/d/1Bug5OFQ2a8cjZftT0PjJmx-PyJElq1nN/view?usp=sharing',
         trifoldCsText: 'halo CS JP Smart saya butuh bantuan setting APN',
         trifoldSheets: 1,
         trifoldZoom: 'fit'
@@ -793,6 +794,13 @@
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
           if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+          var prevRaw = localStorage.getItem(PREV_STORAGE_KEY);
+          if (prevRaw) {
+            var migrated = Object.assign({}, DEFAULTS, JSON.parse(prevRaw));
+            migrated.trifoldVideoUrl = DEFAULTS.trifoldVideoUrl;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
         } catch (e) {}
         return Object.assign({}, DEFAULTS);
       }
