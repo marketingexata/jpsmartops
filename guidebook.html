@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#D91E2A" />
+  <title>Guidebook Resmi JP Smart SIM</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D91E2A; --red-dark: #B51621; --red-soft: #FEF2F2; --red-border: #FECACA;
+      --green: #16A34A; --green-dark: #15803D; --green-soft: #F0FDF4; --green-border: #BBF7D0;
+      --blue: #2563EB; --blue-soft: #EFF6FF; --blue-border: #BFDBFE;
+      --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+      --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #64748B; --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 14px 32px -12px rgba(15, 23, 42, 0.12);
+      --ease: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.62;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== CIRCULAR PERCENTAGE PRELOADER ===== */
+    #loaderOverlay {
+      position: fixed; inset: 0; background: rgba(255, 255, 255, 0.97); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ring-wrap { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .ring-svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 7; }
+    .ring-prog { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 289.03; stroke-dashoffset: 289.03; transition: stroke-dashoffset 0.18s ease; }
+    .ring-pct { position: absolute; font-size: 1.25rem; font-weight: 800; color: var(--text); }
+    .loader-ttl { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+    .loader-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* ===== STICKY GLASSMORPHIC TOPBAR ===== */
+    .topbar {
+      position: sticky; top: 0; z-index: 300;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+    }
+    .topbar-inner {
+      max-width: 780px; margin: 0 auto; padding: 10px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-logo { height: 28px; width: auto; object-fit: contain; display: block; }
+    .brand-fb {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--red); color: #fff;
+      font-weight: 800; font-size: 0.78rem; display: none; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-meta { font-size: 0.76rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .step-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 99px;
+      background: var(--red-soft); border: 1px solid var(--red-border); color: var(--red);
+      font-size: 0.73rem; font-weight: 800;
+    }
+    .step-chip.done { background: var(--green-soft); border-color: var(--green-border); color: var(--green-dark); }
+    .map-btn {
+      padding: 6px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: var(--ease);
+    }
+    .map-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .top-prog-track { height: 4px; width: 100%; background: #EEF2F6; overflow: hidden; }
+    .top-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #EF4444, #D91E2A); transition: width 0.35s ease; }
+    .top-prog-fill.done { background: linear-gradient(90deg, #22C55E, #16A34A); }
+
+    /* ===== STEP DOTS BAR ===== */
+    .step-bar-wrap {
+      max-width: 780px; margin: 14px auto 0; padding: 0 14px;
+    }
+    .dots-strip {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px 10px; box-shadow: var(--shadow-sm);
+    }
+    .step-dot {
+      width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.74rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--ease); font-family: inherit;
+    }
+    .step-dot.active { border-color: var(--red); background: var(--red); color: #fff; transform: scale(1.08); box-shadow: 0 6px 14px -4px rgba(217, 30, 42, 0.55); }
+    .step-dot.done { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
+    .step-dot.done.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .step-dot.locked { opacity: 0.42; cursor: not-allowed; }
+
+    /* ===== MAIN SINGLE-STEP STAGE ===== */
+    .main-wrap { max-width: 780px; margin: 0 auto; padding: 14px 14px 42px; }
+
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== STEP 0: HERO COVER CARD ===== */
+    .hero-card {
+      background: radial-gradient(circle at top right, #FEE2E2 0%, #FFF7F7 36%, #FFFFFF 78%);
+      border: 1.5px solid var(--red-border); border-radius: 24px;
+      padding: 30px 20px 26px; text-align: center; box-shadow: var(--shadow-md);
+      animation: stepFadeIn 0.3s ease;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.92); border: 1px solid var(--red-border);
+      color: var(--red); font-size: 0.73rem; font-weight: 800; margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-title {
+      font-size: clamp(1.5rem, 5.4vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em;
+      line-height: 1.18; color: var(--text); margin-bottom: 11px;
+    }
+    .hero-sub {
+      font-size: clamp(0.87rem, 2.6vw, 0.98rem); color: var(--muted);
+      max-width: 580px; margin: 0 auto 18px;
+    }
+    .hero-rule {
+      display: inline-flex; align-items: center; gap: 9px; text-align: left;
+      background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px 14px; font-size: 0.8rem; color: var(--text);
+      margin-bottom: 20px; max-width: 540px; box-shadow: var(--shadow-sm);
+    }
+    .hero-toc {
+      display: grid; grid-template-columns: 1fr; gap: 7px; text-align: left;
+      max-width: 540px; margin: 0 auto 22px;
+    }
+    @media (min-width: 560px) { .hero-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .hero-toc-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 11px;
+      border-radius: 11px; background: rgba(255,255,255,0.88); border: 1px solid var(--border);
+      font-size: 0.77rem; font-weight: 700; color: var(--text);
+    }
+    .hero-toc-num {
+      width: 22px; height: 22px; border-radius: 7px; background: var(--red-soft); color: var(--red);
+      font-size: 0.7rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .hero-toc-item.done .hero-toc-num { background: var(--green); color: #fff; }
+    .hero-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+    /* ===== ACTIVE STEP CARD ===== */
+    .gb-section {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 22px;
+      padding: 22px 17px 20px; box-shadow: var(--shadow-md);
+      animation: stepFadeIn 0.28s ease;
+    }
+    .gb-section.completed { border-color: var(--green-border); }
+
+    .sec-head { margin-bottom: 16px; }
+    .sec-kicker-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .sec-kicker {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
+      background: var(--red-soft); border: 1px solid var(--red-border); color: var(--red);
+      font-size: 0.69rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .sec-done-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px;
+      background: var(--green-soft); border: 1px solid var(--green-border); color: var(--green-dark);
+      font-size: 0.71rem; font-weight: 800;
+    }
+    .sec-title { font-size: clamp(1.22rem, 4.4vw, 1.56rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.24; color: var(--text); margin-bottom: 6px; }
+    .sec-sub { font-size: 0.86rem; color: var(--muted); }
+
+    .lead-box {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 15px;
+      padding: 13px 15px; font-size: 0.87rem; color: var(--text); margin-bottom: 14px;
+    }
+    .quote-banner {
+      background: linear-gradient(135deg, #D91E2A 0%, #B51621 100%); color: #fff;
+      border-radius: 16px; padding: 15px 17px; margin-bottom: 15px;
+      box-shadow: 0 10px 24px -10px rgba(217, 30, 42, 0.5);
+    }
+    .quote-banner small { display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.88; margin-bottom: 4px; }
+    .quote-banner p { font-size: 0.92rem; font-weight: 700; line-height: 1.52; }
+
+    /* Grids & Cards */
+    .cards-2 { display: grid; grid-template-columns: 1fr; gap: 11px; margin-bottom: 14px; }
+    @media (min-width: 620px) { .cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .info-card {
+      background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 14px 15px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .info-card-ico { font-size: 1.35rem; line-height: 1; }
+    .info-card h4 { font-size: 0.92rem; font-weight: 800; color: var(--text); line-height: 1.3; }
+    .info-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+
+    .seg-card {
+      background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 15px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .seg-badge {
+      align-self: flex-start; font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+      background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border);
+    }
+    .seg-card h4 { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+    .seg-row { font-size: 0.81rem; padding: 8px 10px; border-radius: 10px; line-height: 1.5; }
+    .seg-row.pain { background: var(--amber-soft); border: 1px solid var(--amber-border); color: #78350F; }
+    .seg-row.sol { background: var(--green-soft); border: 1px solid var(--green-border); color: #166534; }
+    .seg-row strong { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+
+    .ch-card {
+      background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 14px 15px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .ch-head { display: flex; align-items: center; gap: 10px; }
+    .ch-ico {
+      width: 38px; height: 38px; border-radius: 11px; background: var(--red-soft); border: 1px solid var(--red-border);
+      display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;
+    }
+    .ch-head h4 { font-size: 0.91rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .ch-handle { font-size: 0.74rem; font-weight: 700; color: var(--blue); text-decoration: none; word-break: break-all; }
+    .ch-handle:hover { text-decoration: underline; }
+    .ch-cta { font-size: 0.78rem; color: #166534; background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 9px; padding: 7px 10px; }
+
+    /* ===== SECTION 4: ORG CHART PHOTO ===== */
+    .org-photo-card {
+      border: 1.5px solid var(--border); border-radius: 18px; overflow: hidden;
+      background: #F8FAFC; margin-bottom: 16px;
+    }
+    .org-photo-stage {
+      position: relative; width: 100%; min-height: 200px; display: flex;
+      align-items: center; justify-content: center; background: #FFFFFF; cursor: zoom-in;
+    }
+    .org-photo-stage img { width: 100%; max-height: 460px; object-fit: contain; display: block; }
+    .org-zoom-pill {
+      position: absolute; bottom: 12px; right: 12px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px;
+      background: rgba(15, 23, 42, 0.84); color: #fff; font-size: 0.74rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer;
+    }
+    .org-photo-empty { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 0.83rem; }
+    .org-photo-cap { padding: 10px 14px; font-size: 0.77rem; color: var(--muted); border-top: 1px solid var(--border); background: #F8FAFC; text-align: center; }
+
+    .div-list { display: flex; flex-direction: column; gap: 9px; }
+    .div-item {
+      border: 1px solid var(--border); border-left: 4px solid var(--red);
+      border-radius: 12px; padding: 11px 14px; background: #FFFFFF;
+    }
+    .div-item strong { display: block; font-size: 0.88rem; color: var(--text); margin-bottom: 2px; }
+    .div-item span { font-size: 0.81rem; color: var(--muted); }
+
+    /* ===== SECTION 5 & 6 ===== */
+    .goal-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF9F9 100%);
+      border: 1.5px solid var(--red-border); border-radius: 16px; padding: 15px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .goal-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .goal-badge { font-size: 0.68rem; font-weight: 800; color: var(--red); background: var(--red-soft); padding: 3px 9px; border-radius: 99px; }
+    .goal-metric { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+    .goal-card h4 { font-size: 1.02rem; font-weight: 800; color: var(--text); }
+    .goal-card p { font-size: 0.82rem; color: var(--muted); }
+
+    .flow-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .flow-card {
+      display: flex; gap: 12px; align-items: flex-start;
+      border: 1.5px solid var(--border); border-radius: 15px; padding: 13px 14px; background: #FFFFFF;
+    }
+    .flow-num {
+      width: 34px; height: 34px; border-radius: 11px; background: var(--red); color: #fff;
+      font-size: 0.82rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .flow-body { flex: 1; min-width: 0; }
+    .flow-owner { font-size: 0.69rem; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.04em; }
+    .flow-body h4 { font-size: 0.91rem; font-weight: 800; color: var(--text); margin: 1px 0 3px; }
+    .flow-body p { font-size: 0.81rem; color: var(--muted); }
+
+    .callout-box {
+      border-radius: 15px; padding: 13px 15px; font-size: 0.82rem; line-height: 1.55;
+      background: var(--red-soft); border: 1px solid var(--red-border); color: #7F1D1D;
+    }
+    .callout-box strong.co-ttl { display: block; font-size: 0.84rem; margin-bottom: 6px; color: #991B1B; }
+    .callout-box ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+
+    /* ===== SECTION 7: PILIH POSISI DULU SEBELUM DETAIL SOP MUNCUL ===== */
+    .pos-picker-box {
+      border: 1.5px dashed var(--red-border); border-radius: 18px;
+      background: linear-gradient(135deg, #FFFDFD 0%, #FEF2F2 100%);
+      padding: 20px 16px; text-align: center;
+    }
+    .pos-picker-box h4 { font-size: 1.04rem; font-weight: 800; color: var(--text); margin-bottom: 5px; }
+    .pos-picker-box p { font-size: 0.82rem; color: var(--muted); margin-bottom: 16px; }
+    .pos-pick-grid {
+      display: grid; grid-template-columns: 1fr; gap: 10px; text-align: left;
+    }
+    @media (min-width: 560px) { .pos-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pos-pick-card {
+      width: 100%; text-align: left; padding: 15px 15px; border-radius: 15px;
+      border: 1.5px solid var(--border); background: #FFFFFF; font-family: inherit;
+      cursor: pointer; transition: var(--ease); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pos-pick-card:hover {
+      border-color: var(--red); background: #FFF5F5; transform: translateY(-2px);
+      box-shadow: 0 10px 20px -10px rgba(217, 30, 42, 0.35);
+    }
+    .pos-pick-card strong { display: block; font-size: 0.92rem; color: var(--text); margin-bottom: 2px; }
+    .pos-pick-card span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .pos-pick-arrow {
+      width: 30px; height: 30px; border-radius: 9px; background: var(--red-soft); color: var(--red);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;
+    }
+
+    .pos-selected-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 11px 14px; border-radius: 14px; background: var(--blue-soft); border: 1.5px solid var(--blue-border);
+      margin-bottom: 14px;
+    }
+    .pos-selected-bar div { font-size: 0.8rem; color: #1E3A8A; }
+    .pos-selected-bar strong { font-size: 0.88rem; color: #1D4ED8; }
+    .btn-change-pos {
+      padding: 7px 12px; border-radius: 10px; border: 1px solid var(--blue-border);
+      background: #FFFFFF; color: var(--blue); font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-change-pos:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .pos-panel {
+      border: 1.5px solid var(--border); border-radius: 17px; padding: 16px; background: #FFFFFF;
+      animation: stepFadeIn 0.25s ease;
+    }
+    .pos-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pos-top h4 { font-size: 1.04rem; font-weight: 800; color: var(--text); }
+    .pos-members {
+      font-size: 0.74rem; font-weight: 700; color: var(--blue); background: var(--blue-soft);
+      border: 1px solid var(--blue-border); padding: 3px 10px; border-radius: 99px;
+    }
+    .pos-mission { font-size: 0.84rem; color: var(--muted); margin-bottom: 13px; }
+    .pos-focus-box {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; margin-bottom: 13px;
+    }
+    .pos-focus-box h5 { font-size: 0.78rem; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .pos-focus-ol { list-style: none; counter-reset: pf; display: flex; flex-direction: column; gap: 7px; }
+    .pos-focus-ol li { counter-increment: pf; position: relative; padding-left: 26px; font-size: 0.83rem; color: var(--text); }
+    .pos-focus-ol li::before {
+      content: counter(pf); position: absolute; left: 0; top: 2px; width: 19px; height: 19px;
+      border-radius: 6px; background: var(--red-soft); color: var(--red); font-size: 0.7rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .live-sop-acc {
+      border: 1px solid var(--border); border-radius: 13px; margin-bottom: 8px; overflow: hidden; background: #fff;
+    }
+    .live-sop-acc summary {
+      list-style: none; cursor: pointer; padding: 11px 13px; font-size: 0.84rem; font-weight: 800;
+      color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #FCFDFE; user-select: none;
+    }
+    .live-sop-acc summary::-webkit-details-marker { display: none; }
+    .live-sop-acc summary::after { content: "▾"; color: var(--muted); font-size: 0.85rem; }
+    .live-sop-acc[open] summary { background: var(--red-soft); color: var(--red-dark); border-bottom: 1px solid var(--red-border); }
+    .live-sop-acc[open] summary::after { content: "▲"; color: var(--red); }
+    .live-sop-body { padding: 12px 14px; font-size: 0.81rem; display: flex; flex-direction: column; gap: 9px; }
+    .live-sop-body ul, .live-sop-body ol { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .live-sop-sub { font-size: 0.72rem; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+
+    /* ===== GATE & STEP NAVIGATION (KEMBALI / SELANJUTNYA) ===== */
+    .read-sentinel { height: 2px; width: 100%; margin-top: 8px; }
+    .gate-card {
+      margin-top: 18px; padding: 15px; border-radius: 16px;
+      background: linear-gradient(135deg, #F8FAFC 0%, #FFFFFF 100%);
+      border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 12px;
+    }
+    .gate-card.ready { border-color: var(--green-border); background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%); }
+    .gate-card.passed { border-color: var(--green-border); background: var(--green-soft); }
+    .gate-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: var(--amber); }
+    .gate-card.ready .gate-status, .gate-card.passed .gate-status { color: var(--green-dark); }
+
+    .gate-check-label {
+      display: flex; align-items: flex-start; gap: 11px; cursor: pointer;
+      padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #FFFFFF; user-select: none; transition: var(--ease);
+    }
+    .gate-check-label.disabled { opacity: 0.56; cursor: not-allowed; background: #F1F5F9; }
+    .gate-check-label.checked { border-color: var(--green); background: #F0FDF4; }
+    .gate-check-label input { accent-color: var(--green); width: 21px; height: 21px; margin-top: 1px; flex-shrink: 0; cursor: pointer; }
+    .gate-check-label span { font-size: 0.85rem; font-weight: 700; color: var(--text); line-height: 1.42; }
+
+    .step-nav-row {
+      display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center;
+    }
+    @media (min-width: 560px) {
+      .step-nav-row { display: flex; justify-content: space-between; align-items: center; }
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 13px 20px; border-radius: 14px; border: none; background: var(--red); color: #fff;
+      font-family: inherit; font-size: 0.89rem; font-weight: 800; cursor: pointer; text-decoration: none;
+      box-shadow: 0 10px 22px -8px rgba(217, 30, 42, 0.55); transition: var(--ease);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--red-dark); transform: translateY(-1px); }
+    .btn-primary:disabled { background: #CBD5E1; color: #64748B; box-shadow: none; cursor: not-allowed; }
+    .btn-green {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 13px 20px; border-radius: 14px; border: none; background: var(--green); color: #fff;
+      font-family: inherit; font-size: 0.89rem; font-weight: 800; cursor: pointer; text-decoration: none;
+      box-shadow: 0 10px 22px -8px rgba(22, 163, 74, 0.45); transition: var(--ease);
+    }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-green:disabled { background: #CBD5E1; color: #64748B; box-shadow: none; cursor: not-allowed; }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 16px; border-radius: 13px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: var(--ease);
+      white-space: nowrap;
+    }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+    /* ===== COMPLETION CARD (STEP 8) ===== */
+    .done-card {
+      background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%);
+      border: 2px solid var(--green-border); border-radius: 24px;
+      padding: 30px 20px; text-align: center; box-shadow: var(--shadow-md);
+      animation: stepFadeIn 0.3s ease;
+    }
+    .done-icon {
+      width: 62px; height: 62px; border-radius: 50%; background: var(--green); color: #fff;
+      font-size: 1.8rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;
+      box-shadow: 0 12px 24px -8px rgba(22, 163, 74, 0.55);
+    }
+    .done-card h3 { font-size: 1.32rem; font-weight: 800; color: #14532D; margin-bottom: 8px; }
+    .done-card p { font-size: 0.87rem; color: #166534; max-width: 520px; margin: 0 auto 18px; }
+    .done-pos-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 99px;
+      background: #FFFFFF; border: 1px solid var(--green-border); color: var(--green-dark);
+      font-size: 0.78rem; font-weight: 800; margin-bottom: 18px;
+    }
+    .done-btns { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+    /* ===== LIGHTBOX ZOOM ===== */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 900; background: rgba(15, 23, 42, 0.92);
+      display: none; flex-direction: column;
+    }
+    .lightbox.open { display: flex; }
+    .lb-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 12px 16px; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid rgba(255,255,255,0.12); color: #fff;
+    }
+    .lb-zoom-btns { display: flex; align-items: center; gap: 6px; }
+    .lb-btn {
+      padding: 6px 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1); color: #fff; font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .lb-btn.active, .lb-btn:hover { background: var(--red); border-color: var(--red); }
+    .lb-viewport {
+      flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
+      display: flex; align-items: flex-start; justify-content: center; padding: 18px;
+    }
+    .lb-img { max-width: 100%; height: auto; border-radius: 10px; background: #fff; transition: width 0.2s ease; display: block; }
+
+    /* ===== MODAL DAFTAR BAB ===== */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 800; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    @media (min-width: 600px) { .modal-bg { align-items: center; padding: 18px; } }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 500px; max-height: 85vh; background: var(--surface);
+      border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.22);
+    }
+    @media (min-width: 600px) { .modal-sheet { border-radius: 22px; } }
+    .modal-hd {
+      padding: 15px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-hd h3 { font-size: 0.96rem; font-weight: 800; }
+    .modal-x { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-weight: 800; cursor: pointer; }
+    .modal-bd { padding: 14px 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .rm-row {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 13px;
+      border: 1.5px solid var(--border); background: #fff; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+    }
+    .rm-row.done { border-color: var(--green-border); background: var(--green-soft); }
+    .rm-row.active { border-color: var(--red); background: var(--red-soft); }
+    .rm-row.locked { opacity: 0.52; cursor: not-allowed; background: #F8FAFC; }
+    .rm-row strong { display: block; font-size: 0.84rem; color: var(--text); }
+    .rm-row span { font-size: 0.72rem; color: var(--muted); }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 0.8rem; font-weight: 700; opacity: 0; pointer-events: none; z-index: 3000;
+      transition: all 0.26s ease; max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .footer-note {
+      text-align: center; font-size: 0.74rem; color: var(--muted); padding: 4px 14px 36px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+    }
+    .footer-links { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .footer-links a, .footer-links button {
+      background: none; border: none; font-family: inherit; font-size: 0.75rem; font-weight: 700;
+      color: var(--muted); text-decoration: none; cursor: pointer;
+    }
+    .footer-links a:hover, .footer-links button:hover { color: var(--red); }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loaderOverlay" role="status" aria-live="polite">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="46"></circle>
+        <circle class="ring-prog" id="ringProg" cx="50" cy="50" r="46"></circle>
+      </svg>
+      <div class="ring-pct" id="ringPct">0%</div>
+    </div>
+    <div class="loader-ttl">Memuat Guidebook JP Smart</div>
+    <div class="loader-sub" id="loaderSub">Menyiapkan panduan langkah demi langkah...</div>
+  </div>
+
+  <!-- STICKY TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="JP Smart SIM" class="brand-logo" onerror="this.style.display='none';document.getElementById('brandFb').style.display='flex';" />
+        <div id="brandFb" class="brand-fb">JPS</div>
+        <span class="brand-meta">Guidebook Tim</span>
+      </div>
+      <div class="top-right">
+        <span class="step-chip" id="topStepChip">Pembuka</span>
+        <button type="button" class="map-btn" id="btnOpenMap">☰ Daftar Bab</button>
+      </div>
+    </div>
+    <div class="top-prog-track"><div class="top-prog-fill" id="topProgFill"></div></div>
+  </header>
+
+  <!-- STEP DOTS INDICATOR -->
+  <div class="step-bar-wrap" id="stepBarWrap" style="display:none;">
+    <div class="dots-strip" id="dotsStrip"></div>
+  </div>
+
+  <!-- SINGLE ACTIVE STEP CONTAINER -->
+  <main class="main-wrap" id="stepStage"></main>
+
+  <footer class="footer-note">
+    <div id="syncNote">Memuat data panduan...</div>
+    <div class="footer-links">
+      <a href="./index.html">→ Buka JPS Workspace</a>
+      <button type="button" id="btnResetProg">↺ Ulangi dari Awal</button>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX ZOOM FOTO STRUKTUR ORGANISASI -->
+  <div class="lightbox" id="orgLightbox" role="dialog" aria-modal="true">
+    <div class="lb-top">
+      <strong style="font-size:0.84rem;">🔍 Struktur Organisasi JP Smart</strong>
+      <div class="lb-zoom-btns">
+        <button type="button" class="lb-btn active" data-zoom="100">1x</button>
+        <button type="button" class="lb-btn" data-zoom="150">1.5x</button>
+        <button type="button" class="lb-btn" data-zoom="220">2.2x</button>
+        <button type="button" class="lb-btn" data-zoom="300">3x</button>
+        <button type="button" class="lb-btn" id="btnCloseLb">✕ Tutup</button>
+      </div>
+    </div>
+    <div class="lb-viewport">
+      <img id="lbImg" class="lb-img" src="" alt="Struktur Organisasi JP Smart" />
+    </div>
+  </div>
+
+  <!-- MODAL DAFTAR BAB -->
+  <div class="modal-bg" id="mapModal">
+    <div class="modal-sheet">
+      <div class="modal-hd">
+        <h3>Daftar Langkah Guidebook (7 Bab)</h3>
+        <button type="button" class="modal-x" id="btnCloseMap">✕</button>
+      </div>
+      <div class="modal-bd" id="mapList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
+      var CACHE_KEY = 'jps_guidebook_lp_cache_v225';
+      var PROG_KEY = 'jps_guidebook_step_progress_v3';
+
+      var DEFAULT_SECTIONS = [
+        {
+          section_id: 'hero', sort_order: 0,
+          kicker: 'BUKU PANDUAN RESMI TIM',
+          title: 'Guidebook Interaktif JP Smart SIM',
+          subtitle: 'Pahami profil perusahaan, target market, media marketing, struktur organisasi, goal utama, hingga SOP detail posisimu langkah demi langkah.',
+          content: {
+            badge_text: 'JP Smart Indonesia • Panduan Wajib Tim',
+            intro_note: 'Setiap langkah perlu dibaca sampai bawah dan dicentang paham sebelum menekan tombol "Selanjutnya".',
+            workspace_url: './index.html',
+            cta_label: 'Mulai Guidebook →'
+          }
+        },
+        {
+          section_id: 'sec_1_profil', sort_order: 1,
+          kicker: 'STEP 1 • PROFIL PERUSAHAAN',
+          title: 'Siapa Itu JP Smart SIM?',
+          subtitle: 'Mengenal identitas perusahaan, janji brand, dan 4 pilar keunggulan nyata JP Smart SIM di Indonesia & Jepang.',
+          content: {
+            lead_text: 'JP Smart SIM (dikelola di Indonesia bersama tim Exata / PT Sumber Rezeki Exata Indonesia & pusat CoeNova Jepang) adalah partner koneksi telekomunikasi Jepang untuk orang Indonesia yang akan berangkat maupun yang sudah tinggal dan bekerja di Jepang.',
+            brand_promise: 'Jual rasa siap, bukan cuma kartu SIM. Tugas kita membantu pelanggan mengambil keputusan komunikasi yang tepat sejak di Indonesia, lalu menjaga kepercayaan lewat pendampingan Bahasa Indonesia setelah transaksi.',
+            cards: [
+              { icon: '🇮🇩', title: '1. Siap Sejak dari Indonesia', desc: 'Pengajuan, pengecekan HP, & persiapan registrasi kartu SIM Jepang dibantu tim sebelum berangkat agar tidak panik saat landing.' },
+              { icon: '📶', title: '2. Jaringan NTT Docomo', desc: 'Memakai jaringan NTT Docomo yang dikenal luas hingga area pedesaan/pabrik (wajib cek peta area & tipe HP, tanpa overclaim sinyal).' },
+              { icon: '💬', title: '3. Didampingi CS Bahasa Indonesia', desc: 'Saat ada kendala setting APN, tagihan, atau pindah HP di Jepang, pelanggan cukup chat tim CS berbahasa Indonesia.' },
+              { icon: '📋', title: '4. Biaya Awal Terencana & Transparan', desc: 'Campaign Indonesia: biaya awal ¥3.300 & promo gratis biaya paket internet 2 bulan (50GB/bln pada paket disetujui; tarif reguler & telepon/SMS dijelaskan tertulis).' }
+            ],
+            callout_title: 'Prinsip Wajib Semua Tim JP Smart',
+            callout_text: 'Peduli (dengarkan kebutuhan dulu) • Jelas (transparan soal biaya & batasan) • Proaktif (beri langkah berikutnya) • Bertanggung Jawab (awal hingga tuntas, anti-overclaim & jaga privasi dokumen).'
+          }
+        },
+        {
+          section_id: 'sec_2_market', sort_order: 2,
+          kicker: 'STEP 2 • TARGET MARKET',
+          title: 'Siapa Target Market JP Smart?',
+          subtitle: 'Pahami 4 segmen audiens utama kita, masalah nyata yang mereka rasakan, dan cara JP Smart menjadi solusinya.',
+          content: {
+            lead_text: 'Setiap segmen memiliki kekhawatiran yang berbeda. Dengan memahami kondisi mereka, tim Marketing, Sales, hingga CS bisa berkomunikasi dengan tepat sasaran dan empatik.',
+            segments: [
+              { badge: 'Segmen Utama 1', name: 'Calon Pekerja / Siswa LPK & SO (Masih di Indonesia)', pain: 'Takut bingung cari sinyal pas baru turun pesawat di Jepang, khawatir salah beli kartu data padahal kantor butuh nomor telepon Jepang (070/080/090), & takut HP Indonesia tidak cocok.', solution: 'Persiapan & registrasi dibantu dari Indonesia, cek kompatibilitas HP & peta area Docomo, plus edukasi jujur CALL SIM vs DATA SIM.' },
+              { badge: 'Segmen Utama 2', name: 'Pekerja & WNI yang Sudah di Jepang (Kenshusei / TG / Engineer)', pain: 'Sinyal lemot di apato atau pabrik, tagihan provider lama membengkak, dan pusing saat harus komplain teknis pakai bahasa Jepang.', solution: 'Jaringan NTT Docomo yang kuat di area daerah, CS Bahasa Indonesia yang responsif, serta opsi cek pindah nomor lama (MNP).' },
+              { badge: 'Segmen Mitra B2B', name: 'Pengurus LPK, Sending Organization (SO) & Sekolah Bahasa', pain: 'Pengurus LPK sering ikut repot dan ditelepon orang tua kalau rombongan siswa susah dihubungi saat landing atau bingung setting APN.', solution: 'Alur registrasi kolektif terkoordinasi, sesi edukasi Online/Offline, stok konsinyasi resmi (BST), Portal Mitra LPK & skema komisi transparan.' },
+              { badge: 'Segmen Ekspansi', name: 'Orang Tua / Keluarga & Kreator Komunitas Jepang (Afiliator)', pain: 'Orang tua cemas tidak bisa menghubungi anak di Jepang; kreator ingin membantu audiensnya dengan produk yang terpercaya & jujur.', solution: 'Penjelasan sederhana yang menenangkan keluarga (proteksi khusus pelajar <18 tahun wajib wali) serta Program Afiliasi Resmi dengan Dashboard real-time.' }
+            ]
+          }
+        },
+        {
+          section_id: 'sec_3_marketing', sort_order: 3,
+          kicker: 'STEP 3 • MEDIA MARKETING',
+          title: 'Media & Kanal Marketing JP Smart',
+          subtitle: 'Kenali seluruh pintu masuk calon pelanggan kita dari media sosial, kemitraan lapangan, hingga jaringan afiliator.',
+          content: {
+            lead_text: 'Seluruh kanal marketing JP Smart berjalan selaras membawa satu pesan: edukatif, relatable dengan problem lapangan ke Jepang, dan bebas klaim berlebihan.',
+            channels: [
+              { icon: '📸', name: 'Instagram (@jpsmart_id)', handle: 'https://instagram.com/jpsmart_id', role: 'Konten edukasi persiapan ke Jepang, Reels problem-solution, testimoni WNI, & DM masuk calon pembeli mandiri.', cta: 'Balas DM pertama maksimal 15 menit secara ramah dengan Nomor & Link WA Sales otomatis.' },
+              { icon: '🎵', name: 'TikTok (@jpsmart_id)', handle: 'https://tiktok.com/@jpsmart_id', role: 'Video singkat viral, tips landing bandara, perbandingan CALL SIM vs DATA SIM, & interaksi komentar calon pekerja Jepang.', cta: 'Balas komentar & DM ramah dengan Link WA + Nomor siap copy.' },
+              { icon: '📲', name: 'WhatsApp Blast & Follow Up Leads', handle: 'Database Leads Indo & Jepang', role: 'Menjangkau database calon siswa & pekerja secara personal-edukatif berjeda dengan rangkaian FU H+2, H+5, & H+10.', cta: 'Buka obrolan dengan problem nyata lalu jalankan Metode SIAP.' },
+              { icon: '🏫', name: 'Presentasi & Kemitraan LPK / SO (Online & Offline)', handle: 'Kunjungan LPK & Sesi Zoom', role: 'Edukasi langsung rombongan siswa menjelang terbang sekaligus kerja sama MOU & penitipan stok kartu di LPK.', cta: 'Catat PIC Sales di Workspace & aktifkan Portal Mitra LPK.' },
+              { icon: '🤝', name: 'Program Afiliator & Form Order Referral', handle: 'order.html & afiliator.html', role: 'Kolaborasi 2 jalur: pengguna JP Smart yang puas dan kreator/komunitas Jepang umum dengan QR & Link Order khusus.', cta: 'Follow up antrean Leads Afiliator Baru maksimal 15 menit.' },
+              { icon: '🎪', name: 'Event & Booth Offline (Festival Jepang)', handle: 'Booth Promo & Giveaway', role: 'Interaksi langsung di event komunitas Jepang seperti IJFF untuk edukasi, aktivasi, dan pengumpulan leads hangat.', cta: 'Arahkan scan QR landing page & konsultasi langsung ke tim Sales.' }
+            ]
+          }
+        },
+        {
+          section_id: 'sec_4_struktur', sort_order: 4,
+          kicker: 'STEP 4 • STRUKTUR ORGANISASI',
+          title: 'Struktur Organisasi JP Smart',
+          subtitle: 'Ketahui siapa memegang peran apa dan bagaimana alur koordinasi antar divisi supaya tidak ada kerja yang tumpang tindih.',
+          content: {
+            lead_text: 'Setiap posisi punya tanggung jawab yang jelas dan saling mendukung satu sama lain. Ketuk foto bagan di bawah untuk memperbesar (zoom) di layar HP.',
+            org_image_url: '',
+            org_image_caption: 'Bagan Struktur Organisasi JP Smart Indonesia (Upload foto melalui Dashboard Admin Guidebook).',
+            divisions: [
+              { role: 'Business Development / Manajemen', desc: 'Menetapkan strategi brand, target bulanan, persetujuan MOU & tarif khusus LPK/Afiliator, serta evaluasi laporan & problem harian.' },
+              { role: 'Marketing & Konten Kreatif', desc: 'Membangun awareness & leads hangat melalui konten Instagram, TikTok, campaign, aset visual, dan materi edukasi LPK/Afiliator.' },
+              { role: 'Tim Sales (LPK/SO & Individu)', desc: 'Mengelola blast & FU leads, presentasi & akuisisi MOU LPK/SO, respon DM/WA mandiri, rekrutmen afiliator, transparansi harga, & cek dokumen awal.' },
+              { role: 'Customer Service (CS)', desc: 'Menangani after-sales berbahasa Indonesia (DENGAR-CEK-BANTU-TUNTAS), registrasi kartu LPK, revisi dokumen langsung, bantuan APN 0 VC, & retensi bulan ke-3.' },
+              { role: 'Internship (Registrasi & Logistik)', desc: 'Input registrasi awal <=24 jam, koordinasi error ICCID ke pusat Jepang, packing fisik + 4 Set Kartu QR, bundling LPK, Letter Pack, & input resi hari H.' },
+              { role: 'Stok Titip & Operasional', desc: 'Mengelola inventori nomor seri ICCID, perlengkapan (Packaging, Buku, Amplop), BST 60 hari, audit retur, serta rekonsiliasi Excel komisi Akunting.' }
+            ]
+          }
+        },
+        {
+          section_id: 'sec_5_goal', sort_order: 5,
+          kicker: 'STEP 5 • GOAL UTAMA PERUSAHAAN',
+          title: 'Goal Utama JP Smart',
+          subtitle: 'Arah besar yang kita kejar bersama setiap bulan — setiap peran di dalam tim berkontribusi langsung ke target ini.',
+          content: {
+            lead_text: 'Semua aktivitas harian, konten, presentasi, registrasi, sampai bantuan teknis bermuara pada satu tujuan besar: pertumbuhan penjualan yang sehat sekaligus kepuasan pelanggan yang bertahan lama.',
+            vision_quote: 'Menjadi pilihan utama komunikasi orang Indonesia menuju dan selama di Jepang melalui layanan yang jujur, cepat tanggap, dan terukur.',
+            goals: [
+              { badge: 'Goal 1 • Pertumbuhan', metric: 'Target Penjualan Bulanan', title: '700+ Kartu SIM Terjual / Bulan', desc: 'Dicapai secara kolaboratif melalui 3 mesin utama: Closing Langsung Sales, Penjualan Mitra LPK/SO (Diregistrasi/Aktif), dan Jaringan Afiliator (Lunas/Sah).' },
+              { badge: 'Goal 2 • Retensi', metric: 'Target Perpanjangan', title: '700+ Perpanjangan Kontrak / Bulan', desc: 'Menjaga pelanggan nyaman melampaui bulan ke-3 lewat edukasi transparan sejak awal, pendampingan CS Bahasa Indonesia, & reminder tagihan tepat waktu.' },
+              { badge: 'Goal 3 • Kemitraan', metric: 'Ekspansi Kanal', title: 'Jaringan LPK/SO & Afiliator Aktif', desc: 'Memperluas LPK/SO MOU aktif di seluruh Indonesia dan afiliator yang rutin membuat konten edukatif jujur bebas overclaim.' },
+              { badge: 'Goal 4 • Kualitas Layanan', metric: 'Zero-Error & Trust', title: 'Respon Cepat <=15 Menit & 0 Overclaim', desc: 'Menjaga kepercayaan brand dengan transparansi harga tertulis, registrasi <=24 jam, pengiriman 0 salah kartu, & keamanan penuh data pelanggan.' }
+            ]
+          }
+        },
+        {
+          section_id: 'sec_6_sop_utama', sort_order: 6,
+          kicker: 'STEP 6 • SOP UTAMA DARI GOAL UTAMA',
+          title: 'Alur SOP Utama End-to-End JP Smart',
+          subtitle: 'Peta kerja besar dari awal calon pelanggan mengenal JP Smart sampai kartu aktif dipakai dan diperpanjang di Jepang.',
+          content: {
+            lead_text: 'Agar Goal Utama tercapai tanpa bottleneck, seluruh divisi wajib menjaga kelancaran 6 mata rantai utama berikut secara berurutan:',
+            pillars: [
+              { step: '01', owner: 'Marketing & Sales', title: 'Akuisisi & Respon Cepat (<=15 Menit)', desc: 'Leads dari IG, TikTok, WA, LPK, & Afiliator disambut ramah dengan link WA otomatis dan konsultasi Metode SIAP (Sapa-Identifikasi-Ajukan 1 solusi-Pastikan next step).' },
+              { step: '02', owner: 'Sales', title: 'Transparansi Tertulis & Dokumen Bersih', desc: 'Sebelum transfer, kirim rincian biaya tertulis & minta balasan "Setuju & Lanjut". Tagih KTP/Paspor/Zairyu Card yang tajam via kanal resmi tanpa meminta OTP/password.' },
+              { step: '03', owner: 'Internship & CS', title: 'Registrasi <=24 Jam & Handover Rapi', desc: 'Pesanan lunas langsung diinput registrasi <=24 jam. Revisi dokumen/email langsung ditangani CS ke customer; error nomor seri (ICCID) dikoordinasikan Intern ke pusat Jepang.' },
+              { step: '04', owner: 'Internship & Stok', title: 'Pengemasan Zero-Error & Input Resi Hari H', desc: 'Kirim hanya pesanan berstatus Registrasi Selesai (prioritas terbang <=14 hari), wajib selipkan Kartu QR 4 Set & WA CS, foto bukti sebelum segel, lalu input 100% resi hari H.' },
+              { step: '05', owner: 'Customer Service', title: 'Pendampingan Landing & Retensi Bulan ke-3', desc: 'Bantu kendala sinyal/APN dengan alur DENGAR-CEK-BANTU-TUNTAS (0 VC teknis), check-in H+7, serta kirim reminder bulan ke-3 (H-7/H-3/H-1) & Autodebit tgl 20–24.' },
+              { step: '06', owner: 'Seluruh Tim', title: 'Disiplin Data & Laporan Harian di Workspace', desc: 'Catat setiap stok, presentasi, angka operasional harian, & kendala lapangan secara jujur di JPS Workspace sebelum jam kerja berakhir.' }
+            ],
+            golden_rules: [
+              'DILARANG overclaim: jangan sebut "pasti langsung aktif di Indonesia", "satu-satunya", "sinyal pasti bagus", "gratis 2 bulan penuh/panggilan gratis", atau "2027 wajib beli Voice SIM sebelum berangkat".',
+              'DILARANG meminta kode OTP atau password akun apa pun dari pelanggan — dokumen identitas hanya via kanal resmi.',
+              'Pelajar di bawah 18 tahun hanya diberi edukasi; pendaftaran/kontrak wajib persetujuan orang tua/wali sesuai SOP.',
+              'Semua perubahan stok SIM, perlengkapan, Letter Pack, dan status registrasi LPK wajib tercatat di Workspace.'
+            ]
+          }
+        },
+        {
+          section_id: 'sec_7_sop_posisi', sort_order: 7,
+          kicker: 'STEP 7 • SOP DETAIL TIAP INDIVIDU & POSISI',
+          title: 'SOP Detail Sesuai Posisimu',
+          subtitle: 'Pilih dulu posisimu di bawah ini agar panduan SOP yang tampil fokus & sesuai dengan peran kerjamu.',
+          content: {
+            lead_text: 'Sebelum melihat rincian SOP, pilih posisimu terlebih dahulu di bawah ini.',
+            sync_workspace_sops: true,
+            positions: [
+              {
+                role_id: 'sales_lpk', role_name: 'Sales (LPK/SO & Individu)', members: 'Tim Sales',
+                mission: 'Mengakuisisi pembeli individu, mitra LPK/SO, dan afiliator dengan pendekatan problem-first, Metode SIAP, dan transparansi penuh.',
+                daily_focus: [
+                  'Balas DM IG/TikTok & WA masuk <=15 menit memakai template ramah + link WA otomatis',
+                  'Blast & FU bertahap (H+2, H+5, H+10) ke database leads Indo/Jepang & kontak PIC LPK',
+                  'Jadwalkan & eksekusi presentasi LPK Online/Offline + FU pasca-presentasi',
+                  'Kirim Checklist Transparansi tertulis sebelum bayar & cek kualitas foto dokumen',
+                  'Submit Pekerjaan Hari Ini (khusus angka Closing Langsung, karena LPK & Afiliator otomatis dihitung sistem)'
+                ],
+                extra_notes: 'Koordinasikan antrean registrasi kartu LPK melalui tombol WA di menu "LPK / SO Saya".'
+              },
+              {
+                role_id: 'cs', role_name: 'Customer Service (CS)', members: 'Tim Customer Service',
+                mission: 'Menjadi garda pendampingan Bahasa Indonesia yang empatik, cepat tanggap, dan menjaga tingkat perpanjangan kontrak pelanggan.',
+                daily_focus: [
+                  'Cek notifikasi & proses antrean Registrasi Kartu LPK (tandai Diregistrasi begitu beres)',
+                  'Tangani revisi dokumen/email langsung ke customer via kanal resmi tanpa lempar ke Sales',
+                  'Bantu teknis APN/sinyal/SMS/LINE memakai alur DENGAR-CEK-BANTU-TUNTAS (0 VC teknis)',
+                  'Kirim reminder bulan ke-3 (H-7, H-3, H-1), edukasi Autodebit (tgl 20–24), & check-in H+7',
+                  'Catat jumlah Registrasi, Siapkan Kartu, Kirim Kartu & Perpanjangan Kontrak di Pekerjaan Hari Ini'
+                ],
+                extra_notes: '6 kasus eskalasi prioritas wajib didahulukan tanpa mengarang estimasi pemulihan.'
+              },
+              {
+                role_id: 'internship', role_name: 'Internship (Registrasi & Logistik)', members: 'Tim Internship',
+                mission: 'Menjalankan input registrasi <=24 jam, pengemasan kartu fisik zero-error, Letter Pack, dan pelaporan resi hari H.',
+                daily_focus: [
+                  'Input registrasi awal seluruh pesanan Lunas dalam <=24 jam & cek error ICCID ke pusat (Nguyen)',
+                  'Tarik daftar kirim HANYA dari status Registrasi Selesai (prioritas terbang <=14 hari)',
+                  'Cocokkan ICCID/Call/Data/Kuota, selipkan 4 Set Kartu QR, & foto bukti sebelum disegel',
+                  'Catat stok SIM, Packaging, Buku Panduan, Amplop, & Letter Pack di Workspace',
+                  'Input 100% nomor resi di hari H & isi jumlah Registrasi/Siapkan/Kirim Kartu di Pekerjaan Hari Ini'
+                ],
+                extra_notes: 'Pesanan e-SIM diproses digital tanpa amplop fisik.'
+              },
+              {
+                role_id: 'stok_titip', role_name: 'Stok Titip & Operasional', members: 'PIC Stok & Operasional',
+                mission: 'Menjaga akurasi nol selisih stok kartu SIM per ICCID, perlengkapan Kantor vs LPK, tenggat 60 hari, & rekonsiliasi komisi.',
+                daily_focus: [
+                  'Input batch ICCID baru & catat stok masuk perlengkapan sebelum dikirim ke LPK',
+                  'Terbitkan Surat Serah Terima (BST) setiap penitipan ke LPK dengan batas evaluasi 60 hari',
+                  'Audit retur fisik per nomor seri & eskalasi kartu hilang ke BD sesuai MOU',
+                  'Ekspor Excel Pengajuan Komisi LPK ke Akunting hanya dari kartu Diregistrasi/Aktif'
+                ],
+                extra_notes: 'Pastikan nomor rekening resmi LPK sudah terisi sebelum pengajuan pencairan.'
+              }
+            ]
+          }
+        }
+      ];
+
+      var state = {
+        sections: DEFAULT_SECTIONS.slice(),
+        sops: [],
+        roles: [],
+        updatedAt: '',
+        currentStep: 0,      // 0 = Cover, 1..7 = Section 1..7, 8 = Selesai
+        unlockedStep: 1,     // 1..7 (step terjauh yang boleh dibuka)
+        completedSteps: {},  // { '1': true, ... }
+        scrolledSteps: {},   // { '1': true, ... }
+        checkedDraft: {},    // { '1': true, ... }
+        selectedPosIdx: -1   // -1 = BELUM memilih posisi di Section 7
+      };
+
+      var observer = null;
+      var CIRC = 2 * Math.PI * 46, loadTmr = null, curPct = 0;
+
+      function byId(id) { return document.getElementById(id); }
+      function onId(id, ev, fn) { var e = byId(id); if (e) e.addEventListener(ev, fn); }
+      function escapeHtml(s) {
+        return String(s === undefined || s === null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function splitLines(t) { return String(t || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+
+      var toastTmr = null;
+      function showToast(m) {
+        var el = byId('toast');
+        el.textContent = m; el.classList.add('show');
+        clearTimeout(toastTmr);
+        toastTmr = setTimeout(function () { el.classList.remove('show'); }, 2600);
+      }
+
+      function setLoader(pct, sub) {
+        curPct = Math.min(100, Math.max(0, Math.round(pct)));
+        if (byId('ringProg')) byId('ringProg').style.strokeDashoffset = CIRC - (curPct / 100) * CIRC;
+        if (byId('ringPct')) byId('ringPct').textContent = curPct + '%';
+        if (sub && byId('loaderSub')) byId('loaderSub').textContent = sub;
+      }
+      function startLoader() {
+        setLoader(15, 'Menghubungkan ke database JPS...');
+        loadTmr = setInterval(function () { if (curPct < 86) setLoader(curPct + 7); }, 120);
+      }
+      function finishLoader(sub) {
+        clearInterval(loadTmr);
+        setLoader(100, sub || 'Siap dibaca!');
+        setTimeout(function () { if (byId('loaderOverlay')) byId('loaderOverlay').classList.add('hidden'); }, 220);
+      }
+
+      function loadProgress() {
+        try {
+          var raw = localStorage.getItem(PROG_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            state.currentStep = Math.max(0, Math.min(8, Number(p.currentStep) || 0));
+            state.unlockedStep = Math.max(1, Math.min(7, Number(p.unlockedStep) || 1));
+            state.completedSteps = p.completedSteps || {};
+            state.scrolledSteps = p.scrolledSteps || {};
+            state.checkedDraft = Object.assign({}, state.completedSteps);
+            state.selectedPosIdx = (p.selectedPosIdx !== undefined && p.selectedPosIdx !== null) ? Number(p.selectedPosIdx) : -1;
+          }
+        } catch (e) {}
+      }
+      function saveProgress() {
+        try {
+          localStorage.setItem(PROG_KEY, JSON.stringify({
+            currentStep: state.currentStep,
+            unlockedStep: state.unlockedStep,
+            completedSteps: state.completedSteps,
+            scrolledSteps: state.scrolledSteps,
+            selectedPosIdx: state.selectedPosIdx
+          }));
+        } catch (e) {}
+      }
+
+      function getContentSections() {
+        return state.sections.filter(function (s) { return s.section_id !== 'hero'; })
+          .sort(function (a, b) { return Number(a.sort_order) - Number(b.sort_order); });
+      }
+      function getHeroSection() {
+        for (var i = 0; i < state.sections.length; i++) if (state.sections[i].section_id === 'hero') return state.sections[i];
+        return DEFAULT_SECTIONS[0];
+      }
+      function countCompleted() {
+        var total = getContentSections().length;
+        var c = 0;
+        for (var i = 1; i <= total; i++) if (state.completedSteps[String(i)]) c++;
+        return c;
+      }
+
+      function goToStep(stepNum) {
+        var total = getContentSections().length;
+        if (stepNum > 0 && stepNum <= total && stepNum > state.unlockedStep) {
+          showToast('Selesaikan Step ' + state.unlockedStep + ' dulu untuk membuka Step ' + stepNum + ' 🔒');
+          return;
+        }
+        if (stepNum === total + 1 && countCompleted() < total) {
+          showToast('Selesaikan semua step dulu ya.');
+          return;
+        }
+        state.currentStep = stepNum;
+        saveProgress();
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ===== RENDER TOPBAR & STEP DOTS ===== */
+      function renderChrome() {
+        var list = getContentSections();
+        var total = list.length;
+        var doneCnt = countCompleted();
+        var pct = total ? Math.round((doneCnt / total) * 100) : 0;
+
+        var chip = byId('topStepChip');
+        if (state.currentStep === 0) {
+          chip.textContent = doneCnt > 0 ? (doneCnt + ' / ' + total + ' Selesai') : 'Pembuka';
+        } else if (state.currentStep > total) {
+          chip.textContent = '✓ ' + total + ' / ' + total + ' Tuntas';
+        } else {
+          chip.textContent = 'Step ' + state.currentStep + ' / ' + total;
+        }
+        chip.classList.toggle('done', doneCnt >= total);
+
+        var fill = byId('topProgFill');
+        fill.style.width = pct + '%';
+        fill.classList.toggle('done', doneCnt >= total);
+
+        var barWrap = byId('stepBarWrap');
+        if (state.currentStep >= 1 && state.currentStep <= total) {
+          barWrap.style.display = 'block';
+          var dots = '';
+          for (var i = 1; i <= total; i++) {
+            var isDone = !!state.completedSteps[String(i)];
+            var isActive = i === state.currentStep;
+            var isLocked = i > state.unlockedStep;
+            var cls = (isDone ? 'done ' : '') + (isActive ? 'active ' : '') + (isLocked ? 'locked' : '');
+            dots += '<button type="button" class="step-dot ' + cls.trim() + '" data-dotstep="' + i + '" title="Step ' + i + '">' + (isDone && !isActive ? '✓' : i) + '</button>';
+          }
+          byId('dotsStrip').innerHTML = dots;
+          byId('dotsStrip').querySelectorAll('[data-dotstep]').forEach(function (b) {
+            b.addEventListener('click', function () { goToStep(Number(this.getAttribute('data-dotstep'))); });
+          });
+        } else {
+          barWrap.style.display = 'none';
+        }
+      }
+
+      /* ===== RENDER BODY PER SECTION ===== */
+      function renderSectionBody(sec) {
+        var id = sec.section_id;
+        var c = sec.content || {};
+        var lead = c.lead_text ? '<div class="lead-box">' + escapeHtml(c.lead_text) + '</div>' : '';
+
+        if (id === 'sec_1_profil') {
+          var cards = Array.isArray(c.cards) ? c.cards : [];
+          return lead +
+            (c.brand_promise ? '<div class="quote-banner"><small>Brand Promise JP Smart</small><p>"' + escapeHtml(c.brand_promise) + '"</p></div>' : '') +
+            '<div class="cards-2">' + cards.map(function (it) {
+              return '<div class="info-card"><div class="info-card-ico">' + escapeHtml(it.icon || '✨') + '</div><h4>' + escapeHtml(it.title) + '</h4><p>' + escapeHtml(it.desc) + '</p></div>';
+            }).join('') + '</div>' +
+            (c.callout_text ? '<div class="callout-box"><strong class="co-ttl">🎯 ' + escapeHtml(c.callout_title || 'Prinsip Utama') + '</strong><div>' + escapeHtml(c.callout_text) + '</div></div>' : '');
+        }
+
+        if (id === 'sec_2_market') {
+          var segs = Array.isArray(c.segments) ? c.segments : [];
+          return lead + '<div class="cards-2">' + segs.map(function (s) {
+            return '<div class="seg-card">' +
+              (s.badge ? '<span class="seg-badge">' + escapeHtml(s.badge) + '</span>' : '') +
+              '<h4>' + escapeHtml(s.name) + '</h4>' +
+              '<div class="seg-row pain"><strong>Masalah / Kekhawatiran</strong>' + escapeHtml(s.pain) + '</div>' +
+              '<div class="seg-row sol"><strong>Solusi JP Smart</strong>' + escapeHtml(s.solution) + '</div>' +
+            '</div>';
+          }).join('') + '</div>';
+        }
+
+        if (id === 'sec_3_marketing') {
+          var chs = Array.isArray(c.channels) ? c.channels : [];
+          return lead + '<div class="cards-2">' + chs.map(function (ch) {
+            var isUrl = /^https?:\/\//i.test(String(ch.handle || ''));
+            var handleHtml = ch.handle
+              ? (isUrl ? '<a class="ch-handle" href="' + escapeHtml(ch.handle) + '" target="_blank" rel="noopener">' + escapeHtml(ch.handle) + ' ↗</a>' : '<div class="ch-handle" style="color:var(--muted);">' + escapeHtml(ch.handle) + '</div>')
+              : '';
+            return '<div class="ch-card">' +
+              '<div class="ch-head"><div class="ch-ico">' + escapeHtml(ch.icon || '📣') + '</div><div><h4>' + escapeHtml(ch.name) + '</h4>' + handleHtml + '</div></div>' +
+              '<p style="font-size:0.81rem;color:var(--muted);">' + escapeHtml(ch.role) + '</p>' +
+              (ch.cta ? '<div class="ch-cta"><strong>Aksi Tim:</strong> ' + escapeHtml(ch.cta) + '</div>' : '') +
+            '</div>';
+          }).join('') + '</div>';
+        }
+
+        if (id === 'sec_4_struktur') {
+          var imgUrl = String(c.org_image_url || '').trim();
+          var divs = Array.isArray(c.divisions) ? c.divisions : [];
+          return lead +
+            '<div class="org-photo-card">' +
+              (imgUrl
+                ? '<div class="org-photo-stage" id="orgPhotoTrigger"><img src="' + escapeHtml(imgUrl) + '" alt="Struktur Organisasi JP Smart" /><button type="button" class="org-zoom-pill">🔍 Ketuk untuk Perbesar</button></div>'
+                : '<div class="org-photo-empty">🖼️ <strong>Foto Bagan Struktur Organisasi belum diunggah.</strong><br/>Admin dapat mengunggah foto struktur organisasi di Dashboard Admin Guidebook (<code>guidebook-admin.html</code>).</div>') +
+              (c.org_image_caption ? '<div class="org-photo-cap">' + escapeHtml(c.org_image_caption) + '</div>' : '') +
+            '</div>' +
+            '<div class="div-list">' + divs.map(function (d) {
+              return '<div class="div-item"><strong>' + escapeHtml(d.role) + '</strong><span>' + escapeHtml(d.desc) + '</span></div>';
+            }).join('') + '</div>';
+        }
+
+        if (id === 'sec_5_goal') {
+          var goals = Array.isArray(c.goals) ? c.goals : [];
+          return lead +
+            (c.vision_quote ? '<div class="quote-banner"><small>Visi &amp; Arah Besar JP Smart</small><p>"' + escapeHtml(c.vision_quote) + '"</p></div>' : '') +
+            '<div class="cards-2">' + goals.map(function (g) {
+              return '<div class="goal-card">' +
+                '<div class="goal-top"><span class="goal-badge">' + escapeHtml(g.badge || 'Goal') + '</span><span class="goal-metric">' + escapeHtml(g.metric || '') + '</span></div>' +
+                '<h4>' + escapeHtml(g.title) + '</h4><p>' + escapeHtml(g.desc) + '</p>' +
+              '</div>';
+            }).join('') + '</div>';
+        }
+
+        if (id === 'sec_6_sop_utama') {
+          var pillars = Array.isArray(c.pillars) ? c.pillars : [];
+          var rules = Array.isArray(c.golden_rules) ? c.golden_rules : [];
+          return lead +
+            '<div class="flow-list">' + pillars.map(function (p, i) {
+              return '<div class="flow-card"><div class="flow-num">' + escapeHtml(p.step || String(i + 1).padStart(2, '0')) + '</div><div class="flow-body">' +
+                (p.owner ? '<div class="flow-owner">' + escapeHtml(p.owner) + '</div>' : '') +
+                '<h4>' + escapeHtml(p.title) + '</h4><p>' + escapeHtml(p.desc) + '</p>' +
+              '</div></div>';
+            }).join('') + '</div>' +
+            (rules.length ? '<div class="callout-box"><strong class="co-ttl">⚠️ Aturan Emas Wajib Semua Divisi</strong><ul>' + rules.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') + '</ul></div>' : '');
+        }
+
+        if (id === 'sec_7_sop_posisi') {
+          var positions = Array.isArray(c.positions) ? c.positions : [];
+          if (!positions.length) return lead + '<div class="lead-box">Belum ada data posisi. Tambahkan di Admin Guidebook.</div>';
+
+          // BELUM MEMILIH POSISI -> Jangan tampilkan detail SOP dulu!
+          if (state.selectedPosIdx < 0 || state.selectedPosIdx >= positions.length) {
+            return '<div class="pos-picker-box">' +
+              '<h4>👤 Pilih Posisimu Terlebih Dahulu</h4>' +
+              '<p>Detail SOP akan muncul setelah kamu memilih posisimu di JP Smart SIM di bawah ini.</p>' +
+              '<div class="pos-pick-grid">' +
+                positions.map(function (p, i) {
+                  return '<button type="button" class="pos-pick-card" data-pickpos="' + i + '">' +
+                    '<div><strong>' + escapeHtml(p.role_name) + '</strong><span>' + escapeHtml(p.members || 'Klik untuk membuka SOP posisi ini') + '</span></div>' +
+                    '<span class="pos-pick-arrow">→</span>' +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+          }
+
+          // SUDAH MEMILIH POSISI -> Tampilkan SOP detail posisi tersebut + tombol Ganti Posisi
+          var activePos = positions[state.selectedPosIdx];
+          var focusList = Array.isArray(activePos.daily_focus) ? activePos.daily_focus : splitLines(activePos.daily_focus);
+          var matchedSops = (c.sync_workspace_sops !== false && activePos.role_id)
+            ? state.sops.filter(function (s) { return String(s.role_id) === String(activePos.role_id); })
+            : [];
+
+          var liveSopHtml = matchedSops.length ? (
+            '<div style="margin-top:14px;">' +
+              '<div style="font-size:0.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:7px;">📚 Rincian SOP Resmi Workspace (' + matchedSops.length + ' Tahap)</div>' +
+              matchedSops.map(function (sop) {
+                var steps = splitLines(sop.steps), rules = splitLines(sop.rules), kpis = splitLines(sop.kpis);
+                return '<details class="live-sop-acc"><summary><span>' + escapeHtml(sop.stage_title) + '</span></summary>' +
+                  '<div class="live-sop-body">' +
+                    (sop.summary ? '<p style="color:var(--muted);">' + escapeHtml(sop.summary) + '</p>' : '') +
+                    (steps.length ? '<div><div class="live-sop-sub">Langkah Kerja</div><ol>' + steps.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ol></div>' : '') +
+                    (rules.length ? '<div><div class="live-sop-sub">Aturan Wajib</div><ul>' + rules.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+                    (kpis.length ? '<div><div class="live-sop-sub">KPI</div><ul>' + kpis.map(function (x) { return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+                  '</div></details>';
+              }).join('') +
+            '</div>'
+          ) : '';
+
+          return '<div class="pos-selected-bar">' +
+              '<div>Posisi dipilih: <strong>' + escapeHtml(activePos.role_name) + '</strong></div>' +
+              '<button type="button" class="btn-change-pos" id="btnChangePos">↺ Ganti Posisi</button>' +
+            '</div>' +
+            '<div class="pos-panel">' +
+              '<div class="pos-top"><h4>' + escapeHtml(activePos.role_name) + '</h4>' + (activePos.members ? '<span class="pos-members">👤 ' + escapeHtml(activePos.members) + '</span>' : '') + '</div>' +
+              (activePos.mission ? '<p class="pos-mission">' + escapeHtml(activePos.mission) + '</p>' : '') +
+              (focusList.length ? '<div class="pos-focus-box"><h5>Tanggung Jawab &amp; Fokus Harian Individu</h5><ol class="pos-focus-ol">' + focusList.map(function (f) { return '<li>' + escapeHtml(f) + '</li>'; }).join('') + '</ol></div>' : '') +
+              (activePos.extra_notes ? '<div class="callout-box" style="background:var(--amber-soft);border-color:var(--amber-border);color:#78350F;"><strong class="co-ttl" style="color:#92400E;">📌 Catatan Khusus Posisi</strong><div>' + escapeHtml(activePos.extra_notes) + '</div></div>' : '') +
+              liveSopHtml +
+            '</div>';
+        }
+
+        return lead;
+      }
+
+      /* ===== RENDER ACTIVE VIEW (STEP 0, STEP 1..7, OR STEP 8 DONE) ===== */
+      function renderCurrentView() {
+        var list = getContentSections();
+        var total = list.length;
+        var stage = byId('stepStage');
+        renderChrome();
+
+        // STEP 0: COVER / PEMBUKA
+        if (state.currentStep === 0) {
+          var hero = getHeroSection();
+          var hc = hero.content || {};
+          var doneCnt = countCompleted();
+          var startTarget = doneCnt >= total ? total : state.unlockedStep;
+          var startLabel = doneCnt > 0 && doneCnt < total
+            ? ('Lanjutkan Step ' + startTarget + ' →')
+            : (doneCnt >= total ? 'Buka Ulang Guidebook →' : (hc.cta_label || 'Mulai Guidebook →'));
+
+          stage.innerHTML =
+            '<div class="hero-card">' +
+              '<div class="hero-badge">📘 ' + escapeHtml(hc.badge_text || 'JP Smart Indonesia • Panduan Resmi') + '</div>' +
+              '<h1 class="hero-title">' + escapeHtml(hero.title || 'Guidebook Interaktif JP Smart SIM') + '</h1>' +
+              '<p class="hero-sub">' + escapeHtml(hero.subtitle || '') + '</p>' +
+              '<div class="hero-rule"><span>💡</span><span>' + escapeHtml(hc.intro_note || 'Setiap langkah perlu dibaca sampai bawah dan dicentang paham sebelum menekan "Selanjutnya".') + '</span></div>' +
+              '<div class="hero-toc">' +
+                list.map(function (s, idx) {
+                  var n = idx + 1;
+                  var isD = !!state.completedSteps[String(n)];
+                  return '<div class="hero-toc-item ' + (isD ? 'done' : '') + '"><span class="hero-toc-num">' + (isD ? '✓' : n) + '</span><span>' + escapeHtml(s.title) + '</span></div>';
+                }).join('') +
+              '</div>' +
+              '<div class="hero-actions">' +
+                '<button type="button" class="btn-primary" id="btnStartSteps">' + escapeHtml(startLabel) + '</button>' +
+                '<a class="btn-secondary" href="' + escapeHtml(hc.workspace_url || './index.html') + '">Buka Workspace</a>' +
+              '</div>' +
+            '</div>';
+
+          onId('btnStartSteps', 'click', function () { goToStep(startTarget); });
+          return;
+        }
+
+        // STEP 8 (SELESAI)
+        if (state.currentStep > total) {
+          var heroD = getHeroSection();
+          var wsUrl = (heroD.content && heroD.content.workspace_url) || './index.html';
+          var sec7 = list[total - 1];
+          var posList = (sec7 && sec7.content && Array.isArray(sec7.content.positions)) ? sec7.content.positions : [];
+          var pickedPos = (state.selectedPosIdx >= 0 && posList[state.selectedPosIdx]) ? posList[state.selectedPosIdx].role_name : '';
+
+          stage.innerHTML =
+            '<div class="done-card">' +
+              '<div class="done-icon">✓</div>' +
+              '<h3>Mantap! Seluruh Guidebook JP Smart Tuntas 🎉</h3>' +
+              (pickedPos ? '<div class="done-pos-pill">👤 Posisi Dipilih: ' + escapeHtml(pickedPos) + '</div>' : '') +
+              '<p>Kamu sudah membaca dan memahami seluruh ' + total + ' langkah mulai dari profil perusahaan, target market, media marketing, struktur organisasi, goal utama, hingga SOP detail posisimu.</p>' +
+              '<div class="done-btns">' +
+                '<button type="button" class="btn-secondary" id="btnDoneBack">← Kembali ke Step ' + total + '</button>' +
+                '<a class="btn-primary" href="' + escapeHtml(wsUrl) + '">🚀 Mulai Kerja di JPS Workspace</a>' +
+              '</div>' +
+            '</div>';
+
+          onId('btnDoneBack', 'click', function () { goToStep(total); });
+          return;
+        }
+
+        // STEP 1..7 (SATU STEP AKTIF SAJA)
+        var stepNum = state.currentStep;
+        var sec = list[stepNum - 1];
+        var isLast = stepNum === total;
+        var isPosStep = sec.section_id === 'sec_7_sop_posisi';
+        var posChosen = !isPosStep || state.selectedPosIdx >= 0;
+
+        var isDone = !!state.completedSteps[String(stepNum)] && posChosen;
+        var isScrolled = posChosen && (isDone || !!state.scrolledSteps[String(stepNum)]);
+        var isChecked = posChosen && (isDone || !!state.checkedDraft[String(stepNum)]);
+
+        var gateStatusTxt = !posChosen
+          ? '👆 Pilih posisimu di atas dulu untuk membaca SOP dan mengaktifkan tombol Selesai'
+          : (isDone
+            ? '✓ Step ' + stepNum + ' sudah selesai dipahami — siap lanjut atau kembali'
+            : (isScrolled
+              ? '✓ Sudah dibaca sampai akhir — centang kotak di bawah lalu klik ' + (isLast ? 'Selesai' : 'Selanjutnya')
+              : '👇 Scroll sampai akhir materi Step ' + stepNum + ' untuk mengaktifkan centang paham'));
+
+        var gateHtml =
+          (posChosen ? '<div class="read-sentinel" id="activeSentinel"></div>' : '') +
+          '<div class="gate-card ' + (isDone ? 'passed' : (isScrolled ? 'ready' : '')) + '" id="activeGateCard">' +
+            '<div class="gate-status" id="activeGateStatus">' + gateStatusTxt + '</div>' +
+            (posChosen
+              ? '<label class="gate-check-label ' + (!isScrolled ? 'disabled' : '') + ' ' + (isChecked ? 'checked' : '') + '" id="activeGateLbl">' +
+                  '<input type="checkbox" id="activeGateCb" ' + (!isScrolled ? 'disabled' : '') + ' ' + (isChecked ? 'checked' : '') + ' />' +
+                  '<span>Saya sudah membaca dan memahami seluruh materi <strong>Step ' + stepNum + ' (' + escapeHtml(sec.title) + ')</strong> ini.</span>' +
+                '</label>'
+              : '') +
+            '<div class="step-nav-row">' +
+              '<button type="button" class="btn-secondary" id="btnPrevStep">← Kembali</button>' +
+              '<button type="button" class="' + (isLast ? 'btn-green' : 'btn-primary') + '" id="btnNextStep" ' + (!isChecked ? 'disabled' : '') + '>' +
+                (isLast ? '✓ Selesaikan Guidebook' : 'Selanjutnya →') +
+              '</button>' +
+            '</div>' +
+          '</div>';
+
+        stage.innerHTML =
+          '<article class="gb-section ' + (isDone ? 'completed' : '') + '">' +
+            '<div class="sec-head">' +
+              '<div class="sec-kicker-row">' +
+                '<span class="sec-kicker">' + escapeHtml(sec.kicker || ('STEP ' + stepNum + ' DARI ' + total)) + '</span>' +
+                (isDone ? '<span class="sec-done-pill">✓ Paham</span>' : '') +
+              '</div>' +
+              '<h2 class="sec-title">' + escapeHtml(sec.title) + '</h2>' +
+              (sec.subtitle ? '<p class="sec-sub">' + escapeHtml(sec.subtitle) + '</p>' : '') +
+            '</div>' +
+            renderSectionBody(sec) +
+            gateHtml +
+          '</article>';
+
+        bindActiveStepEvents(stepNum, total, posChosen);
+        setupSentinel(stepNum, posChosen);
+      }
+
+      function markCurrentScrolled(stepNum) {
+        var key = String(stepNum);
+        if (state.scrolledSteps[key]) return;
+        state.scrolledSteps[key] = true;
+        saveProgress();
+
+        var gc = byId('activeGateCard');
+        var gs = byId('activeGateStatus');
+        var gl = byId('activeGateLbl');
+        var cb = byId('activeGateCb');
+        var total = getContentSections().length;
+        if (gc && !state.completedSteps[key]) gc.classList.add('ready');
+        if (gs && !state.completedSteps[key]) {
+          gs.textContent = '✓ Sudah dibaca sampai akhir — centang kotak di bawah lalu klik ' + (stepNum === total ? 'Selesai' : 'Selanjutnya');
+        }
+        if (gl) gl.classList.remove('disabled');
+        if (cb) cb.disabled = false;
+      }
+
+      function setupSentinel(stepNum, posChosen) {
+        if (observer) { try { observer.disconnect(); } catch (e) {} }
+        if (!posChosen) return;
+        var el = byId('activeSentinel');
+        if (!el) return;
+
+        if ('IntersectionObserver' in window) {
+          observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (ent) {
+              if (ent.isIntersecting) markCurrentScrolled(stepNum);
+            });
+          }, { threshold: 0.1, rootMargin: '0px 0px 40px 0px' });
+          observer.observe(el);
+        }
+        checkActiveSentinel();
+      }
+
+      function checkActiveSentinel() {
+        var el = byId('activeSentinel');
+        if (!el) return;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        if (el.getBoundingClientRect().top <= vh + 40) {
+          markCurrentScrolled(state.currentStep);
+        }
+      }
+
+      function bindActiveStepEvents(stepNum, total, posChosen) {
+        var stage = byId('stepStage');
+
+        // Org photo zoom
+        onId('orgPhotoTrigger', 'click', function () {
+          var sec4 = getContentSections().filter(function (s) { return s.section_id === 'sec_4_struktur'; })[0];
+          var url = sec4 && sec4.content ? sec4.content.org_image_url : '';
+          if (url) openLightbox(url);
+        });
+
+        // Section 7: Pilih posisi
+        stage.querySelectorAll('[data-pickpos]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.selectedPosIdx = Number(this.getAttribute('data-pickpos'));
+            delete state.scrolledSteps[String(stepNum)];
+            saveProgress();
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // Section 7: Ganti posisi -> sembunyikan SOP lagi & tampilkan pilihan posisi
+        onId('btnChangePos', 'click', function () {
+          state.selectedPosIdx = -1;
+          delete state.scrolledSteps[String(stepNum)];
+          delete state.checkedDraft[String(stepNum)];
+          delete state.completedSteps[String(stepNum)];
+          saveProgress();
+          renderCurrentView();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Checkbox gate
+        onId('activeGateLbl', 'click', function (ev) {
+          var cb = byId('activeGateCb');
+          if (cb && cb.disabled) {
+            ev.preventDefault();
+            showToast('Scroll dulu sampai akhir materi step ini ya 👇');
+          }
+        });
+        onId('activeGateCb', 'change', function () {
+          state.checkedDraft[String(stepNum)] = this.checked;
+          if (byId('activeGateLbl')) byId('activeGateLbl').classList.toggle('checked', this.checked);
+          if (byId('btnNextStep')) byId('btnNextStep').disabled = !this.checked;
+        });
+
+        // Tombol Kembali
+        onId('btnPrevStep', 'click', function () {
+          goToStep(Math.max(0, stepNum - 1));
+        });
+
+        // Tombol Selanjutnya / Selesai
+        onId('btnNextStep', 'click', function () {
+          if (!posChosen) {
+            showToast('Pilih posisimu dulu ya.');
+            return;
+          }
+          if (!state.checkedDraft[String(stepNum)] && !state.completedSteps[String(stepNum)]) {
+            showToast('Centang "Saya sudah paham" dulu ya.');
+            return;
+          }
+          state.completedSteps[String(stepNum)] = true;
+          if (stepNum < total && state.unlockedStep <= stepNum) {
+            state.unlockedStep = stepNum + 1;
+          }
+          saveProgress();
+          goToStep(stepNum < total ? (stepNum + 1) : (total + 1));
+        });
+      }
+
+      /* ===== LIGHTBOX & MODAL DAFTAR BAB ===== */
+      function openLightbox(url) {
+        var img = byId('lbImg');
+        img.src = url;
+        img.style.width = '100%';
+        img.style.maxWidth = '100%';
+        document.querySelectorAll('[data-zoom]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-zoom') === '100');
+        });
+        byId('orgLightbox').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeLightbox() {
+        byId('orgLightbox').classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function openMapModal() {
+        var list = getContentSections();
+        var rowsHtml =
+          '<button type="button" class="rm-row ' + (state.currentStep === 0 ? 'active' : '') + '" data-rmjump="0">' +
+            '<div><strong>0. Halaman Pembuka</strong><span>Ringkasan &amp; aturan baca Guidebook</span></div><span>→</span>' +
+          '</button>' +
+          list.map(function (s, idx) {
+            var n = idx + 1;
+            var isDone = !!state.completedSteps[String(n)];
+            var isLocked = n > state.unlockedStep;
+            var cls = (n === state.currentStep ? 'active' : (isDone ? 'done' : (isLocked ? 'locked' : '')));
+            return '<button type="button" class="rm-row ' + cls + '" data-rmjump="' + n + '">' +
+              '<div><strong>Step ' + n + '. ' + escapeHtml(s.title) + '</strong><span>' + (isDone ? '✓ Sudah dipahami' : (isLocked ? '🔒 Selesaikan Step ' + (n - 1) + ' dulu' : 'Terbuka')) + '</span></div>' +
+              '<span>' + (isDone ? '✓' : (isLocked ? '🔒' : '→')) + '</span>' +
+            '</button>';
+          }).join('');
+
+        byId('mapList').innerHTML = rowsHtml;
+        byId('mapModal').classList.add('open');
+        byId('mapList').querySelectorAll('[data-rmjump]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var n = Number(this.getAttribute('data-rmjump'));
+            if (n > 0 && n > state.unlockedStep) {
+              showToast('Selesaikan Step ' + state.unlockedStep + ' dulu ya 🔒');
+              return;
+            }
+            byId('mapModal').classList.remove('open');
+            goToStep(n);
+          });
+        });
+      }
+
+      /* ===== FETCH LIVE DATA ===== */
+      function applyPayload(data, sourceLabel) {
+        if (data && Array.isArray(data.sections) && data.sections.length) {
+          state.sections = data.sections;
+        }
+        if (data && Array.isArray(data.sops)) state.sops = data.sops;
+        if (data && Array.isArray(data.roles)) state.roles = data.roles;
+        state.updatedAt = (data && data.updated_at) || '';
+        byId('syncNote').textContent = sourceLabel + (state.updatedAt ? (' • Update: ' + state.updatedAt) : '');
+        renderCurrentView();
+      }
+
+      function init() {
+        loadProgress();
+        startLoader();
+
+        window.addEventListener('scroll', checkActiveSentinel, { passive: true });
+        window.addEventListener('resize', checkActiveSentinel, { passive: true });
+
+        onId('btnOpenMap', 'click', openMapModal);
+        onId('btnCloseMap', 'click', function () { byId('mapModal').classList.remove('open'); });
+        byId('mapModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+
+        onId('btnCloseLb', 'click', closeLightbox);
+        document.querySelectorAll('[data-zoom]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var z = this.getAttribute('data-zoom');
+            document.querySelectorAll('[data-zoom]').forEach(function (x) { x.classList.remove('active'); });
+            this.classList.add('active');
+            var img = byId('lbImg');
+            img.style.maxWidth = z === '100' ? '100%' : 'none';
+            img.style.width = z + '%';
+          });
+        });
+
+        onId('btnResetProg', 'click', function () {
+          if (!confirm('Ulangi progres baca Guidebook dari awal?')) return;
+          state.currentStep = 0;
+          state.unlockedStep = 1;
+          state.completedSteps = {};
+          state.scrolledSteps = {};
+          state.checkedDraft = {};
+          state.selectedPosIdx = -1;
+          saveProgress();
+          renderCurrentView();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('Progres baca direset ke awal.');
+        });
+
+        fetch(API_URL + '?action=getGuidebook&t=' + Date.now())
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (json) {
+            if (!json || json.status !== 'ok') throw new Error((json && json.message) || 'Fallback');
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(json)); } catch (e) {}
+            applyPayload(json, '✓ Tersinkron live dari Database JPS');
+            finishLoader('Siap dibaca!');
+          })
+          .catch(function () {
+            var cached = null;
+            try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
+            if (cached) {
+              applyPayload(JSON.parse(cached), 'Mode salinan tersimpan (offline)');
+              finishLoader('Siap dibaca!');
+            } else {
+              fetch(API_URL + '?action=getAll&t=' + Date.now())
+                .then(function (r) { return r.json(); })
+                .then(function (all) {
+                  applyPayload({ sections: DEFAULT_SECTIONS, sops: (all && all.sops) || [], roles: (all && all.roles) || [] }, 'Panduan bawaan + SOP live Workspace');
+                  finishLoader('Siap dibaca!');
+                })
+                .catch(function () {
+                  applyPayload({ sections: DEFAULT_SECTIONS, sops: [] }, 'Mode panduan bawaan');
+                  finishLoader('Siap dibaca!');
+                });
+            }
+          });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
