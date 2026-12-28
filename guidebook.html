@@ -227,24 +227,82 @@
     .ch-handle:hover { text-decoration: underline; }
     .ch-cta { font-size: 0.78rem; color: #166534; background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 9px; padding: 7px 10px; }
 
-    /* ===== SECTION 4: ORG CHART PHOTO ===== */
+    /* ===== SECTION 4: INTERACTIVE VECTOR ORG CHART (CIRCULAR PHOTOS) ===== */
     .org-photo-card {
       border: 1.5px solid var(--border); border-radius: 18px; overflow: hidden;
-      background: #F8FAFC; margin-bottom: 16px;
+      background: #FFFFFF; margin-bottom: 16px; box-shadow: var(--shadow-sm);
     }
-    .org-photo-stage {
-      position: relative; width: 100%; min-height: 200px; display: flex;
-      align-items: center; justify-content: center; background: #FFFFFF; cursor: zoom-in;
+    .org-view-stage {
+      position: relative; width: 100%; overflow: hidden;
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+      background-size: 18px 18px;
+      cursor: zoom-in;
     }
-    .org-photo-stage img { width: 100%; max-height: 460px; object-fit: contain; display: block; }
+    .org-scale-inner {
+      position: relative; transform-origin: top left;
+    }
+    .org-chart-board {
+      position: relative; overflow: hidden;
+    }
+    .org-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      overflow: visible; z-index: 2; pointer-events: none;
+    }
+    .org-edge-path {
+      fill: none; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .org-node {
+      position: absolute; width: 172px; height: 140px; z-index: 5;
+      background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 12px 10px 10px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.18);
+    }
+    .org-node-bar {
+      position: absolute; top: 0; left: 18px; right: 18px; height: 3.5px;
+      border-radius: 0 0 6px 6px;
+    }
+    .org-avatar {
+      width: 62px; height: 62px; border-radius: 50%; overflow: hidden;
+      flex-shrink: 0; margin-top: 2px; margin-bottom: 7px;
+      border: 3px solid var(--red); background: #F8FAFC;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 4px 10px rgba(15, 23, 42, 0.12);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .org-avatar img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .org-avatar-init {
+      font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em;
+    }
+    .org-node-role {
+      font-size: 0.74rem; font-weight: 800; color: var(--text); line-height: 1.24;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      width: 100%;
+    }
+    .org-node-name {
+      font-size: 0.69rem; font-weight: 600; color: var(--muted); line-height: 1.25;
+      margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
+    }
     .org-zoom-pill {
-      position: absolute; bottom: 12px; right: 12px;
+      position: absolute; bottom: 10px; right: 10px; z-index: 20;
       display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px;
-      background: rgba(15, 23, 42, 0.84); color: #fff; font-size: 0.74rem; font-weight: 700;
+      background: rgba(15, 23, 42, 0.86); color: #fff; font-size: 0.74rem; font-weight: 700;
       border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
     }
-    .org-photo-empty { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 0.83rem; }
-    .org-photo-cap { padding: 10px 14px; font-size: 0.77rem; color: var(--muted); border-top: 1px solid var(--border); background: #F8FAFC; text-align: center; }
+    .org-photo-cap {
+      padding: 10px 14px; font-size: 0.77rem; color: var(--muted);
+      border-top: 1px solid var(--border); background: #F8FAFC; text-align: center;
+    }
+    .lb-chart-shell {
+      background: #FFFFFF; border-radius: 14px; overflow: hidden;
+      background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+      background-size: 18px 18px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
 
     .div-list { display: flex; flex-direction: column; gap: 9px; }
     .div-item {
@@ -564,20 +622,20 @@
     </div>
   </footer>
 
-  <!-- LIGHTBOX ZOOM FOTO STRUKTUR ORGANISASI -->
+  <!-- LIGHTBOX ZOOM BAGAN STRUKTUR ORGANISASI (VEKTOR TAJAM DI HP) -->
   <div class="lightbox" id="orgLightbox" role="dialog" aria-modal="true">
     <div class="lb-top">
       <strong style="font-size:0.84rem;">🔍 Struktur Organisasi JP Smart</strong>
       <div class="lb-zoom-btns">
-        <button type="button" class="lb-btn active" data-zoom="100">1x</button>
-        <button type="button" class="lb-btn" data-zoom="150">1.5x</button>
-        <button type="button" class="lb-btn" data-zoom="220">2.2x</button>
-        <button type="button" class="lb-btn" data-zoom="300">3x</button>
+        <button type="button" class="lb-btn active" data-zoom="fit">Pas Layar</button>
+        <button type="button" class="lb-btn" data-zoom="100">100%</button>
+        <button type="button" class="lb-btn" data-zoom="135">135%</button>
+        <button type="button" class="lb-btn" data-zoom="170">170%</button>
         <button type="button" class="lb-btn" id="btnCloseLb">✕ Tutup</button>
       </div>
     </div>
-    <div class="lb-viewport">
-      <img id="lbImg" class="lb-img" src="" alt="Struktur Organisasi JP Smart" />
+    <div class="lb-viewport" id="lbViewport">
+      <div class="lb-chart-shell" id="lbChartShell"></div>
     </div>
   </div>
 
@@ -889,6 +947,177 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+
+      /* ===== ENGINE BAGAN STRUKTUR ORGANISASI (100% SINKRON DENGAN ADMIN) ===== */
+      var ORG_CARD_W = 172;
+      var ORG_CARD_H = 140;
+      var activeOrgChartData = null;
+
+      function createDefaultOrgChart() {
+        return {
+          canvasWidth: 960,
+          canvasHeight: 590,
+          nodes: [
+            { id: 'n1', role: 'Director / Pimpinan', name: 'Pimpinan JP Smart', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 394, y: 24, accent: '#D91E2A' },
+            { id: 'n2', role: 'Business Development', name: 'Manajer BD & Ops', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 394, y: 214, accent: '#1E293B' },
+            { id: 'n3', role: 'Marketing & Konten', name: 'Tim Kreatif', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 18, y: 414, accent: '#7C3AED' },
+            { id: 'n4', role: 'Sales (LPK & Individu)', name: 'Tim Sales', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 206, y: 414, accent: '#D91E2A' },
+            { id: 'n5', role: 'Customer Service', name: 'Tim CS', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 394, y: 414, accent: '#2563EB' },
+            { id: 'n6', role: 'Internship', name: 'Registrasi & Logistik', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 582, y: 414, accent: '#16A34A' },
+            { id: 'n7', role: 'Stok & Operasional', name: 'PIC Inventori', photo: '', photoX: 50, photoY: 50, photoZoom: 1, x: 770, y: 414, accent: '#D97706' }
+          ],
+          edges: [
+            { id: 'e1', from: 'n1', to: 'n2', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e2', from: 'n2', to: 'n3', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e3', from: 'n2', to: 'n4', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e4', from: 'n2', to: 'n5', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e5', from: 'n2', to: 'n6', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' },
+            { id: 'e6', from: 'n2', to: 'n7', style: 'elbow', orientation: 'auto', bendOffset: 0, color: '#94A3B8' }
+          ]
+        };
+      }
+
+      function getOrgChartData(c) {
+        if (c && c.org_chart && Array.isArray(c.org_chart.nodes) && c.org_chart.nodes.length) {
+          return {
+            canvasWidth: Math.max(760, Number(c.org_chart.canvasWidth) || 960),
+            canvasHeight: Math.max(460, Number(c.org_chart.canvasHeight) || 590),
+            nodes: c.org_chart.nodes,
+            edges: Array.isArray(c.org_chart.edges) ? c.org_chart.edges : []
+          };
+        }
+        return createDefaultOrgChart();
+      }
+
+      function getInitials(str) {
+        var parts = String(str || 'JP').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return 'JP';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+      }
+
+      function buildRoundedOrthoPath(pts, rad) {
+        if (pts.length < 2) return '';
+        var d = 'M ' + pts[0][0] + ' ' + pts[0][1];
+        for (var i = 1; i < pts.length - 1; i++) {
+          var p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+          var v1x = p1[0] - p0[0], v1y = p1[1] - p0[1];
+          var v2x = p2[0] - p1[0], v2y = p2[1] - p1[1];
+          var len1 = Math.hypot(v1x, v1y), len2 = Math.hypot(v2x, v2y);
+          var r = Math.min(rad || 10, len1 / 2, len2 / 2);
+          if (r < 1) {
+            d += ' L ' + p1[0] + ' ' + p1[1];
+          } else {
+            var a1x = p1[0] - (v1x / len1) * r, a1y = p1[1] - (v1y / len1) * r;
+            var a2x = p1[0] + (v2x / len2) * r, a2y = p1[1] + (v2y / len2) * r;
+            d += ' L ' + a1x.toFixed(1) + ' ' + a1y.toFixed(1) + ' Q ' + p1[0] + ' ' + p1[1] + ' ' + a2x.toFixed(1) + ' ' + a2y.toFixed(1);
+          }
+        }
+        var last = pts[pts.length - 1];
+        d += ' L ' + last[0] + ' ' + last[1];
+        return d;
+      }
+
+      function computeEdgeGeom(edge, nodeMap) {
+        var a = nodeMap[edge.from], b = nodeMap[edge.to];
+        if (!a || !b) return null;
+        var ax = a.x + ORG_CARD_W / 2, ay = a.y + ORG_CARD_H / 2;
+        var bx = b.x + ORG_CARD_W / 2, by = b.y + ORG_CARD_H / 2;
+        var orient = edge.orientation || 'auto';
+        var isHoriz = orient === 'lr' || (orient !== 'tb' && Math.abs(by - ay) < ORG_CARD_H * 0.58);
+        var bend = Number(edge.bendOffset) || 0;
+        var sx, sy, ex, ey, pathD;
+
+        if (isHoriz) {
+          if (bx >= ax) { sx = a.x + ORG_CARD_W; ex = b.x; }
+          else { sx = a.x; ex = b.x + ORG_CARD_W; }
+          sy = ay; ey = by;
+          var midX = Math.round((sx + ex) / 2 + bend);
+          if (edge.style === 'straight') {
+            pathD = bend ? ('M ' + sx + ' ' + sy + ' Q ' + midX + ' ' + Math.round((sy + ey) / 2) + ' ' + ex + ' ' + ey) : ('M ' + sx + ' ' + sy + ' L ' + ex + ' ' + ey);
+          } else {
+            pathD = buildRoundedOrthoPath([[sx, sy], [midX, sy], [midX, ey], [ex, ey]], 10);
+          }
+        } else {
+          if (by >= ay) { sy = a.y + ORG_CARD_H; ey = b.y; }
+          else { sy = a.y; ey = b.y + ORG_CARD_H; }
+          sx = ax; ex = bx;
+          var midY = Math.round((sy + ey) / 2 + bend);
+          if (edge.style === 'straight') {
+            pathD = bend ? ('M ' + sx + ' ' + sy + ' Q ' + Math.round((sx + ex) / 2) + ' ' + midY + ' ' + ex + ' ' + ey) : ('M ' + sx + ' ' + sy + ' L ' + ex + ' ' + ey);
+          } else {
+            pathD = buildRoundedOrthoPath([[sx, sy], [sx, midY], [ex, midY], [ex, ey]], 10);
+          }
+        }
+        return { ex: ex, ey: ey, pathD: pathD };
+      }
+
+      function buildOrgChartBoardHtml(ch) {
+        var nodeMap = {};
+        ch.nodes.forEach(function (n) { nodeMap[n.id] = n; });
+        var svgHtml = ch.edges.map(function (e) {
+          var g = computeEdgeGeom(e, nodeMap);
+          if (!g) return '';
+          var strokeCol = e.color || '#94A3B8';
+          var dash = e.style === 'dashed' ? ' stroke-dasharray="7 5"' : '';
+          return '<path class="org-edge-path" d="' + g.pathD + '" stroke="' + escapeHtml(strokeCol) + '" stroke-width="2.4"' + dash + ' />' +
+            '<circle cx="' + g.ex + '" cy="' + g.ey + '" r="3.6" fill="' + escapeHtml(strokeCol) + '" />';
+        }).join('');
+
+        var nodesHtml = ch.nodes.map(function (n) {
+          var acc = n.accent || '#D91E2A';
+          var px = n.photoX !== undefined ? n.photoX : 50;
+          var py = n.photoY !== undefined ? n.photoY : 50;
+          var pz = n.photoZoom !== undefined ? n.photoZoom : 1;
+          var avatarInner = n.photo
+            ? '<img src="' + escapeHtml(n.photo) + '" alt="' + escapeHtml(n.role) + '" style="object-position:' + px + '% ' + py + '%;transform:scale(' + pz + ');transform-origin:' + px + '% ' + py + '%;" />'
+            : '<span class="org-avatar-init" style="color:' + escapeHtml(acc) + ';">' + escapeHtml(getInitials(n.name || n.role)) + '</span>';
+          return '<div class="org-node" style="left:' + Math.round(n.x) + 'px;top:' + Math.round(n.y) + 'px;">' +
+            '<div class="org-node-bar" style="background:' + escapeHtml(acc) + ';"></div>' +
+            '<div class="org-avatar" style="border-color:' + escapeHtml(acc) + ';">' + avatarInner + '</div>' +
+            '<div class="org-node-role">' + escapeHtml(n.role || 'Jabatan') + '</div>' +
+            '<div class="org-node-name">' + escapeHtml(n.name || '') + '</div>' +
+          '</div>';
+        }).join('');
+
+        return '<div class="org-chart-board" style="width:' + ch.canvasWidth + 'px;height:' + ch.canvasHeight + 'px;">' +
+          '<svg class="org-svg" viewBox="0 0 ' + ch.canvasWidth + ' ' + ch.canvasHeight + '">' + svgHtml + '</svg>' +
+          nodesHtml +
+        '</div>';
+      }
+
+      function fitOrgChartToStage() {
+        var stage = byId('orgViewStage');
+        var inner = byId('orgScaleInner');
+        if (!stage || !inner || !activeOrgChartData) return;
+        var availW = stage.clientWidth || 320;
+        var scale = Math.min(1, availW / activeOrgChartData.canvasWidth);
+        inner.style.transform = 'scale(' + scale + ')';
+        inner.style.width = activeOrgChartData.canvasWidth + 'px';
+        inner.style.height = activeOrgChartData.canvasHeight + 'px';
+        stage.style.height = Math.max(180, Math.round(activeOrgChartData.canvasHeight * scale)) + 'px';
+      }
+
+      function applyLightboxZoom(mode) {
+        var vp = byId('lbViewport');
+        var shell = byId('lbChartShell');
+        if (!vp || !shell || !activeOrgChartData) return;
+        var scale = 1;
+        if (mode === 'fit') {
+          var availW = Math.max(260, (vp.clientWidth || window.innerWidth) - 36);
+          scale = Math.min(1, availW / activeOrgChartData.canvasWidth);
+        } else {
+          scale = (Number(mode) || 100) / 100;
+        }
+        var sw = Math.round(activeOrgChartData.canvasWidth * scale);
+        var sh = Math.round(activeOrgChartData.canvasHeight * scale);
+        shell.style.width = sw + 'px';
+        shell.style.height = sh + 'px';
+        shell.innerHTML = '<div style="transform:scale(' + scale + ');transform-origin:top left;width:' + activeOrgChartData.canvasWidth + 'px;height:' + activeOrgChartData.canvasHeight + 'px;">' +
+          buildOrgChartBoardHtml(activeOrgChartData) +
+        '</div>';
+      }
+
       /* ===== RENDER TOPBAR & STEP DOTS ===== */
       function renderChrome() {
         var list = getContentSections();
@@ -974,18 +1203,20 @@
         }
 
         if (id === 'sec_4_struktur') {
-          var imgUrl = String(c.org_image_url || '').trim();
+          var ch = getOrgChartData(c);
+          activeOrgChartData = ch;
           var divs = Array.isArray(c.divisions) ? c.divisions : [];
           return lead +
             '<div class="org-photo-card">' +
-              (imgUrl
-                ? '<div class="org-photo-stage" id="orgPhotoTrigger"><img src="' + escapeHtml(imgUrl) + '" alt="Struktur Organisasi JP Smart" /><button type="button" class="org-zoom-pill">🔍 Ketuk untuk Perbesar</button></div>'
-                : '<div class="org-photo-empty">🖼️ <strong>Foto Bagan Struktur Organisasi belum diunggah.</strong><br/>Admin dapat mengunggah foto struktur organisasi di Dashboard Admin Guidebook (<code>guidebook-admin.html</code>).</div>') +
-              (c.org_image_caption ? '<div class="org-photo-cap">' + escapeHtml(c.org_image_caption) + '</div>' : '') +
+              '<div class="org-view-stage" id="orgViewStage" title="Ketuk untuk memperbesar bagan">' +
+                '<div class="org-scale-inner" id="orgScaleInner">' + buildOrgChartBoardHtml(ch) + '</div>' +
+                '<button type="button" class="org-zoom-pill" id="btnOrgZoomOpen">🔍 Perbesar &amp; Geser</button>' +
+              '</div>' +
+              '<div class="org-photo-cap">' + escapeHtml(c.org_image_caption || 'Ketuk bagan untuk memperbesar &amp; menggeser detail struktur organisasi di layar HP.') + '</div>' +
             '</div>' +
-            '<div class="div-list">' + divs.map(function (d) {
+            (divs.length ? '<div class="div-list">' + divs.map(function (d) {
               return '<div class="div-item"><strong>' + escapeHtml(d.role) + '</strong><span>' + escapeHtml(d.desc) + '</span></div>';
-            }).join('') + '</div>';
+            }).join('') + '</div>' : '');
         }
 
         if (id === 'sec_5_goal') {
@@ -1239,12 +1470,13 @@
       function bindActiveStepEvents(stepNum, total, posChosen) {
         var stage = byId('stepStage');
 
-        // Org photo zoom
-        onId('orgPhotoTrigger', 'click', function () {
-          var sec4 = getContentSections().filter(function (s) { return s.section_id === 'sec_4_struktur'; })[0];
-          var url = sec4 && sec4.content ? sec4.content.org_image_url : '';
-          if (url) openLightbox(url);
-        });
+        // Org chart auto-fit & vector zoom lightbox
+        if (byId('orgViewStage')) {
+          fitOrgChartToStage();
+          setTimeout(fitOrgChartToStage, 60);
+          onId('orgViewStage', 'click', function () { openLightbox(); });
+          onId('btnOrgZoomOpen', 'click', function (ev) { ev.stopPropagation(); openLightbox(); });
+        }
 
         // Section 7: Pilih posisi
         stage.querySelectorAll('[data-pickpos]').forEach(function (btn) {
@@ -1307,16 +1539,16 @@
       }
 
       /* ===== LIGHTBOX & MODAL DAFTAR BAB ===== */
-      function openLightbox(url) {
-        var img = byId('lbImg');
-        img.src = url;
-        img.style.width = '100%';
-        img.style.maxWidth = '100%';
-        document.querySelectorAll('[data-zoom]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-zoom') === '100');
-        });
+      function openLightbox() {
+        if (!activeOrgChartData) return;
         byId('orgLightbox').classList.add('open');
         document.body.style.overflow = 'hidden';
+        var isSmall = (window.innerWidth || 600) < 760;
+        var defZoom = isSmall ? '100' : 'fit';
+        document.querySelectorAll('[data-zoom]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-zoom') === defZoom);
+        });
+        setTimeout(function () { applyLightboxZoom(defZoom); }, 20);
       }
       function closeLightbox() {
         byId('orgLightbox').classList.remove('open');
@@ -1372,7 +1604,7 @@
         startLoader();
 
         window.addEventListener('scroll', checkActiveSentinel, { passive: true });
-        window.addEventListener('resize', checkActiveSentinel, { passive: true });
+        window.addEventListener('resize', function () { checkActiveSentinel(); fitOrgChartToStage(); }, { passive: true });
 
         onId('btnOpenMap', 'click', openMapModal);
         onId('btnCloseMap', 'click', function () { byId('mapModal').classList.remove('open'); });
@@ -1384,9 +1616,7 @@
             var z = this.getAttribute('data-zoom');
             document.querySelectorAll('[data-zoom]').forEach(function (x) { x.classList.remove('active'); });
             this.classList.add('active');
-            var img = byId('lbImg');
-            img.style.maxWidth = z === '100' ? '100%' : 'none';
-            img.style.width = z + '%';
+            applyLightboxZoom(z);
           });
         });
 
