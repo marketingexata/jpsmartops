@@ -36,20 +36,66 @@
       -webkit-font-smoothing: antialiased; min-height: 100vh;
     }
 
-    /* ===== LOADER PERSENTASE ===== */
+    /* ===== LOADER PERSENTASE BERDENYUT & BERGERAK ===== */
+    @keyframes jpsLoaderHalo {
+      0%, 100% { transform: scale(0.92); opacity: 0.55; }
+      50% { transform: scale(1.16); opacity: 0.12; }
+    }
+    @keyframes jpsLoaderSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes jpsRingPulse {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(217, 30, 42, 0.28)); opacity: 1; }
+      50% { filter: drop-shadow(0 0 10px rgba(217, 30, 42, 0.65)); opacity: 0.78; }
+    }
+    @keyframes jpsPctBreathe {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.07); opacity: 0.74; }
+    }
+    @keyframes jpsDotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
     #loaderOverlay {
       position: fixed; inset: 0; background: rgba(255, 255, 255, 0.97); z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       transition: opacity 0.3s ease, visibility 0.3s ease;
     }
     #loaderOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .ring-wrap { position: relative; width: 108px; height: 108px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
-    .ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); }
+    .ring-wrap { position: relative; width: 112px; height: 112px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .ring-wrap::before {
+      content: ""; position: absolute; inset: -10px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(217, 30, 42, 0.18) 0%, rgba(217, 30, 42, 0) 70%);
+      animation: jpsLoaderHalo 1.65s ease-in-out infinite; pointer-events: none;
+    }
+    .ring-orbit {
+      position: absolute; inset: -5px; border-radius: 50%;
+      border: 2.5px solid transparent; border-top-color: rgba(217, 30, 42, 0.75); border-right-color: rgba(217, 30, 42, 0.22);
+      animation: jpsLoaderSpin 1.15s linear infinite; pointer-events: none;
+    }
+    .ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); position: relative; z-index: 1; }
     .ring-bg { fill: none; stroke: #F1F5F9; stroke-width: 7; }
-    .ring-progress { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 295.31; stroke-dashoffset: 295.31; transition: stroke-dashoffset 0.2s ease; }
-    .ring-percent { position: absolute; font-size: 1.3rem; font-weight: 800; color: var(--text); }
-    .loader-title { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; }
-    .loader-status { font-size: 0.8rem; color: var(--muted); }
+    .ring-progress {
+      fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round;
+      stroke-dasharray: 295.31; stroke-dashoffset: 295.31;
+      transition: stroke-dashoffset 0.2s ease;
+      animation: jpsRingPulse 1.5s ease-in-out infinite;
+    }
+    .ring-percent {
+      position: absolute; z-index: 2; font-size: 1.32rem; font-weight: 800; color: var(--text);
+      animation: jpsPctBreathe 1.5s ease-in-out infinite;
+    }
+    .loader-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+    .loader-status-row { display: inline-flex; align-items: center; gap: 6px; }
+    .loader-status { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .loader-dots { display: inline-flex; align-items: center; gap: 3px; }
+    .loader-dots i {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--red); display: inline-block;
+      animation: jpsDotBounce 1.2s ease-in-out infinite;
+    }
+    .loader-dots i:nth-child(2) { animation-delay: 0.18s; }
+    .loader-dots i:nth-child(3) { animation-delay: 0.36s; }
 
     /* ===== SCREEN 1: MASUK SEBAGAI ===== */
     #loginView {
@@ -729,6 +775,186 @@
       .login-card { padding: 26px 18px 24px; }
       .member-pick-grid { gap: 9px; grid-auto-rows: minmax(62px, auto); }
     }
+
+    /* ===== LOGIN PASSWORD UI ===== */
+    .login-card { max-width: 430px; }
+    .login-sub { font-size: 0.8rem; color: var(--muted); margin: -14px 0 16px; }
+    .member-tile-btn { flex-direction: column; gap: 3px; }
+    .member-tile-btn.selected {
+      border-color: var(--red); background: var(--red-soft);
+      box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.14), 0 10px 20px -10px rgba(217, 30, 42, 0.35);
+    }
+    .member-tile-btn.selected::after { transform: scaleX(1); }
+    .member-tile-btn.selected .member-tile-name { color: var(--red-dark); }
+    .member-tile-role { font-size: 0.67rem; font-weight: 700; color: var(--muted); }
+    .login-pwd-box {
+      margin-top: 16px; padding-top: 15px; border-top: 1px dashed var(--border); text-align: left;
+    }
+    .login-pwd-row { position: relative; display: flex; align-items: center; }
+    .login-pwd-row input { padding-right: 42px; }
+    .pwd-eye-btn {
+      position: absolute; right: 8px; background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 0.9rem; padding: 4px 6px; border-radius: 7px;
+    }
+    .pwd-eye-btn:hover { background: var(--bg); color: var(--text); }
+    .login-err {
+      display: none; margin-top: 8px; padding: 8px 11px; border-radius: 10px;
+      background: var(--red-soft); border: 1px solid var(--red-border); color: #991B1B;
+      font-size: 0.77rem; font-weight: 700;
+    }
+    .login-err.show { display: block; }
+    .sb-pwd-btn {
+      width: 100%; margin-bottom: 8px; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: #FFFFFF; color: var(--text);
+      font-family: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px; transition: var(--ease);
+    }
+    .sb-pwd-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+    /* ===== MENU RINGKASAN (HOME) ===== */
+    .home-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 58%, #7F1D1D 100%);
+      color: #FFFFFF; border-radius: 20px; padding: 20px 22px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+      box-shadow: 0 18px 34px -16px rgba(15, 23, 42, 0.45); position: relative; overflow: hidden;
+    }
+    .home-hero::after {
+      content: ""; position: absolute; right: -40px; top: -40px; width: 190px; height: 190px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(217, 30, 42, 0.35), transparent 70%);
+      pointer-events: none;
+    }
+    .home-greet-kicker {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; margin-bottom: 8px;
+    }
+    .home-greet-title { font-size: clamp(1.22rem, 3.2vw, 1.55rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.22; }
+    .home-greet-sub { font-size: 0.82rem; color: rgba(255, 255, 255, 0.82); margin-top: 4px; }
+    .home-clock-box {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px); border-radius: 15px; padding: 12px 16px; text-align: right; min-width: 196px;
+      position: relative; z-index: 1;
+    }
+    .home-clock-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.52rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1.1; color: #FFFFFF;
+    }
+    .home-clock-tz { font-size: 0.69rem; font-weight: 800; color: #FCA5A5; margin-left: 4px; }
+    .home-clock-date { font-size: 0.74rem; color: rgba(255, 255, 255, 0.82); margin-top: 4px; font-weight: 600; }
+
+    .home-sec-title {
+      font-size: 0.77rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin: 16px 0 9px; display: flex; align-items: center; gap: 8px;
+    }
+    .home-sec-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .home-notif-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+    .home-notif-item {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 12px 15px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .home-notif-item.urgent { border-color: var(--red-border); border-left: 5px solid var(--red); background: linear-gradient(135deg, #FEF2F2 0%, #FFFFFF 100%); }
+    .home-notif-item.warn { border-color: var(--amber-border); border-left: 5px solid var(--amber); background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%); }
+    .home-notif-item.info { border-color: var(--blue-border); border-left: 5px solid var(--blue); background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%); }
+    .home-notif-item.ok { border-color: var(--green-border); border-left: 5px solid var(--green); background: var(--green-soft); }
+    .home-notif-body { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 220px; }
+    .home-notif-ico {
+      width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.98rem; flex-shrink: 0; background: #FFFFFF; border: 1px solid var(--border);
+    }
+    .home-notif-body strong { display: block; font-size: 0.85rem; color: var(--text); line-height: 1.3; }
+    .home-notif-body span { font-size: 0.76rem; color: var(--muted); display: block; margin-top: 2px; }
+
+    .home-today-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    .home-today-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .home-today-list { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
+    .home-today-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 11px; border: 1px solid var(--border); background: #F8FAFC;
+      font-size: 0.82rem;
+    }
+    .home-today-row.done { background: var(--green-soft); border-color: var(--green-border); }
+    .home-today-row.done .ht-txt { text-decoration: line-through; color: var(--muted); }
+    .home-today-left { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; cursor: pointer; }
+    .home-today-left input { accent-color: var(--green); width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+
+    .home-shortcut-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px;
+    }
+    .home-sc-card {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+      padding: 14px 15px; border-radius: 15px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); text-decoration: none;
+      font-family: inherit; text-align: left; cursor: pointer; transition: var(--ease);
+      box-shadow: var(--shadow-sm); position: relative;
+    }
+    .home-sc-card:hover { border-color: var(--red); background: #FFFBFB; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .home-sc-ico {
+      width: 36px; height: 36px; border-radius: 11px; background: var(--red-soft); color: var(--red);
+      display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+    }
+    .home-sc-card.blue .home-sc-ico { background: var(--blue-soft); color: var(--blue); }
+    .home-sc-card.green .home-sc-ico { background: var(--green-soft); color: var(--green); }
+    .home-sc-card.amber .home-sc-ico { background: var(--amber-soft); color: var(--amber); }
+    .home-sc-title { font-size: 0.85rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .home-sc-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
+    .home-sc-badge {
+      position: absolute; top: 10px; right: 10px; font-size: 0.66rem; font-weight: 800;
+      padding: 2px 7px; border-radius: 99px; background: var(--red); color: #fff;
+    }
+
+    /* ===== PRIORITAS PEKERJAAN HARI INI + AUTO LABEL SOP ===== */
+    .prio-panel {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF9F9 100%);
+      border: 1.5px solid var(--red-border); border-left: 5px solid var(--red);
+      border-radius: 17px; padding: 17px 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    .prio-form-grid {
+      display: grid; grid-template-columns: 1fr 94px 108px auto; gap: 8px; align-items: center;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 720px) {
+      .prio-form-grid { grid-template-columns: 1fr 1fr; }
+      .prio-form-grid .pf-main { grid-column: 1 / -1; }
+      .prio-form-grid .pf-btn { grid-column: 1 / -1; }
+      .home-clock-box { width: 100%; text-align: left; }
+    }
+    .prio-live-hint {
+      min-height: 22px; font-size: 0.74rem; color: var(--muted); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .sop-mini-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 7px; border-radius: 6px; font-size: 0.65rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; vertical-align: middle;
+    }
+    .qty-mini-badge {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 6px;
+      font-size: 0.68rem; font-weight: 800; background: var(--blue-soft); color: var(--blue);
+      border: 1px solid var(--blue-border); white-space: nowrap;
+    }
+    .prio-list-wrap { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .prio-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #FFFFFF; transition: var(--ease);
+    }
+    .prio-row.checked { background: var(--green-soft); border-color: var(--green-border); }
+    .prio-row.checked .prio-txt { text-decoration: line-through; color: var(--muted); font-weight: 500; }
+    .prio-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+    .prio-left input { accent-color: var(--green); width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; cursor: pointer; }
+    .prio-txt { font-size: 0.87rem; font-weight: 700; color: var(--text); line-height: 1.4; }
+    .prio-meta-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+    .prio-actions-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--red-border);
+    }
+
     /* ===== PWA INSTALL & UPDATE UI ===== */
     .pwa-install-banner {
       display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
@@ -920,6 +1146,7 @@
   <!-- LOADING PERSENTASE -->
   <div id="loaderOverlay" role="status" aria-live="polite">
     <div class="ring-wrap">
+      <div class="ring-orbit" aria-hidden="true"></div>
       <svg class="ring-svg" viewBox="0 0 100 100">
         <circle class="ring-bg" cx="50" cy="50" r="47"></circle>
         <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
@@ -927,16 +1154,30 @@
       <div class="ring-percent" id="ringPercent">0%</div>
     </div>
     <div class="loader-title" id="loaderTitle">Menyiapkan Portal JPS</div>
-    <div class="loader-status" id="loaderStatus">Menghubungkan ke database...</div>
+    <div class="loader-status-row">
+      <div class="loader-status" id="loaderStatus">Menghubungkan ke database...</div>
+      <span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
   </div>
 
-  <!-- SCREEN 1: MASUK SEBAGAI -->
+  <!-- SCREEN 1: LOGIN AKUN TIM -->
   <section id="loginView">
     <div class="login-card">
       <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="Logo JPS" class="login-logo" onerror="this.style.display='none';document.getElementById('loginLogoFb').style.display='flex';" />
       <div id="loginLogoFb" class="login-logo-fb">JPS</div>
-      <h1>Masuk Sebagai</h1>
+      <h1>Masuk JPS Workspace</h1>
+      <p class="login-sub">Pilih akun terdaftarmu lalu masukkan password</p>
       <div class="member-pick-grid" id="memberPickList"></div>
+      <form id="loginPwdForm" class="login-pwd-box" autocomplete="on">
+        <label class="field-label" for="loginPwdInput" id="loginSelectedLbl">Password Akun (Pilih nama di atas)</label>
+        <div class="login-pwd-row">
+          <input type="password" id="loginPwdInput" class="field-input" placeholder="Masukkan password (default: 12345)" autocomplete="current-password" />
+          <button type="button" class="pwd-eye-btn" id="btnToggleLoginPwd" title="Tampilkan / Sembunyikan Password">👁️</button>
+        </div>
+        <div class="field-hint">Password default akun baru: <strong>12345</strong> (bisa diganti sendiri setelah masuk).</div>
+        <div class="login-err" id="loginErrBox"></div>
+        <button type="submit" class="btn-primary" id="btnLoginSubmit" style="width:100%;margin-top:11px;">Masuk Workspace →</button>
+      </form>
       <button type="button" class="pwa-login-btn" id="btnPwaInstallLogin">📲 Pasang JPS Workspace sebagai Aplikasi</button>
     </div>
   </section>
@@ -956,7 +1197,7 @@
         </div>
 
         <div class="top-actions" id="topActions">
-          <button type="button" class="user-chip" id="btnSwitchUserTop" title="Ganti Nama">
+          <button type="button" class="user-chip" id="btnSwitchUserTop" title="Pengaturan Akun &amp; Ganti Password">
             <span class="user-dot" id="topUserInitial">?</span>
             <span class="u-name-txt" id="topUserName">Tim</span>
           </button>
@@ -993,7 +1234,11 @@
           </div>
           <div class="sb-nav-label">Menu Kerja</div>
           <nav class="sb-nav" id="sbNav">
-            <button type="button" class="sb-item active" data-tab="sop">
+            <button type="button" class="sb-item active" data-tab="home">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Ringkasan</span></span>
+              <span class="sb-badge" id="badgeHome">Home</span>
+            </button>
+            <button type="button" class="sb-item" data-tab="sop">
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg><span>Panduan SOP</span></span>
               <span class="sb-badge" id="badgeSop">0</span>
             </button>
@@ -1033,9 +1278,9 @@
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>Input Problem</span></span>
               <span class="sb-badge" id="badgeProblem">0</span>
             </button>
-            <a class="sb-item qr-nav-item" id="sbBtnQr" href="kartu_qr.html" target="_blank" rel="noopener" style="display:none;" title="Buka Dashboard Cetak 4 Set Kartu: Utama 2 QR, Android Non-China, Android China &amp; iPhone">
+            <a class="sb-item qr-nav-item" id="sbBtnQr" href="kartu_qr.html" target="_blank" rel="noopener" style="display:none;" title="Buka Dashboard Cetak 5 Set: Brosur Trifold A4, Utama 2 QR, Android Non-China, Android China &amp; iPhone">
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg><span>Cetak Kartu QR</span></span>
-              <span class="sb-badge">4 Set</span>
+              <span class="sb-badge">5 Set</span>
             </a>
           </nav>
         </div>
@@ -1045,9 +1290,10 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>Install Aplikasi</span>
           </button>
+          <button type="button" class="sb-pwd-btn" id="btnChangePwdSb">🔒 Ganti Password</button>
           <div class="sb-user-row">
             <div><strong id="sbUserName">-</strong><span>Aktif saat ini</span></div>
-            <button type="button" class="sb-switch-btn" id="btnSwitchUserSb">Ganti</button>
+            <button type="button" class="sb-switch-btn" id="btnSwitchUserSb">Keluar</button>
           </div>
         </div>
       </aside>
@@ -1178,9 +1424,10 @@
       var AFF_PORTAL_URL = 'https://marketingexata.github.io/jpsmartops/afiliator.html';
       var ORDER_FORM_URL = 'https://marketingexata.github.io/jpsmartops/order.html';
       var CS_PHONE = '+62 813-8529-4467';
-      var CACHE_KEY = 'jps_ws_cache_v2250';
+      var CACHE_KEY = 'jps_ws_cache_v2270';
       var MEMBER_KEY = 'jps_selected_member_v21';
-      var DRAFT_PREFIX = 'jps_daily_draft_v23_';
+      var AUTH_KEY = 'jps_ws_auth_v227';
+      var DRAFT_PREFIX = 'jps_daily_draft_v24_';
       var TOUR_KEY = 'jps_tour_done_v23';
 
       // Daftar nama tambahan yang ingin disembunyikan dari layar Masuk Sebagai tim (huruf kecil)
@@ -1204,9 +1451,18 @@
       };
       var currentView = 'login';
       var activeRoleId = '';
-      var activeTab = 'sop';
+      var activeTab = 'home';
       var selectedMember = '';
-      try { selectedMember = localStorage.getItem(MEMBER_KEY) || ''; } catch (e) {}
+      var authSession = null;
+      var loginPickName = '';
+      var homeClockTimer = null;
+      try {
+        var rawAuth = localStorage.getItem(AUTH_KEY);
+        if (rawAuth) {
+          authSession = JSON.parse(rawAuth);
+          if (authSession && authSession.name) selectedMember = authSession.name;
+        }
+      } catch (e) {}
 
       var searchQuery = '';
       var scriptCatFilter = 'Semua';
@@ -1307,11 +1563,91 @@
 
       function createEmptyDraft() {
         return {
-          checkedSop: [], uncheckedReasons: {}, extraTasks: [],
+          checkedSop: [], uncheckedReasons: {}, priorityTasks: [], planSyncedAt: '', extraTasks: [],
           opsCounts: { reg_customer: '', prep_card: '', ship_card: '' },
           closingCount: '', closingNote: '', presentations: [],
           didFollowUp: false, fuScripts: {}, renewalCount: '', renewalNames: '', generalNote: ''
         };
+      }
+
+      /* ===== AUTO-DETEKSI KATA KUNCI SOP UNTUK PRIORITAS PEKERJAAN HARI INI ===== */
+      var SOP_STOPWORDS = {
+        'yang':1,'dan':1,'untuk':1,'dengan':1,'dari':1,'atau':1,'hari':1,'ini':1,'sudah':1,'belum':1,
+        'akan':1,'bisa':1,'tidak':1,'pada':1,'dalam':1,'saat':1,'agar':1,'oleh':1,'lebih':1,'semua':1,
+        'setiap':1,'para':1,'lain':1,'bila':1,'jika':1,'karena':1,'secara':1,'tetap':1,'harus':1,'wajib':1,
+        'buat':1,'kerja':1,'tugas':1,'mau':1,'ingin':1,'saya':1,'kami':1,'tim':1,'harian':1,'pekerjaan':1,
+        'jadi':1,'yang':1,'juga':1,'sampai':1,'lewat':1,'pakai':1,'menu':1,'tab':1,'data':1,'cek':1
+      };
+      var ROLE_SOP_KEYWORDS = {
+        sales_lpk: [
+          'blast','blasting','follow up','followup','fu 1','fu 2','fu 3','fu1','fu2','fu3',
+          'lpk','sending organization','presentasi','mou','leads','lead','afiliator','afiliasi','affiliate',
+          'closing','dm','instagram','tiktok','sosmed','komentar','transparansi','dokumen','handover',
+          'siap','docomo','call sim','data sim','sim card','simcard','mnp','katalog','brosur','jlct','exata','broadcast'
+        ],
+        sales_individu: [
+          'blast','blasting','follow up','followup','fu 1','fu 2','fu 3','fu1','fu2','fu3',
+          'lpk','presentasi','mou','leads','lead','afiliator','afiliasi','affiliate','closing',
+          'dm','instagram','tiktok','sosmed','transparansi','dokumen','handover','docomo','call sim','data sim','mnp'
+        ],
+        cs: [
+          'registrasi','apn','sinyal','sms','ims','line','eskalasi','coenova','nguyen','reminder',
+          'bulan ke-3','bulan ke 3','autodebit','perpanjangan','perpanjang','kontrak','check-in','checkin',
+          'h+7','revisi','dokumen','komplain','hotspot','esim','e-sim','mypage','tiket','customer','chat','wa cs','zairyu','paspor'
+        ],
+        internship: [
+          'registrasi','iccid','eiccid','packing','kemas','kirim','resi','kartu qr','qr','bundling',
+          'stok','packaging','amplop','buku panduan','letter pack','letterpack','esim','e-sim','nguyen',
+          'logistik','ekspedisi','lpk','dokumen'
+        ],
+        stok_titip: [
+          'iccid','stok','titip','konsinyasi','bst','serah terima','overdue','retur','audit',
+          'hilang','komisi','akunting','excel','packaging','amplop','buku panduan','opname','lpk'
+        ]
+      };
+
+      function detectSopMatch(rawText, roleSops, roleId) {
+        var text = String(rawText || '').trim().toLowerCase();
+        if (text.length < 3) return { isSop: false, stageTitle: '' };
+
+        var sops = Array.isArray(roleSops) ? roleSops : [];
+        var kwList = ROLE_SOP_KEYWORDS[roleId] || [];
+
+        // 1. Cek kecocokan langsung kata kunci SOP domain spesifik
+        var hitKw = '';
+        for (var k = 0; k < kwList.length; k++) {
+          var kw = kwList[k];
+          if (kw.indexOf(' ') !== -1) {
+            if (text.indexOf(kw) !== -1) { hitKw = kw; break; }
+          } else {
+            var rx = new RegExp('(^|[^a-z0-9])' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)', 'i');
+            if (rx.test(text)) { hitKw = kw; break; }
+          }
+        }
+
+        // Cari tahap SOP yang paling cocok untuk label tooltip
+        var bestStage = '', bestScore = 0;
+        var inputTokens = text.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) {
+          return w.length >= 3 && !SOP_STOPWORDS[w];
+        });
+
+        sops.forEach(function (sop) {
+          var blob = [sop.stage_title, sop.summary, sop.checklist, sop.steps].join(' ').toLowerCase();
+          var score = 0;
+          if (hitKw && blob.indexOf(hitKw) !== -1) score += 3;
+          inputTokens.forEach(function (tok) {
+            if (blob.indexOf(tok) !== -1) score += 1;
+          });
+          if (score > bestScore) {
+            bestScore = score;
+            bestStage = String(sop.stage_title || '').replace(/^Tahap\s+\d+\s*[—–\-:]\s*/i, '').trim();
+          }
+        });
+
+        if (hitKw || bestScore >= 2) {
+          return { isSop: true, stageTitle: bestStage || 'SOP ' + (roleId || 'Aktif') };
+        }
+        return { isSop: false, stageTitle: '' };
       }
 
       function byId(id) { return document.getElementById(id); }
@@ -1774,7 +2110,7 @@
             } else {
               finishLoader('Gagal terhubung');
               showLoginView();
-              byId('memberPickList').innerHTML = '<div class="empty-state" style="grid-column:1 / -1;">Gagal memuat data: ' + escapeHtml(err.message) + '<div style="margin-top:12px;"><button type="button" class="btn-primary" id="btnRetry">Coba Lagi</button></div></div>';
+              byId('memberPickList').innerHTML = '<div class="empty-state" style="grid-column:1 / -1;">Gagal terhubung ke Apps Script (' + escapeHtml(err.message) + '). Pastikan dibuka lewat GitHub Pages (https://) & Deploy Apps Script disetel Execute as: Me + Who has access: Anyone.' + '<div style="margin-top:12px;"><button type="button" class="btn-primary" id="btnRetry">Coba Lagi</button></div></div>';
               onId('btnRetry', 'click', function () { fetchAllData(false); });
             }
           });
@@ -1815,19 +2151,101 @@
         return out.length ? out : roles.slice(0, 1);
       }
 
+      function getRoleShortLabel(rid) {
+        var roles = appData.roles || [];
+        for (var i = 0; i < roles.length; i++) {
+          if (roles[i].role_id === rid) {
+            return String(roles[i].role_name || rid)
+              .replace(' (LPK/SO & Individu)', '')
+              .replace(' (Registrasi & Logistik)', '')
+              .replace(' (LPK/SO)', '');
+          }
+        }
+        return rid || 'Tim';
+      }
+
+      function saveAuthSession(sess) {
+        authSession = sess;
+        selectedMember = (sess && sess.name) ? sess.name : '';
+        try {
+          if (sess) {
+            localStorage.setItem(AUTH_KEY, JSON.stringify(sess));
+            localStorage.setItem(MEMBER_KEY, selectedMember);
+          } else {
+            localStorage.removeItem(AUTH_KEY);
+            localStorage.removeItem(MEMBER_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function isPasswordChanged() {
+        var curMem = getMemberObj(selectedMember);
+        if (curMem && curMem.password_changed !== undefined) return !!curMem.password_changed;
+        return !!(authSession && authSession.password_changed);
+      }
+
+      function logoutUser() {
+        stopHomeClock();
+        saveAuthSession(null);
+        loginPickName = '';
+        showLoginView();
+        showToast('Berhasil keluar dari akun.');
+      }
+
+      function openChangePasswordModal() {
+        closeDrawer();
+        openActionModal(
+          '🔒 Ganti Password — ' + escapeHtml(selectedMember),
+          '<div style="background:var(--blue-soft);border:1px solid var(--blue-border);border-radius:11px;padding:10px 13px;font-size:.79rem;color:#1E3A8A;margin-bottom:12px;">' +
+            'Password default akun baru adalah <strong>12345</strong>. Ganti dengan password pribadimu (minimal 4 karakter) agar akun tetap aman.' +
+          '</div>' +
+          '<div class="field-group"><label class="field-label" for="cpCur">Password Saat Ini *</label><input type="password" id="cpCur" class="field-input" placeholder="Ketik password sekarang (default: 12345)" autocomplete="current-password" /></div>' +
+          '<div class="field-group"><label class="field-label" for="cpNew">Password Baru (min. 4 karakter) *</label><input type="password" id="cpNew" class="field-input" placeholder="Password baru..." autocomplete="new-password" /></div>' +
+          '<div class="field-group" style="margin-bottom:0;"><label class="field-label" for="cpConf">Ulangi Password Baru *</label><input type="password" id="cpConf" class="field-input" placeholder="Ketik ulang password baru..." autocomplete="new-password" /></div>',
+          '<button type="button" class="btn-secondary" onclick="window.jpsCloseActionModal()">Batal</button>' +
+          '<button type="button" class="btn-primary" id="btnSaveMemberPwd">Simpan Password Baru</button>'
+        );
+        onId('btnSaveMemberPwd', 'click', function () {
+          var curP = byId('cpCur').value.trim();
+          var newP = byId('cpNew').value.trim();
+          var confP = byId('cpConf').value.trim();
+          if (!curP) { showToast('Masukkan password saat ini.'); byId('cpCur').focus(); return; }
+          if (newP.length < 4) { showToast('Password baru minimal 4 karakter.'); byId('cpNew').focus(); return; }
+          if (newP !== confP) { showToast('Konfirmasi password baru tidak sama.'); byId('cpConf').focus(); return; }
+          var mObj = getMemberObj(selectedMember);
+          closeActionModal();
+          postApi({
+            action: 'changeMemberPassword',
+            member_id: mObj ? mObj.member_id : (authSession ? authSession.member_id : ''),
+            name: selectedMember,
+            current_password: curP,
+            new_password: newP
+          }, 'Memperbarui Password').then(function (res) {
+            var chg = (res && res.member) ? !!res.member.password_changed : (newP !== '12345');
+            if (authSession) { authSession.password_changed = chg; saveAuthSession(authSession); }
+            if (mObj) mObj.password_changed = chg;
+            showToast('Password akun berhasil diperbarui ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+      }
+
       /* ===== ROUTING ===== */
       function syncAfterData(isManual) {
         var s = appData.settings || {};
-        byId('versionLabel').textContent = s.current_version || 'v2.24.0';
+        byId('versionLabel').textContent = s.current_version || 'v2.27.0';
         renderVersionTimeline();
         var curMem = getMemberObj(selectedMember);
         if (!isManual) {
-          if (!selectedMember || !curMem || isBdAccount(curMem)) {
-            selectedMember = '';
-            try { localStorage.removeItem(MEMBER_KEY); } catch (e) {}
+          if (!authSession || !selectedMember || !curMem || isBdAccount(curMem)) {
+            saveAuthSession(null);
             showLoginView();
           } else {
-            openWorkspace(getPrimaryRole(selectedMember), 'sop');
+            if (curMem.password_changed !== undefined) {
+              authSession.password_changed = !!curMem.password_changed;
+              saveAuthSession(authSession);
+            }
+            openWorkspace(getPrimaryRole(selectedMember), 'home');
           }
         } else {
           if (currentView === 'login') renderLoginList();
@@ -1836,9 +2254,14 @@
       }
 
       function showLoginView() {
+        stopHomeClock();
         currentView = 'login'; closeDrawer();
         byId('appShell').classList.remove('active');
         byId('loginView').classList.add('active');
+        var errBox = byId('loginErrBox');
+        if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
+        var pwdInp = byId('loginPwdInput');
+        if (pwdInp) pwdInp.value = '';
         renderLoginList();
       }
 
@@ -1846,28 +2269,45 @@
         var list = byId('memberPickList');
         var members = (appData.team || []).filter(function (m) { return !isBdAccount(m); });
         if (!members.length) {
-          list.innerHTML = '<div class="empty-state" style="grid-column:1 / -1;">Belum ada daftar tim.</div>';
+          list.innerHTML = '<div class="empty-state" style="grid-column:1 / -1;">Belum ada daftar tim terdaftar.</div>';
           return;
         }
+        if (loginPickName && !members.some(function (m) { return m.name === loginPickName; })) {
+          loginPickName = '';
+        }
         list.innerHTML = members.map(function (m) {
-          return '<button type="button" class="member-tile-btn" data-pick="' + escapeHtml(m.name) + '"><span class="member-tile-name">' + escapeHtml(m.name) + '</span></button>';
+          var isSel = loginPickName === m.name;
+          return '<button type="button" class="member-tile-btn ' + (isSel ? 'selected' : '') + '" data-pick="' + escapeHtml(m.name) + '">' +
+            '<span class="member-tile-name">' + escapeHtml(m.name) + '</span>' +
+            '<span class="member-tile-role">' + escapeHtml(getRoleShortLabel(m.primary_role)) + '</span>' +
+          '</button>';
         }).join('');
+        var lbl = byId('loginSelectedLbl');
+        if (lbl) {
+          lbl.innerHTML = loginPickName
+            ? ('Password untuk <strong>' + escapeHtml(loginPickName) + '</strong>')
+            : 'Password Akun (Pilih nama di atas dulu)';
+        }
         list.querySelectorAll('[data-pick]').forEach(function (b) {
           b.addEventListener('click', function () {
-            selectedMember = this.getAttribute('data-pick');
-            try { localStorage.setItem(MEMBER_KEY, selectedMember); } catch (e) {}
-            openWorkspace(getPrimaryRole(selectedMember), 'sop');
-            var td = ''; try { td = localStorage.getItem(TOUR_KEY) || ''; } catch (e) {}
-            if (td !== '1') setTimeout(startTour, 360);
+            loginPickName = this.getAttribute('data-pick');
+            list.querySelectorAll('[data-pick]').forEach(function (x) {
+              x.classList.toggle('selected', x.getAttribute('data-pick') === loginPickName);
+            });
+            if (lbl) lbl.innerHTML = 'Password untuk <strong>' + escapeHtml(loginPickName) + '</strong>';
+            var errB = byId('loginErrBox');
+            if (errB) errB.classList.remove('show');
+            var pInp = byId('loginPwdInput');
+            if (pInp) { pInp.focus(); pInp.select(); }
           });
         });
       }
 
       function openWorkspace(roleId, tab) {
         activeRoleId = roleId;
-        activeTab = tab || 'sop';
-        if (activeTab === 'lpk_mou' && !isSalesRole(roleId)) activeTab = 'sop';
-        if ((activeTab === 'stock' || activeTab === 'registrasi') && !isStockRole(roleId)) activeTab = 'sop';
+        activeTab = tab || 'home';
+        if (activeTab === 'lpk_mou' && !isSalesRole(roleId)) activeTab = 'home';
+        if ((activeTab === 'stock' || activeTab === 'registrasi') && !isStockRole(roleId)) activeTab = 'home';
         searchQuery = ''; scriptCatFilter = 'Semua'; todayFilter = 'all'; allExpanded = false; openReasonKeys = {};
         currentView = 'workspace';
         byId('loginView').classList.remove('active');
@@ -2063,6 +2503,8 @@
             var parsed = JSON.parse(sv);
             dailyDraft = Object.assign(createEmptyDraft(), parsed);
             dailyDraft.opsCounts = Object.assign({ reg_customer: '', prep_card: '', ship_card: '' }, (parsed && parsed.opsCounts) || {});
+            if (!Array.isArray(dailyDraft.priorityTasks)) dailyDraft.priorityTasks = [];
+            if (!Array.isArray(dailyDraft.extraTasks)) dailyDraft.extraTasks = [];
             return;
           }
         } catch (e) {}
@@ -2072,6 +2514,7 @@
           fuArr.forEach(function (it) { fuMap[it.id] = { title: it.title, category: it.category, count: it.count || '' }; });
           var rawExtra = safeJson(ex.extra_tasks_json, []);
           var manualExtra = [];
+          var prioList = [];
           var opsCounts = { reg_customer: '', prep_card: '', ship_card: '' };
           var checkedArr = safeJson(ex.checked_sop_json, []);
           rawExtra.forEach(function (it) {
@@ -2079,6 +2522,16 @@
               opsCounts[it.opsKey] = (it.count !== '' && it.count !== undefined && it.count !== null) ? String(it.count) : '';
               var oKey = 'OPS::' + it.opsKey;
               if (it.done && checkedArr.indexOf(oKey) === -1) checkedArr.push(oKey);
+            } else if (it && it.isPriority) {
+              prioList.push({
+                id: it.id || ('PR-' + Math.random().toString(36).slice(2, 7)),
+                text: String(it.text || ''),
+                qty: (it.qty !== undefined && it.qty !== null) ? String(it.qty) : '',
+                unit: String(it.unit || ''),
+                isSop: !!it.isSop,
+                sopStage: String(it.sopStage || ''),
+                done: !!it.done
+              });
             } else if (it) {
               manualExtra.push(it);
             }
@@ -2086,6 +2539,8 @@
           dailyDraft = {
             checkedSop: checkedArr,
             uncheckedReasons: safeJson(ex.unchecked_reasons_json, {}),
+            priorityTasks: prioList,
+            planSyncedAt: prioList.length ? (ex.submitted_at || '') : '',
             extraTasks: manualExtra,
             opsCounts: opsCounts,
             closingCount: (ex.closing_count !== '' && ex.closing_count !== undefined) ? String(ex.closing_count) : '',
@@ -2280,7 +2735,14 @@
           b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
         });
 
-        if (activeTab === 'sop') renderTabSop(role, roleSops);
+        stopHomeClock();
+        var isHomeTab = activeTab === 'home';
+        if (byId('wsBannerWrap')) byId('wsBannerWrap').style.display = isHomeTab ? 'none' : 'block';
+        if (byId('wsAchievementStrip')) byId('wsAchievementStrip').style.display = isHomeTab ? 'none' : 'grid';
+        if (byId('wsMySalesAchWrap')) byId('wsMySalesAchWrap').style.display = isHomeTab ? 'none' : 'block';
+
+        if (activeTab === 'home') renderTabHome(role, roleSops);
+        else if (activeTab === 'sop') renderTabSop(role, roleSops);
         else if (activeTab === 'today') renderTabToday(role, roleSops);
         else if (activeTab === 'scripts') renderTabScripts(role, roleScripts);
         else if (activeTab === 'lpk_mou') renderTabLpkMou(role);
@@ -2297,10 +2759,20 @@
         getRoleOpsTasks(activeRoleId).forEach(function (op) { sopTotal++; valid[op.key] = true; });
         sops.forEach(function (sop) { splitLines(sop.checklist).forEach(function (_, idx) { sopTotal++; valid[sop.id + '::' + idx] = true; }); });
         var sopDone = (dailyDraft.checkedSop || []).filter(function (k) { return !!valid[k]; }).length;
-        var exTot = (dailyDraft.extraTasks || []).length;
-        var exDone = (dailyDraft.extraTasks || []).filter(function (t) { return !!t.done; }).length;
-        var tot = sopTotal + exTot, dn = sopDone + exDone;
-        return { sopDone: sopDone, sopTotal: sopTotal, extraDone: exDone, extraTotal: exTot, done: dn, total: tot, pct: tot ? Math.round((dn / tot) * 100) : 0 };
+        var prioList = Array.isArray(dailyDraft.priorityTasks) ? dailyDraft.priorityTasks : [];
+        var prioTot = prioList.length;
+        var prioDone = prioList.filter(function (t) { return !!t.done; }).length;
+        var exList = Array.isArray(dailyDraft.extraTasks) ? dailyDraft.extraTasks : [];
+        var exTot = exList.length;
+        var exDone = exList.filter(function (t) { return !!t.done; }).length;
+        var tot = sopTotal + prioTot + exTot, dn = sopDone + prioDone + exDone;
+        return {
+          sopDone: sopDone, sopTotal: sopTotal,
+          prioDone: prioDone, prioTotal: prioTot,
+          extraDone: prioDone + exDone, extraTotal: prioTot + exTot,
+          manualExtraDone: exDone, manualExtraTotal: exTot,
+          done: dn, total: tot, pct: tot ? Math.round((dn / tot) * 100) : 0
+        };
       }
 
       function switchTab(t) {
@@ -5378,6 +5850,274 @@
         '</details>';
       }
 
+      /* ===== TAB 0: RINGKASAN (HOME) — GREETING, LIVE JAM, NOTIFIKASI, INFO, PEKERJAAN & SHORTCUT ===== */
+      function stopHomeClock() {
+        if (homeClockTimer) { clearInterval(homeClockTimer); homeClockTimer = null; }
+      }
+
+      function getIndonesianGreeting(hour) {
+        if (hour >= 4 && hour < 11) return { txt: 'Selamat Pagi', emoji: '☀️' };
+        if (hour >= 11 && hour < 15) return { txt: 'Selamat Siang', emoji: '🌤️' };
+        if (hour >= 15 && hour < 19) return { txt: 'Selamat Sore', emoji: '🌇' };
+        return { txt: 'Selamat Malam', emoji: '🌙' };
+      }
+
+      function updateHomeClockDom() {
+        var now = new Date();
+        var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        var timeEl = byId('homeLiveTime');
+        var dateEl = byId('homeLiveDate');
+        var greetEl = byId('homeGreetPrefix');
+        if (timeEl) timeEl.innerHTML = pad(h) + ':' + pad(m) + ':' + pad(s) + '<span class="home-clock-tz">WIB</span>';
+        var days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        var months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        if (dateEl) dateEl.textContent = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+        if (greetEl) {
+          var g = getIndonesianGreeting(h);
+          greetEl.textContent = g.emoji + ' ' + g.txt;
+        }
+      }
+
+      function renderTabHome(role, sops) {
+        var el = byId('wsContent');
+        var isSales = isSalesRole(activeRoleId);
+        var isStock = isStockRole(activeRoleId);
+        var st = calcProgress(sops);
+        var exRep = findTodayReport();
+        var prioList = Array.isArray(dailyDraft.priorityTasks) ? dailyDraft.priorityTasks : [];
+
+        // 1. Kumpulkan Notifikasi Penting khusus sesuai Role / Jabatan
+        var notifs = [];
+        if (isSales) {
+          var affNew = getMyAffiliateLeads().filter(function (l) { return String(l.status || 'Baru') === 'Baru'; });
+          if (affNew.length > 0) {
+            notifs.push({
+              level: 'urgent', icon: '🔥',
+              title: affNew.length + ' Leads Afiliator Baru Menunggu Follow Up',
+              desc: 'Segera hubungi via WA <= 15 menit & update status di menu Afiliator & Leads.',
+              btnText: 'Buka Leads →', tab: 'affiliates', onClick: function () { affSubTab = 'leads'; switchTab('affiliates'); }
+            });
+          }
+          var myLpkPend = getMyLpkPendingCards();
+          if (myLpkPend.length > 0) {
+            notifs.push({
+              level: 'warn', icon: '🔔',
+              title: myLpkPend.length + ' Kartu LPK Kamu Belum Diregistrasi CS / Intern',
+              desc: 'Pantau progres registrasi & koordinasikan dokumen siswa ke CS / PIC LPK bila perlu.',
+              btnText: 'Cek Status →', tab: 'lpk_mou', onClick: function () { lpkSubTab = 'sales'; lpkSalesStatFilter = 'Terjual'; switchTab('lpk_mou'); }
+            });
+          }
+        }
+        if (isStock) {
+          var ovAll = appData.sim_stock_overview || { pending_reg_cards: [] };
+          var pendReg = ovAll.pending_reg_cards || [];
+          if (pendReg.length > 0) {
+            notifs.push({
+              level: 'urgent', icon: '🔔',
+              title: pendReg.length + ' Kartu LPK Menunggu Registrasi',
+              desc: 'Follow up dokumen siswa & tandai Diregistrasi agar komisi LPK langsung sah.',
+              btnText: 'Proses Registrasi →', tab: 'registrasi'
+            });
+          }
+          var lpPending = (appData.letterpacks || []).filter(function (x) { return x.status === 'Siap Cetak' || x.status === 'Dicetak'; });
+          if (lpPending.length > 0) {
+            notifs.push({
+              level: 'info', icon: '📮',
+              title: lpPending.length + ' Antrean Letter Pack Belum Terkirim',
+              desc: 'Cetak label, input nomor tracking 12 digit, & perbarui status pengiriman.',
+              btnText: 'Buka Letter Pack →', tab: 'letterpack'
+            });
+          }
+          var lowSup = (appData.supply_stock || []).filter(function (x) { return Number(x.qty || 0) <= Number(x.min_stock || 20); });
+          if (lowSup.length > 0) {
+            notifs.push({
+              level: 'warn', icon: '📦',
+              title: lowSup.length + ' Item Stok Perlengkapan Menipis / Habis',
+              desc: lowSup.slice(0, 3).map(function (x) { return x.item_name + ' (' + x.qty + ')'; }).join(' • '),
+              btnText: 'Cek Stok →', tab: 'stock'
+            });
+          }
+        }
+        if (!prioList.length) {
+          notifs.push({
+            level: 'info', icon: '🎯',
+            title: 'Rencana Prioritas Hari Ini Belum Diisi',
+            desc: 'Tulis target pekerjaan & kuantiti yang ingin kamu capai hari ini agar tampil paling atas.',
+            btnText: 'Isi Rencana →', tab: 'today'
+          });
+        } else if (!exRep) {
+          notifs.push({
+            level: 'warn', icon: '📋',
+            title: 'Laporan Akhir Hari Ini Belum Dikirim',
+            desc: 'Progres saat ini ' + st.pct + '% (' + st.done + '/' + st.total + ' tugas). Jangan lupa kirim sebelum pulang.',
+            btnText: 'Lanjutkan →', tab: 'today'
+          });
+        }
+        if (!isPasswordChanged()) {
+          notifs.push({
+            level: 'warn', icon: '🔒',
+            title: 'Masih Menggunakan Password Default (12345)',
+            desc: 'Demi keamanan akunmu, disarankan mengganti password default dengan password pribadi.',
+            btnText: 'Ganti Password', isPwdAction: true
+          });
+        }
+
+        var notifsHtml = notifs.length
+          ? notifs.map(function (n, idx) {
+              return '<div class="home-notif-item ' + n.level + '">' +
+                '<div class="home-notif-body"><div class="home-notif-ico">' + n.icon + '</div><div><strong>' + escapeHtml(n.title) + '</strong><span>' + escapeHtml(n.desc) + '</span></div></div>' +
+                '<button type="button" class="btn-secondary btn-sm" data-hnotif="' + idx + '">' + escapeHtml(n.btnText) + '</button>' +
+              '</div>';
+            }).join('')
+          : '<div class="home-notif-item ok"><div class="home-notif-body"><div class="home-notif-ico">✓</div><div><strong>Tidak Ada Notifikasi Mendesak</strong><span>Semua tugas &amp; antrean untuk posisi ' + escapeHtml(role.role_name) + ' dalam kondisi aman terkendali.</span></div></div></div>';
+
+        // 2. Info Penting (Banner Arahan Admin + Ringkasan Pencapaian Bulanan)
+        var bannerHtml = buildBannerHtml();
+        var ms = getMonthlySalesStats();
+        var mp = getTodayIso().slice(0, 7);
+        var mReps = (appData.reports || []).filter(function (r) { return normDate(r.date_iso).indexOf(mp) === 0; });
+        var rTgt = Number((appData.settings || {}).monthly_renewal_target) || 700;
+        var rTot = mReps.reduce(function (a, r) { return a + (Number(r.renewal_count) || 0); }, 0);
+        var rPct = Math.min(100, Math.round((rTot / rTgt) * 100));
+        var mySalesHtml = byId('wsMySalesAchWrap') ? byId('wsMySalesAchWrap').innerHTML : '';
+
+        var infoPentingHtml =
+          (bannerHtml || '<div class="info-banner urgency-info"><div class="banner-icon">📢</div><div><div class="banner-kicker">INFO PENTING</div><div class="banner-title">Fokus Kerja Tim JPS</div><div class="banner-msg">Pastikan rencana prioritas harian terisi di pagi hari dan laporan harian dikirim sebelum selesai jam kerja.</div></div></div>') +
+          '<div class="achievement-grid" style="margin-bottom:14px;">' +
+            '<div class="ach-card"><div class="ach-top"><div><span class="ach-title">Penjualan Sales Bulan Ini</span><span class="ach-nums">' + (ms.team_total || 0) + ' / ' + (ms.team_target || 700) + ' pcs</span></div><span class="ach-pct ' + ((ms.team_pct || 0) >= 100 ? 'full' : '') + '">' + (ms.team_pct || 0) + '%</span></div><div class="ach-track"><div class="ach-fill ' + ((ms.team_pct || 0) >= 100 ? 'full' : '') + '" style="width:' + (ms.team_pct || 0) + '%;"></div></div><div class="ach-sub-breakdown"><span>Langsung: <strong>' + (ms.team_direct || 0) + '</strong></span><span>• LPK/SO: <strong>' + (ms.team_lpk || 0) + '</strong></span><span>• Afiliator: <strong>' + (ms.team_affiliate || 0) + '</strong></span></div></div>' +
+            '<div class="ach-card"><div class="ach-top"><div><span class="ach-title">Perpanjangan Kontrak Bulan Ini</span><span class="ach-nums">' + rTot + ' / ' + rTgt + ' nama</span></div><span class="ach-pct ' + (rPct >= 100 ? 'full' : '') + '">' + rPct + '%</span></div><div class="ach-track"><div class="ach-fill ' + (rPct >= 100 ? 'full' : '') + '" style="width:' + rPct + '%;"></div></div><div class="ach-sub-breakdown">Berdasarkan konfirmasi lanjut kontrak CS bulan ini</div></div>' +
+          '</div>' +
+          (isSales && mySalesHtml ? ('<div style="margin-top:4px;">' + mySalesHtml + '</div>') : '');
+
+        // 3. Kontainer Singkat Representasi Pekerjaan Hari Ini
+        var todayPreviewHtml = '';
+        if (prioList.length) {
+          todayPreviewHtml = '<div class="home-today-list">' + prioList.slice(0, 5).map(function (pt, pIdx) {
+            return '<div class="home-today-row ' + (pt.done ? 'done' : '') + '">' +
+              '<label class="home-today-left">' +
+                '<input type="checkbox" class="home-prio-cb" data-hpidx="' + pIdx + '" ' + (pt.done ? 'checked' : '') + ' />' +
+                '<span class="ht-txt">' + escapeHtml(pt.text) + '</span>' +
+              '</label>' +
+              '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">' +
+                (pt.isSop ? '<span class="sop-mini-badge" title="Berkaitan dengan SOP: ' + escapeHtml(pt.sopStage || 'SOP Role') + '">SOP</span>' : '') +
+                (pt.qty ? '<span class="qty-mini-badge">' + escapeHtml(pt.qty + (pt.unit ? ' ' + pt.unit : '')) + '</span>' : '') +
+              '</div>' +
+            '</div>';
+          }).join('') +
+          (prioList.length > 5 ? '<div style="font-size:.74rem;color:var(--muted);text-align:center;">+ ' + (prioList.length - 5) + ' prioritas lainnya di Pekerjaan Hari Ini</div>' : '') +
+          '</div>';
+        } else {
+          todayPreviewHtml = '<div style="margin:11px 0;padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px dashed var(--border);font-size:.81rem;color:var(--muted);">Belum ada rencana prioritas manual hari ini. Klik <strong>Isi Prioritas Sekarang</strong> untuk menulis target kerjamu hari ini.</div>';
+        }
+
+        // 4. Shortcut Menu-Menu Penting (Sesuai Role)
+        var shortcuts = [
+          { icon: '✅', title: 'Pekerjaan Hari Ini', desc: 'Isi prioritas, ceklis SOP & kirim laporan', tab: 'today', color: '', badge: st.pct + '%' },
+          { icon: '📘', title: 'Panduan SOP', desc: 'Alur kerja, aturan wajib & KPI posisimu', tab: 'sop', color: 'blue' },
+          { icon: '💬', title: 'Kumpulan Script', desc: 'Template chat siap salin & auto-fill WA', tab: 'scripts', color: 'green' }
+        ];
+        if (isSales) {
+          var lpkP = getMyLpkPendingCards().length;
+          var affP = getMyAffiliateLeads().filter(function (l) { return String(l.status || 'Baru') === 'Baru'; }).length;
+          shortcuts.push({ icon: '🏢', title: 'LPK / SO Saya', desc: 'Daftar MOU, prospek & pantau registrasi', tab: 'lpk_mou', color: 'amber', badge: lpkP > 0 ? ('🔔 ' + lpkP) : '' });
+          shortcuts.push({ icon: '🤝', title: 'Afiliator & Leads', desc: 'Follow up leads referral & review konten', tab: 'affiliates', color: '', badge: affP > 0 ? ('🔔 ' + affP) : '' });
+        }
+        if (isStock) {
+          var regP = ((appData.sim_stock_overview || {}).pending_reg_cards || []).length;
+          shortcuts.push({ icon: '📝', title: 'Registrasi Kartu', desc: 'Antrean kartu terjual LPK & Excel Akunting', tab: 'registrasi', color: '', badge: regP > 0 ? ('🔔 ' + regP) : '' });
+          shortcuts.push({ icon: '📦', title: 'Stok & Perlengkapan', desc: 'SIM ICCID, Packaging, Buku & Amplop', tab: 'stock', color: 'amber' });
+        }
+        shortcuts.push({ icon: '📮', title: 'Letter Pack JP', desc: 'Buat & cetak label alamat standar Japan Post', tab: 'letterpack', color: 'blue' });
+        if (activeRoleId === 'cs' || activeRoleId === 'internship') {
+          shortcuts.push({ icon: '🖨️', title: 'Cetak Kartu QR', desc: '5 Set kartu APN & Brosur Trifold A4', href: 'kartu_qr.html', color: 'green' });
+        }
+        shortcuts.push({ icon: '🕒', title: 'Riwayat Pekerjaan', desc: 'Lihat laporan harian yang sudah dikirim', tab: 'history', color: 'blue' });
+        shortcuts.push({ icon: '⚠️', title: 'Input Problem', desc: 'Laporkan kendala lapangan ke tim BD', tab: 'problem', color: 'amber' });
+        shortcuts.push({ icon: '📖', title: 'Guidebook JPS', desc: 'Profil, target market, struktur & SOP', href: 'guidebook.html', color: 'green' });
+        shortcuts.push({ icon: '🔒', title: 'Ganti Password', desc: 'Ubah password login akunmu sendiri', action: 'changePwd', color: '' });
+
+        var shortcutsHtml = '<div class="home-shortcut-grid">' + shortcuts.map(function (sc, idx) {
+          var badgeHtml = sc.badge ? '<span class="home-sc-badge">' + escapeHtml(sc.badge) + '</span>' : '';
+          var inner = badgeHtml + '<div class="home-sc-ico">' + sc.icon + '</div><div class="home-sc-title">' + escapeHtml(sc.title) + '</div><div class="home-sc-desc">' + escapeHtml(sc.desc) + '</div>';
+          if (sc.href) {
+            return '<a class="home-sc-card ' + (sc.color || '') + '" href="' + escapeHtml(sc.href) + '" target="_blank" rel="noopener">' + inner + '</a>';
+          }
+          return '<button type="button" class="home-sc-card ' + (sc.color || '') + '" data-hsc="' + idx + '">' + inner + '</button>';
+        }).join('') + '</div>';
+
+        el.innerHTML =
+          '<section class="home-hero">' +
+            '<div style="position:relative;z-index:1;">' +
+              '<div class="home-greet-kicker"><span id="homeGreetPrefix">👋 Halo</span> • ' + escapeHtml(role.role_name) + '</div>' +
+              '<h1 class="home-greet-title">Selamat datang, ' + escapeHtml(selectedMember) + '!</h1>' +
+              '<p class="home-greet-sub">' + escapeHtml(role.target_focus || 'Semangat berkarya hari ini — cek prioritas & notifikasi terbarumu di bawah.') + '</p>' +
+            '</div>' +
+            '<div class="home-clock-box">' +
+              '<div class="home-clock-time" id="homeLiveTime">--:--:--<span class="home-clock-tz">WIB</span></div>' +
+              '<div class="home-clock-date" id="homeLiveDate">Memuat tanggal...</div>' +
+            '</div>' +
+          '</section>' +
+
+          '<div class="home-sec-title">🔔 Notifikasi Penting Untukmu (' + notifs.length + ')</div>' +
+          '<div class="home-notif-list">' + notifsHtml + '</div>' +
+
+          '<div class="home-sec-title">📢 Info Penting &amp; Pencapaian</div>' +
+          infoPentingHtml +
+
+          '<div class="home-sec-title">📋 Ringkasan Pekerjaan Hari Ini</div>' +
+          '<div class="home-today-card">' +
+            '<div class="home-today-top">' +
+              '<div><strong style="font-size:.94rem;">Progres Harian: ' + st.done + ' / ' + st.total + ' Tugas (' + st.pct + '%)</strong><div style="font-size:.76rem;color:var(--muted);">Prioritas selesai: ' + st.prioDone + '/' + st.prioTotal + ' • SOP rutin: ' + st.sopDone + '/' + st.sopTotal + '</div></div>' +
+              (exRep ? '<span class="pill green">✓ Sudah dikirim (' + escapeHtml(exRep.submitted_at) + ')</span>' : '<span class="pill amber">Belum dikirim</span>') +
+            '</div>' +
+            '<div class="td-prog-row"><div class="td-prog-track"><div class="td-prog-fill ' + (st.pct >= 100 ? 'full' : '') + '" style="width:' + st.pct + '%;"></div></div><span class="td-prog-pct ' + (st.pct >= 100 ? 'full' : '') + '">' + st.pct + '%</span></div>' +
+            todayPreviewHtml +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button type="button" class="btn-primary btn-sm" id="btnHomeGoToday">' + (prioList.length ? 'Buka Pekerjaan Hari Ini →' : '+ Isi Prioritas Hari Ini →') + '</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="home-sec-title">⚡ Shortcut Menu Penting</div>' +
+          shortcutsHtml;
+
+        updateHomeClockDom();
+        homeClockTimer = setInterval(updateHomeClockDom, 1000);
+
+        el.querySelectorAll('[data-hnotif]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var n = notifs[Number(this.getAttribute('data-hnotif'))];
+            if (!n) return;
+            if (n.isPwdAction) openChangePasswordModal();
+            else if (typeof n.onClick === 'function') n.onClick();
+            else if (n.tab) switchTab(n.tab);
+          });
+        });
+
+        el.querySelectorAll('.home-prio-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var idx = Number(this.getAttribute('data-hpidx'));
+            if (dailyDraft.priorityTasks && dailyDraft.priorityTasks[idx]) {
+              dailyDraft.priorityTasks[idx].done = this.checked;
+              saveDraft();
+              var nSt = calcProgress(sops);
+              if (byId('badgeToday')) byId('badgeToday').textContent = nSt.pct + '%';
+              renderTabHome(role, sops);
+            }
+          });
+        });
+
+        onId('btnHomeGoToday', 'click', function () { switchTab('today'); });
+        el.querySelectorAll('[data-hsc]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var sc = shortcuts[Number(this.getAttribute('data-hsc'))];
+            if (!sc) return;
+            if (sc.action === 'changePwd') openChangePasswordModal();
+            else if (sc.tab) switchTab(sc.tab);
+          });
+        });
+      }
+
       /* ===== TAB 1: PANDUAN SOP (INLINE) ===== */
       function renderTabSop(role, sops) {
         var q = searchQuery.trim().toLowerCase();
@@ -5424,6 +6164,14 @@
         var isCs = activeRoleId === 'cs';
         var opsTasks = getRoleOpsTasks(activeRoleId);
         if (!dailyDraft.opsCounts) dailyDraft.opsCounts = { reg_customer: '', prep_card: '', ship_card: '' };
+        if (!Array.isArray(dailyDraft.priorityTasks)) dailyDraft.priorityTasks = [];
+
+        // Re-evaluasi kecocokan kata kunci SOP untuk seluruh item prioritas
+        dailyDraft.priorityTasks.forEach(function (pt) {
+          var mt = detectSopMatch(pt.text, sops, activeRoleId);
+          pt.isSop = mt.isSop;
+          pt.sopStage = mt.stageTitle;
+        });
 
         var dTgt = Number((appData.settings || {}).daily_closing_target) || 10;
         var st = calcProgress(sops);
@@ -5573,6 +6321,47 @@
             '<div class="td-prog-row">' +
               '<div class="td-prog-track"><div class="td-prog-fill ' + (st.pct >= 100 ? 'full' : '') + '" id="tdProgFill" style="width:' + st.pct + '%;"></div></div>' +
               '<span class="td-prog-pct ' + (st.pct >= 100 ? 'full' : '') + '" id="tdProgPct">' + st.pct + '%</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="prio-panel" id="prioPlanPanel">' +
+            '<div class="panel-box-head with-body">' +
+              '<div>' +
+                '<h3>🎯 Rencana &amp; Prioritas Pekerjaan Hari Ini</h3>' +
+                '<p>Isi manual apa saja yang ingin kamu kerjakan hari ini (+ kuantiti jika ada), lalu klik <strong>Submit Prioritas</strong> agar muncul paling atas &amp; langsung tersimpan live. Tugas yang berkaitan dengan SOP otomatis diberi label <span class="sop-mini-badge">SOP</span>.</p>' +
+              '</div>' +
+              '<span class="pill ' + (dailyDraft.priorityTasks.length ? 'red' : 'gray') + '">' + st.prioDone + '/' + st.prioTotal + ' Prioritas</span>' +
+            '</div>' +
+            '<div class="prio-form-grid">' +
+              '<input type="text" id="prioTaskInput" class="field-input pf-main" placeholder="Contoh: Blast WA ke PIC LPK / Registrasi kartu siswa / Packing Letter Pack..." />' +
+              '<input type="number" min="0" inputmode="numeric" id="prioQtyInput" class="field-input" placeholder="Qty (opsional)" />' +
+              '<input type="text" id="prioUnitInput" class="field-input" placeholder="Satuan (pcs/LPK)" />' +
+              '<button type="button" class="btn-secondary pf-btn" id="btnAddPrioItem">+ Tambah</button>' +
+            '</div>' +
+            '<div class="prio-live-hint" id="prioLiveHint">Ketik rencana pekerjaanmu di atas — kata kunci SOP akan terdeteksi otomatis.</div>' +
+            (dailyDraft.priorityTasks.length ? (
+              '<div class="prio-list-wrap">' +
+                dailyDraft.priorityTasks.map(function (pt, idx) {
+                  return '<div class="prio-row ' + (pt.done ? 'checked' : '') + '">' +
+                    '<label class="prio-left">' +
+                      '<input type="checkbox" class="prio-cb" data-pidx="' + idx + '" ' + (pt.done ? 'checked' : '') + ' />' +
+                      '<div style="min-width:0;flex:1;">' +
+                        '<div class="prio-txt">' + escapeHtml(pt.text) + '</div>' +
+                        '<div class="prio-meta-row">' +
+                          (pt.isSop ? '<span class="sop-mini-badge" title="Berkaitan dengan SOP: ' + escapeHtml(pt.sopStage || 'SOP Role') + '">SOP</span>' : '') +
+                          (pt.qty ? '<span class="qty-mini-badge">Target: ' + escapeHtml(pt.qty + (pt.unit ? ' ' + pt.unit : '')) + '</span>' : '') +
+                          (pt.isSop && pt.sopStage ? '<span style="font-size:.69rem;color:var(--muted);">' + escapeHtml(pt.sopStage) + '</span>' : '') +
+                        '</div>' +
+                      '</div>' +
+                    '</label>' +
+                    '<button type="button" class="del-btn-x" data-del-prio="' + idx + '" title="Hapus prioritas">✕</button>' +
+                  '</div>';
+                }).join('') +
+              '</div>'
+            ) : '<div style="padding:11px 13px;border-radius:11px;background:#FFFFFF;border:1px dashed var(--red-border);font-size:.8rem;color:var(--muted);">Belum ada prioritas hari ini. Ketik pekerjaan pertamamu di atas lalu klik <strong>+ Tambah</strong> atau langsung <strong>✓ Submit Prioritas ke Database</strong>.</div>') +
+            '<div class="prio-actions-bar">' +
+              '<span style="font-size:.75rem;color:var(--muted);">' + (dailyDraft.planSyncedAt ? ('✓ Tersinkron ke Spreadsheet: <strong>' + escapeHtml(dailyDraft.planSyncedAt) + '</strong>') : 'Klik Submit Prioritas agar rencana kerjamu langsung tercatat live di Spreadsheet.') + '</span>' +
+              '<button type="button" class="btn-primary btn-sm" id="btnSubmitPriorityPlan">✓ Submit Prioritas Hari Ini</button>' +
             '</div>' +
           '</div>' +
 
@@ -5753,6 +6542,151 @@
           });
         });
 
+        // Binding Rencana & Prioritas Pekerjaan Hari Ini + Auto-Deteksi Label SOP + Live Sync (Opsi C)
+        var pTaskInp = byId('prioTaskInput'), pQtyInp = byId('prioQtyInput'), pUnitInp = byId('prioUnitInput'), pHint = byId('prioLiveHint');
+        if (pTaskInp && pHint) {
+          pTaskInp.addEventListener('input', function () {
+            var v = this.value.trim();
+            if (!v) {
+              pHint.innerHTML = 'Ketik rencana pekerjaanmu di atas — kata kunci SOP akan terdeteksi otomatis.';
+              return;
+            }
+            var mt = detectSopMatch(v, sops, activeRoleId);
+            if (mt.isSop) {
+              pHint.innerHTML = '<span class="sop-mini-badge">SOP</span> <span style="color:#991B1B;font-weight:700;">Terdeteksi berkaitan dengan SOP' + (mt.stageTitle ? (' (' + escapeHtml(mt.stageTitle) + ')') : '') + '</span>';
+            } else {
+              pHint.innerHTML = 'Pekerjaan non-SOP / prioritas khusus (tetap masuk daftar prioritas paling atas).';
+            }
+          });
+        }
+
+        var pushPriorityFromInputs = function () {
+          if (!pTaskInp) return false;
+          var txtVal = pTaskInp.value.trim();
+          if (!txtVal) return false;
+          var qtyVal = pQtyInp ? String(pQtyInp.value || '').trim() : '';
+          var unitVal = pUnitInp ? String(pUnitInp.value || '').trim() : '';
+          var mt = detectSopMatch(txtVal, sops, activeRoleId);
+          dailyDraft.priorityTasks.push({
+            id: 'PR-' + Date.now().toString().slice(-5) + Math.floor(Math.random() * 90),
+            text: txtVal,
+            qty: qtyVal,
+            unit: unitVal,
+            isSop: mt.isSop,
+            sopStage: mt.stageTitle,
+            done: false
+          });
+          pTaskInp.value = '';
+          if (pQtyInp) pQtyInp.value = '';
+          if (pUnitInp) pUnitInp.value = '';
+          saveDraft();
+          return true;
+        };
+
+        onId('btnAddPrioItem', 'click', function () {
+          if (!pushPriorityFromInputs()) {
+            showToast('Ketik dulu nama pekerjaan yang ingin dikerjakan hari ini.');
+            if (pTaskInp) pTaskInp.focus();
+            return;
+          }
+          renderTabToday(role, sops);
+          syncProgressUi();
+          if (byId('prioTaskInput')) byId('prioTaskInput').focus();
+        });
+        [pTaskInp, pQtyInp, pUnitInp].forEach(function (inpEl) {
+          if (!inpEl) return;
+          inpEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (pushPriorityFromInputs()) {
+                renderTabToday(role, sops);
+                syncProgressUi();
+                if (byId('prioTaskInput')) byId('prioTaskInput').focus();
+              }
+            }
+          });
+        });
+
+        el.querySelectorAll('.prio-cb').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var idx = Number(this.getAttribute('data-pidx'));
+            if (dailyDraft.priorityTasks[idx]) {
+              dailyDraft.priorityTasks[idx].done = this.checked;
+              saveDraft();
+              syncProgressUi();
+              renderTabToday(role, sops);
+            }
+          });
+        });
+        el.querySelectorAll('[data-del-prio]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            dailyDraft.priorityTasks.splice(Number(this.getAttribute('data-del-prio')), 1);
+            saveDraft();
+            syncProgressUi();
+            renderTabToday(role, sops);
+          });
+        });
+
+        var buildCombinedExtraPayload = function () {
+          var opsPayloadItems = opsTasks.map(function (op) {
+            var valStr = dailyDraft.opsCounts[op.opsKey] !== undefined ? String(dailyDraft.opsCounts[op.opsKey]).trim() : '';
+            var cnt = valStr === '' ? 0 : (parseInt(valStr, 10) || 0);
+            var isDone = dailyDraft.checkedSop.indexOf(op.key) !== -1;
+            return {
+              opsKey: op.opsKey,
+              label: op.prefix,
+              unit: op.unit,
+              count: cnt,
+              text: op.prefix + ' ' + cnt + ' ' + op.unit,
+              done: isDone
+            };
+          });
+          var prioPayloadItems = (dailyDraft.priorityTasks || []).map(function (pt) {
+            return {
+              id: pt.id,
+              isPriority: true,
+              text: pt.text,
+              qty: pt.qty || '',
+              unit: pt.unit || '',
+              isSop: !!pt.isSop,
+              sopStage: pt.sopStage || '',
+              done: !!pt.done
+            };
+          });
+          return prioPayloadItems.concat(opsPayloadItems).concat(dailyDraft.extraTasks || []);
+        };
+
+        onId('btnSubmitPriorityPlan', 'click', function () {
+          pushPriorityFromInputs();
+          if (!dailyDraft.priorityTasks.length) {
+            showToast('Tambahkan minimal 1 rencana pekerjaan hari ini dulu ya.');
+            if (byId('prioTaskInput')) byId('prioTaskInput').focus();
+            return;
+          }
+          var ltNow = calcProgress(sops);
+          postApi({
+            action: 'saveDailyPlan',
+            data: {
+              date_iso: getTodayIso(),
+              member_name: selectedMember,
+              role_id: role.role_id,
+              role_name: role.role_name,
+              sop_done: ltNow.sopDone,
+              sop_total: ltNow.sopTotal,
+              extra_done: ltNow.extraDone,
+              extra_total: ltNow.extraTotal,
+              checked_sop: dailyDraft.checkedSop,
+              extra_tasks: buildCombinedExtraPayload()
+            }
+          }, 'Menyimpan Prioritas Hari Ini').then(function () {
+            var nowT = new Date();
+            dailyDraft.planSyncedAt = String(nowT.getHours()).padStart(2, '0') + ':' + String(nowT.getMinutes()).padStart(2, '0') + ' WIB';
+            saveDraft();
+            showToast('Prioritas pekerjaan hari ini tersimpan live di Spreadsheet ✓');
+            renderWorkspace();
+          }).catch(function () {});
+        });
+
         var exInp = byId('extraTaskInput');
         var addEx = function () { var v = exInp.value.trim(); if (!v) return; dailyDraft.extraTasks.push({ text: v, done: true }); saveDraft(); renderWorkspace(); };
         onId('btnAddExtra', 'click', addEx);
@@ -5826,21 +6760,7 @@
             return { id: id, title: dailyDraft.fuScripts[id].title, category: dailyDraft.fuScripts[id].category, count: dailyDraft.fuScripts[id].count ? Number(dailyDraft.fuScripts[id].count) : '' };
           });
 
-          // Gabungkan 3 angka operasional CS/Intern ke extra_tasks_json agar langsung tersimpan & terbaca di Riwayat + Admin BD tanpa ubah Code.gs
-          var opsPayloadItems = opsTasks.map(function (op) {
-            var valStr = dailyDraft.opsCounts[op.opsKey] !== undefined ? String(dailyDraft.opsCounts[op.opsKey]).trim() : '';
-            var cnt = valStr === '' ? 0 : (parseInt(valStr, 10) || 0);
-            var isDone = dailyDraft.checkedSop.indexOf(op.key) !== -1;
-            return {
-              opsKey: op.opsKey,
-              label: op.prefix,
-              unit: op.unit,
-              count: cnt,
-              text: op.prefix + ' ' + cnt + ' ' + op.unit,
-              done: isDone
-            };
-          });
-          var combinedExtraTasks = opsPayloadItems.concat(dailyDraft.extraTasks || []);
+          var combinedExtraTasks = buildCombinedExtraPayload();
 
           postApi({
             action: 'submitDailyReport',
@@ -6003,11 +6923,7 @@
         var el = byId('wsContent');
         el.innerHTML =
           '<div class="ws-page-head"><div><h2>Kumpulan Script — ' + escapeHtml(role.role_name) + '</h2><p>Setiap template (termasuk yang berisi beberapa versi) punya tombol <strong>Salin Script</strong> masing-masing — 1 klik siap paste.</p></div></div>' +
-          buildPlaybookQuickRefHtml(role.role_id) +
           salesWaBarHtml +
-          (activeRoleId === 'internship' ? (
-            '<div class="shared-banner"><span><strong>✓ Akses Bersama Aktif:</strong> Seluruh <strong>Script CS &amp; Template Jepang (Nguyen)</strong> tampil di sini untuk membantu balas chat customer.</span><a href="kartu_qr.html" target="_blank" rel="noopener" class="btn-secondary" style="padding:6px 11px;font-size:0.75rem;">🖨️ Cetak Kartu QR (4 Set)</a></div>'
-          ) : '') +
           '<div class="search-row"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" id="wsSearchInput" class="search-input" value="' + escapeHtml(searchQuery) + '" placeholder="Cari script (DM, Instagram, TikTok, APN, Konbini, Mandiri, berhenti, Nguyen)..." /></div><button class="text-link-btn" id="btnToggleAcc" type="button">' + (allExpanded ? 'Tutup Semua' : 'Buka Semua') + '</button></div>' +
           (cats.length > 2 ? '<div class="cat-strip">' + cats.map(function (c) { return '<button type="button" class="cat-chip ' + (scriptCatFilter === c ? 'active' : '') + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'; }).join('') + '</div>' : '') +
           '<div class="card-list">' + (filtered.length ? html : '<div class="empty-state">Script tidak ditemukan. Klik <strong>Refresh</strong> di kanan atas.</div>') + '</div>';
@@ -6124,14 +7040,16 @@
         for (var i = 0; i < arr.length; i++) if (String(arr[i].report_id) === String(id)) { r = arr[i]; break; }
         if (!r) return;
         var pres = safeJson(r.presentations_json, []), fus = safeJson(r.fu_scripts_json, []), exRaw = safeJson(r.extra_tasks_json, []);
+        var prioEx = exRaw.filter(function (t) { return t && t.isPriority; });
         var opsEx = exRaw.filter(function (t) { return t && t.opsKey; });
-        var ex = exRaw.filter(function (t) { return t && !t.opsKey; });
+        var ex = exRaw.filter(function (t) { return t && !t.opsKey && !t.isPriority; });
         var uMap = safeJson(r.unchecked_reasons_json, {}), uList = Object.keys(uMap).map(function (k) { return uMap[k]; });
         byId('rdModalTitle').textContent = 'Laporan ' + r.member_name + ' (' + normDate(r.date_iso) + ')';
         byId('rdModalBody').innerHTML =
           '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px;"><span class="pill red">' + escapeHtml(r.role_name) + '</span><span class="pill green">Tugas ' + r.completion_pct + '%</span>' +
           ((r.closing_count !== '' && r.closing_count !== undefined) ? '<span class="pill amber">Closing: ' + r.closing_count + '/' + r.daily_target + ' pcs</span>' : '') +
           ((r.renewal_count !== '' && r.renewal_count !== undefined) ? '<span class="pill green">Perpanjang: ' + r.renewal_count + ' nama</span>' : '') + '</div>' +
+          (prioEx.length ? '<div style="background:var(--red-soft);border:1px solid var(--red-border);border-radius:11px;padding:10px 13px;margin-bottom:12px;"><strong style="font-size:0.8rem;color:var(--red-dark);">🎯 Prioritas Pekerjaan Hari Ini (' + prioEx.filter(function (t) { return t.done; }).length + '/' + prioEx.length + '):</strong><ul style="padding-left:18px;font-size:0.82rem;margin-top:4px;">' + prioEx.map(function (t) { return '<li>' + (t.done ? '✓ ' : '☐ ') + '<strong>' + escapeHtml(t.text) + '</strong>' + (t.qty ? ' <span class="qty-mini-badge">' + escapeHtml(t.qty + (t.unit ? ' ' + t.unit : '')) + '</span>' : '') + (t.isSop ? ' <span class="sop-mini-badge">SOP</span>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
           (opsEx.length ? '<div style="background:var(--blue-soft);border:1px solid var(--blue-border);border-radius:11px;padding:10px 13px;margin-bottom:12px;"><strong style="font-size:0.8rem;color:var(--blue);">Rekap Operasional Harian (CS / Intern):</strong><ul style="padding-left:18px;font-size:0.82rem;margin-top:4px;">' + opsEx.map(function (t) { return '<li>' + (t.done ? '✓ ' : '☐ ') + '<strong>' + escapeHtml(t.text) + '</strong></li>'; }).join('') + '</ul></div>' : '') +
           (pres.length ? '<div style="margin-bottom:12px;"><strong style="font-size:0.82rem;">Presentasi LPK/SO (' + pres.length + '):</strong><ul style="padding-left:18px;font-size:0.82rem;margin-top:4px;">' + pres.map(function (p) { return '<li><strong>' + escapeHtml(p.lpk) + '</strong> (' + escapeHtml(p.mode) + ')</li>'; }).join('') + '</ul></div>' : '') +
           (r.renewal_names ? '<div style="margin-bottom:12px;"><strong style="font-size:0.82rem;">Nama Perpanjang Kontrak:</strong><p style="font-size:0.82rem;color:var(--muted);">' + escapeHtml(r.renewal_names) + '</p></div>' : '') +
@@ -6492,8 +7410,57 @@
       function closeModal(id) { if (byId(id)) byId(id).classList.remove('open'); }
 
       /* ===== EVENTS ===== */
-      onId('btnSwitchUserTop', 'click', showLoginView);
-      onId('btnSwitchUserSb', 'click', showLoginView);
+      onId('btnSwitchUserTop', 'click', openChangePasswordModal);
+      onId('btnChangePwdSb', 'click', openChangePasswordModal);
+      onId('btnSwitchUserSb', 'click', function () {
+        if (confirm('Keluar dari akun ' + selectedMember + '?')) logoutUser();
+      });
+      onId('btnToggleLoginPwd', 'click', function () {
+        var inp = byId('loginPwdInput');
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        this.textContent = inp.type === 'password' ? '👁️' : '🙈';
+      });
+      onId('loginPwdForm', 'submit', function (e) {
+        e.preventDefault();
+        var errBox = byId('loginErrBox');
+        if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
+        if (!loginPickName) {
+          if (errBox) { errBox.textContent = 'Pilih nama akunmu dulu di atas.'; errBox.classList.add('show'); }
+          return;
+        }
+        var pwdVal = (byId('loginPwdInput') ? byId('loginPwdInput').value : '').trim();
+        if (!pwdVal) {
+          if (errBox) { errBox.textContent = 'Masukkan password akunmu (default: 12345).'; errBox.classList.add('show'); }
+          if (byId('loginPwdInput')) byId('loginPwdInput').focus();
+          return;
+        }
+        var mObj = getMemberObj(loginPickName);
+        postApi({
+          action: 'loginTeamMember',
+          member_id: mObj ? mObj.member_id : '',
+          name: loginPickName,
+          password: pwdVal
+        }, 'Memverifikasi Login').then(function (res) {
+          var mem = (res && res.member) || { member_id: mObj ? mObj.member_id : '', name: loginPickName, password_changed: pwdVal !== '12345' };
+          saveAuthSession({
+            member_id: mem.member_id || '',
+            name: mem.name || loginPickName,
+            password_changed: !!mem.password_changed,
+            logged_at: Date.now()
+          });
+          if (mObj) mObj.password_changed = !!mem.password_changed;
+          openWorkspace(getPrimaryRole(selectedMember), 'home');
+          showToast('Selamat datang, ' + selectedMember + '! 👋');
+          var td = ''; try { td = localStorage.getItem(TOUR_KEY) || ''; } catch (e2) {}
+          if (td !== '1') setTimeout(startTour, 420);
+        }).catch(function (err) {
+          if (errBox) {
+            errBox.textContent = (err && err.message) ? err.message : 'Login gagal. Periksa passwordmu.';
+            errBox.classList.add('show');
+          }
+        });
+      });
       onId('btnHamburger', 'click', openDrawer);
       onId('btnCloseDrawer', 'click', closeDrawer);
       onId('sbBackdrop', 'click', closeDrawer);
