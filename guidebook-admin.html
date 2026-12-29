@@ -1515,7 +1515,7 @@
       var sectionsMap = {};
       var rolesList = [];
       var quizQuestions = JSON.parse(JSON.stringify(DEFAULT_QUIZ_QUESTIONS));
-      var quizConfig = { passing_score: 75, show_review: true, shuffle_options: false, quiz_title: 'Uji Pemahaman Guidebook JP Smart SIM' };
+      var quizConfig = { passing_score: 75, materi_seconds: 15, penalaran_seconds: 30, show_review: true, shuffle_options: false, quiz_title: 'Uji Pemahaman Guidebook JP Smart SIM' };
       var quizScores = [];
       var quizBankFilter = 'Semua';
       var scoreSearch = '';
@@ -1654,7 +1654,7 @@
           quizQuestions = JSON.parse(JSON.stringify(json.quiz_questions));
         }
         if (json.quiz_config && typeof json.quiz_config === 'object') {
-          quizConfig = Object.assign({ passing_score: 75, show_review: true, shuffle_options: false, quiz_title: 'Uji Pemahaman Guidebook JP Smart SIM' }, json.quiz_config);
+          quizConfig = Object.assign({ passing_score: 75, materi_seconds: 15, penalaran_seconds: 30, show_review: true, shuffle_options: false, quiz_title: 'Uji Pemahaman Guidebook JP Smart SIM' }, json.quiz_config);
         }
         if (Array.isArray(json.quiz_scores)) {
           quizScores = json.quiz_scores;
@@ -3052,16 +3052,20 @@
 
           '<div class="qz-kpi-grid">' +
             '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Total Soal Aktif</div><div class="qz-kpi-val">' + (matCnt + penCnt) + ' <span style="font-size:.76rem;color:var(--muted);">/ ' + quizQuestions.length + ' soal</span></div></div>' +
-            '<div class="qz-kpi-card red"><div class="qz-kpi-lbl">Pemahaman Materi</div><div class="qz-kpi-val" style="color:var(--red);">' + matCnt + ' <span style="font-size:.76rem;color:var(--muted);">soal aktif</span></div></div>' +
-            '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Penalaran &amp; Problem Solving</div><div class="qz-kpi-val">' + penCnt + ' <span style="font-size:.76rem;color:var(--muted);">soal aktif</span></div></div>' +
+            '<div class="qz-kpi-card red"><div class="qz-kpi-lbl">Pemahaman Materi</div><div class="qz-kpi-val" style="color:var(--red);">' + matCnt + ' <span style="font-size:.76rem;color:var(--muted);">soal aktif</span></div><div class="qz-kpi-sub">Batas: <strong>' + (Number(quizConfig.materi_seconds) || 15) + ' detik/soal</strong></div></div>' +
+            '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Penalaran &amp; Problem Solving</div><div class="qz-kpi-val">' + penCnt + ' <span style="font-size:.76rem;color:var(--muted);">soal aktif</span></div><div class="qz-kpi-sub">Batas: <strong>' + (Number(quizConfig.penalaran_seconds) || 30) + ' detik/soal</strong></div></div>' +
             '<div class="qz-kpi-card green"><div class="qz-kpi-lbl">Ambang Lulus (KKM)</div><div class="qz-kpi-val" style="color:var(--green-dark);">' + (quizConfig.passing_score || 75) + '%</div></div>' +
           '</div>' +
 
           '<div class="panel">' +
-            '<div class="panel-head"><div><h3>Pengaturan Kuis Uji Pemahaman</h3><p>Berlaku langsung untuk popup "Uji Pemahamanmu Disini" di Step 7 Guidebook.</p></div></div>' +
+            '<div class="panel-head"><div><h3>Pengaturan Kuis Uji Pemahaman</h3><p>Berlaku langsung untuk popup "Uji Pemahamanmu Disini" di Step 7 Guidebook (otomatis pindah soal saat waktu habis).</p></div></div>' +
             '<div class="f-grid">' +
               '<div><label class="f-label">Judul Kuis</label><input class="f-input" id="edQzTitle" value="' + escapeHtml(quizConfig.quiz_title || '') + '" /></div>' +
               '<div><label class="f-label">Ambang Skor Lulus / KKM (0–100)</label><input type="number" min="0" max="100" class="f-input" id="edQzPass" value="' + (quizConfig.passing_score || 75) + '" /></div>' +
+            '</div>' +
+            '<div class="f-grid">' +
+              '<div><label class="f-label">⏱️ Durasi Soal Pemahaman Materi (detik / soal)</label><input type="number" min="5" max="300" class="f-input" id="edQzMatSec" value="' + (Number(quizConfig.materi_seconds) || 15) + '" /><div class="f-hint">Rentang 5–300 detik. Otomatis pindah soal jika waktu habis.</div></div>' +
+              '<div><label class="f-label">⏱️ Durasi Soal Penalaran &amp; Problem Solving (detik / soal)</label><input type="number" min="5" max="300" class="f-input" id="edQzPenSec" value="' + (Number(quizConfig.penalaran_seconds) || 30) + '" /><div class="f-hint">Rentang 5–300 detik. Bisa dibuat lebih panjang untuk soal studi kasus.</div></div>' +
             '</div>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
               '<label class="chk-row"><input type="checkbox" id="edQzShowRev" ' + (quizConfig.show_review !== false ? 'checked' : '') + ' /><span>Tampilkan pembahasan kunci jawaban di akhir kuis</span></label>' +
@@ -3127,6 +3131,8 @@
 
         onId('edQzTitle', 'input', function () { quizConfig.quiz_title = this.value; setDirty(true); });
         onId('edQzPass', 'input', function () { quizConfig.passing_score = Math.max(0, Math.min(100, Number(this.value) || 75)); setDirty(true); });
+        onId('edQzMatSec', 'input', function () { quizConfig.materi_seconds = Math.max(5, Math.min(300, Math.round(Number(this.value) || 15))); setDirty(true); });
+        onId('edQzPenSec', 'input', function () { quizConfig.penalaran_seconds = Math.max(5, Math.min(300, Math.round(Number(this.value) || 30))); setDirty(true); });
         onId('edQzShowRev', 'change', function () { quizConfig.show_review = this.checked; setDirty(true); });
         onId('edQzShuffle', 'change', function () { quizConfig.shuffle_options = this.checked; setDirty(true); });
 
