@@ -113,6 +113,21 @@
 
     /* ===== MAIN AREA & CARDS ===== */
     .main-area { flex: 1; min-width: 0; padding: 22px 24px 76px; }
+    .gb-embed-stage {
+      flex: 1; min-width: 0; display: none; flex-direction: column;
+      height: calc(100vh - var(--topbar-h)); height: calc(100dvh - var(--topbar-h));
+      background: var(--bg); position: relative;
+    }
+    .gb-embed-stage.active { display: flex; }
+    .gb-embed-frame {
+      width: 100%; flex: 1; height: 100%; border: none; display: block; background: var(--bg);
+    }
+    .gb-stale-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 10px 16px; background: var(--amber-soft); border-bottom: 1.5px solid var(--amber-border);
+      color: #78350F; font-size: .79rem; font-weight: 600;
+    }
+    .gb-stale-banner.show { display: flex; }
     .page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
     .page-head h2 { font-size: 1.24rem; font-weight: 800; letter-spacing: -.02em; }
     .page-head p { font-size: .82rem; color: var(--muted); }
@@ -493,6 +508,10 @@
               <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Kelola Script</span></span>
               <span class="sb-badge neutral" id="navScriptCount">0</span>
             </button>
+            <button type="button" class="sb-item" data-sec="guidebook">
+              <span class="sb-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg><span>Guidebook &amp; Kuis</span></span>
+              <span class="sb-badge neutral">10</span>
+            </button>
           </nav>
 
           <div class="sb-section-label">Sistem &amp; Cetak</div>
@@ -513,6 +532,13 @@
       </aside>
 
       <main class="main-area" id="mainArea"></main>
+      <section class="gb-embed-stage" id="gbEmbedStage" aria-label="Editor Guidebook & Kuis">
+        <div class="gb-stale-banner" id="gbStaleBanner" role="alert">
+          <span>⚠️ <strong>File <code>guidebook-admin.html</code> di server masih versi lama / ter-cache</strong> (belum ada fitur Bagan Organisasi terbaru &amp; menu Bank Soal Kuis). Upload <code>guidebook-admin-v11.html</code> dan rename menjadi <code>guidebook-admin.html</code> di folder yang sama.</span>
+          <button type="button" class="btn-secondary btn-sm" id="btnForceReloadGb">↻ Muat Ulang Frame</button>
+        </div>
+        <iframe id="gbAdminFrame" class="gb-embed-frame" title="Admin Guidebook & Kuis JP Smart"></iframe>
+      </section>
     </div>
   </div>
 
@@ -541,6 +567,10 @@
       var ORDER_FORM_URL = 'https://marketingexata.github.io/jpsmartops/order.html';
       var CS_PHONE = '+62 813-8529-4467';
       var PIN_KEY = 'jps_admin_pin_session_v1';
+      var GB_PIN_KEY = 'jps_gb_admin_pin_v1';
+      var gbFrameLoaded = false;
+      var gbVersionAck = '';
+      var gbStaleTimer = null;
 
       var adminPin = '';
       try { adminPin = sessionStorage.getItem(PIN_KEY) || ''; } catch (e) {}
@@ -732,7 +762,10 @@
               return;
             }
             adminPin = pin;
-            try { sessionStorage.setItem(PIN_KEY, pin); } catch (er) {}
+            try {
+              sessionStorage.setItem(PIN_KEY, pin);
+              sessionStorage.setItem(GB_PIN_KEY, pin);
+            } catch (er) {}
             enterShell();
           })
           .catch(function () {
@@ -741,14 +774,43 @@
           });
       });
 
+      function syncGuidebookAuth(pinVal) {
+        try {
+          if (pinVal) sessionStorage.setItem(GB_PIN_KEY, pinVal);
+          else sessionStorage.removeItem(GB_PIN_KEY);
+        } catch (e) {}
+        var fr = byId('gbAdminFrame');
+        if (fr && fr.contentWindow && gbFrameLoaded) {
+          try {
+            var targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+            fr.contentWindow.postMessage(pinVal ? { type: 'jps_admin_auth', pin: pinVal } : { type: 'jps_admin_logout' }, targetOrigin);
+          } catch (e) {}
+        }
+      }
+
       function enterShell() {
+        try { if (adminPin) sessionStorage.setItem(GB_PIN_KEY, adminPin); } catch (e) {}
         byId('pinGate').classList.add('hidden');
         byId('adminShell').classList.add('active');
         fetchAll(false);
       }
       function logoutAdmin() {
         adminPin = ''; invData = null; affAdminData = null;
-        try { sessionStorage.removeItem(PIN_KEY); } catch (e) {}
+        try {
+          sessionStorage.removeItem(PIN_KEY);
+          sessionStorage.removeItem(GB_PIN_KEY);
+        } catch (e) {}
+        var fr = byId('gbAdminFrame');
+        if (fr) {
+          syncGuidebookAuth('');
+          fr.src = 'about:blank';
+        }
+        gbFrameLoaded = false;
+        gbVersionAck = '';
+        clearTimeout(gbStaleTimer);
+        if (byId('gbStaleBanner')) byId('gbStaleBanner').classList.remove('show');
+        if (byId('gbEmbedStage')) byId('gbEmbedStage').classList.remove('active');
+        if (byId('mainArea')) byId('mainArea').style.display = '';
         byId('adminShell').classList.remove('active');
         byId('pinGate').classList.remove('hidden');
         byId('pinInput').value = '';
@@ -798,7 +860,44 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function loadGuidebookFrame(forceReload) {
+        var fr = byId('gbAdminFrame');
+        if (!fr) return;
+        if (forceReload || !gbFrameLoaded) {
+          gbFrameLoaded = true;
+          gbVersionAck = '';
+          clearTimeout(gbStaleTimer);
+          if (byId('gbStaleBanner')) byId('gbStaleBanner').classList.remove('show');
+          fr.src = './guidebook-admin.html?embed=1&v=' + Date.now();
+          gbStaleTimer = setTimeout(function () {
+            if (gbFrameLoaded && gbVersionAck !== 'v11' && byId('gbStaleBanner')) {
+              byId('gbStaleBanner').classList.add('show');
+            }
+          }, 3500);
+        } else {
+          syncGuidebookAuth(adminPin);
+        }
+      }
+
+      function showGuidebookEmbed() {
+        var mainEl = byId('mainArea');
+        var stageEl = byId('gbEmbedStage');
+        if (mainEl) mainEl.style.display = 'none';
+        if (stageEl) stageEl.classList.add('active');
+        try { if (adminPin) sessionStorage.setItem(GB_PIN_KEY, adminPin); } catch (e) {}
+        loadGuidebookFrame(false);
+      }
+
       function renderSection() {
+        var mainEl = byId('mainArea');
+        var stageEl = byId('gbEmbedStage');
+        if (activeSection === 'guidebook') {
+          showGuidebookEmbed();
+          return;
+        }
+        if (stageEl) stageEl.classList.remove('active');
+        if (mainEl) mainEl.style.display = '';
+
         if (activeSection === 'overview') renderOverview();
         else if (activeSection === 'problems') renderProblems();
         else if (activeSection === 'onboarding') renderOnboardingAdmin();
@@ -5521,7 +5620,7 @@
         });
         onId('btnChPin', 'click', function () {
           var np = byId('newPinInp').value.trim(); if (np.length < 4) { showToast('PIN minimal 4 karakter.'); return; }
-          postAdmin({ action: 'changePin', newPin: np }, 'Mengganti PIN').then(function () { adminPin = np; try { sessionStorage.setItem(PIN_KEY, np); } catch (e) {} byId('newPinInp').value = ''; showToast('PIN diganti ✓'); }).catch(function () {});
+          postAdmin({ action: 'changePin', newPin: np }, 'Mengganti PIN').then(function () { adminPin = np; try { sessionStorage.setItem(PIN_KEY, np); } catch (e) {} syncGuidebookAuth(np); byId('newPinInp').value = ''; showToast('PIN diganti ✓'); }).catch(function () {});
         });
       }
 
@@ -5773,7 +5872,47 @@
 
       /* ===== INIT EVENTS ===== */
       document.querySelectorAll('.sb-item[data-sec]').forEach(function (b) { b.addEventListener('click', function () { switchSec(this.getAttribute('data-sec')); }); });
-      onId('btnRefresh', 'click', function () { fetchAll(true); });
+      onId('btnForceReloadGb', 'click', function () {
+        loadGuidebookFrame(true);
+        showToast('Memuat ulang guidebook-admin.html (bebas cache)...');
+      });
+      onId('btnRefresh', 'click', function () {
+        if (activeSection === 'guidebook') {
+          if (gbVersionAck !== 'v11') {
+            loadGuidebookFrame(true);
+            showToast('Memuat ulang frame Guidebook & Kuis...');
+            return;
+          }
+          var fr = byId('gbAdminFrame');
+          if (fr && fr.contentWindow && gbFrameLoaded) {
+            try {
+              var targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+              fr.contentWindow.postMessage({ type: 'jps_admin_refresh' }, targetOrigin);
+            } catch (e) {}
+            showToast('Menyegarkan data Guidebook & Kuis...');
+            return;
+          }
+        }
+        fetchAll(true);
+      });
+      var gbFrameEl = byId('gbAdminFrame');
+      if (gbFrameEl) {
+        gbFrameEl.addEventListener('load', function () {
+          if (gbFrameLoaded && adminPin) syncGuidebookAuth(adminPin);
+        });
+      }
+      window.addEventListener('message', function (ev) {
+        if (!ev || !ev.data || typeof ev.data !== 'object') return;
+        if (window.location.origin && window.location.origin !== 'null' && ev.origin !== window.location.origin) return;
+        if (ev.data.type === 'jps_gb_ready') {
+          if (ev.data.version) gbVersionAck = String(ev.data.version);
+          if (gbVersionAck === 'v11') {
+            clearTimeout(gbStaleTimer);
+            if (byId('gbStaleBanner')) byId('gbStaleBanner').classList.remove('show');
+          }
+          if (adminPin) syncGuidebookAuth(adminPin);
+        }
+      });
       onId('btnLogout', 'click', logoutAdmin);
       onId('btnHamburger', 'click', openDrawer);
       onId('btnCloseDrawer', 'click', closeDrawer);
