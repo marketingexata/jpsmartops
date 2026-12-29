@@ -438,6 +438,58 @@
       .hide-xs { display: none; }
       .panel { padding: 15px 14px; }
     }
+
+    /* ===== BANK SOAL KUIS & REKAP SKOR PESERTA (ADMIN GUIDEBOOK) ===== */
+    .qz-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .qz-kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px; box-shadow: var(--shadow-sm); }
+    .qz-kpi-card.red { border-color: var(--red-border); background: #FFFDFD; }
+    .qz-kpi-card.green { border-color: var(--green-border); background: #FAFFFC; }
+    .qz-kpi-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .qz-kpi-val { font-size: 1.32rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .qz-kpi-sub { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+
+    .qz-opts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 9px; margin-bottom: 10px; }
+    .qz-opt-box {
+      border: 1.5px solid var(--border); border-radius: 11px; padding: 9px 11px; background: #FFFFFF;
+    }
+    .qz-opt-box.is-key { border-color: var(--green); background: var(--green-soft); }
+    .qz-opt-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 0.74rem; font-weight: 800; }
+    .qz-key-radio { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 0.72rem; color: var(--green-dark); }
+    .qz-key-radio input { accent-color: var(--green); }
+
+    .qz-table-wrap { overflow-x: auto; }
+    .qz-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .qz-table th {
+      text-align: left; font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); padding: 9px 10px; border-bottom: 1.5px solid var(--border); background: #FCFDFE; white-space: nowrap;
+    }
+    .qz-table td { padding: 10px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    .qz-table tr:hover td { background: #FAFCFF; }
+    .qz-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 0.7rem; font-weight: 800; white-space: nowrap; }
+    .qz-pill.green { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); }
+    .qz-pill.red { background: var(--red-soft); color: var(--red-dark); border: 1px solid var(--red-border); }
+    .qz-pill.blue { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
+    .qz-pill.dark { background: #0F172A; color: #FFFFFF; }
+    .qz-pill.gray { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+    .adm-modal-bg {
+      position: fixed; inset: 0; z-index: 900; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .adm-modal-bg.open { display: flex; }
+    .adm-modal-card {
+      width: 100%; max-width: 680px; max-height: 88vh; background: var(--surface);
+      border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.25);
+    }
+    .adm-modal-hd {
+      padding: 15px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .adm-modal-hd h3 { font-size: 0.95rem; font-weight: 800; }
+    .adm-modal-bd { padding: 15px 18px; overflow-y: auto; flex: 1; }
+    .adm-modal-ft { padding: 11px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; background: #FCFDFE; }
+
   </style>
 </head>
 <body>
@@ -520,6 +572,19 @@
     </div>
   </div>
 
+  <div class="adm-modal-bg" id="scoreDetailModal">
+    <div class="adm-modal-card">
+      <div class="adm-modal-hd">
+        <h3 id="sdModalTitle">Detail Jawaban Peserta</h3>
+        <button type="button" class="btn-secondary btn-sm" id="btnCloseSdModal">✕</button>
+      </div>
+      <div class="adm-modal-bd" id="sdModalBody"></div>
+      <div class="adm-modal-ft">
+        <button type="button" class="btn-primary btn-sm" id="btnCloseSdModalFoot">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -537,545 +602,924 @@
         { id: 'sec_4_struktur', num: '4', label: 'Struktur Organisasi' },
         { id: 'sec_5_goal', num: '5', label: 'Goal Utama' },
         { id: 'sec_6_sop_utama', num: '6', label: 'SOP Utama Goal' },
-        { id: 'sec_7_sop_posisi', num: '7', label: 'SOP Detail Posisi' }
+        { id: 'sec_7_sop_posisi', num: '7', label: 'SOP Detail Posisi' },
+        { id: 'quiz_bank', num: '8', label: 'Bank Soal & Kuis' },
+        { id: 'quiz_scores', num: '9', label: 'Rekap Skor Kuis' }
       ];
+      var CONTENT_SEC_IDS = ['hero','sec_1_profil','sec_2_market','sec_3_marketing','sec_4_struktur','sec_5_goal','sec_6_sop_utama','sec_7_sop_posisi'];
 
       var MINDMAP_SECTIONS_DEFAULT = [
+  {
+    "section_id": "hero",
+    "sort_order": 0,
+    "kicker": "BUKU PANDUAN RESMI TIM",
+    "title": "Guidebook Interaktif JP Smart SIM",
+    "subtitle": "Pahami profil perusahaan, target market, media marketing, struktur organisasi, goal 1.000 pcs kartu per bulan, hingga SOP detail tiap posisi langkah demi langkah.",
+    "content": {
+      "badge_text": "JP Smart Indonesia • Target 1.000 PC Kartu per bulan",
+      "intro_note": "Setiap langkah perlu dibaca sampai bawah dan dicentang paham sebelum menekan tombol \"Selanjutnya\".",
+      "workspace_url": "./index.html",
+      "cta_label": "Mulai Guidebook →"
+    }
+  },
+  {
+    "section_id": "sec_1_profil",
+    "sort_order": 1,
+    "kicker": "STEP 1 • PROFIL PERUSAHAAN",
+    "title": "Siapa Itu JP Smart SIM?",
+    "subtitle": "Mengenal identitas perusahaan, janji brand, dan 4 pilar keunggulan nyata JP Smart SIM di Indonesia & Jepang.",
+    "content": {
+      "lead_text": "JP Smart SIM adalah penyedia kartu internet Jepang, partner koneksi telekomunikasi untuk orang Indonesia yang akan berangkat maupun yang sudah tinggal dan bekerja di Jepang.",
+      "brand_promise": "Jual rasa siap dan tenang, bukan cuma kartu SIM. Tugas kita membantu pelanggan mengambil keputusan solusi komunikasi yang tepat sejak di Indonesia, lalu menjaga kepercayaan lewat pendampingan dan pelayanan Bahasa Indonesia selama kontrak berlangsung.",
+      "cards": [
         {
-          "section_id": "hero",
-          "sort_order": 0,
-          "kicker": "BUKU PANDUAN RESMI TIM",
-          "title": "Guidebook Interaktif JP Smart SIM",
-          "subtitle": "Pahami profil perusahaan, target market, media marketing, struktur organisasi, goal 1.000 PC pendaftaran, hingga SOP detail tiap posisi langkah demi langkah.",
-          "content": {
-            "badge_text": "JP Smart Indonesia • Target 1.000 PC Pendaftaran",
-            "intro_note": "Setiap langkah perlu dibaca sampai bawah dan dicentang paham sebelum menekan tombol \"Selanjutnya\".",
-            "workspace_url": "./index.html",
-            "cta_label": "Mulai Guidebook →"
-          }
+          "icon": "🇮🇩",
+          "title": "1. Siap Sejak dari Indonesia",
+          "desc": "Persiapan dan registrasi kartu SIM Jepang dibantu tim sebelum berangkat agar saat tiba di Jepang langsung terhubung dengan internet dan telepon."
         },
         {
-          "section_id": "sec_1_profil",
-          "sort_order": 1,
-          "kicker": "STEP 1 • PROFIL PERUSAHAAN",
-          "title": "Siapa Itu JP Smart SIM?",
-          "subtitle": "Mengenal identitas perusahaan, janji brand, dan 4 pilar keunggulan nyata JP Smart SIM di Indonesia & Jepang.",
-          "content": {
-            "lead_text": "JP Smart SIM (dikelola di Indonesia bersama tim Exata / PT Sumber Rezeki Exata Indonesia & pusat CoeNova Jepang) adalah partner koneksi telekomunikasi Jepang untuk orang Indonesia yang akan berangkat maupun yang sudah tinggal dan bekerja di Jepang.",
-            "brand_promise": "Jual rasa siap, bukan cuma kartu SIM. Tugas kita membantu pelanggan mengambil keputusan komunikasi yang tepat sejak di Indonesia, lalu menjaga kepercayaan lewat pendampingan Bahasa Indonesia setelah transaksi.",
-            "cards": [
-              {
-                "icon": "🇮🇩",
-                "title": "1. Siap Sejak dari Indonesia",
-                "desc": "Pengajuan, pengecekan HP, & persiapan registrasi kartu SIM Jepang dibantu tim sebelum berangkat agar tidak panik saat landing."
-              },
-              {
-                "icon": "📶",
-                "title": "2. Jaringan NTT Docomo",
-                "desc": "Memakai jaringan NTT Docomo yang dikenal luas hingga area pedesaan/pabrik (wajib cek peta area & tipe HP, tanpa overclaim sinyal)."
-              },
-              {
-                "icon": "💬",
-                "title": "3. Didampingi CS Bahasa Indonesia",
-                "desc": "Saat ada kendala setting APN, tagihan, atau pindah HP di Jepang, pelanggan cukup chat tim CS berbahasa Indonesia."
-              },
-              {
-                "icon": "📋",
-                "title": "4. Biaya Awal Terencana & Transparan",
-                "desc": "Campaign Indonesia: biaya awal ¥3.300 & promo gratis biaya paket internet 2 bulan (50GB/bln pada paket disetujui; tarif reguler & telepon/SMS dijelaskan tertulis)."
-              }
-            ],
-            "callout_title": "Prinsip Wajib Semua Tim JP Smart",
-            "callout_text": "Peduli (dengarkan kebutuhan dulu) • Jelas (transparan soal biaya & batasan) • Proaktif (beri langkah berikutnya) • Bertanggung Jawab (awal hingga tuntas, anti-overclaim & jaga privasi dokumen)."
-          }
+          "icon": "📶",
+          "title": "2. Jaringan NTT Docomo",
+          "desc": "Memakai jaringan NTT Docomo yang dikenal luas hingga area pedesaan/pabrik."
         },
         {
-          "section_id": "sec_2_market",
-          "sort_order": 2,
-          "kicker": "STEP 2 • TARGET MARKET",
-          "title": "Target Market Utama JP Smart (1.000 PC Pendaftaran)",
-          "subtitle": "Sesuai peta strategi JP Smart, seluruh upaya akuisisi kita berfokus pada 2 kelompok target market utama: di Indonesia dan di Jepang.",
-          "content": {
-            "lead_text": "Dengan memisahkan calon pelanggan berdasarkan posisinya (masih di Indonesia vs sudah bekerja di Jepang), tim bisa masuk lewat saluran yang tepat dan menawarkan solusi yang paling pas.",
-            "segments": [
-              {
-                "badge": "Target Market 1 • Indonesia",
-                "name": "Siswa LPK yang Akan Berangkat ke Jepang",
-                "pain": "Khawatir bingung cari sinyal saat landing di Jepang, takut salah pilih kartu (DATA vs CALL SIM), belum tahu kecocokan HP Indonesia, & butuh panduan pendaftaran sebelum terbang.",
-                "solution": "Dijangkau lewat 3 pintu utama: (1) Kemitraan MOU LPK di Indonesia (target 22 LPK/bln dengan 30–50 peserta/bln + presentasi produk), (2) Event Tes JLCT & ujian lainnya, serta (3) Sinergi jaringan EXATA (untuk LPK yang belum bisa dimasuki langsung & peserta RE-entry)."
-              },
-              {
-                "badge": "Target Market 2 • Jepang",
-                "name": "Kenshusei & Pekerja yang Sudah Bekerja di Jepang",
-                "pain": "Sinyal kurang stabil di apato/pabrik, biaya paket provider lama terasa tinggi, atau kesulitan komplain teknis dengan bahasa Jepang (termasuk peserta RE-entry & Kenshusei TG).",
-                "solution": "Dijangkau lewat ekosistem di Jepang: Event di Jepang, Komunitas WNI, Halal Food Indonesia, Affiliate, jalur TSK / Kumiai (Bisnis Matching & Kenshusei TG), Program Referral Gratis, serta Live Streaming Instagram & TikTok."
-              }
-            ]
-          }
+          "icon": "💬",
+          "title": "3. Pelayanan CS Bahasa Indonesia",
+          "desc": "Saat ada kendala kartu SIM, setting APN, tagihan, atau pindah HP di Jepang, pelanggan cukup chat tim CS yang berbahasa Indonesia agar mudah dalam prosesnya."
         },
         {
-          "section_id": "sec_3_marketing",
-          "sort_order": 3,
-          "kicker": "STEP 3 • MEDIA & KANAL MARKETING",
-          "title": "Peta Media & Kanal Akuisisi JP Smart",
-          "subtitle": "Seluruh pintu masuk dari Indonesia dan Jepang yang bekerja bersama untuk mengejar 1.000 PC pendaftaran.",
-          "content": {
-            "lead_text": "Setiap kanal marketing berikut terhubung langsung dengan 2 Target Market utama kita — mulai dari kemitraan LPK di Indonesia, acara tes bahasa, sinergi EXATA, hingga kanal komunitas & Live Streaming di Jepang.",
-            "channels": [
-              {
-                "icon": "🏫",
-                "name": "LPK di Indonesia (Target MOU 22 LPK/Bulan)",
-                "handle": "LPK kirim min. 30–50 peserta/bln",
-                "role": "Kemitraan resmi & presentasi pengenalan produk dengan persiapan lengkap: Compro, Proposal Kerjasama, List & Kontak PIC LPK, Kirim Brosur, Draft MOU, serta Presentator + Jadwal.",
-                "cta": "Management LPK (Alif) & CC siapkan aset sebelum deadline; P. Novi kirim brosur ke LPK sesuai jadwal."
-              },
-              {
-                "icon": "📝",
-                "name": "Tes JLCT & Ujian Bahasa Lainnya",
-                "handle": "Aktivitas Lapangan di Lokasi Tes",
-                "role": "Menjangkau langsung peserta tes bahasa Jepang yang siap berangkat beserta pengurus LPK yang mengantar mereka.",
-                "cta": "Bagi brosur di acara, lakukan presentasi singkat ke peserta tes, & cari PIC LPK pengantar untuk tukar kartu nama."
-              },
-              {
-                "icon": "🔄",
-                "name": "Sinergi EXATA (LPK Belum Masuk & RE-Entry)",
-                "handle": "Greeting/Script • Landing Page • WA Broadcast",
-                "role": "Share info JP Smart ke LPK yang belum bisa dimasuki JP Smart langsung (via greeting/script, file/link/landing page, & iklan WA broadcast) + iklan broadcast RE-Entry untuk yang tinggal di Jepang.",
-                "cta": "Gunakan script/landing page resmi & jadwalkan WA broadcast berjeda secara rapi."
-              },
-              {
-                "icon": "🎪",
-                "name": "Event di Jepang, Komunitas & Halal Food Indonesia",
-                "handle": "Ekosistem WNI di Jepang",
-                "role": "Menjangkau Kenshusei & pekerja di Jepang lewat titik kumpul organik: booth event Jepang, komunitas daerah, serta kerja sama toko Halal Food Indonesia.",
-                "cta": "Sebar materi edukasi, QR pendaftaran, dan arahkan konsultasi ke WA Sales/CS Bahasa Indonesia."
-              },
-              {
-                "icon": "🏢",
-                "name": "TSK / Kumiai (Bisnis Matching & Kenshusei TG)",
-                "handle": "Kemitraan B2B Jepang",
-                "role": "Menjalin kerja sama langsung dengan TSK / Kumiai di Jepang melalui jalur Bisnis Matching dan kebutuhan komunikasi Kenshusei / Tokutei Ginou (TG).",
-                "cta": "Tawarkan dukungan komunikasi terkoordinasi & CS Bahasa Indonesia bagi pekerja binaan TSK/Kumiai."
-              },
-              {
-                "icon": "🤝",
-                "name": "Affiliate & Program Referral Gratis",
-                "handle": "order.html & afiliator.html",
-                "role": "Memperluas rekomendasi dari mulut ke mulut lewat jaringan Affiliate berbayar dan program Referral Gratis bagi pengguna JP Smart di Jepang.",
-                "cta": "Daftarkan afiliator di Workspace & respon cepat setiap leads referral masuk <=15 menit."
-              },
-              {
-                "icon": "📱",
-                "name": "Live Streaming (Instagram & TikTok)",
-                "handle": "Instagram & TikTok @jpsmart_id",
-                "role": "Sesi Live interaktif di Instagram & TikTok untuk menjawab langsung pertanyaan sinyal, HP Indo, CALL vs DATA SIM, & promo bagi audiens Indonesia maupun Jepang.",
-                "cta": "Sematkan link/kontak WA & balas DM/komentar ramah memakai script + link WA otomatis <=15 menit."
-              }
-            ]
-          }
-        },
-        {
-          "section_id": "sec_4_struktur",
-          "sort_order": 4,
-          "kicker": "STEP 4 • STRUKTUR ORGANISASI",
-          "title": "Struktur Organisasi JP Smart",
-          "subtitle": "Ketahui siapa memegang peran apa dan bagaimana alur koordinasi antar divisi supaya tidak ada kerja yang tumpang tindih.",
-          "content": {
-            "lead_text": "Setiap posisi punya tanggung jawab yang jelas dan saling mendukung satu sama lain. Ketuk bagan di bawah untuk memperbesar & menggeser di layar HP.",
-            "org_image_url": "",
-            "org_image_caption": "Ketuk bagan untuk memperbesar & menggeser detail struktur organisasi JP Smart di layar HP.",
-            "org_chart": {
-              "canvasWidth": 960,
-              "canvasHeight": 590,
-              "nodes": [
-                {
-                  "id": "n1",
-                  "role": "Director / Pimpinan",
-                  "name": "Pimpinan JP Smart",
-                  "photo": "",
-                  "photoX": 50,
-                  "photoY": 50,
-                  "photoZoom": 1,
-                  "x": 394,
-                  "y": 24,
-                  "w": 172,
-                  "h": 140,
-                  "accent": "#D91E2A"
-                },
-                {
-                  "id": "n2",
-                  "role": "Management LPK / BD",
-                  "name": "Alif & Manajemen",
-                  "photo": "",
-                  "photoX": 50,
-                  "photoY": 50,
-                  "photoZoom": 1,
-                  "x": 394,
-                  "y": 214,
-                  "w": 172,
-                  "h": 140,
-                  "accent": "#1E293B"
-                },
-                {
-                  "id": "n3",
-                  "role": "Content Creator (CC)",
-                  "name": "Compro, Broadcast & Live",
-                  "photo": "",
-                  "photoX": 50,
-                  "photoY": 50,
-                  "photoZoom": 1,
-                  "x": 18,
-                  "y": 414,
-                  "w": 172,
-                  "h": 140,
-                  "accent": "#7C3AED"
-                },
-                {
-                  "id": "n4",
-                  "role": "Sales & Tim Lapangan",
-                  "name": "LPK, JLCT & Affiliate",
-                  "photo": "",
-                  "photoX": 50,
-                  "photoY": 50,
-                  "photoZoom": 1,
-                  "x": 206,
-                  "y": 414,
-                  "w": 172,
-                  "h": 140,
-                  "accent": "#D91E2A"
-                },
-                {
-                  "id": "n5",
-                  "role": "Customer Service",
-                  "name": "Tim CS Bahasa Indo",
-                  "photo": "",
-                  "photoX": 50,
-                  "photoY": 50,
-                  "photoZoom": 1,
-                  "x": 394,
-                  "y": 414,
-                  "w": 172,
-                  "h": 140,
-                  "accent": "#2563EB"
-                },
-                {
-                  "id": "n6",
-                  "role": "Internship",
-                  "name": "Registrasi & Logistik",
-                  "photo": "",
-                  "photoX": 50,
-                  "photoY": 50,
-                  "photoZoom": 1,
-                  "x": 582,
-                  "y": 414,
-                  "w": 172,
-                  "h": 140,
-                  "accent": "#16A34A"
-                },
-                {
-                  "id": "n7",
-                  "role": "Distribusi & Stok",
-                  "name": "P. Novi & PIC Stok",
-                  "photo": "",
-                  "photoX": 50,
-                  "photoY": 50,
-                  "photoZoom": 1,
-                  "x": 770,
-                  "y": 414,
-                  "w": 172,
-                  "h": 140,
-                  "accent": "#D97706"
-                }
-              ],
-              "edges": [
-                {
-                  "id": "e1",
-                  "from": "n1",
-                  "to": "n2",
-                  "style": "elbow",
-                  "orientation": "auto",
-                  "bendOffset": 0,
-                  "color": "#94A3B8"
-                },
-                {
-                  "id": "e2",
-                  "from": "n2",
-                  "to": "n3",
-                  "style": "elbow",
-                  "orientation": "auto",
-                  "bendOffset": 0,
-                  "color": "#94A3B8"
-                },
-                {
-                  "id": "e3",
-                  "from": "n2",
-                  "to": "n4",
-                  "style": "elbow",
-                  "orientation": "auto",
-                  "bendOffset": 0,
-                  "color": "#94A3B8"
-                },
-                {
-                  "id": "e4",
-                  "from": "n2",
-                  "to": "n5",
-                  "style": "elbow",
-                  "orientation": "auto",
-                  "bendOffset": 0,
-                  "color": "#94A3B8"
-                },
-                {
-                  "id": "e5",
-                  "from": "n2",
-                  "to": "n6",
-                  "style": "elbow",
-                  "orientation": "auto",
-                  "bendOffset": 0,
-                  "color": "#94A3B8"
-                },
-                {
-                  "id": "e6",
-                  "from": "n2",
-                  "to": "n7",
-                  "style": "elbow",
-                  "orientation": "auto",
-                  "bendOffset": 0,
-                  "color": "#94A3B8"
-                }
-              ]
-            },
-            "divisions": [
-              {
-                "role": "Management LPK / BD (Alif & Manajemen)",
-                "desc": "Memimpin strategi MOU 22 LPK/bulan, Compro (bersama CC), Proposal Kerjasama, Draft MOU, List & Kontak PIC LPK, serta pengaturan Presentator & Jadwal."
-              },
-              {
-                "role": "Content Creator (CC) & Media",
-                "desc": "Menyiapkan Compro bersama Alif, materi Greeting/Script, file/link/landing page, materi iklan WA Broadcast (LPK & RE-Entry), serta Live Streaming Instagram & TikTok."
-              },
-              {
-                "role": "Tim Sales & Lapangan (LPK, JLCT, Affiliate)",
-                "desc": "Menjalankan presentasi LPK, gerilya acara Tes JLCT (bagi brosur, presentasi peserta, kumpulkan kartu nama PIC LPK), follow up leads, & akuisisi Affiliate / Referral Gratis."
-              },
-              {
-                "role": "Distribusi Brosur & Stok Titip (P. Novi & PIC Stok)",
-                "desc": "Mengirim brosur ke LPK sesuai deadline, mengelola stok kartu SIM per ICCID, perlengkapan (Packaging, Buku, Amplop), BST 60 hari, & audit retur."
-              },
-              {
-                "role": "Customer Service (CS) & Internship",
-                "desc": "Menangani registrasi <=24 jam, pengemasan kartu fisik + Kartu QR 4 Set, Letter Pack, resi hari H, bantuan teknis APN (0 VC), & retensi perpanjangan kontrak."
-              }
-            ]
-          }
-        },
-        {
-          "section_id": "sec_5_goal",
-          "sort_order": 5,
-          "kicker": "STEP 5 • GOAL UTAMA PERUSAHAAN",
-          "title": "Goal Utama: 1.000 PC Pendaftaran",
-          "subtitle": "Target besar yang kita kejar bersama — dipecah menjadi angka-angka konkret agar setiap tim tahu kontribusinya.",
-          "content": {
-            "lead_text": "Seluruh aktivitas di Indonesia maupun Jepang dalam mindmap operasional JP Smart bermuara pada satu target utama: mencapai 1.000 PC pendaftaran dengan pondasi kemitraan LPK yang kuat dan layanan yang terpercaya.",
-            "vision_quote": "Mencapai 1.000 PC Pendaftaran melalui kolaborasi kemitraan LPK Indonesia, sinergi EXATA, dan ekspansi komunitas pekerja Indonesia di Jepang.",
-            "goals": [
-              {
-                "badge": "Goal Utama",
-                "metric": "Target Pendaftaran",
-                "title": "1.000 PC Pendaftaran",
-                "desc": "Dicapai gabungan dari Siswa LPK yang akan berangkat ke Jepang (LPK Indo, Tes JLCT, EXATA) dan Kenshusei yang sudah bekerja di Jepang (Event, Komunitas, Halal Food, TSK/Kumiai, Affiliate, Referral, Live)."
-              },
-              {
-                "badge": "Mesin Akuisisi B2B",
-                "metric": "Target Kemitraan LPK",
-                "title": "MOU 22 LPK / Bulan (Min. 30–50 Peserta/Bln)",
-                "desc": "Menjalin MOU dengan 22 LPK produktif per bulan yang rutin memberangkatkan minimal 30–50 peserta setiap bulan untuk sesi presentasi pengenalan produk."
-              },
-              {
-                "badge": "Sinergi & Kanal Jepang",
-                "metric": "Ekspansi Lintas Kanal",
-                "title": "Sinergi EXATA + Kanal Komunitas Jepang",
-                "desc": "Menggarap LPK yang belum bisa dimasuki langsung via jaringan EXATA & broadcast RE-Entry, sekaligus mengaktifkan kanal TSK/Kumiai, Halal Food, Affiliate, Referral Gratis, & Live IG/TikTok."
-              },
-              {
-                "badge": "Kualitas & Retensi",
-                "metric": "Zero-Error & Lanjut Kontrak",
-                "title": "Registrasi <=24 Jam, 0 Overclaim & Retensi Tinggi",
-                "desc": "Memastikan setiap pendaftaran diproses rapi, transparan biayanya, tanpa salah kirim kartu, dan pelanggan betah memperpanjang layanan lewat pendampingan CS Bahasa Indonesia."
-              }
-            ]
-          }
-        },
-        {
-          "section_id": "sec_6_sop_utama",
-          "sort_order": 6,
-          "kicker": "STEP 6 • SOP UTAMA DARI GOAL UTAMA",
-          "title": "Alur SOP Utama Mengejar 1.000 PC Pendaftaran",
-          "subtitle": "Enam mata rantai kerja utama dari persiapan aset & daftar LPK sampai pendaftaran tuntas, terkirim, dan terawat di Jepang.",
-          "content": {
-            "lead_text": "Agar target 1.000 PC pendaftaran dan MOU 22 LPK/bulan berjalan tanpa hambatan, seluruh tim wajib menjaga alur end-to-end berikut:",
-            "pillars": [
-              {
-                "step": "01",
-                "owner": "Management LPK (Alif), CC & P. Novi",
-                "title": "Persiapan Aset, Database LPK & Kirim Brosur (Tepat Deadline)",
-                "desc": "Siapkan Compro (Alif + CC), Proposal Kerjasama, Draft MOU, List LPK & Kontak PIC LPK, serta kirim brosur fisik ke LPK (P. Novi) sesuai deadline."
-              },
-              {
-                "step": "02",
-                "owner": "Management LPK (Alif) & Tim Sales",
-                "title": "Akuisisi MOU 22 LPK/Bln & Jadwal Presentasi Produk",
-                "desc": "Sasar LPK yang mengirim min. 30–50 peserta/bulan, kunci jadwal & presentator (Alif / Sales), jalankan presentasi pengenalan produk, lalu aktifkan MOU & Portal Mitra LPK."
-              },
-              {
-                "step": "03",
-                "owner": "Tim Lapangan JLCT & Sinergi EXATA",
-                "title": "Gerilya Tes JLCT & Broadcast Jaringan EXATA",
-                "desc": "Di acara Tes JLCT: bagi brosur, presentasi ke peserta tes, & kumpulkan kartu nama PIC LPK pengantar. Untuk LPK yang belum bisa dimasuki langsung & RE-Entry: jalankan share info via EXATA (greeting/script, file/link/landing page, & iklan WA broadcast)."
-              },
-              {
-                "step": "04",
-                "owner": "Tim Jepang, Affiliate & CC (Live Streaming)",
-                "title": "Akuisisi Kenshusei di Jepang & Live Streaming",
-                "desc": "Garap Event di Jepang, Komunitas, Halal Food Indonesia, TSK/Kumiai (Bisnis Matching & Kenshusei TG), Affiliate, Program Referral Gratis, serta rutin Live Streaming Instagram & TikTok."
-              },
-              {
-                "step": "05",
-                "owner": "Sales, CS & Internship",
-                "title": "Konversi Metode SIAP, Transparansi, Registrasi <=24 Jam & Pengiriman",
-                "desc": "Respon leads <=15 menit, kirim Checklist Transparansi tertulis sebelum transfer, input registrasi <=24 jam, kemas SIM fisik + Kartu QR 4 Set / Letter Pack zero-error, dan input 100% resi hari H."
-              },
-              {
-                "step": "06",
-                "owner": "Customer Service & Seluruh Tim",
-                "title": "Pendampingan Landing, Retensi Bulan ke-3 & Lapor Workspace",
-                "desc": "Bantu kendala APN/sinyal dengan alur DENGAR-CEK-BANTU-TUNTAS (0 VC), kawal perpanjangan bulan ke-3, dan wajib submit Pekerjaan Hari Ini di JPS Workspace setiap sore."
-              }
-            ],
-            "golden_rules": [
-              "Semua materi Compro, Proposal, Brosur, WA Broadcast, & Live Streaming wajib patuh deadline & bebas overclaim (jangan sebut 'pasti aktif di Indonesia', 'sinyal pasti bagus', 'gratis 2 bulan penuh/selamanya', atau '2027 wajib Voice SIM').",
-              "Setiap kontak PIC LPK yang didapat dari acara Tes JLCT (kartu nama) maupun outreach wajib langsung masuk ke List LPK & Kontak PIC LPK agar tidak tercecer.",
-              "DILARANG meminta OTP atau password akun pelanggan; dokumen identitas hanya diterima lewat kanal resmi.",
-              "Pelajar di bawah 18 tahun hanya diberi edukasi; pendaftaran/kontrak wajib persetujuan orang tua/wali sesuai SOP."
-            ]
-          }
-        },
-        {
-          "section_id": "sec_7_sop_posisi",
-          "sort_order": 7,
-          "kicker": "STEP 7 • SOP DETAIL TIAP INDIVIDU & POSISI",
-          "title": "SOP Detail Sesuai Posisimu",
-          "subtitle": "Pilih dulu posisimu di bawah ini agar detail SOP & daftar tugas dari mindmap 1.000 PC pendaftaran tampil tepat sesuai peranmu.",
-          "content": {
-            "lead_text": "Sebelum melihat rincian SOP, pilih posisimu terlebih dahulu di bawah ini.",
-            "sync_workspace_sops": true,
-            "positions": [
-              {
-                "role_id": "sales_lpk",
-                "role_name": "Management LPK (Alif) & Sales LPK/Individu",
-                "members": "Alif & Tim Sales LPK / Individu",
-                "mission": "Mengejar target MOU 22 LPK/bulan (min. 30–50 peserta/bln), mengelola aset & jadwal presentasi LPK, serta mengonversi seluruh leads masuk.",
-                "daily_focus": [
-                  "Siapkan & perbarui Compro (kolaborasi Alif + CC), Proposal Kerjasama, serta Draft MOU sebelum deadline",
-                  "Kelola & perluas List LPK & Kontak PIC LPK yang rutin memberangkatkan minimal 30–50 peserta/bulan",
-                  "Atur penugasan Presentator + Jadwal presentasi pengenalan produk ke LPK (Online/Offline)",
-                  "Follow up kontak LPK & leads dari acara Tes JLCT, sinergi EXATA, Affiliate, & Live Streaming <=15 menit dengan Metode SIAP",
-                  "Kirim Checklist Transparansi tertulis sebelum bayar, cek kualitas foto dokumen, & submit Pekerjaan Hari Ini di Workspace"
-                ],
-                "extra_notes": "Koordinasikan pengiriman brosur fisik ke LPK bersama P. Novi sebelum jadwal presentasi, dan pantau antrean kartu LPK di menu 'LPK / SO Saya'."
-              },
-              {
-                "role_id": "",
-                "role_name": "Content Creator (CC) & Media Marketing",
-                "members": "Tim Konten / CC",
-                "mission": "Menyediakan aset visual & copywriting berkualitas untuk akuisisi LPK, broadcast EXATA, dan Live Streaming Instagram/TikTok.",
-                "daily_focus": [
-                  "Kolaborasi bersama Alif (Management LPK) menyusun & merapikan Compro sesuai deadline yang ditetapkan",
-                  "Buat paket materi Share Info JP Smart untuk jaringan EXATA: Greeting/Script, file presentasi, link & landing page siap klik",
-                  "Siapkan materi Iklan WA Broadcast untuk LPK yang belum bisa dimasuki langsung dan Broadcast RE-Entry (tinggal di Jepang)",
-                  "Jadwalkan & jalankan sesi Live Streaming rutin di Instagram & TikTok untuk menarik audiens Indonesia maupun Kenshusei di Jepang",
-                  "Pastikan seluruh konten, brosur, & script bebas frasa overclaim sesuai Branding & USP Playbook v1.0"
-                ],
-                "extra_notes": "Selalu sertakan CTA jelas (Link WA / Form Order / Landing Page) di setiap konten & materi WA Broadcast."
-              },
-              {
-                "role_id": "",
-                "role_name": "Tim Lapangan Acara Tes JLCT & Sinergi EXATA",
-                "members": "Tim Event / Lapangan & PIC EXATA",
-                "mission": "Menangkap peluang pendaftaran langsung di acara Tes JLCT & ujian bahasa lainnya serta memaksimalkan jaringan EXATA.",
-                "daily_focus": [
-                  "Di acara Tes JLCT & ujian lainnya: bagi brosur JP Smart secara merata ke seluruh peserta acara",
-                  "Lakukan sesi presentasi singkat / pengenalan produk JP Smart kepada peserta tes bahasa",
-                  "Aktif mencari & menyapa PIC LPK yang mengantar peserta tes, lalu kumpulkan Kartu Nama / kontak WA mereka",
-                  "Setorkan seluruh kartu nama & kontak PIC LPK hasil acara ke database List LPK Management LPK hari itu juga",
-                  "Jalankan share info JP Smart melalui kanal EXATA (greeting/script, file/link/landing page, & WA broadcast RE-Entry)"
-                ],
-                "extra_notes": "Pastikan stok brosur acara & kartu nama tim sudah dicek H-2 sebelum jadwal Tes JLCT."
-              },
-              {
-                "role_id": "stok_titip",
-                "role_name": "Distribusi Brosur (P. Novi) & Stok Titip",
-                "members": "P. Novi & PIC Stok / Operasional",
-                "mission": "Memastikan pengiriman brosur fisik ke LPK tepat deadline serta menjaga akurasi nol selisih stok kartu SIM & perlengkapan.",
-                "daily_focus": [
-                  "Proses pengiriman Brosur JP Smart ke daftar LPK tujuan (P. Novi) secara rapi & tepat sebelum deadline",
-                  "Catat & konfirmasi bukti kirim brosur agar tim Management LPK & Presentator tahu materi sudah tiba di LPK",
-                  "Kelola input batch ICCID baru & stok perlengkapan (Packaging, Buku Panduan, Amplop) di menu Stok & Perlengkapan",
-                  "Terbitkan Surat Serah Terima (BST) untuk setiap penitipan kartu ke LPK dengan batas evaluasi 60 hari & audit retur",
-                  "Siapkan rekap & ekspor Excel Pengajuan Komisi LPK ke Akunting hanya dari kartu Diregistrasi/Aktif"
-                ],
-                "extra_notes": "Koordinasikan langsung dengan Management LPK (Alif) setiap kali ada LPK baru yang membutuhkan kiriman brosur atau stok titipan."
-              },
-              {
-                "role_id": "cs",
-                "role_name": "Customer Service (CS)",
-                "members": "Tim Customer Service",
-                "mission": "Menjadi garda pendampingan Bahasa Indonesia yang empatik, cepat tanggap, dan menjaga tingkat perpanjangan kontrak pelanggan.",
-                "daily_focus": [
-                  "Cek notifikasi & proses antrean Registrasi Kartu LPK (tandai Diregistrasi begitu beres di pusat)",
-                  "Tangani revisi dokumen/email langsung ke customer via kanal resmi tanpa lempar ke Sales",
-                  "Bantu teknis APN/sinyal/SMS/LINE memakai alur DENGAR-CEK-BANTU-TUNTAS (0 VC teknis)",
-                  "Kirim reminder bulan ke-3 (H-7, H-3, H-1), edukasi Autodebit (tgl 20–24), & check-in H+7",
-                  "Isi angka Registrasi customer, Siapkan kartu, Kirim kartu & Perpanjangan Kontrak di Pekerjaan Hari Ini"
-                ],
-                "extra_notes": "6 kasus eskalasi prioritas wajib didahulukan tanpa mengarang estimasi pemulihan."
-              },
-              {
-                "role_id": "internship",
-                "role_name": "Internship (Registrasi & Logistik)",
-                "members": "Tim Internship",
-                "mission": "Menjalankan input registrasi <=24 jam, pengemasan kartu fisik zero-error, Letter Pack, dan pelaporan resi hari H.",
-                "daily_focus": [
-                  "Input registrasi awal seluruh pesanan Lunas dalam <=24 jam & cek error ICCID ke pusat (Nguyen)",
-                  "Tarik daftar kirim HANYA dari status Registrasi Selesai (prioritas terbang <=14 hari)",
-                  "Cocokkan ICCID/Call/Data/Kuota, selipkan 4 Set Kartu QR, & foto bukti sebelum disegel",
-                  "Catat stok SIM, Packaging, Buku Panduan, Amplop, & Letter Pack di Workspace",
-                  "Input 100% nomor resi di hari H & isi angka Registrasi/Siapkan/Kirim Kartu di Pekerjaan Hari Ini"
-                ],
-                "extra_notes": "Pesanan e-SIM diproses digital tanpa amplop fisik."
-              },
-              {
-                "role_id": "",
-                "role_name": "Tim Ekspansi Jepang (Event, Komunitas, TSK & Affiliate)",
-                "members": "PIC Jepang, Bisnis Matching & Afiliasi",
-                "mission": "Menggarap target market Kenshusei yang sudah bekerja di Jepang melalui jalur komunitas, B2B TSK/Kumiai, dan referral.",
-                "daily_focus": [
-                  "Aktivasi booth & promosi di Event di Jepang, Komunitas WNI, serta jaringan toko Halal Food Indonesia",
-                  "Bangun kemitraan TSK / Kumiai melalui jalur Bisnis Matching & penawaran khusus bagi Kenshusei TG",
-                  "Rekrut & dampingi mitra Affiliate serta promosikan program Referral Gratis ke pengguna JP Smart di Jepang",
-                  "Sinergikan jadwal Live Streaming Instagram & TikTok serta kampanye broadcast RE-Entry untuk pekerja di Jepang",
-                  "Pastikan seluruh calon pendaftar dari Jepang diarahkan ke link order / WA resmi untuk dicek peta area Docomo & MNP"
-                ],
-                "extra_notes": "Semua materi penawaran di Jepang tetap mengacu pada fakta jaringan NTT Docomo & transparansi tarif tertulis."
-              }
-            ]
-          }
+          "icon": "📋",
+          "title": "4. Gratis internetan selama 2 bulan",
+          "desc": "Campaign beli di Indonesia: biaya awal (atamakin) ¥3.300 & promo gratis biaya paket internet 2 bulan (pilihan kuota hingga 50GB/bln pada paket yang disetujui pembeli; tarif reguler & telepon/SMS dijelaskan tertulis)."
         }
-      ];
+      ],
+      "callout_title": "Prinsip Wajib Semua Tim JP Smart",
+      "callout_text": "Peduli (dengarkan kebutuhan dulu) • Jelas (transparan soal biaya & batasan) • Proaktif (beri langkah berikutnya) • Bertanggung Jawab (awal hingga tuntas, anti-overclaim & jaga privasi dokumen)."
+    }
+  },
+  {
+    "section_id": "sec_2_market",
+    "sort_order": 2,
+    "kicker": "STEP 2 • TARGET MARKET",
+    "title": "Target Market Utama JP Smart (1.000 PC Pendaftaran)",
+    "subtitle": "Seluruh upaya akuisisi berfokus pada 2 kelompok target market utama: di Indonesia dan di Jepang.",
+    "content": {
+      "lead_text": "Dengan memisahkan calon pelanggan berdasarkan posisinya (masih di Indonesia vs sudah bekerja di Jepang), tim bisa masuk lewat saluran yang tepat dan menawarkan solusi yang paling pas.",
+      "segments": [
+        {
+          "badge": "Target Market 1 • Indonesia",
+          "name": "LPK",
+          "pain": "LPK khawatir akan kehilangan kontak dengan siswa yang terikat dengan dana talang. Khawatir saat siswa baru landing di Jepang tidak ada koneksi sehingga sulit untuk komunikasi dengan LPK dan Kumiai.",
+          "solution": "Untuk LPK (Dana Talang & Komunikasi Landing): Registrasi dan kartu SIM Jepang (jaringan NTT Docomo) disiapkan sejak di Indonesia, sehingga nomor kontak siswa tercatat sejak awal dan siap terhubung dengan LPK maupun Kumiai begitu tiba di Jepang (setelah setting APN) — membantu menekan risiko putus kontak teknis pada siswa dana talang, plus bantuan CS Bahasa Indonesia agar pengurus LPK tidak ikut repot urus kendala sinyal."
+        },
+        {
+          "badge": "Target Market 2 • Indonesia",
+          "name": "Siswa LPK yang Akan Berangkat ke Jepang",
+          "pain": "Siswa khawatir bingung cari sinyal saat landing di Jepang, takut salah pilih kartu (DATA vs CALL SIM), belum tahu kecocokan HP Indonesia, & butuh panduan pendaftaran sebelum terbang.",
+          "solution": "Konsultasi sebelum terbang untuk memilih paket yang pas, pengecekan kecocokan HP Indonesia (bebas SIM-lock) dan peta area Docomo di kota tujuan, serta panduan daftar & setting APN lengkap didampingi CS Bahasa Indonesia."
+        },
+        {
+          "badge": "Target Market 3 • Jepang",
+          "name": "Kenshusei & Pekerja yang Sudah Bekerja di Jepang",
+          "pain": "Sinyal kurang stabil di apato/pabrik/wilayah pedesaan, biaya paket provider lama terasa tinggi, atau kesulitan komplain teknis dengan bahasa Jepang (termasuk peserta RE-entry & Kenshusei TG).",
+          "solution": "Dijangkau lewat ekosistem di Jepang: Event di Jepang, Komunitas WNI, Halal Food Indonesia, Affiliate, jalur TSK / Kumiai (Bisnis Matching & Kenshusei TG), Program Referral Gratis, serta Live Streaming Instagram & TikTok."
+        }
+      ]
+    }
+  },
+  {
+    "section_id": "sec_3_marketing",
+    "sort_order": 3,
+    "kicker": "STEP 3 • MEDIA & KANAL MARKETING",
+    "title": "Peta Media & Kanal Akuisisi JP Smart",
+    "subtitle": "Seluruh pintu masuk dari Indonesia dan Jepang yang bekerja bersama untuk mengejar 1.000 PC registrasi kartu per bulan.",
+    "content": {
+      "lead_text": "Setiap kanal marketing berikut terhubung langsung dengan Target Market utama — mulai dari kemitraan LPK di Indonesia, siswa LPK individu, event tes bahasa JLCT, sinergi leads EXATA, hingga kanal komunitas di Jepang.",
+      "channels": [
+        {
+          "icon": "🏫",
+          "name": "LPK di Indonesia (Target MOU 22 LPK/Bulan)",
+          "handle": "LPK kirim min. 30–50 peserta/bln",
+          "role": "Kemitraan resmi & presentasi pengenalan produk dengan persiapan lengkap: Compro, Proposal Kerjasama dan Afiliasi, List & Kontak PIC LPK, Kirim Brosur, Draft MOU, serta Presentator + Jadwal.",
+          "cta": "Leader & CC siapkan materi marketing seperti compro, proposal, PPT, konten relevan di seluruh kanal sosmed dan ajakan untuk program afiliasi, kirim brosur ke LPK sesuai jadwal."
+        },
+        {
+          "icon": "📝",
+          "name": "Event Tes JLCT",
+          "handle": "Aktivitas Persyaratan Tes & Eksekusi Lapangan di Lokasi Tes",
+          "role": "Menjangkau langsung peserta tes bahasa Jepang yang siap berangkat beserta pengurus LPK yang mengantar mereka.",
+          "cta": "Lakukan presentasi singkat ke peserta tes setelah tes berlangsung dan jadi persyaratan penyelenggara jika tes di adakan di lokasi penyelenggara. Bagi informasi dan media marketing seperti brosur di lokasi melalui fasilitas booth  & cari PIC LPK pengantar untuk tukar kartu nama."
+        },
+        {
+          "icon": "🔄",
+          "name": "Sinergi leads EXATA",
+          "handle": "Greeting/Script • Landing Page • WA Broadcast",
+          "role": "Share info JP Smart ke LPK yang belum bisa dimasuki/mou dengan JP Smart langsung (via greeting/script, file/link/landing page, & iklan WA broadcast) + iklan broadcast RE-Entry untuk yang tinggal di Jepang.",
+          "cta": "Gunakan script/landing page yang di sepakati & jadwalkan WA broadcast berjeda secara rapi (dari greetings hingga proses FU)."
+        },
+        {
+          "icon": "🎪",
+          "name": "Event di Jepang, Komunitas & Halal Food Indonesia",
+          "handle": "Ekosistem WNI di Jepang",
+          "role": "Menjangkau Kenshusei & pekerja di Jepang lewat titik kumpul organik: hadir atau open booth event Jepang, serta kerja sama toko Halal Food Indonesia dengan program afiliasi resmi.",
+          "cta": "Sebar materi campaign, pengelolaan dashboard afiliasi, QR, link dan halaman pendaftaran khusus campaign, dan ajakan untuk pengguna di Jepang yang perpanjang kontrak untuk mengikuti program afiliasi."
+        },
+        {
+          "icon": "🏢",
+          "name": "TSK / Kumiai (Bisnis Matching & Kenshusei TG)",
+          "handle": "Kemitraan B2B Jepang",
+          "role": "Menjalin kerja sama langsung dengan TSK / Kumiai di Jepang melalui jalur Bisnis Matching dan kebutuhan komunikasi Kenshusei / Tokutei Ginou (TG).",
+          "cta": "Tawarkan dukungan komunikasi terkoordinasi & CS Bahasa Indonesia bagi pekerja binaan TSK/Kumiai."
+        },
+        {
+          "icon": "🤝",
+          "name": "Affiliate & Program Referral Gratis",
+          "handle": "order.html & afiliator.html",
+          "role": "Memperluas rekomendasi dari mulut ke mulut lewat jaringan Affiliate berkomisi bagi pengguna JP Smart di Jepang maupun LPK di Indonesia.",
+          "cta": "Daftarkan dan kelola afiliator di Workspace & respon cepat setiap leads referral masuk, ajakan untuk brief singkat perihal program afiliasi dan cara penggunaan dashboard."
+        },
+        {
+          "icon": "📱",
+          "name": "Live Streaming (Instagram & TikTok)",
+          "handle": "Instagram & TikTok @jpsmart_id",
+          "role": "Sesi Live interaktif di Instagram & TikTok untuk menjawab langsung pertanyaan yang sering ditanyakan berulang, seperti sinyal, setting, tipe HP Indo, CALL vs DATA SIM, & campaign promo bagi audiens Indonesia maupun Jepang.",
+          "cta": "Gunakan alur live streaming struktur, pandu keberlangsungan live dari dashboard panduan live streaming. Sematkan link/kontak WA & balas DM/komentar ramah memakai script + link WA otomatis."
+        }
+      ]
+    }
+  },
+  {
+    "section_id": "sec_4_struktur",
+    "sort_order": 4,
+    "kicker": "STEP 4 • STRUKTUR ORGANISASI",
+    "title": "Struktur Organisasi JP Smart",
+    "subtitle": "Ketahui siapa memegang peran apa dan bagaimana alur koordinasi antar divisi supaya tidak ada kerja yang tumpang tindih.",
+    "content": {
+      "lead_text": "Setiap posisi punya tanggung jawab yang jelas dan saling mendukung satu sama lain. Ketuk bagan di bawah untuk memperbesar & menggeser di layar HP.",
+      "org_image_url": "",
+      "org_image_caption": "Ketuk bagan untuk memperbesar & menggeser detail struktur organisasi JP Smart di layar HP.",
+      "org_chart": {
+        "canvasWidth": 1292,
+        "canvasHeight": 1168,
+        "nodes": [
+          {
+            "id": "n1",
+            "role": "Director / Pimpinan",
+            "name": "Novi Prayitno",
+            "photo": "https://lh3.googleusercontent.com/d/1cC4zSWCW94RSaXraPCMPSriuA4hsxwI3",
+            "photoX": 65,
+            "photoY": 0,
+            "photoZoom": 1.15,
+            "x": 480,
+            "y": 8,
+            "w": 172,
+            "h": 140,
+            "accent": "#D91E2A"
+          },
+          {
+            "id": "n2",
+            "role": "Leader JP Smart",
+            "name": "---",
+            "photo": "",
+            "photoX": 50,
+            "photoY": 50,
+            "photoZoom": 1,
+            "x": 264,
+            "y": 184,
+            "w": 172,
+            "h": 140,
+            "accent": "#1E293B"
+          },
+          {
+            "id": "n3",
+            "role": "Marketing Content",
+            "name": "Agung Widodo",
+            "photo": "https://lh3.googleusercontent.com/d/1V6JQ68ObqLjdbGIb4q9Y7qukaZI4Mpl7",
+            "photoX": 100,
+            "photoY": 0,
+            "photoZoom": 1,
+            "x": 18,
+            "y": 414,
+            "w": 172,
+            "h": 140,
+            "accent": "#7C3AED"
+          },
+          {
+            "id": "n4",
+            "role": "Sales",
+            "name": "There",
+            "photo": "https://lh3.googleusercontent.com/d/15Rek7rdNf7ekVXMZodvVthhL75tek4u5",
+            "photoX": 51,
+            "photoY": 16,
+            "photoZoom": 1.45,
+            "x": 206,
+            "y": 414,
+            "w": 172,
+            "h": 140,
+            "accent": "#D91E2A"
+          },
+          {
+            "id": "n5",
+            "role": "Sales ",
+            "name": "Jeje",
+            "photo": "https://lh3.googleusercontent.com/d/1TaZVbgU8-M756zZYDRwCq8lKsdZOZYaR",
+            "photoX": 52,
+            "photoY": 0,
+            "photoZoom": 1,
+            "x": 394,
+            "y": 414,
+            "w": 172,
+            "h": 140,
+            "accent": "#D91E2A"
+          },
+          {
+            "id": "n6",
+            "role": "Customer Service & Register",
+            "name": "Ayu",
+            "photo": "https://lh3.googleusercontent.com/d/14JJeNPmKun7_P9vfehjPgCiQwLavRFJ2",
+            "photoX": 49,
+            "photoY": 0,
+            "photoZoom": 1.45,
+            "x": 582,
+            "y": 414,
+            "w": 172,
+            "h": 140,
+            "accent": "#16A34A"
+          },
+          {
+            "id": "n7",
+            "role": "Distribusi & Stok Jepang",
+            "name": "Solikin",
+            "photo": "",
+            "photoX": 50,
+            "photoY": 50,
+            "photoZoom": 1,
+            "x": 976,
+            "y": 416,
+            "w": 172,
+            "h": 140,
+            "accent": "#D97706"
+          },
+          {
+            "id": "n29421",
+            "role": "Business Development",
+            "name": "Julian",
+            "photo": "https://lh3.googleusercontent.com/d/1KFJq-SxMUZNfISlhHHwxaL0keem_m3c4",
+            "photoX": 50,
+            "photoY": 50,
+            "photoZoom": 1.2,
+            "x": 696,
+            "y": 184,
+            "w": 172,
+            "h": 140,
+            "accent": "#2563EB"
+          },
+          {
+            "id": "n13080",
+            "role": "Internship (CS+Register)",
+            "name": "Ahsya",
+            "photo": "",
+            "photoX": 50,
+            "photoY": 50,
+            "photoZoom": 1,
+            "x": 584,
+            "y": 584,
+            "w": 172,
+            "h": 140,
+            "accent": "#16A34A"
+          },
+          {
+            "id": "n08208",
+            "role": "Accounting & Operational",
+            "name": "Ayu",
+            "photo": "https://lh3.googleusercontent.com/d/17IfI8Xo7kweneP_0jpjxkgsltOCdAFet",
+            "photoX": 50,
+            "photoY": 50,
+            "photoZoom": 1,
+            "x": 776,
+            "y": 416,
+            "w": 172,
+            "h": 140,
+            "accent": "#16A34A"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e1",
+            "from": "n1",
+            "to": "n2",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e2",
+            "from": "n2",
+            "to": "n3",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e3",
+            "from": "n2",
+            "to": "n4",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e4",
+            "from": "n2",
+            "to": "n5",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e5",
+            "from": "n2",
+            "to": "n6",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e6",
+            "from": "n2",
+            "to": "n7",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e545039",
+            "from": "n1",
+            "to": "n29421",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e018199",
+            "from": "n2",
+            "to": "n29421",
+            "style": "elbow",
+            "orientation": "lr",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e6945075",
+            "from": "n6",
+            "to": "n13080",
+            "style": "elbow",
+            "orientation": "tb",
+            "bendOffset": 24,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e6550881",
+            "from": "n08208",
+            "to": "n2",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e7741087",
+            "from": "n08208",
+            "to": "n29421",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          },
+          {
+            "id": "e8894634",
+            "from": "n3",
+            "to": "n29421",
+            "style": "elbow",
+            "orientation": "auto",
+            "bendOffset": 0,
+            "color": "#94A3B8"
+          }
+        ]
+      },
+      "divisions": [
+        {
+          "role": "Pimpinan/CEO",
+          "desc": "Menentukan arah besar perusahaan, target utama, anggaran, dan persetujuan kebijakan/kerja sama besar.\nMengontrol langsung: Leader & Business Development."
+        },
+        {
+          "role": "Leader",
+          "desc": "Mengawal eksekusi harian, disiplin SOP, pencapaian target tim, dan bereskan kendala operasional lapangan.\nMengontrol langsung: Marketing Content, Tim Sales, CS & Internship, serta Stokis Jepang. Koordinasi rutin dengan BD."
+        },
+        {
+          "role": "Business Development",
+          "desc": "Merancang strategi pertumbuhan, konsep promo/produk, skema kemitraan (LPK/SO, Afiliasi), serta pembaruan SOP & sistem kerja.\nMengontrol langsung: Marketing Content & Content Creator. Koordinasi dan menyelaraskan strategi ke Leader."
+        },
+        {
+          "role": "Marketing Content",
+          "desc": "Membuat aset promosi (Compro, brosur, konten sosmed, materi iklan/broadcast, Live Streaming) sesuai brief & aturan brand.\nLaporan ke: Leader dan BD.\nKoordinasi dengan Leader dan BD serta terima masukan kebutuhan materi dari Tim Sales & CS."
+        },
+        {
+          "role": "Tim Sales",
+          "desc": "Mencari dan closing leads customer (prospek, presentasi LPK/SO, follow up leads, afiliator) hingga serah terima ke CS.\nLaporan ke: Leader. \nKoordinasi: serah terima pesanan lunas ke CS & Internship, serta kirim masukan atau problem di lapangan ke Leader, BD atau Marketing."
+        },
+        {
+          "role": "Customer Service (CS) & Internship",
+          "desc": "Registrasi kartu, pengemasan & input resi, bantuan teknis pelanggan (APN/sinyal), jaga perpanjangan kontrak serta melakukan penawaran program afiliasi bagi pelanggan loyal.\nLaporan ke: Leader dan BD.\nKoordinasi: sinkron pengiriman & stok dengan staf Stokis Jepang, info keluhan dan pertanyaan pelanggan berulang ke Leader, Sales & BD."
+        },
+        {
+          "role": "Accounting & Operational",
+          "desc": "Mengelola arus kas & pembukuan, verifikasi pembayaran masuk, pencairan komisi resmi (LPK/SO & Afiliator), pengadaan perlengkapan/vendor (stok kartu, packaging, brosur, ongkir), serta administrasi operasional kantor.\nLaporan langsung ke: Pimpinan / CEO.\nKoordinasi: terima rekap komisi sah dari CS/Intern & Sales; proses pembelian stok/pengiriman bareng Stokis Jepang; sinkron anggaran & kebutuhan kerja dengan Leader & BD."
+        },
+        {
+          "role": "Stokis dan pengiriman Jepang",
+          "desc": "Jaga akurasi stok SIM, amplop/Letter Pack, & perlengkapan di Jepang, eksekusi pengiriman tepat waktu.\nLaporan ke: Leader, Tim Sales dan CS. \nKoordinasi: terima daftar kirim & setor nomor resi/status stok ke CS & Internship serta Tim Sales."
+        }
+      ]
+    }
+  },
+  {
+    "section_id": "sec_5_goal",
+    "sort_order": 5,
+    "kicker": "STEP 5 • GOAL UTAMA PERUSAHAAN",
+    "title": "Goal Utama: 1.000 PC Kartu per bulan",
+    "subtitle": "Target besar yang kita kejar bersama — dipecah menjadi angka-angka konkret agar setiap tim tahu kontribusinya.",
+    "content": {
+      "lead_text": "Seluruh aktivitas di Indonesia maupun Jepang dalam mindmap operasional JP Smart bermuara pada satu target utama: mencapai 1.000 PC kartu per bulan dengan pondasi kemitraan LPK yang kuat dan layanan yang terpercaya.",
+      "vision_quote": "Mencapai 1.000 PC melalui kolaborasi kemitraan LPK Indonesia, sinergi leads EXATA, dan ekspansi komunitas pekerja Indonesia di Jepang.",
+      "goals": [
+        {
+          "badge": "Goal Utama",
+          "metric": "Target Penjualan",
+          "title": "1.000 PC Kartu per bulan",
+          "desc": "Dicapai gabungan dari Mitra LPK, Siswa LPK yang akan berangkat ke Jepang (LPK Indo, Tes JLCT, EXATA) dan Kenshusei yang sudah bekerja di Jepang (Event, Komunitas, Halal Food, TSK/Kumiai, Affiliate, Referral, Live)."
+        },
+        {
+          "badge": "Akuisisi B2B",
+          "metric": "Target Kemitraan LPK",
+          "title": "MOU 22 LPK / Bulan (Minimal 30–50 Siswa per bulan per LPK)",
+          "desc": "Menjalin MOU dengan 22 LPK produktif per bulan yang rutin memberangkatkan minimal 30–50 siswa setiap bulan untuk sesi presentasi pengenalan produk. closing atau conversion rate minimal 80% dari peserta."
+        },
+        {
+          "badge": "Sinergi & Kanal Jepang",
+          "metric": "Ekspansi Lintas Kanal",
+          "title": "Sinergi EXATA + Kanal Komunitas Jepang",
+          "desc": "Menggarap LPK yang belum bisa dimasuki langsung via jaringan EXATA & broadcast RE-Entry, sekaligus mengaktifkan kanal TSK/Kumiai, Halal Food, Affiliate & Referral, & Live IG/TikTok."
+        },
+        {
+          "badge": "Kualitas & Retensi",
+          "metric": "Zero-Error & Lanjut Kontrak",
+          "title": "Registrasi <=24 Jam, 0 Overclaim & Retensi Tinggi",
+          "desc": "Memastikan setiap pendaftaran diproses rapi, transparan biayanya, tanpa salah kirim kartu, dan pelanggan betah memperpanjang layanan lewat pendampingan CS Bahasa Indonesia."
+        }
+      ]
+    }
+  },
+  {
+    "section_id": "sec_6_sop_utama",
+    "sort_order": 6,
+    "kicker": "STEP 6 • SOP UMUM DARI GOAL UTAMA",
+    "title": "SOP Utama/umum Mengejar 1.000 pcs kartu per bulan",
+    "subtitle": "Enam mata rantai kerja utama dari persiapan aset & daftar LPK sampai pendaftaran tuntas, terkirim, dan terawat di Jepang.",
+    "content": {
+      "lead_text": "Agar target 1.000 pcs kartu per bulan dan MOU 22 LPK/bulan berjalan tanpa hambatan, seluruh tim wajib menjaga alur end-to-end berikut:",
+      "pillars": [
+        {
+          "step": "01",
+          "owner": "Pimpinan/CEO",
+          "title": "Umum",
+          "desc": "Tetapkan pembagian kuota kartu bulanan (jalur LPK vs non-LPK), putuskan persetujuan promo/komisi MOU, dan pimpin evaluasi bersama tim."
+        },
+        {
+          "step": "02",
+          "owner": "Leader",
+          "title": "Umum",
+          "desc": "Cek target harian tim di Workspace setiap pagi & sore, kawal kualitas presentasi, script, blast dan follow up Sales agar closing ke siswa tembus ≥80%, pastikan antrean leads/registrasi tidak menumpuk, perpanjangan bulanan tembus  ≥80%, dan langsung turun tangan bila ada kendala di lapangan."
+        },
+        {
+          "step": "03",
+          "owner": "Business Development",
+          "title": "Umum",
+          "desc": "Kelola database target khusus LPK yang rutin memberangkatkan 30–50 siswa/bulan, siapkan struktur sistem internal maupun eksternal, dashboard internal dan eksternal untuk afiliasi, MOU dan kerjasama dengan komisi, dan perbarui SOP bila ada keluhan berulang baik dari internal maupun eksternal."
+        },
+        {
+          "step": "04",
+          "owner": "Marketing Content & Content Creator",
+          "title": "Umum",
+          "desc": "Produksi slide presentasi, brosur, materi WA broadcast (EXATA & RE-entry), siapkan Proposal, Compro, & draf MOU sebelum deadline, konten sosial media yang relevan & Live IG/TikTok rutin yang mendorong pendaftar mandiri untuk menutup kekurangan kuota menuju 1.000 pcs."
+        },
+        {
+          "step": "05",
+          "owner": "Tim Sales",
+          "title": "Umum",
+          "desc": "Kunci rata-rata 5–6 MOU LPK/minggu, lakukan blast + follow up bertahap (H+2, H+5, H+10), bawakan presentasi yang menjawab kecemasan, kekhawatiran dan berikan solusi yang mudah di terima, follow up siswa di jadwal pegang HP demi closing ≥80%, kirim rincian biaya tertulis, dan pastikan kebutuhan dokumen registrasi rapi sebelum diserahkan ke CS dan Tim register."
+        },
+        {
+          "step": "06",
+          "owner": "Customer Service (CS), Register & Internship",
+          "title": "Umum",
+          "desc": "Proses registrasi ≤24 jam agar siswa tidak batal, tangani revisi dokumen langsung ke siswa lewat WA resmi CS, kemas kartu + Brosur atau lembar setting APN dan QR tanpa salah kirim, input resi hari H, serta jaga bantuan pelayanan APN & perpanjangan kontrak agar reputasi tetap tinggi. Lakukan penawaran program afiliasi berkomisi kepada pelanggan yang melakukan perpanjangan atau pelanggan loyal."
+        },
+        {
+          "step": "07",
+          "owner": "Accounting & Operational",
+          "title": "Umum",
+          "desc": "Pantau pengadaan stok kartu, packaging, brosur, & ongkir tepat waktu agar suplai tidak tersendat, verifikasi pembayaran masuk harian, cashflow seluruh operasional, dan bayarkan komisi LPK/Afiliator saat pengajuan pencairan dana dan dihitung berdasarkan kartu yang sudah sah (Diregistrasi) supaya pengurus LPK semangat mendorong ≥80% siswanya ikut mendaftar."
+        },
+        {
+          "step": "08",
+          "owner": "Stokis & Pengiriman Jepang",
+          "title": "Umum",
+          "desc": "Jaga stok aman kartu SIM, amplop/Letter Pack, & brosur (jangan tunggu habis), proses pengiriman/titipan tepat waktu dengan bukti serah terima, pastikan kesesuaian penerima dengan nomor seri kartu, dan setor resi/status stok secara rutin."
+        }
+      ],
+      "golden_rules": [
+        "Semua materi Compro, Proposal, Brosur, WA Broadcast, & Live Streaming wajib patuh deadline.",
+        "Setiap kontak PIC LPK yang didapat dari acara Tes JLCT (kartu nama) maupun outreach wajib langsung masuk ke List LPK & Kontak PIC LPK agar tidak tercecer."
+      ]
+    }
+  },
+  {
+    "section_id": "sec_7_sop_posisi",
+    "sort_order": 7,
+    "kicker": "STEP 7 • SOP DETAIL TIAP INDIVIDU & POSISI",
+    "title": "SOP Detail Sesuai Posisimu",
+    "subtitle": "Pilih dulu posisimu di bawah ini agar detail SOP & daftar tugas dari mindmap 1.000 PC pendaftaran tampil tepat sesuai peranmu.",
+    "content": {
+      "lead_text": "Sebelum melihat rincian SOP, pilih posisimu terlebih dahulu di bawah ini.",
+      "sync_workspace_sops": true,
+      "positions": [
+        {
+          "role_id": "",
+          "role_name": "Pimpinan / CEO",
+          "members": "",
+          "mission": "Menjaga arah strategi, kecepatan keputusan, dan kesiapan anggaran agar target 1.000 pcs, 22 MOU LPK, serta mutu layanan tercapai stabil.",
+          "daily_focus": [
+            "Review capaian penjualan (target 1.000 pcs) dan perkembangan 22 MOU LPK secara rutin",
+            "Berikan keputusan persetujuan promo, tarif komisi khusus MOU, dan anggaran operasional maksimal 1x24 jam agar deal tidak dingin",
+            "Tetapkan solusi cepat untuk eskalasi tingkat tinggi (kendala di pusat Jepang, selisih stok besar, atau kemitraan strategis)",
+            "Jaga batas wewenang tetap rapi antara Leader (eksekusi harian), BD (strategi & konten), dan Accounting (keuangan)",
+            "Evaluasi arus kas, biaya operasional, dan laporan pencairan komisi bulanan bersama Accounting & Operational"
+          ],
+          "extra_notes": ""
+        },
+        {
+          "role_id": "",
+          "role_name": "Leader",
+          "members": "",
+          "mission": "Mengawal disiplin kerja harian Tim Sales, CS & Internship, serta Stokis Jepang agar target 1.000 pcs dan closing rate ≥80% per LPK dan individu tercapai tanpa hambatan lapangan.",
+          "daily_focus": [
+            "Cek rencana prioritas harian, progres target, dan antrean registrasi seluruh tim setiap pagi",
+            "Kawal kualitas presentasi, blast dan follow up Tim Sales agar tingkat closing konsisten minimal 80% per LPK",
+            "Bantu selesaikan kendala lapangan dan eskalasi prioritas (dokumen tertahan, komplain berulang, atau kirim mendesak) di hari yang sama",
+            "Sinkronkan target mingguan dengan BD serta kebutuhan stok dan perlengkapan operasional dengan Accounting",
+            "Pantau kepatuhan submit \"Pekerjaan Hari Ini\" seluruh tim dan evaluasi target harian setiap hari"
+          ],
+          "extra_notes": ""
+        },
+        {
+          "role_id": "",
+          "role_name": "Business Development",
+          "members": "",
+          "mission": "Merancang strategi pertumbuhan, sistem tim, menyiapkan kelengkapan kemitraan untuk LPK dan afiliator, dan mengevaluasi SOP tim.",
+          "daily_focus": [
+            "Merancang dan memantau strategi pertumbuhan menuju 1.000 pcs (jalur 22 MOU LPK, afiliator, dan kanal pendukung) serta memberi brief campaignke Marketing Content & Content Creator",
+            "Membangun dan menjaga sistem kerja tim (JPS Workspace, Portal LPK, Portal Afiliator, Guidebook, SOP, dan alur pelaporan) agar operasional berjalan rapi dan mudah dipakai",
+            "Menyiapkan serta memperbarui kelengkapan kemitraan LPK/SO dan Afiliator (Compro, Proposal Kerjasama, draf MOU, skema komisi, serta panduan promosi)",
+            "Mengevaluasi SOP, Script, dan alur kerja tim berdasarkan data laporan harian, input problem dari dashboard, serta masukan lapangan dari Leader, Sales, dan CS",
+            "Memperbarui SOP, Script, dan materi onboarding secara berkala lalu menyelaraskan penerapannya bersama Leader"
+          ],
+          "extra_notes": ""
+        },
+        {
+          "role_id": "",
+          "role_name": "Marketing Content & Content Creator",
+          "members": "",
+          "mission": "Menghasilkan aset presentasi, materi broadcast, konten relevan leads oriented, dan panduan Live Streaming yang membantu closing LPK ≥80% serta mendatangkan pendaftar mandiri penunjang target 1.000 pcs.",
+          "daily_focus": [
+            "Produksi dan rapikan aset penjualan (slide presentasi LPK, brosur, Compro, profil sosmed) sesuai brief Leader dan BD",
+            "Buat konten harian TikTok, Instagram yang berorientasi terhadap interaksi tinggi dan leads",
+            "Buat materi WA Broadcast leads (EXATA & RE-entry) dengan arahan jelas ke link WA atau form order",
+            "Jalankan dan pantau sesi Live Streaming Instagram & TikTok untuk menjawab pertanyaan pelanggan dan campaign terkait",
+            "Pastikan seluruh teks, desain, dan ucapan Live patuh aturan jujur tanpa klaim berlebihan",
+            "Catat pertanyaan paling sering muncul dari Sales, CS, dan penonton Live sebagai bahan pengembangan ide konten berikutnya"
+          ],
+          "extra_notes": ""
+        },
+        {
+          "role_id": "sales_lpk",
+          "role_name": "Tim Sales",
+          "members": "Tim Sales",
+          "mission": "Mengakuisisi 22 MOU LPK/bulan (30–50 siswa/LPK dengan closing rate ≥80%) dan mengonversi ≥80% leads individu maupun LPK hingga closing dan  serah terima dokumen bersih ke CS.",
+          "daily_focus": [
+            "Balas seluruh pesan masuk order mandiri (WA, DM IG/TikTok, komentar) maksimal 15 menit",
+            "Jalankan blast personal berjeda dan Follow Up 1–3 (H+2, H+5, H+10) ke PIC LPK/SO serta database leads Indonesia dan Jepang",
+            "Kelola dan treatment balasan chat dari seluruh proses blasting database sesuai pertanyaan atau komunikasi terkait dalam percakapannya dengan solutif dan sesuai",
+            "Eksekusi presentasi LPK (Online/Offline) dan lakukan follow up siswa di jadwal pegang HP agar closing rate tembus minimal 80%",
+            "Kirim rincian biaya tertulis (Checklist Transparansi) sebelum transfer serta cek kelengkapan dokumen sebelum handover ke Tim Registrasi & CS",
+            "Live Streaming di platform IG & TikTok sesuai panduan live yang di siapkan marketing content",
+            "Catat LPK yang di-handle di menu \"LPK / SO Saya\", tawarkan program afiliasi ke LPK, dan submit \"Pekerjaan Hari Ini\" sebelum pulang"
+          ],
+          "extra_notes": ""
+        },
+        {
+          "role_id": "cs",
+          "role_name": "Customer Service (CS), Registrasi & Internship",
+          "members": "CS, Registrasi & Internship",
+          "mission": "Menjamin registrasi ≤24 jam, pengiriman kartu tanpa salah kirim, pendampingan teknis Bahasa Indonesia, penawaran program afiliasi untuk pelanggan yang perpanjang kontrak dan pelanggan loyal, dan perpanjangan kontrak yang tinggi untuk menjaga reputasi di individu dan di LPK.",
+          "daily_focus": [
+            "Proses antrean registrasi pesanan lunas dan kartu terjual LPK maksimal 24 jam, lalu tandai \"Diregistrasi\" agar komisi LPK langsung sah",
+            "Hubungi langsung siswa lewat WA resmi bila dokumen bermasalah atau typo input",
+            "Kemas kartu fisik hanya dari status \"Registrasi Selesai\" (prioritas terbang ≤14 hari), cocokkan nomor seri kartu dan paket data, selipkan lembar tutorial setting APN dan QR, dan foto bukti sebelum segel amplop",
+            "Tangani kendala APN, sinyal, telepon, akun sosial media (LINE) dan SMS memakai alur DENGAR-CEK-BANTU-TUNTAS lewat panduan video/gambar dan cek screenshot kendala dari pelanggan",
+            "Input nomor resi di hari H, kirim pengingat bulan ke-3 (H-7, H-3, H-1), konfirmasi perpanjangan kontrak, tanggal bayar beserta metode bayar, serta tangani proses pembatalan kontrak, lalu isi  pekerjaan harian beserta kuantiti (jika ada) di Workspace"
+          ],
+          "extra_notes": ""
+        },
+        {
+          "role_id": "cs",
+          "role_name": "Accounting & Operational",
+          "members": "Accounting & Operational",
+          "mission": "Menjaga ketertiban arus kas, kelancaran pengadaan stok/perlengkapan, dan pembayaran komisi tepat waktu agar operasional 1.000 pcs dan kepercayaan mitra LPK tetap terjaga.",
+          "daily_focus": [
+            "Verifikasi seluruh pembayaran masuk harian dari penjualan langsung, LPK, maupun jalur lainnya dan cocokkan dengan catatan pesanan",
+            "Proses pengadaan kebutuhan operasional (stok kartu SIM, brosur, packaging, amplop Letter Pack, dan ongkir) sebelum stok menipis",
+            "Periksa rekap pengajuan komisi LPK dan Afiliator (pastikan hanya dari kartu Diregistrasi/Aktif atau Lunas/Sah dengan rekening resmi)",
+            "Lakukan pencairan komisi LPK dan Afiliator tepat jadwal serta kirim bukti transfer agar mitra LPK semangat mendorong closing ≥80%",
+            "Catat transaksi harian, susun rekap arus kas, dan laporkan kondisi keuangan operasional secara berkala ke Pimpinan / CEO"
+          ],
+          "extra_notes": ""
+        }
+      ]
+    }
+  }
+];
+
+      var DEFAULT_QUIZ_QUESTIONS = [
+  {
+    "question_id": "GQ-01",
+    "sort_order": 1,
+    "category": "materi",
+    "difficulty": "Menengah",
+    "active": true,
+    "question": "Seorang calon pelanggan di Indonesia menanyakan detail promo \"Gratis internetan selama 2 bulan\" JP Smart SIM. Penjelasan manakah yang paling tepat sesuai profil perusahaan dan prinsip anti-overclaim?",
+    "options": [
+      "Pelanggan tidak perlu membayar biaya apa pun selama 2 bulan pertama untuk kuota 50GB/bulan sekaligus panggilan suara dan SMS, lalu mulai ditagih tarif reguler pada bulan ke-3.",
+      "Campaign beli di Indonesia menggunakan biaya awal (atamakin) ¥3.300 untuk promo gratis biaya paket internet 2 bulan (pilihan kuota hingga 50GB/bulan pada paket yang disetujui pembeli), sedangkan tarif reguler dan biaya telepon/SMS tetap dijelaskan secara tertulis.",
+      "Biaya awal (atamakin) ¥3.300 dibayarkan setelah siswa mendarat di Jepang dan berhasil setting APN, sedangkan kuota 50GB/bulan otomatis aktif untuk semua kartu DATA maupun CALL tanpa persetujuan paket.",
+      "Promo gratis 2 bulan mencakup pembebasan seluruh biaya administrasi dan pemakaian bulanan tanpa pengecualian khusus bagi siswa yang mendaftar melalui LPK mitra sebelum berangkat."
+    ],
+    "correct_index": 1,
+    "explanation": "Sesuai Step 1 (Profil Perusahaan), campaign beli di Indonesia mengenakan biaya awal (atamakin) ¥3.300 untuk promo gratis biaya paket internet 2 bulan (hingga 50GB/bln pada paket yang disetujui), sementara tarif reguler dan biaya telepon/SMS wajib dijelaskan tertulis agar bebas overclaim."
+  },
+  {
+    "question_id": "GQ-02",
+    "sort_order": 2,
+    "category": "materi",
+    "difficulty": "Menengah",
+    "active": true,
+    "question": "Apa alasan utama persiapan kartu SIM JP Smart sejak di Indonesia menjadi solusi tepat bagi kekhawatiran segmen Target Market 1 (LPK)?",
+    "options": [
+      "Kartu SIM otomatis menangkap sinyal jaringan NTT Docomo sejak berada di bandara Indonesia sehingga LPK dapat memantau pergerakan siswa secara langsung sebelum lepas landas.",
+      "Seluruh tagihan dana talang siswa dialihkan menjadi tanggung jawab Kumiai begitu siswa mengaktifkan nomor telepon JP Smart di Jepang.",
+      "Nomor kontak siswa tercatat sejak awal di Indonesia dan siap terhubung dengan LPK maupun Kumiai begitu tiba di Jepang (setelah setting APN), sehingga menekan risiko putus kontak teknis pada siswa dana talang serta dibantu CS Bahasa Indonesia agar pengurus LPK tidak ikut repot urus kendala sinyal.",
+      "LPK memperoleh akses untuk menonaktifkan nomor siswa dari jarak jauh melalui dashboard apabila siswa terlambat melaporkan kedatangan di asrama Jepang."
+    ],
+    "correct_index": 2,
+    "explanation": "Pada Step 2 (Target Market 1: LPK), kekhawatiran utama LPK adalah putus kontak dengan siswa dana talang dan sulitnya komunikasi saat baru landing. Persiapan sejak di Indonesia (siap terhubung usai setting APN) plus CS Bahasa Indonesia menekan risiko tersebut tanpa merepotkan pengurus LPK."
+  },
+  {
+    "question_id": "GQ-03",
+    "sort_order": 3,
+    "category": "materi",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Manakah pembedaan peran dan mekanisme eksekusi yang tepat antara kanal Event Tes JLCT dan Sinergi leads EXATA berdasarkan Peta Media & Kanal Akuisisi JP Smart?",
+    "options": [
+      "Di Event Tes JLCT, presentasi singkat dilakukan setelah tes berlangsung (dan menjadi persyaratan penyelenggara jika diadakan di lokasi penyelenggara) disertai booth brosur & tukar kartu nama PIC LPK; sedangkan Sinergi leads EXATA menyasar LPK yang belum bisa dimasuki/MOU langsung serta iklan WA broadcast berjeda termasuk RE-Entry di Jepang.",
+      "Di Event Tes JLCT, presentasi wajib dilakukan sebelum ujian dimulai agar peserta tidak terburu-buru pulang; sedangkan Sinergi leads EXATA khusus mengelola LPK yang sudah menandatangani MOU namun sepi pendaftaran.",
+      "Event Tes JLCT hanya berfokus pada pembagian brosur di area booth tanpa presentasi produk; sedangkan Sinergi leads EXATA hanya digunakan untuk menjangkau peserta RE-Entry melalui iklan Instagram dan TikTok.",
+      "Baik Event Tes JLCT maupun Sinergi leads EXATA sama-sama diarahkan khusus untuk segmen Kenshusei yang sudah bekerja di Jepang melalui jalur Bisnis Matching TSK/Kumiai."
+    ],
+    "correct_index": 0,
+    "explanation": "Sesuai Step 3, presentasi di Event Tes JLCT dilakukan setelah tes berlangsung (dan menjadi syarat penyelenggara bila di lokasi penyelenggara) + booth brosur & kartu nama PIC LPK; sementara Sinergi leads EXATA menjangkau LPK yang belum bisa dimasuki/MOU langsung serta broadcast RE-Entry via WA broadcast berjeda."
+  },
+  {
+    "question_id": "GQ-04",
+    "sort_order": 4,
+    "category": "materi",
+    "difficulty": "Menengah",
+    "active": true,
+    "question": "Berdasarkan deskripsi tanggung jawab dan jalur laporan pada Struktur Organisasi JP Smart (Step 4), divisi manakah yang melapor langsung ke Pimpinan / CEO (bukan ke Leader) sekaligus berkoordinasi soal anggaran, stok, dan pencairan komisi?",
+    "options": [
+      "Marketing Content & Content Creator",
+      "Stokis dan Pengiriman Jepang",
+      "Customer Service (CS) & Internship",
+      "Accounting & Operational"
+    ],
+    "correct_index": 3,
+    "explanation": "Sesuai Step 4, Accounting & Operational bertanggung jawab atas arus kas, verifikasi pembayaran, pencairan komisi LPK/Afiliator, pengadaan perlengkapan/vendor, dan administrasi kantor dengan jalur laporan langsung ke Pimpinan / CEO."
+  },
+  {
+    "question_id": "GQ-05",
+    "sort_order": 5,
+    "category": "materi",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Bagaimana pembagian kontrol dan garis pelaporan yang benar antara Leader dan Business Development (BD) di Struktur Organisasi JP Smart?",
+    "options": [
+      "Leader mengawal eksekusi harian dan mengontrol langsung Marketing Content, Tim Sales, CS & Internship, serta Stokis Jepang; sedangkan BD merancang strategi pertumbuhan, sistem tim, kelengkapan kemitraan LPK/afiliator, evaluasi SOP, dan ikut mengontrol Marketing Content & Content Creator sambil berkoordinasi dengan Leader.",
+      "BD mengontrol langsung seluruh Tim Sales dan Accounting & Operational untuk mengejar 22 MOU LPK, sedangkan Leader khusus mengontrol CS, Internship, dan Stokis Jepang.",
+      "Marketing Content hanya melapor ke BD tanpa jalur laporan ke Leader, sedangkan CS & Internship hanya melapor ke Leader tanpa jalur pelaporan maupun masukan ke BD.",
+      "Leader fokus merancang sistem dashboard, Guidebook, dan pembaruan SOP, sementara BD turun langsung mengawal antrean registrasi harian dan pengiriman stok Jepang."
+    ],
+    "correct_index": 0,
+    "explanation": "Pada Step 4, Leader mengontrol langsung Marketing Content, Tim Sales, CS & Internship, serta Stokis Jepang (eksekusi harian), sedangkan BD mengontrol Marketing Content & Content Creator, merancang strategi pertumbuhan/sistem/kemitraan/evaluasi SOP, dan berkoordinasi erat dengan Leader (serta menerima laporan dari CS & Marketing)."
+  },
+  {
+    "question_id": "GQ-06",
+    "sort_order": 6,
+    "category": "materi",
+    "difficulty": "Menengah",
+    "active": true,
+    "question": "Rangkaian angka target operasional yang paling akurat sesuai Goal Utama (Step 5) dan SOP Umum (Step 6) JP Smart adalah...",
+    "options": [
+      "1.000 pcs/bulan • 20 MOU LPK/bulan (20–40 siswa/LPK) • closing rate ≥75% • 4–5 MOU/minggu • perpanjangan kontrak ≥75%.",
+      "1.000 pcs/bulan • 22 MOU LPK/bulan (min. 30–50 siswa/LPK) • closing rate ≥80% • rata-rata 5–6 MOU LPK/minggu • perpanjangan bulanan ≥80%.",
+      "1.000 pcs/bulan • 22 MOU LPK/bulan (min. 50–80 siswa/LPK) • closing rate ≥85% • rata-rata 5–6 MOU LPK/minggu • registrasi maksimal 48 jam.",
+      "1.000 pcs/bulan • 25 MOU LPK/bulan (min. 30–50 siswa/LPK) • closing rate ≥80% • rata-rata 6–7 MOU LPK/minggu • balas chat mandiri ≤30 menit."
+    ],
+    "correct_index": 1,
+    "explanation": "Target resmi JP Smart: 1.000 pcs kartu/bulan, 22 MOU LPK/bulan (min. 30–50 siswa/LPK), closing rate ≥80%, rata-rata 5–6 MOU/minggu (Sales), dan perpanjangan bulanan tembus ≥80% (kawal Leader)."
+  },
+  {
+    "question_id": "GQ-07",
+    "sort_order": 7,
+    "category": "materi",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Manakah urutan standar kerja harian Tim Sales yang 100% tepat sesuai SOP Detail Posisi (Step 7)?",
+    "options": [
+      "Balas order mandiri ≤30 menit → Follow Up 1–3 pada H+1, H+3, H+7 → terima transfer terlebih dahulu lalu kirim rincian biaya tertulis bersama paket kartu.",
+      "Balas order mandiri ≤15 menit → blast personal berjeda & Follow Up 1–3 pada H+2, H+5, H+10 → kirim rincian biaya tertulis (Checklist Transparansi) sebelum transfer serta cek kelengkapan dokumen sebelum handover ke Tim Registrasi & CS.",
+      "Balas order mandiri ≤15 menit → Follow Up 1–3 pada H+3, H+7, H+14 → serahkan seluruh dokumen mentah tanpa cek kelengkapan agar langsung diverifikasi oleh Tim Registrasi & CS.",
+      "Balas order mandiri ≤10 menit → Follow Up 1–3 pada H+2, H+5, H+10 → tandai status kartu menjadi \"Diregistrasi\" di menu LPK / SO Saya sebelum diserahkan ke CS agar komisi cepat sah."
+    ],
+    "correct_index": 1,
+    "explanation": "SOP Detail Tim Sales (Step 7): balas pesan masuk order mandiri maksimal 15 menit, FU 1–3 pada H+2, H+5, H+10, kirim Checklist Transparansi tertulis SEBELUM transfer, dan cek kelengkapan dokumen sebelum handover ke Tim Registrasi & CS."
+  },
+  {
+    "question_id": "GQ-08",
+    "sort_order": 8,
+    "category": "materi",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Ketentuan manakah yang paling tepat dalam SOP Detail Tim CS, Registrasi & Internship terkait registrasi, pengemasan kartu fisik, dan pengingat perpanjangan kontrak?",
+    "options": [
+      "Proses registrasi maksimal 48 jam; pengemasan boleh dimulai saat status masih \"Lunas\"; pengingat bulan ke-3 dikirim pada H-14, H-7, dan H-1.",
+      "Proses registrasi maksimal 24 jam; kemas kartu fisik langsung setelah dilaporkan \"Terjual\" oleh LPK; foto bukti dilakukan setelah amplop disegel rapi.",
+      "Proses registrasi maksimal 24 jam lalu tandai \"Diregistrasi\"; kemas kartu fisik hanya dari status \"Registrasi Selesai\" (prioritas terbang ≤14 hari) disertai lembar tutorial APN & QR dan foto bukti sebelum segel amplop; pengingat bulan ke-3 dikirim H-7, H-3, dan H-1.",
+      "Proses registrasi maksimal 24 jam; jika ditemukan dokumen siswa bermasalah atau typo input, CS wajib mengembalikannya ke Sales agar Sales yang menghubungi siswa."
+    ],
+    "correct_index": 2,
+    "explanation": "Sesuai SOP Detail CS, Registrasi & Internship (Step 7): registrasi ≤24 jam lalu tandai Diregistrasi, kemas HANYA dari status Registrasi Selesai (prioritas terbang ≤14 hari), foto bukti SEBELUM segel amplop, revisi dokumen dihubungi langsung oleh CS lewat WA resmi, dan reminder bulan ke-3 dikirim H-7, H-3, H-1."
+  },
+  {
+    "question_id": "GQ-09",
+    "sort_order": 9,
+    "category": "materi",
+    "difficulty": "Menengah",
+    "active": true,
+    "question": "Selain Tim Sales yang menawarkan program afiliasi ke mitra LPK, divisi manakah yang secara eksplisit ditugaskan dalam SOP untuk menawarkan program afiliasi berkomisi dan kepada siapa?",
+    "options": [
+      "Accounting & Operational kepada vendor percetakan brosur dan pihak ekspedisi pengiriman kartu.",
+      "Stokis & Pengiriman Jepang kepada kurir Japan Post dan pengelola apartemen penerima Letter Pack.",
+      "Marketing Content kepada seluruh PIC LPK yang hadir di acara Tes JLCT secara langsung di lokasi ujian.",
+      "Customer Service (CS), Registrasi & Internship kepada pelanggan yang melakukan perpanjangan kontrak dan pelanggan loyal."
+    ],
+    "correct_index": 3,
+    "explanation": "Pada Step 3, Step 4, Step 6, dan Step 7 ditegaskan bahwa Tim CS, Registrasi & Internship wajib melakukan penawaran program afiliasi berkomisi kepada pelanggan yang melakukan perpanjangan kontrak maupun pelanggan loyal di Jepang."
+  },
+  {
+    "question_id": "GQ-10",
+    "sort_order": 10,
+    "category": "materi",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Manakah rangkaian pernyataan yang SELURUHNYA sesuai dengan Golden Rules, penanganan kendala teknis CS, serta syarat pencairan komisi Accounting JP Smart?",
+    "options": [
+      "Kendala APN/sinyal/telepon/LINE/SMS ditangani dengan alur DENGAR-CEK-BANTU-TUNTAS via panduan video/gambar & cek screenshot; komisi LPK/Afiliator hanya sah dari kartu Diregistrasi/Aktif atau Lunas/Sah dengan rekening resmi; setiap kontak PIC LPK dari Tes JLCT maupun outreach wajib langsung masuk List LPK & Kontak PIC LPK.",
+      "Kendala APN/sinyal ditangani wajib via video call teknis; komisi LPK langsung dicairkan begitu kartu dilaporkan \"Terjual\" agar pengurus LPK bersemangat; kontak PIC LPK dari Tes JLCT direkap di akhir bulan.",
+      "Kendala akun LINE dan SMS di Jepang tidak termasuk cakupan panduan CS; Accounting dapat mencairkan komisi ke rekening pribadi PIC LPK meski belum diregistrasi asal ada persetujuan Sales; materi broadcast boleh melewati deadline bila sedang revisi.",
+      "Kendala teknis cukup diarahkan menghubungi pusat Docomo berbahasa Jepang; komisi LPK dicairkan langsung oleh Stokis Jepang bersamaan dengan pengiriman Letter Pack."
+    ],
+    "correct_index": 0,
+    "explanation": "Opsi A 100% akurat sesuai Step 6 (Golden Rules & SOP Umum) dan Step 7 (SOP Detail CS & Accounting): alur DENGAR-CEK-BANTU-TUNTAS via panduan video/gambar & screenshot, komisi hanya dari Diregistrasi/Aktif atau Lunas/Sah dengan rekening resmi, dan kontak PIC LPK wajib langsung masuk List LPK."
+  },
+  {
+    "question_id": "GQ-11",
+    "sort_order": 11,
+    "category": "penalaran",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Tim Sales berhasil memenuhi target penuh 22 MOU LPK pada bulan ini. Rata-rata tiap LPK memberangkatkan 40 siswa pada bulan tersebut dan closing rate tercapai tepat di angka minimal 80%. Terhadap target perusahaan 1.000 pcs kartu/bulan, berapakah realisasi dari jalur MOU LPK dan langkah paling tepat untuk menutup selisihnya?",
+    "options": [
+      "Realisasi jalur MOU mencapai 880 pcs (kurang 120 pcs); solusinya meminta Accounting membebaskan biaya awal (atamakin) ¥3.300 secara sepihak agar closing menjadi 100%.",
+      "Realisasi jalur MOU mencapai 704 pcs (kurang 296 pcs); selisihnya harus ditutup secara terukur lewat aktivasi kanal non-MOU seperti Event Tes JLCT, Sinergi leads EXATA & broadcast RE-Entry, Live Streaming IG/TikTok, TSK/Kumiai, Halal Food, serta program Affiliate.",
+      "Realisasi jalur MOU mencapai 704 pcs (kurang 296 pcs); solusinya melonggarkan SLA registrasi CS menjadi 48 jam dan meminta Stokis Jepang menjual langsung ke siswa yang masih di Indonesia.",
+      "Realisasi jalur MOU mencapai 1.100 pcs (surplus 100 pcs); sehingga aktivitas Live Streaming dan Sinergi leads EXATA dapat dihentikan sementara bulan berjalan."
+    ],
+    "correct_index": 1,
+    "explanation": "Hitungan: 22 LPK × 40 siswa = 880 siswa; dikali closing rate 80% = 704 pcs (bukan 880 pcs). Masih ada selisih 1.000 − 704 = 296 pcs yang wajib ditutup lewat kanal non-MOU (Event Tes JLCT, Sinergi EXATA/RE-Entry, Live IG/TikTok, TSK/Kumiai, Halal Food, dan Affiliate)."
+  },
+  {
+    "question_id": "GQ-12",
+    "sort_order": 12,
+    "category": "penalaran",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Pengurus LPK mitra protes keras ke Sales karena sudah melaporkan 12 kartu \"Terjual\" sejak 3 hari lalu, namun Accounting hanya mau memproses pencairan komisi untuk 7 kartu. Setelah dicek, 5 kartu sisanya masih berstatus \"Terjual\" karena foto dokumen siswa buram sehingga registrasi tertunda. Solusi lintas divisi yang paling tepat sesuai SOP adalah...",
+    "options": [
+      "Sales mendesak Accounting agar tetap mencairkan seluruh 12 komisi lebih dulu demi menjaga hubungan baik dengan LPK, sementara revisi foto dokumen disusulkan bulan berikutnya.",
+      "CS mengembalikan berkas 5 siswa tersebut ke Sales agar Sales yang melakukan input ulang registrasi ke sistem pusat Jepang hingga status berubah menjadi Aktif.",
+      "Jelaskan transparan ke LPK bahwa komisi hanya sah untuk kartu berstatus Diregistrasi/Aktif (7 kartu sah diproses Accounting); untuk 5 kartu tertahan, CS/Registrasi segera menghubungi siswa langsung lewat WA resmi untuk revisi foto dokumen (dikoordinasikan dengan PIC LPK bila perlu) dan Leader mengawal agar registrasi tuntas sesuai SLA ≤24 jam.",
+      "Stokis Jepang langsung mengirimkan 5 kartu fisik pengganti tanpa menunggu status Registrasi Selesai supaya siswa dapat segera memakai kartu dan komisi otomatis dihitung."
+    ],
+    "correct_index": 2,
+    "explanation": "Accounting wajib taat aturan: hanya mencairkan komisi kartu berstatus Diregistrasi/Aktif. Untuk 5 kartu yang tertahan karena dokumen buram, CS/Registrasi menghubungi siswa langsung lewat WA resmi, Sales membantu komunikasi ke PIC LPK bila perlu, dan Leader mengawal kendala lapangan & SLA ≤24 jam."
+  },
+  {
+    "question_id": "GQ-13",
+    "sort_order": 13,
+    "category": "penalaran",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Sebuah LPK potensial (50 siswa/bulan) siap langsung menandatangani MOU hari ini jika disetujui tarif komisi khusus di luar skema standar. Di sisi lain, seseorang mengusulkan agar Sales memotong prosedur pengiriman Checklist Transparansi sebelum transfer supaya closing siswa lebih cepat. Bagaimana keputusan & alur wewenang yang paling benar?",
+    "options": [
+      "Eskalasikan persetujuan tarif komisi khusus MOU ke Pimpinan / CEO (target keputusan maksimal 1×24 jam agar deal tidak dingin), koordinasikan penyesuaian jadwal/eksekusi Sales melalui Leader, dan tetap wajib kirim Checklist Transparansi tertulis sebelum transfer demi menjaga prinsip Jelas & Bertanggung Jawab.",
+      "Business Development langsung menyetujui tarif komisi khusus MOU tanpa melapor CEO agar deal cepat, sementara Checklist Transparansi boleh dikirim menyusul setelah transfer masuk.",
+      "Accounting & Operational langsung mengubah tarif komisi khusus LPK sendiri karena terkait uang, lalu Sales mengikuti instruksi pemotongan Checklist Transparansi demi mengejar target closing ≥80%.",
+      "Leader menyetujui tarif komisi khusus MOU secara sepihak dan membekukan sementara presentasi LPK lain selama sepekan sampai administrasi selesai."
+    ],
+    "correct_index": 0,
+    "explanation": "Sesuai SOP Detail Pimpinan/CEO (Step 7), keputusan tarif komisi khusus MOU adalah wewenang CEO (maksimal 1×24 jam agar deal tidak dingin). Eksekusi harian Sales berada di bawah komando Leader, dan Checklist Transparansi tertulis SEBELUM transfer adalah prosedur wajib anti-overclaim yang tidak boleh dipotong."
+  },
+  {
+    "question_id": "GQ-14",
+    "sort_order": 14,
+    "category": "penalaran",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Pada pagi hari, Tim CS & Internship menghadapi 3 batch pesanan sekaligus: (1) 15 kartu status \"Registrasi Selesai\" jadwal terbang 6 hari lagi, (2) 10 kartu status \"Lunas — Belum Diregistrasi\" jadwal terbang 25 hari lagi, dan (3) 8 kartu status \"Registrasi Selesai\" jadwal terbang 20 hari lagi. Urutan prioritas eksekusi yang paling tepat agar zero-error dan tepat waktu adalah...",
+    "options": [
+      "Kemas seluruh 33 kartu sekaligus hari ini agar hemat ongkir, lalu susulkan input registrasi untuk 10 kartu batch (2) ketika amplop sudah di tangan kurir.",
+      "Prioritaskan pengemasan batch (1) terlebih dahulu (status Registrasi Selesai & terbang ≤14 hari) lengkap dengan cocokkan nomor seri/paket, sisipan panduan APN & QR, foto bukti sebelum segel, serta input resi hari H; paralel proses registrasi batch (2) dalam ≤24 jam sebelum boleh dikemas; lalu lanjutkan pengemasan batch (3).",
+      "Selesaikan registrasi batch (2) dulu sampai tuntas seluruhnya, baru kemas batch (1) keesokan harinya agar seluruh paket berangkat bersamaan dalam satu gelombang.",
+      "Kemas batch (1) secepat mungkin tanpa menyisipkan lembar panduan APN & QR karena siswa bisa menghubungi CS via panggilan telepon biasa setelah mendarat di Jepang."
+    ],
+    "correct_index": 1,
+    "explanation": "Aturan SOP CS/Registrasi/Internship (Step 7): pengemasan HANYA dari status Registrasi Selesai dengan prioritas terbang ≤14 hari (batch 1), wajib cek nomor seri/paket + sisipkan panduan APN & QR + foto sebelum segel + input resi hari H. Sementara batch (2) diproses registrasinya dalam ≤24 jam terlebih dahulu sebelum dikemas."
+  },
+  {
+    "question_id": "GQ-15",
+    "sort_order": 15,
+    "category": "penalaran",
+    "difficulty": "Sulit",
+    "active": true,
+    "question": "Dalam dua pekan terakhir, CS menerima puluhan komplain serupa dari siswa baru di Jepang: mereka mengira HP Android Indonesia mereka pasti langsung ada sinyal tanpa setting APN saat mendarat, serta terkejut karena panggilan telepon biasa dikenai biaya di luar promo internet gratis 2 bulan. Rangkaian pemecahan masalah sistemik lintas divisi yang paling sesuai dengan Struktur & SOP JP Smart adalah...",
+    "options": [
+      "CS cukup membalas masing-masing chat memakai jawaban singkat tanpa melaporkan pola keluhan ke divisi lain agar tidak menghambat target presentasi Tim Sales.",
+      "Tim Sales menghentikan sementara penawaran promo gratis paket internet 2 bulan kepada seluruh calon siswa baru hingga tidak ada lagi komplain yang masuk ke CS.",
+      "Accounting langsung mengembalikan biaya awal (atamakin) ¥3.300 secara otomatis ke semua pelanggan yang bertanya soal APN, dan Stokis Jepang mengganti seluruh kartu menjadi DATA SIM.",
+      "CS menangani tiap pelanggan dengan alur DENGAR-CEK-BANTU-TUNTAS (panduan gambar/video & cek screenshot), lalu melaporkan pola keluhan berulang ke Leader, Sales, dan BD → BD mengevaluasi SOP & Script serta memberi brief ke Marketing Content untuk materi edukasi/Live Streaming (cek HP bebas SIM-lock, setting APN, rincian telepon/SMS) → Leader mengawal kedisiplinan Sales mengirim Checklist Transparansi tertulis sebelum bayar."
+    ],
+    "correct_index": 3,
+    "explanation": "Sesuai alur koordinasi Step 4, 6, & 7: CS menyelesaikan masalah pelanggan lewat DENGAR-CEK-BANTU-TUNTAS lalu melapor pola pertanyaan/keluhan berulang ke Leader, Sales, dan BD; BD memperbarui SOP/Script & memberi brief ke Marketing Content (konten/Live edukasi); dan Leader mengawal kedisiplinan eksekusi Sales di lapangan."
+  }
+];
 
       var adminPin = '';
       var activeSecId = 'hero';
       var sectionsMap = {};
       var rolesList = [];
+      var quizQuestions = JSON.parse(JSON.stringify(DEFAULT_QUIZ_QUESTIONS));
+      var quizConfig = { passing_score: 75, show_review: true, shuffle_options: false, quiz_title: 'Uji Pemahaman Guidebook JP Smart SIM' };
+      var quizScores = [];
+      var quizBankFilter = 'Semua';
+      var scoreSearch = '';
+      var scoreStatusFilter = 'Semua';
       var dirty = false;
 
       // State Interactive Org Chart Builder (Section 4)
@@ -1206,6 +1650,15 @@
           };
         });
         rolesList = json.roles || [];
+        if (Array.isArray(json.quiz_questions) && json.quiz_questions.length) {
+          quizQuestions = JSON.parse(JSON.stringify(json.quiz_questions));
+        }
+        if (json.quiz_config && typeof json.quiz_config === 'object') {
+          quizConfig = Object.assign({ passing_score: 75, show_review: true, shuffle_options: false, quiz_title: 'Uji Pemahaman Guidebook JP Smart SIM' }, json.quiz_config);
+        }
+        if (Array.isArray(json.quiz_scores)) {
+          quizScores = json.quiz_scores;
+        }
         renderSidebar();
         renderEditor();
       }
@@ -1592,6 +2045,8 @@
 
       /* ===== RENDER EDITOR PER SECTION ===== */
       function renderEditor() {
+        if (activeSecId === 'quiz_bank') { renderQuizBankEditor(); return; }
+        if (activeSecId === 'quiz_scores') { renderQuizScoresViewer(); return; }
         var sec = ensureSec(activeSecId);
         var c = sec.content || {};
         sec.content = c;
@@ -2553,8 +3008,363 @@
         attachCanvasPointers();
       }
 
+      /* ===== TAB 8: BANK SOAL & PENGATURAN KUIS ===== */
+      function saveQuizBankToServer() {
+        for (var i = 0; i < quizQuestions.length; i++) {
+          if (!String(quizQuestions[i].question || '').trim()) {
+            showToast('Soal #' + (i + 1) + ' belum diisi teks pertanyaannya.');
+            return;
+          }
+        }
+        postApi({
+          action: 'saveGuidebookQuiz',
+          questions: quizQuestions,
+          config: quizConfig
+        }, 'Menyimpan Bank Soal Kuis', 'Memperbarui soal, kunci jawaban & pengaturan kuis...')
+          .then(function (res) {
+            if (res.guidebook) applyServerData(res.guidebook);
+            setDirty(false);
+            showToast('Bank soal kuis (' + quizQuestions.length + ' soal) & pengaturan berhasil disimpan ✓');
+          }).catch(function () {});
+      }
+
+      function renderQuizBankEditor() {
+        var root = byId('editorRoot');
+        var matCnt = quizQuestions.filter(function (q) { return q.category !== 'penalaran' && q.active !== false; }).length;
+        var penCnt = quizQuestions.filter(function (q) { return q.category === 'penalaran' && q.active !== false; }).length;
+        var letters = ['A', 'B', 'C', 'D'];
+
+        var visibleList = quizQuestions.map(function (q, idx) { return { q: q, idx: idx }; }).filter(function (w) {
+          if (quizBankFilter === 'materi') return w.q.category !== 'penalaran';
+          if (quizBankFilter === 'penalaran') return w.q.category === 'penalaran';
+          return true;
+        });
+
+        root.innerHTML =
+          '<div class="page-head">' +
+            '<div><h2>8. Bank Soal &amp; Pengaturan Kuis</h2><p>Atur soal pilihan ganda Pemahaman Materi &amp; Penalaran/Problem Solving, kunci jawaban, pembahasan, serta skor lulus (KKM).</p></div>' +
+            '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-secondary btn-sm" id="btnAddQuizMat">+ Soal Materi</button>' +
+              '<button type="button" class="btn-secondary btn-sm" id="btnAddQuizPen">+ Soal Penalaran</button>' +
+              '<button type="button" class="btn-secondary btn-sm btn-danger" id="btnResetQuizDef">↺ Reset 15 Soal Default</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="qz-kpi-grid">' +
+            '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Total Soal Aktif</div><div class="qz-kpi-val">' + (matCnt + penCnt) + ' <span style="font-size:.76rem;color:var(--muted);">/ ' + quizQuestions.length + ' soal</span></div></div>' +
+            '<div class="qz-kpi-card red"><div class="qz-kpi-lbl">Pemahaman Materi</div><div class="qz-kpi-val" style="color:var(--red);">' + matCnt + ' <span style="font-size:.76rem;color:var(--muted);">soal aktif</span></div></div>' +
+            '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Penalaran &amp; Problem Solving</div><div class="qz-kpi-val">' + penCnt + ' <span style="font-size:.76rem;color:var(--muted);">soal aktif</span></div></div>' +
+            '<div class="qz-kpi-card green"><div class="qz-kpi-lbl">Ambang Lulus (KKM)</div><div class="qz-kpi-val" style="color:var(--green-dark);">' + (quizConfig.passing_score || 75) + '%</div></div>' +
+          '</div>' +
+
+          '<div class="panel">' +
+            '<div class="panel-head"><div><h3>Pengaturan Kuis Uji Pemahaman</h3><p>Berlaku langsung untuk popup "Uji Pemahamanmu Disini" di Step 7 Guidebook.</p></div></div>' +
+            '<div class="f-grid">' +
+              '<div><label class="f-label">Judul Kuis</label><input class="f-input" id="edQzTitle" value="' + escapeHtml(quizConfig.quiz_title || '') + '" /></div>' +
+              '<div><label class="f-label">Ambang Skor Lulus / KKM (0–100)</label><input type="number" min="0" max="100" class="f-input" id="edQzPass" value="' + (quizConfig.passing_score || 75) + '" /></div>' +
+            '</div>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+              '<label class="chk-row"><input type="checkbox" id="edQzShowRev" ' + (quizConfig.show_review !== false ? 'checked' : '') + ' /><span>Tampilkan pembahasan kunci jawaban di akhir kuis</span></label>' +
+              '<label class="chk-row"><input type="checkbox" id="edQzShuffle" ' + (quizConfig.shuffle_options ? 'checked' : '') + ' /><span>Acak urutan opsi A/B/C/D otomatis tiap peserta</span></label>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel">' +
+            '<div class="panel-head">' +
+              '<div><h3>Daftar Soal Kuis (' + visibleList.length + ')</h3><p>Klik radio <strong>Kunci Jawaban</strong> pada pilihan yang benar. Pastikan pengecoh menyerupai prosedur resmi agar soal tetap menantang.</p></div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn-sm ' + (quizBankFilter === 'Semua' ? 'btn-primary' : 'btn-secondary') + '" data-qbf="Semua">Semua (' + quizQuestions.length + ')</button>' +
+                '<button type="button" class="btn-sm ' + (quizBankFilter === 'materi' ? 'btn-primary' : 'btn-secondary') + '" data-qbf="materi">Materi (' + quizQuestions.filter(function (q) { return q.category !== 'penalaran'; }).length + ')</button>' +
+                '<button type="button" class="btn-sm ' + (quizBankFilter === 'penalaran' ? 'btn-primary' : 'btn-secondary') + '" data-qbf="penalaran">Penalaran (' + quizQuestions.filter(function (q) { return q.category === 'penalaran'; }).length + ')</button>' +
+              '</div>' +
+            '</div>' +
+
+            visibleList.map(function (w) {
+              var q = w.q, i = w.idx;
+              var opts = Array.isArray(q.options) ? q.options : ['', '', '', ''];
+              while (opts.length < 4) opts.push('');
+              var isPen = q.category === 'penalaran';
+              return '<div class="item-card">' +
+                '<div class="item-card-top">' +
+                  '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                    '<span class="item-badge">Soal #' + String(i + 1).padStart(2, '0') + ' (' + escapeHtml(q.question_id || '') + ')</span>' +
+                    '<span class="qz-pill ' + (isPen ? 'dark' : 'red') + '">' + (isPen ? 'Penalaran & Problem Solving' : 'Pemahaman Materi') + '</span>' +
+                    (q.active === false ? '<span class="qz-pill gray">Nonaktif</span>' : '') +
+                  '</div>' +
+                  '<div class="item-ctrls">' +
+                    '<button type="button" class="btn-secondary btn-sm" data-qmv="up:' + i + '" ' + (i === 0 ? 'disabled style="opacity:.4;"' : '') + '>↑</button>' +
+                    '<button type="button" class="btn-secondary btn-sm" data-qmv="dn:' + i + '" ' + (i === quizQuestions.length - 1 ? 'disabled style="opacity:.4;"' : '') + '>↓</button>' +
+                    '<button type="button" class="btn-secondary btn-sm btn-danger" data-qdel="' + i + '">Hapus</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="f-grid" style="grid-template-columns:1.2fr 1fr 1fr;">' +
+                  '<div><label class="f-label">Kategori Soal</label><select class="f-select" data-qf="' + i + ':category"><option value="materi" ' + (!isPen ? 'selected' : '') + '>Pemahaman Materi</option><option value="penalaran" ' + (isPen ? 'selected' : '') + '>Penalaran &amp; Problem Solving</option></select></div>' +
+                  '<div><label class="f-label">Tingkat Kesulitan</label><select class="f-select" data-qf="' + i + ':difficulty">' + ['Dasar', 'Menengah', 'Sulit'].map(function (lv) { return '<option value="' + lv + '" ' + ((q.difficulty || 'Menengah') === lv ? 'selected' : '') + '>' + lv + '</option>'; }).join('') + '</select></div>' +
+                  '<div><label class="f-label">Status Tampil</label><select class="f-select" data-qf="' + i + ':active"><option value="true" ' + (q.active !== false ? 'selected' : '') + '>Aktif (Muncul di Kuis)</option><option value="false" ' + (q.active === false ? 'selected' : '') + '>Nonaktif (Disembunyikan)</option></select></div>' +
+                '</div>' +
+                '<div class="f-group"><label class="f-label">Teks Pertanyaan *</label><textarea class="f-textarea" style="min-height:68px;" data-qf="' + i + ':question">' + escapeHtml(q.question || '') + '</textarea></div>' +
+                '<div class="qz-opts-grid">' +
+                  [0, 1, 2, 3].map(function (oi) {
+                    var isKey = Number(q.correct_index) === oi;
+                    return '<div class="qz-opt-box ' + (isKey ? 'is-key' : '') + '">' +
+                      '<div class="qz-opt-top">' +
+                        '<span>Pilihan ' + letters[oi] + '</span>' +
+                        '<label class="qz-key-radio"><input type="radio" name="qkey_' + i + '" value="' + oi + '" data-qkey="' + i + '" ' + (isKey ? 'checked' : '') + ' /><span>' + (isKey ? '✓ Kunci Benar' : 'Jadikan Kunci') + '</span></label>' +
+                      '</div>' +
+                      '<textarea class="f-textarea" style="min-height:58px;font-size:.79rem;" data-qopt="' + i + ':' + oi + '">' + escapeHtml(opts[oi] || '') + '</textarea>' +
+                    '</div>';
+                  }).join('') +
+                '</div>' +
+                '<div class="f-group" style="margin-bottom:0;"><label class="f-label">Pembahasan / Penjelasan Kunci (Muncul di Akhir Kuis)</label><textarea class="f-textarea" style="min-height:52px;font-size:.8rem;" data-qf="' + i + ':explanation">' + escapeHtml(q.explanation || '') + '</textarea></div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+
+          '<div class="sticky-save">' +
+            '<span style="font-size:0.78rem;color:var(--muted);">Bank Soal: <strong style="color:var(--text);">' + matCnt + ' Materi + ' + penCnt + ' Penalaran aktif</strong></span>' +
+            '<button type="button" class="btn-primary" id="btnSaveQuizBank">💾 Simpan Bank Soal &amp; Pengaturan</button>' +
+          '</div>';
+
+        onId('edQzTitle', 'input', function () { quizConfig.quiz_title = this.value; setDirty(true); });
+        onId('edQzPass', 'input', function () { quizConfig.passing_score = Math.max(0, Math.min(100, Number(this.value) || 75)); setDirty(true); });
+        onId('edQzShowRev', 'change', function () { quizConfig.show_review = this.checked; setDirty(true); });
+        onId('edQzShuffle', 'change', function () { quizConfig.shuffle_options = this.checked; setDirty(true); });
+
+        root.querySelectorAll('[data-qbf]').forEach(function (b) {
+          b.addEventListener('click', function () { quizBankFilter = this.getAttribute('data-qbf'); renderQuizBankEditor(); });
+        });
+
+        onId('btnAddQuizMat', 'click', function () {
+          quizQuestions.push({
+            question_id: 'GQ-' + Date.now().toString().slice(-4),
+            sort_order: quizQuestions.length + 1,
+            category: 'materi', difficulty: 'Menengah', active: true,
+            question: '', options: ['', '', '', ''], correct_index: 0, explanation: ''
+          });
+          quizBankFilter = 'Semua';
+          setDirty(true); renderQuizBankEditor();
+        });
+        onId('btnAddQuizPen', 'click', function () {
+          quizQuestions.push({
+            question_id: 'GQ-' + Date.now().toString().slice(-4),
+            sort_order: quizQuestions.length + 1,
+            category: 'penalaran', difficulty: 'Sulit', active: true,
+            question: '', options: ['', '', '', ''], correct_index: 0, explanation: ''
+          });
+          quizBankFilter = 'Semua';
+          setDirty(true); renderQuizBankEditor();
+        });
+        onId('btnResetQuizDef', 'click', function () {
+          if (!confirm('Reset seluruh soal kuis ke 15 soal default (10 Pemahaman Materi + 5 Penalaran) sesuai Guidebook final?')) return;
+          postApi({ action: 'resetGuidebookQuizDefault' }, 'Mereset Bank Soal', 'Memulihkan 15 soal kuis default...')
+            .then(function (res) {
+              if (res.guidebook) applyServerData(res.guidebook);
+              else { quizQuestions = JSON.parse(JSON.stringify(DEFAULT_QUIZ_QUESTIONS)); renderQuizBankEditor(); }
+              setDirty(false);
+              showToast('15 soal kuis default berhasil dipulihkan ✓');
+            }).catch(function () {});
+        });
+
+        root.querySelectorAll('[data-qf]').forEach(function (el) {
+          var evN = el.tagName === 'SELECT' ? 'change' : 'input';
+          el.addEventListener(evN, function () {
+            var p = this.getAttribute('data-qf').split(':');
+            var idx = Number(p[0]), key = p[1];
+            if (!quizQuestions[idx]) return;
+            if (key === 'active') quizQuestions[idx].active = this.value === 'true';
+            else quizQuestions[idx][key] = this.value;
+            setDirty(true);
+            if (key === 'category' || key === 'active') renderQuizBankEditor();
+          });
+        });
+
+        root.querySelectorAll('[data-qopt]').forEach(function (ta) {
+          ta.addEventListener('input', function () {
+            var p = this.getAttribute('data-qopt').split(':');
+            var idx = Number(p[0]), oi = Number(p[1]);
+            if (quizQuestions[idx]) {
+              if (!Array.isArray(quizQuestions[idx].options)) quizQuestions[idx].options = ['', '', '', ''];
+              quizQuestions[idx].options[oi] = this.value;
+              setDirty(true);
+            }
+          });
+        });
+
+        root.querySelectorAll('[data-qkey]').forEach(function (rad) {
+          rad.addEventListener('change', function () {
+            var idx = Number(this.getAttribute('data-qkey'));
+            if (quizQuestions[idx]) {
+              quizQuestions[idx].correct_index = Number(this.value) || 0;
+              setDirty(true);
+              renderQuizBankEditor();
+            }
+          });
+        });
+
+        root.querySelectorAll('[data-qmv]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var p = this.getAttribute('data-qmv').split(':');
+            var dir = p[0], idx = Number(p[1]);
+            var swapIdx = dir === 'up' ? idx - 1 : idx + 1;
+            if (swapIdx < 0 || swapIdx >= quizQuestions.length) return;
+            var tmp = quizQuestions[idx]; quizQuestions[idx] = quizQuestions[swapIdx]; quizQuestions[swapIdx] = tmp;
+            setDirty(true); renderQuizBankEditor();
+          });
+        });
+
+        root.querySelectorAll('[data-qdel]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var idx = Number(this.getAttribute('data-qdel'));
+            if (!confirm('Hapus Soal #' + (idx + 1) + '?')) return;
+            quizQuestions.splice(idx, 1);
+            setDirty(true); renderQuizBankEditor();
+          });
+        });
+
+        onId('btnSaveQuizBank', 'click', saveQuizBankToServer);
+      }
+
+      /* ===== TAB 9: REKAP SKOR PESERTA KUIS ===== */
+      function openScoreDetailModal(attempt) {
+        if (!attempt) return;
+        byId('sdModalTitle').textContent = 'Detail Jawaban — ' + attempt.participant_name + ' (' + attempt.total_score + '/100)';
+        var ans = Array.isArray(attempt.answers) ? attempt.answers : [];
+        byId('sdModalBody').innerHTML =
+          '<div class="qz-kpi-grid" style="margin-bottom:12px;">' +
+            '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Skor Total</div><div class="qz-kpi-val">' + attempt.total_score + '/100</div><div class="qz-kpi-sub">' + attempt.total_correct + '/' + attempt.total_questions + ' benar</div></div>' +
+            '<div class="qz-kpi-card red"><div class="qz-kpi-lbl">Pemahaman Materi</div><div class="qz-kpi-val" style="color:var(--red);">' + attempt.materi_score + '%</div><div class="qz-kpi-sub">' + attempt.materi_correct + '/' + attempt.materi_total + ' benar</div></div>' +
+            '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Penalaran &amp; Solving</div><div class="qz-kpi-val">' + attempt.penalaran_score + '%</div><div class="qz-kpi-sub">' + attempt.penalaran_correct + '/' + attempt.penalaran_total + ' benar</div></div>' +
+          '</div>' +
+          '<div style="font-size:.77rem;color:var(--muted);margin-bottom:12px;">Posisi: <strong style="color:var(--text);">' + escapeHtml(attempt.position_name) + '</strong> • Waktu: ' + escapeHtml(attempt.submitted_at || attempt.date_iso) + ' • Status: <strong>' + (attempt.passed ? 'Lulus' : 'Belum Lulus') + '</strong></div>' +
+          (ans.length ? ans.map(function (a, idx) {
+            return '<div class="item-card" style="padding:11px 13px;border-left:4px solid ' + (a.is_correct ? 'var(--green)' : 'var(--red)') + ';">' +
+              '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap;">' +
+                '<strong style="font-size:.78rem;">#' + String(idx + 1).padStart(2, '0') + ' [' + (a.category === 'penalaran' ? 'Penalaran' : 'Materi') + ']</strong>' +
+                '<span class="qz-pill ' + (a.is_correct ? 'green' : 'red') + '">' + (a.is_correct ? '✓ Benar' : '✕ Keliru') + '</span>' +
+              '</div>' +
+              '<div style="font-size:.81rem;font-weight:700;margin-bottom:5px;">' + escapeHtml(a.question || a.question_id) + '</div>' +
+              '<div style="font-size:.77rem;color:var(--muted);">Jawaban Peserta: <strong style="color:var(--text);">' + escapeHtml(a.selected_text || '-') + '</strong></div>' +
+              (!a.is_correct ? '<div style="font-size:.77rem;color:var(--green-dark);margin-top:2px;">Kunci Benar: <strong>' + escapeHtml(a.correct_text || '-') + '</strong></div>' : '') +
+            '</div>';
+          }).join('') : '<div style="font-size:.82rem;color:var(--muted);">Detail jawaban tidak tersedia untuk entri ini.</div>');
+
+        byId('scoreDetailModal').classList.add('open');
+      }
+
+      function exportQuizScoresCsv(list) {
+        if (!list.length) { showToast('Belum ada data skor untuk diekspor.'); return; }
+        var hdr = ['ID', 'Tanggal', 'Waktu Submit', 'Nama Peserta', 'Posisi', 'Skor Total', 'Benar Total', 'Total Soal', 'Skor Materi (%)', 'Materi Benar', 'Total Materi', 'Skor Penalaran (%)', 'Penalaran Benar', 'Total Penalaran', 'Status', 'Durasi (dtk)'];
+        var esc = function (v) { return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"'; };
+        var lines = [hdr.map(esc).join(',')];
+        list.forEach(function (r) {
+          lines.push([
+            r.attempt_id, r.date_iso, r.submitted_at, r.participant_name, r.position_name,
+            r.total_score, r.total_correct, r.total_questions,
+            r.materi_score, r.materi_correct, r.materi_total,
+            r.penalaran_score, r.penalaran_correct, r.penalaran_total,
+            r.passed ? 'Lulus' : 'Belum Lulus', r.duration_sec
+          ].map(esc).join(','));
+        });
+        var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Rekap_Skor_Guidebook_JPS_' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+        showToast('Rekap skor CSV berhasil diunduh ✓');
+      }
+
+      function renderQuizScoresViewer() {
+        var root = byId('editorRoot');
+        var all = quizScores || [];
+        var q = scoreSearch.trim().toLowerCase();
+        var filtered = all.filter(function (r) {
+          if (scoreStatusFilter === 'pass' && !r.passed) return false;
+          if (scoreStatusFilter === 'fail' && r.passed) return false;
+          if (!q) return true;
+          return [r.participant_name, r.position_name, r.date_iso, r.attempt_id].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        var totN = all.length;
+        var avgTot = totN ? Math.round(all.reduce(function (a, x) { return a + (Number(x.total_score) || 0); }, 0) / totN) : 0;
+        var avgMat = totN ? Math.round(all.reduce(function (a, x) { return a + (Number(x.materi_score) || 0); }, 0) / totN) : 0;
+        var avgPen = totN ? Math.round(all.reduce(function (a, x) { return a + (Number(x.penalaran_score) || 0); }, 0) / totN) : 0;
+        var passCnt = all.filter(function (x) { return x.passed; }).length;
+        var passRate = totN ? Math.round((passCnt / totN) * 100) : 0;
+
+        root.innerHTML =
+          '<div class="page-head">' +
+            '<div><h2>9. Rekap Skor Uji Pemahaman Peserta</h2><p>Pantau skor Total, Pemahaman Materi, dan Penalaran/Problem Solving dari seluruh tim yang menyelesaikan kuis di Guidebook.</p></div>' +
+            '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn-secondary btn-sm" id="btnRefreshScores">↻ Refresh Skor</button>' +
+              '<button type="button" class="btn-green btn-sm" id="btnExportScoresCsv">⬇ Export CSV</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="qz-kpi-grid">' +
+            '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Total Pengerjaan</div><div class="qz-kpi-val">' + totN + ' <span style="font-size:.75rem;color:var(--muted);">kali</span></div><div class="qz-kpi-sub">Lulus: ' + passCnt + ' (' + passRate + '%)</div></div>' +
+            '<div class="qz-kpi-card green"><div class="qz-kpi-lbl">Rata-rata Skor Total</div><div class="qz-kpi-val" style="color:var(--green-dark);">' + avgTot + '/100</div><div class="qz-kpi-sub">KKM: ' + (quizConfig.passing_score || 75) + '%</div></div>' +
+            '<div class="qz-kpi-card red"><div class="qz-kpi-lbl">Rata-rata Pemahaman Materi</div><div class="qz-kpi-val" style="color:var(--red);">' + avgMat + '%</div><div class="qz-kpi-sub">Kategori 10 soal materi</div></div>' +
+            '<div class="qz-kpi-card"><div class="qz-kpi-lbl">Rata-rata Penalaran &amp; Solving</div><div class="qz-kpi-val">' + avgPen + '%</div><div class="qz-kpi-sub">Kategori 5 soal kasus</div></div>' +
+          '</div>' +
+
+          '<div class="panel">' +
+            '<div class="f-grid" style="grid-template-columns:1.6fr 1fr;margin-bottom:12px;">' +
+              '<input type="search" id="edScoreSearch" class="f-input" value="' + escapeHtml(scoreSearch) + '" placeholder="Cari nama peserta, posisi, atau tanggal..." />' +
+              '<select id="edScoreStat" class="f-select">' +
+                '<option value="Semua" ' + (scoreStatusFilter === 'Semua' ? 'selected' : '') + '>Semua Status</option>' +
+                '<option value="pass" ' + (scoreStatusFilter === 'pass' ? 'selected' : '') + '>✓ Lulus Saja</option>' +
+                '<option value="fail" ' + (scoreStatusFilter === 'fail' ? 'selected' : '') + '>✕ Belum Lulus</option>' +
+              '</select>' +
+            '</div>' +
+            (filtered.length ? (
+              '<div class="qz-table-wrap"><table class="qz-table"><thead><tr><th>Waktu</th><th>Peserta &amp; Posisi</th><th>Skor Total</th><th>Pemahaman Materi</th><th>Penalaran &amp; Solving</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+              filtered.map(function (r) {
+                var mins = Math.floor((r.duration_sec || 0) / 60), secs = (r.duration_sec || 0) % 60;
+                var dur = (mins ? (mins + 'm ') : '') + secs + 'd';
+                return '<tr>' +
+                  '<td style="white-space:nowrap;font-size:.74rem;"><strong>' + escapeHtml(r.date_iso) + '</strong><div style="color:var(--muted);">' + escapeHtml(r.submitted_at || '') + ' • ' + dur + '</div></td>' +
+                  '<td><strong>' + escapeHtml(r.participant_name) + '</strong><div style="font-size:.72rem;color:var(--muted);">' + escapeHtml(r.position_name) + '</div></td>' +
+                  '<td><strong style="font-size:.95rem;">' + r.total_score + '</strong>/100<div style="font-size:.71rem;color:var(--muted);">' + r.total_correct + '/' + r.total_questions + ' benar</div></td>' +
+                  '<td><strong style="color:var(--red);">' + r.materi_score + '%</strong><div style="font-size:.71rem;color:var(--muted);">' + r.materi_correct + '/' + r.materi_total + ' benar</div></td>' +
+                  '<td><strong>' + r.penalaran_score + '%</strong><div style="font-size:.71rem;color:var(--muted);">' + r.penalaran_correct + '/' + r.penalaran_total + ' benar</div></td>' +
+                  '<td><span class="qz-pill ' + (r.passed ? 'green' : 'red') + '">' + (r.passed ? '✓ Lulus' : 'Belum Lulus') + '</span></td>' +
+                  '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                    '<button type="button" class="btn-secondary btn-sm" data-sddet="' + escapeHtml(r.attempt_id) + '">Detail</button>' +
+                    '<button type="button" class="btn-secondary btn-sm btn-danger" data-sddel="' + escapeHtml(r.attempt_id) + '">Hapus</button>' +
+                  '</div></td>' +
+                '</tr>';
+              }).join('') +
+              '</tbody></table></div>'
+            ) : '<div style="text-align:center;padding:28px 14px;color:var(--muted);font-size:.84rem;">Belum ada data skor peserta uji pemahaman yang cocok.</div>') +
+          '</div>';
+
+        onId('btnRefreshScores', 'click', loadGuidebookData);
+        onId('btnExportScoresCsv', 'click', function () { exportQuizScoresCsv(filtered); });
+        onId('edScoreSearch', 'input', function () { scoreSearch = this.value; renderQuizScoresViewer(); var inp = byId('edScoreSearch'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } });
+        onId('edScoreStat', 'change', function () { scoreStatusFilter = this.value; renderQuizScoresViewer(); });
+
+        root.querySelectorAll('[data-sddet]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-sddet');
+            var found = all.filter(function (x) { return x.attempt_id === id; })[0];
+            if (found) openScoreDetailModal(found);
+          });
+        });
+        root.querySelectorAll('[data-sddel]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = this.getAttribute('data-sddel');
+            if (!confirm('Hapus data skor peserta ini?')) return;
+            postApi({ action: 'deleteGuidebookQuizScore', attempt_id: id }, 'Menghapus Data Skor', 'Memperbarui rekap skor...')
+              .then(function (res) {
+                if (res.guidebook) applyServerData(res.guidebook);
+                showToast('Data skor dihapus ✓');
+              }).catch(function () {});
+          });
+        });
+      }
+
       function saveAllSections() {
-        var list = NAV_META.map(function (m) { return ensureSec(m.id); });
+        var list = CONTENT_SEC_IDS.map(function (id) { return ensureSec(id); });
         postApi({ action: 'saveGuidebookAll', sections: list }, 'Menyimpan Semua Section', 'Menyimpan seluruh isi Guidebook...')
           .then(function (res) {
             if (res.guidebook) applyServerData(res.guidebook);
@@ -2615,7 +3425,13 @@
         onId('btnHam', 'click', openDrawer);
         onId('btnCloseSb', 'click', closeDrawer);
         onId('sbBackdrop', 'click', closeDrawer);
-        onId('btnSaveAllTop', 'click', saveAllSections);
+        onId('btnSaveAllTop', 'click', function () {
+          if (activeSecId === 'quiz_bank') saveQuizBankToServer();
+          else saveAllSections();
+        });
+        onId('btnCloseSdModal', 'click', function () { byId('scoreDetailModal').classList.remove('open'); });
+        onId('btnCloseSdModalFoot', 'click', function () { byId('scoreDetailModal').classList.remove('open'); });
+        if (byId('scoreDetailModal')) byId('scoreDetailModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
         onId('btnRefreshData', 'click', function () { closeDrawer(); loadGuidebookData(); });
 
         onId('btnExportJson', 'click', function () {
