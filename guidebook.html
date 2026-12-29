@@ -1321,7 +1321,7 @@
       'use strict';
 
       var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
-      var CACHE_KEY = 'jps_guidebook_lp_cache_v228';
+      var CACHE_KEY = 'jps_guidebook_lp_cache_v229';
       var PROG_KEY = 'jps_guidebook_step_progress_v3';
 
       var DEFAULT_SECTIONS = [
@@ -2233,7 +2233,7 @@
         roles: [],
         team: [],
         quizQuestions: DEFAULT_QUIZ_QUESTIONS.slice(),
-        quizConfig: { passing_score: 75, show_review: true, shuffle_options: false, seconds_per_question: 60, quiz_title: 'Uji Pemahaman Guidebook JP Smart SIM' },
+        quizConfig: { passing_score: 75, show_review: true, shuffle_options: false, materi_seconds: 15, penalaran_seconds: 30, quiz_title: 'Uji Pemahaman Guidebook JP Smart SIM' },
         lastQuizResult: null,
         updatedAt: '',
         currentStep: 0,
@@ -2574,7 +2574,7 @@
         if (sub && byId('loaderSub')) byId('loaderSub').textContent = sub;
       }
       function startLoader() {
-        setLoader(15, 'Menghubungkan ke database JPS');
+        setLoader(15, 'Menyiapkan Guidebook');
         loadTmr = setInterval(function () { if (curPct < 86) setLoader(curPct + 7); }, 120);
       }
       function finishLoader(sub) {
@@ -2999,7 +2999,7 @@
                 '<div class="quiz-entry-pills">' +
                   '<span class="quiz-mini-pill">' + qMatCnt + ' Soal Pemahaman Materi</span>' +
                   '<span class="quiz-mini-pill">' + qPenCnt + ' Soal Penalaran &amp; Problem Solving</span>' +
-                  '<span class="quiz-mini-pill">Maks. ' + (Number(state.quizConfig.seconds_per_question) || 15) + ' Detik / Soal</span>' +
+                  '<span class="quiz-mini-pill">Materi ' + getMateriSeconds() + ' dtk/soal • Penalaran ' + getPenalaranSeconds() + ' dtk/soal</span>' +
                   '<span class="quiz-mini-pill">Ambang Lulus ' + (state.quizConfig.passing_score || 75) + '%</span>' +
                 '</div>' +
                 lastResHtml +
@@ -3408,9 +3408,25 @@
         return names;
       }
 
-      function getSecondsPerQuestion() {
-        var sec = Number(state.quizConfig && state.quizConfig.seconds_per_question);
-        return (!isNaN(sec) && sec >= 5 && sec <= 120) ? Math.round(sec) : 15;
+      function getMateriSeconds() {
+        var sec = Number(state.quizConfig && state.quizConfig.materi_seconds);
+        return (!isNaN(sec) && sec >= 5 && sec <= 300) ? Math.round(sec) : 15;
+      }
+
+      function getPenalaranSeconds() {
+        var sec = Number(state.quizConfig && state.quizConfig.penalaran_seconds);
+        return (!isNaN(sec) && sec >= 5 && sec <= 300) ? Math.round(sec) : 30;
+      }
+
+      function getQuestionDurationSec(item) {
+        return (item && item.category === 'penalaran') ? getPenalaranSeconds() : getMateriSeconds();
+      }
+
+      function formatTimerClock(secTotal) {
+        var s = Math.max(0, Math.ceil(Number(secTotal) || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
       }
 
       function stopQuestionTimer() {
@@ -3431,7 +3447,7 @@
         var valEl = byId('quizTimerVal');
         var pillEl = byId('quizTimerPill');
         var barEl = byId('quizTimerFill');
-        if (valEl) valEl.textContent = '00:' + String(secDisp).padStart(2, '0');
+        if (valEl) valEl.textContent = formatTimerClock(secDisp);
         if (pillEl) pillEl.classList.toggle('urgent', isUrgent);
         if (barEl) {
           barEl.style.width = pct.toFixed(1) + '%';
@@ -3441,6 +3457,8 @@
 
       function startQuestionTimer(resumeMs) {
         stopQuestionTimer();
+        var curItem = quizRun.items[quizRun.curIdx];
+        quizRun.perQuestionSec = getQuestionDurationSec(curItem);
         var fullMs = quizRun.perQuestionSec * 1000;
         quizRun.timeLeftMs = (resumeMs !== undefined && resumeMs !== null) ? Math.max(0, resumeMs) : fullMs;
         quizRun.qDeadline = Date.now() + quizRun.timeLeftMs;
@@ -3491,11 +3509,15 @@
           quizRun.timedOutIds[curItem.question_id] = true;
         }
         if (quizRun.curIdx < quizRun.items.length - 1) {
+          var prevDur = quizRun.perQuestionSec;
           quizRun.curIdx++;
+          var nextDur = getQuestionDurationSec(quizRun.items[quizRun.curIdx]);
+          quizRun.perQuestionSec = nextDur;
+          quizRun.timeLeftMs = nextDur * 1000;
           if (isAutoTimeout) {
             var wasEmpty = curItem && quizRun.timedOutIds[curItem.question_id];
             showToast(wasEmpty
-              ? ('Waktu habis (' + quizRun.perQuestionSec + ' dtk) — otomatis pindah ke soal berikutnya')
+              ? ('Waktu habis (' + prevDur + ' dtk) — otomatis pindah ke soal berikutnya')
               : 'Waktu soal habis — lanjut ke soal berikutnya');
           }
           renderQuizModal();
@@ -3523,7 +3545,7 @@
         stopQuestionTimer();
         var savedName = '';
         try { savedName = localStorage.getItem('jps_selected_member_v21') || localStorage.getItem('jps_gb_quiz_name_v1') || ''; } catch (e) {}
-        var secPerQ = getSecondsPerQuestion();
+        var secPerQ = getQuestionDurationSec(items[0]);
 
         quizRun = {
           open: true,
@@ -3728,10 +3750,10 @@
             : '';
 
           body.innerHTML =
-            '<p style="font-size:0.86rem;color:var(--muted);line-height:1.62;">Kuis ini mengukur pemahaman detail terhadap isi Guidebook JP Smart SIM sekaligus kemampuan penalaran &amp; pemecahan masalah operasional. Setiap soal memiliki batas waktu maksimal <strong>' + quizRun.perQuestionSec + ' detik</strong> — jika tidak menjawab hingga waktu habis, sistem otomatis berpindah ke soal berikutnya.</p>' +
+            '<p style="font-size:0.86rem;color:var(--muted);line-height:1.62;">Kuis ini mengukur pemahaman detail terhadap isi Guidebook JP Smart SIM sekaligus kemampuan penalaran &amp; pemecahan masalah operasional. Batas waktu per soal adalah <strong>' + getMateriSeconds() + ' detik</strong> untuk soal Pemahaman Materi dan <strong>' + getPenalaranSeconds() + ' detik</strong> untuk soal Penalaran &amp; Problem Solving — otomatis berpindah ke soal berikutnya bila waktu habis.</p>' +
             '<div class="quiz-intro-stats">' +
               '<div class="quiz-stat-cell"><strong>' + String(matCnt).padStart(2, '0') + ' + ' + String(penCnt).padStart(2, '0') + '</strong><span>Materi + Penalaran (' + quizRun.items.length + ' Soal)</span></div>' +
-              '<div class="quiz-stat-cell"><strong>' + quizRun.perQuestionSec + ' dtk</strong><span>Batas Maksimal per Soal</span></div>' +
+              '<div class="quiz-stat-cell"><strong>' + getMateriSeconds() + 's / ' + getPenalaranSeconds() + 's</strong><span>Batas Materi / Penalaran</span></div>' +
               '<div class="quiz-stat-cell"><strong>' + (state.quizConfig.passing_score || 75) + '%</strong><span>Ambang Lulus Minimum</span></div>' +
             '</div>' +
             '<div class="quiz-field-group">' +
@@ -3767,6 +3789,8 @@
             quizRun.curIdx = 0;
             quizRun.answers = {};
             quizRun.timedOutIds = {};
+            quizRun.perQuestionSec = getQuestionDurationSec(quizRun.items[0]);
+            quizRun.timeLeftMs = quizRun.perQuestionSec * 1000;
             quizRun.startedAt = Date.now();
             renderQuizModal();
             startQuestionTimer();
@@ -3801,8 +3825,8 @@
           var timerBoxHtml =
             '<div class="quiz-timer-bar-box">' +
               '<div class="quiz-timer-row">' +
-                '<span class="quiz-timer-lbl">Batas Waktu Soal (Otomatis Lanjut)</span>' +
-                '<span class="quiz-timer-pill ' + (secInit <= 5 ? 'urgent' : '') + '" id="quizTimerPill">' + svgIcon('clock', 'ico-sm') + '<span id="quizTimerVal">00:' + String(secInit).padStart(2, '0') + '</span></span>' +
+                '<span class="quiz-timer-lbl">Batas Waktu ' + (isPen ? 'Soal Penalaran' : 'Soal Materi') + ' (' + quizRun.perQuestionSec + ' dtk)</span>' +
+                '<span class="quiz-timer-pill ' + (secInit <= 5 ? 'urgent' : '') + '" id="quizTimerPill">' + svgIcon('clock', 'ico-sm') + '<span id="quizTimerVal">' + formatTimerClock(secInit) + '</span></span>' +
               '</div>' +
               '<div class="quiz-timer-track"><div class="quiz-timer-fill ' + (secInit <= 5 ? 'urgent' : '') + '" id="quizTimerFill" style="width:100%;"></div></div>' +
             '</div>';
@@ -3938,7 +3962,8 @@
           quizRun.answers = {};
           quizRun.timedOutIds = {};
           quizRun.curIdx = 0;
-          quizRun.perQuestionSec = getSecondsPerQuestion();
+          quizRun.perQuestionSec = getQuestionDurationSec(quizRun.items[0]);
+          quizRun.timeLeftMs = quizRun.perQuestionSec * 1000;
           quizRun.result = null;
           quizRun.savedRemote = false;
           quizRun.saveError = '';
