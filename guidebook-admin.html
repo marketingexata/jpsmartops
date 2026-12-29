@@ -490,6 +490,47 @@
     .adm-modal-bd { padding: 15px 18px; overflow-y: auto; flex: 1; }
     .adm-modal-ft { padding: 11px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; background: #FCFDFE; }
 
+    /* ===== MODE EMBED DI DALAM ADMINBD.HTML (TANPA DOUBLE SIDEBAR — FULL WIDTH) ===== */
+    .embed-only { display: none; }
+    .embed-subnav { display: none; }
+    body.embedded { --topbar-h: 52px; }
+    body.embedded .embed-only { display: inline-flex; }
+    body.embedded .tb-logo { display: none; }
+    body.embedded .ham-btn { display: none !important; }
+    body.embedded .sidebar, body.embedded .sb-backdrop { display: none !important; }
+    body.embedded .topbar { background: #FFFFFF; position: sticky; top: 0; }
+    body.embedded .topbar-inner { max-width: 100%; padding: 0 16px; }
+    body.embedded .embed-subnav {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 10px 16px; background: #FFFFFF; border-bottom: 1px solid var(--border);
+      position: sticky; top: var(--topbar-h); z-index: 180;
+    }
+    .embed-tabs-wrap {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex: 1; min-width: 0;
+    }
+    .embed-tab-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-family: inherit;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: var(--ease);
+      white-space: nowrap;
+    }
+    .embed-tab-btn:hover { border-color: var(--red-border); color: var(--red); background: var(--red-soft); }
+    .embed-tab-btn.active { background: var(--red); border-color: var(--red); color: #FFFFFF; box-shadow: 0 4px 12px -4px rgba(217,30,42,0.45); }
+    .embed-tab-btn .et-num {
+      font-size: 0.67rem; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+      background: rgba(15,23,42,0.07); color: inherit;
+    }
+    .embed-tab-btn.active .et-num { background: rgba(255,255,255,0.24); color: #FFFFFF; }
+    .embed-tools-wrap { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    body.embedded .layout { max-width: 100%; display: block; min-height: auto; }
+    body.embedded .main { max-width: 100%; padding: 16px 18px 72px; }
+    @media (max-width: 760px) {
+      body.embedded .topbar-inner { padding: 0 12px; }
+      body.embedded .embed-subnav { padding: 8px 12px; }
+      body.embedded .main { padding: 14px 12px 64px; }
+    }
+
   </style>
 </head>
 <body>
@@ -535,18 +576,29 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="tb-left">
-          <button type="button" class="ham-btn" id="btnHam" aria-label="Menu">☰</button>
+          <button type="button" class="ham-btn" id="btnHam" aria-label="Menu Bab">☰<span class="embed-only" style="font-size:0.74rem;">Bab</span></button>
           <img src="https://marketingexata.github.io/asetfoto/logojps.png" alt="JPS" class="tb-logo" onerror="this.style.display='none';" />
-          <span class="tb-title">Admin Guidebook</span>
+          <span class="tb-title">Guidebook &amp; Kuis</span>
           <span class="dirty-pill" id="dirtyPill">● Belum disimpan</span>
         </div>
         <div class="tb-actions">
+          <a class="btn-secondary btn-sm embed-only" href="./guidebook-admin.html" target="_blank" rel="noopener" title="Buka Admin Guidebook layar penuh">↗ <span class="hide-xs">Layar Penuh</span></a>
           <button type="button" class="btn-secondary btn-sm" id="btnSyncMindmapTop" style="border-color:var(--blue-border);background:var(--blue-soft);color:var(--blue);">🗺️ <span class="hide-xs">Sync Mindmap</span></button>
           <a class="btn-secondary btn-sm" href="./guidebook.html" target="_blank" rel="noopener">👁️ <span class="hide-xs">Preview Guidebook</span></a>
           <button type="button" class="btn-green btn-sm" id="btnSaveAllTop">💾 Simpan Semua</button>
         </div>
       </div>
     </header>
+
+    <!-- NAVIGASI TAB HORIZONTAL KHUSUS MODE EMBED DI ADMINBD.HTML (SEMUA 10 MENU LANGSUNG TAMPIL) -->
+    <div class="embed-subnav" id="embedSubnav" aria-label="Menu Guidebook & Kuis">
+      <div class="embed-tabs-wrap" id="embedTabsWrap"></div>
+      <div class="embed-tools-wrap">
+        <button type="button" class="btn-secondary btn-sm" id="btnRefreshEmbed" title="Muat ulang data dari database">↻ Muat Ulang</button>
+        <button type="button" class="btn-secondary btn-sm" id="btnExportJsonEmbed" title="Backup JSON">⬇ JSON</button>
+        <button type="button" class="btn-secondary btn-sm btn-danger" id="btnResetDefEmbed" title="Reset ke template default">↺ Reset</button>
+      </div>
+    </div>
 
     <div class="sb-backdrop" id="sbBackdrop"></div>
     <div class="layout">
@@ -593,6 +645,8 @@
 
       var API_URL = 'https://script.google.com/macros/s/AKfycbwTobbCfWcdknSKu1D9IspX7ykkYWSPNPeCUsLAPTIyu8c_WEEm4ee6x0brvFyf1BL5pg/exec';
       var PIN_SESS_KEY = 'jps_gb_admin_pin_v1';
+      var SHARED_ADMIN_PIN_KEY = 'jps_admin_pin_session_v1';
+      var isEmbeddedMode = (window.location.search.indexOf('embed=1') !== -1) || (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
       var NAV_META = [
         { id: 'hero', num: '0', label: 'Hero & Pengaturan' },
@@ -1685,6 +1739,22 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
         });
+
+        var embWrap = byId('embedTabsWrap');
+        if (embWrap) {
+          embWrap.innerHTML = NAV_META.map(function (m) {
+            return '<button type="button" class="embed-tab-btn ' + (m.id === activeSecId ? 'active' : '') + '" data-enav="' + m.id + '">' +
+              '<span class="et-num">' + m.num + '</span><span>' + escapeHtml(m.label) + '</span></button>';
+          }).join('');
+          embWrap.querySelectorAll('[data-enav]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              activeSecId = this.getAttribute('data-enav');
+              renderSidebar();
+              renderEditor();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          });
+        }
       }
 
 
@@ -3489,8 +3559,51 @@
             .catch(function () { adminPin = ''; });
         });
 
+        onId('btnRefreshEmbed', 'click', function () { loadGuidebookData(); });
+        onId('btnExportJsonEmbed', 'click', function () {
+          var b = byId('btnExportJson'); if (b) b.click();
+        });
+        onId('btnResetDefEmbed', 'click', function () {
+          var b = byId('btnResetDefault'); if (b) b.click();
+        });
+
+        if (isEmbeddedMode) {
+          document.body.classList.add('embedded');
+          if (window.parent) {
+            try {
+              var pOrig = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+              window.parent.postMessage({ type: 'jps_gb_ready', version: 'v11' }, pOrig);
+            } catch (e) {}
+          }
+        }
+
+        window.addEventListener('message', function (ev) {
+          if (!ev || !ev.data || typeof ev.data !== 'object') return;
+          if (window.location.origin && window.location.origin !== 'null' && ev.origin !== window.location.origin) return;
+          if (ev.data.type === 'jps_admin_auth' && ev.data.pin) {
+            var incomingPin = String(ev.data.pin).trim();
+            if (!incomingPin) return;
+            var alreadyActive = byId('adminShell').classList.contains('active');
+            if (!alreadyActive) {
+              enterAdmin(incomingPin);
+            } else if (adminPin !== incomingPin) {
+              adminPin = incomingPin;
+              try { sessionStorage.setItem(PIN_SESS_KEY, incomingPin); } catch (e) {}
+            }
+          } else if (ev.data.type === 'jps_admin_refresh') {
+            if (adminPin) loadGuidebookData();
+          } else if (ev.data.type === 'jps_admin_logout') {
+            try { sessionStorage.removeItem(PIN_SESS_KEY); } catch (e) {}
+            adminPin = '';
+            closeDrawer();
+            byId('adminShell').classList.remove('active');
+            byId('pinView').classList.remove('hidden');
+            byId('pinInput').value = '';
+          }
+        });
+
         var savedPin = '';
-        try { savedPin = sessionStorage.getItem(PIN_SESS_KEY) || ''; } catch (e) {}
+        try { savedPin = sessionStorage.getItem(PIN_SESS_KEY) || sessionStorage.getItem(SHARED_ADMIN_PIN_KEY) || ''; } catch (e) {}
         if (savedPin) {
           enterAdmin(savedPin);
         }
